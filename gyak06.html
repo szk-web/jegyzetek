@@ -1,0 +1,322 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gyakfeladat 6 – DC-SULI-01, DHCP, DNS, megosztás, Win11 kliens</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+</style></head><body>
+<div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="index.html" style="color:#2563eb;text-decoration:none">← Főoldal (tartalomjegyzék)</a></div>
+<h1>GYAKFELADAT 6 – TARTOMÁNYVEZÉRLŐ, DHCP, DNS ÉS ÁLLOMÁNYKISZOLGÁLÁS (OKTATÁSI INTÉZMÉNY)</h1>
+<p>Csak PowerShell-parancsokkal. A feladat négy .ps1 szkriptet kér: <b>1_alapbeallitasok.ps1</b>, <b>2_szerepkorok.ps1</b>, <b>3_ad_es_megosztas.ps1</b> (a szerveren) és <b>4_kliens.ps1</b> (a kliensen), mindet a <b>C:\SZK-dátum</b> munkamappába.</p>
+<p>A végén: <b>DC-SULI-01</b> = 172.16.10.1, tartományvezérlő (suli.local), DNS, DHCP · <b>KLIENS-01</b> = DHCP-vel kap címet, belépve a suli.local tartományba.</p>
+<h3>KIINDULÓ ÁLLAPOT</h3>
+<p>Két <b>szűz</b> gép, mindkettő frissen telepítve az ISO-ból, semmi nincs beállítva:</p>
+<p><b>Szerver</b>: Windows Server 2025 Standard (Desktop Experience), egy hálókártya, a helyi <b>Administrator</b> jelszava <b>P@ssw0rd123</b>.</p>
+<p><b>Kliens</b>: Windows 11 (Enterprise LTSC), egy hálókártya, egy helyi rendszergazda fiók (pl. <b>vizsga</b>).</p>
+<p>A két gép hálókártyája ugyanazon a hálózaton van (Hyper-V-ben ugyanazon a switch-en). Ha a gépeket még létre kell hozni, a jegyzet végén, a <b>Függelékben</b> van a Hyper-V rész - egyébként azzal nem kell foglalkoznod.</p>
+<h3>HOGYAN HASZNÁLD?</h3>
+<p>Fentről lefelé haladj, blokkról blokkra. A blokk bal szélének és fejlécének színe mutatja, HOL vagy:</p>
+<div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = DC-SULI-01</span><span class="w">■ zöld = KLIENS-01</span><span class="c">■ szürke = magyarázat</span></div>
+<p><b>Kék</b> blokk: a szerveren, rendszergazdaként futtatott PowerShellben (Start -&gt; jobb klikk -&gt; Terminal (Admin)). A parancssor <b>PS C:\WINDOWS\system32&amp;gt;</b> vagy a munkamappa.</p>
+<p><b>Zöld</b> blokk: a kliensen, rendszergazdaként futtatott PowerShellben. A parancssor <b>PS C:\Windows\system32&amp;gt;</b> - ha <b>C:\Users\...</b>, akkor nem rendszergazdaként fut.</p>
+<p><b>Fekete</b> blokk: csak a Függelékben, a gazdagépen (Hyper-V).</p>
+<p>A <b>szkript-blokkok</b> (fejlécükben a fájl neve) egy .ps1 fájl teljes tartalma: a Másolás gombbal másold, a Jegyzettömbben illeszd be és mentsd, majd futtasd. A többi blokkot közvetlenül a PowerShellbe illeszd.</p>
+<h3>MEGJEGYZÉSEK A FELADATHOZ</h3>
+<p><b>Átjáró 172.16.10.254</b>: a feladat szerint ez a hálózat routere. Ha ilyen nincs, a gépek nem érik el az internetet: a DNS-továbbítók be lesznek állítva, de kifelé nem válaszolnak - ez akkor nem hiba. (Hyper-V-ben a Függelék szerint a gazdagép lesz a .254.)</p>
+<p><b>Jelszavak</b>: a feladat csak a helyreállítási jelszót adja meg (P@ssw0rd123). A szerver Administrator jelszava is ez - a tartomány létrehozása után ebből lesz a <b>SULI\Administrator</b> jelszava. A tanar01 jelszavát a feladat nem adja meg: <b>Tanar2026!</b>.</p>
+<p><b>Újraindítások</b>: a 2_szerepkorok.ps1 és a 4_kliens.ps1 közben a gép újraindul, ezért ezek részekre vannak osztva (# 1. rész, # 2. rész ...). A teljes fájlt elmented, a részeket pedig egyenként, az újraindulások között illeszted be.</p>
+<p><b>Hálókártya neve</b>: a szűz gépeken a kártya neve <b>Ethernet</b>. Ha nálad más (Get-NetAdapter mutatja), a szkriptekben azt írd az Ethernet helyére.</p>
+<h3>A FOLYAMAT</h3>
+<p><b>1.</b> 1_alapbeallitasok.ps1 (kék) · <b>2.</b> 2_szerepkorok.ps1 (kék, 2 rész) · <b>3.</b> 3_ad_es_megosztas.ps1 (kék)</p>
+<p><b>4.</b> 4_kliens.ps1 (zöld, 3 rész) · <b>5.</b> tesztelés (kék + zöld) · <b>F.</b> Függelék: Hyper-V környezet (fekete, csak ha kell)</p>
+<h2>1. 1_ALAPBEALLITASOK.PS1 – GÉPNÉV, STATIKUS IP, RDP, ÚJRAINDÍTÁS</h2>
+<p><b>A szerveren:</b> lépj be (Administrator / P@ssw0rd123), Start -&gt; jobb klikk -&gt; <b>Terminal (Admin)</b>. Előbb nézd meg a kártya nevét, és hozd létre a munkamappát:</p>
+<div class="blk S"><div class="lab"><span>DC-SULI-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Get-NetAdapter                                      </span><span class="c"># a kártya neve: Ethernet</span>
+<span class="c">#DC-SULI-01 serveren</span>
+<span class="s">$mappa = &quot;C:\SZK-$(Get-Date -Format &#x27;yyyyMMdd&#x27;)&quot;</span>
+<span class="s">New-Item -ItemType Directory -Path $mappa -Force</span>
+<span class="s">Set-Location $mappa</span>
+<span class="s">notepad 1_alapbeallitasok.ps1</span></pre></div>
+<p>A Jegyzettömb megkérdezi, létrehozza-e a fájlt: <b>Igen</b>. Illeszd be a következő blokkot, Ctrl+S, zárd be.</p>
+<div class="blk S"><div class="lab"><span>1_alapbeallitasok.ps1 – ezt mentsd a Jegyzettömbbe</span><button type="button">Másolás</button></div><pre><span class="c"># 1_alapbeallitasok.ps1 - DC-SULI-01 alapbeállításai</span>
+
+<span class="c"># Számítógépnév</span>
+<span class="s">Rename-Computer -NewName DC-SULI-01</span>
+
+<span class="c"># Statikus IP-cím, maszk (/24 = 255.255.255.0), átjáró, DNS</span>
+<span class="s">New-NetIPAddress -InterfaceAlias Ethernet -IPAddress 172.16.10.1 -PrefixLength 24 -DefaultGateway 172.16.10.254</span>
+<span class="s">Set-DnsClientServerAddress -InterfaceAlias Ethernet -ServerAddresses 127.0.0.1</span>
+
+<span class="c"># Távoli asztal (RDP) engedélyezése és a tűzfalszabály</span>
+<span class="s">Set-ItemProperty -Path &#x27;HKLM:\System\CurrentControlSet\Control\Terminal Server&#x27; -Name fDenyTSConnections -Value 0</span>
+<span class="s">Enable-NetFirewallRule -DisplayGroup &#x27;Remote Desktop&#x27;</span>
+
+<span class="c"># Újraindítás</span>
+<span class="s">Restart-Computer</span></pre></div>
+<p>Futtatás:</p>
+<div class="blk S"><div class="lab"><span>DC-SULI-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">.\1_alapbeallitasok.ps1</span></pre></div>
+<p>A Rename-Computer kiír egy sárga figyelmeztetést (az új név újraindítás után lép életbe) - ez normális. A végén a gép újraindul.</p>
+<p>Újraindulás után lépj be (Administrator / P@ssw0rd123), Terminal (Admin), ellenőrzés:</p>
+<div class="blk S"><div class="lab"><span>DC-SULI-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">hostname                                            </span><span class="c"># DC-SULI-01</span>
+<span class="s">Get-NetIPConfiguration -InterfaceAlias Ethernet     </span><span class="c"># 172.16.10.1, átjáró 172.16.10.254, DNS 127.0.0.1</span>
+<span class="s">Get-ItemProperty &#x27;HKLM:\System\CurrentControlSet\Control\Terminal Server&#x27; | Select-Object fDenyTSConnections   </span><span class="c"># 0</span>
+<span class="s">Get-NetFirewallRule -DisplayGroup &#x27;Remote Desktop&#x27; | Select-Object DisplayName, Enabled                      </span><span class="c"># True</span></pre></div>
+<h2>2. 2_SZEREPKOROK.PS1 – AD DS, DNS, DHCP (KÉT RÉSZ)</h2>
+<div class="blk S"><div class="lab"><span>DC-SULI-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">cd C:\SZK-20261212</span>
+<span class="s">notepad 2_szerepkorok.ps1</span></pre></div>
+<div class="blk S"><div class="lab"><span>2_szerepkorok.ps1 – ezt mentsd a Jegyzettömbbe</span><button type="button">Másolás</button></div><pre><span class="c"># 2_szerepkorok.ps1 - AD DS, DNS, DHCP</span>
+<span class="c"># Az 1. rész végén a szerver újraindul, a 2. részt utána kell futtatni.</span>
+
+<span class="c"># ===== 1. rész: szerepkörök és új erdő =====</span>
+<span class="s">Install-WindowsFeature -Name AD-Domain-Services, DNS, DHCP -IncludeManagementTools</span>
+
+<span class="s">$jelszo = ConvertTo-SecureString &#x27;P@ssw0rd123&#x27; -AsPlainText -Force</span>
+<span class="s">Install-ADDSForest -DomainName suli.local -DomainNetbiosName SULI -InstallDns -SafeModeAdministratorPassword $jelszo -Force</span>
+
+<span class="c"># ===== 2. rész: újraindulás után (SULI\Administrator) =====</span>
+<span class="c"># DNS: továbbítók és CNAME</span>
+<span class="s">Set-DnsServerForwarder -IPAddress 8.8.8.8, 1.1.1.1</span>
+<span class="s">Add-DnsServerResourceRecordCName -ZoneName suli.local -Name oktatas -HostNameAlias dc-suli-01.suli.local</span>
+
+<span class="c"># DHCP: hatókör, átjáró, DNS, engedélyezés</span>
+<span class="s">Add-DhcpServerv4Scope -Name Tanterem1 -StartRange 172.16.10.100 -EndRange 172.16.10.200 -SubnetMask 255.255.255.0</span>
+<span class="s">Set-DhcpServerv4OptionValue -ScopeId 172.16.10.0 -Router 172.16.10.254 -DnsServer 172.16.10.1</span>
+<span class="s">Set-DhcpServerv4Scope -ScopeId 172.16.10.0 -State Active</span>
+<span class="s">Add-DhcpServerInDC -DnsName dc-suli-01.suli.local -IPAddress 172.16.10.1</span></pre></div>
+<p><b>1. rész</b> - ezt a három parancsot illeszd be:</p>
+<div class="blk S"><div class="lab"><span>DC-SULI-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Install-WindowsFeature -Name AD-Domain-Services, DNS, DHCP -IncludeManagementTools</span>
+<span class="s">$jelszo = ConvertTo-SecureString &#x27;P@ssw0rd123&#x27; -AsPlainText -Force</span>
+<span class="s">Install-ADDSForest -DomainName suli.local -DomainNetbiosName SULI -InstallDns -SafeModeAdministratorPassword $jelszo -Force</span></pre></div>
+<p>A telepítés pár perc. Az Install-ADDSForest két sárga figyelmeztetést ír (nincs fix IPv6 cím, nincs delegáció) - nem hibák. A végén magától újraindul, az első indulás hosszú.</p>
+<p>Újraindulás után a belépés már a tartományba megy: <b>SULI\Administrator</b> / P@ssw0rd123. Terminal (Admin), <b>2. rész</b>:</p>
+<div class="blk S"><div class="lab"><span>DC-SULI-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Set-DnsServerForwarder -IPAddress 8.8.8.8, 1.1.1.1</span>
+<span class="s">Add-DnsServerResourceRecordCName -ZoneName suli.local -Name oktatas -HostNameAlias dc-suli-01.suli.local</span>
+<span class="s">Add-DhcpServerv4Scope -Name Tanterem1 -StartRange 172.16.10.100 -EndRange 172.16.10.200 -SubnetMask 255.255.255.0</span>
+<span class="s">Set-DhcpServerv4OptionValue -ScopeId 172.16.10.0 -Router 172.16.10.254 -DnsServer 172.16.10.1</span>
+<span class="s">Set-DhcpServerv4Scope -ScopeId 172.16.10.0 -State Active</span>
+<span class="s">Add-DhcpServerInDC -DnsName dc-suli-01.suli.local -IPAddress 172.16.10.1</span></pre></div>
+<p>Ellenőrzés:</p>
+<div class="blk S"><div class="lab"><span>DC-SULI-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Get-ADDomain | Select-Object DNSRoot, NetBIOSName</span>
+<span class="s">Get-Service NTDS, DNS, DHCPServer | Select-Object Name, Status          </span><span class="c"># Running</span>
+<span class="s">Get-DnsServerForwarder                                                 </span><span class="c"># 8.8.8.8, 1.1.1.1</span>
+<span class="s">Resolve-DnsName oktatas.suli.local                                     </span><span class="c"># CNAME -&gt; dc-suli-01 -&gt; 172.16.10.1</span>
+<span class="s">Get-DhcpServerv4Scope                                                  </span><span class="c"># Tanterem1, Active</span>
+<span class="s">Get-DhcpServerv4OptionValue -ScopeId 172.16.10.0                       </span><span class="c"># 3 Router, 6 DNS Servers</span>
+<span class="s">Get-DhcpServerInDC                                                     </span><span class="c"># dc-suli-01.suli.local 172.16.10.1</span></pre></div>
+<h2>3. 3_AD_ES_MEGOSZTAS.PS1 – OU-K, CSOPORTOK, FELHASZNÁLÓK, MEGOSZTÁS</h2>
+<div class="blk S"><div class="lab"><span>DC-SULI-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">cd C:\SZK-20261212</span>
+<span class="s">notepad 3_ad_es_megosztas.ps1</span></pre></div>
+<div class="blk S"><div class="lab"><span>3_ad_es_megosztas.ps1 – ezt mentsd a Jegyzettömbbe</span><button type="button">Másolás</button></div><pre><span class="c"># 3_ad_es_megosztas.ps1 - szervezeti egységek, csoportok, felhasználók, megosztás</span>
+
+<span class="c"># Szervezeti egységek</span>
+<span class="s">New-ADOrganizationalUnit -Name Oktatas -Path &#x27;DC=suli,DC=local&#x27;</span>
+<span class="s">New-ADOrganizationalUnit -Name Tanarok -Path &#x27;OU=Oktatas,DC=suli,DC=local&#x27;</span>
+<span class="s">New-ADOrganizationalUnit -Name Diakok -Path &#x27;OU=Oktatas,DC=suli,DC=local&#x27;</span>
+
+<span class="c"># Globális biztonsági csoportok</span>
+<span class="s">New-ADGroup -Name G_Tanarok -GroupScope Global -GroupCategory Security -Path &#x27;OU=Tanarok,OU=Oktatas,DC=suli,DC=local&#x27;</span>
+<span class="s">New-ADGroup -Name G_Diakok -GroupScope Global -GroupCategory Security -Path &#x27;OU=Diakok,OU=Oktatas,DC=suli,DC=local&#x27;</span>
+
+<span class="c"># 5 diák ciklussal, első belépéskor jelszócsere</span>
+<span class="s">$jelszo = ConvertTo-SecureString &#x27;Diak2026!&#x27; -AsPlainText -Force</span>
+<span class="s">for ($i = 1; $i -le 5; $i++) {</span>
+<span class="s">    $nev = &quot;diak0$i&quot;</span>
+<span class="s">    New-ADUser -Name $nev -SamAccountName $nev -Path &#x27;OU=Diakok,OU=Oktatas,DC=suli,DC=local&#x27; -AccountPassword $jelszo -Enabled $true -ChangePasswordAtLogon $true</span>
+<span class="s">    Add-ADGroupMember -Identity G_Diakok -Members $nev</span>
+<span class="s">}</span>
+
+<span class="c"># Tanár</span>
+<span class="s">$tjelszo = ConvertTo-SecureString &#x27;Tanar2026!&#x27; -AsPlainText -Force</span>
+<span class="s">New-ADUser -Name tanar01 -SamAccountName tanar01 -Path &#x27;OU=Tanarok,OU=Oktatas,DC=suli,DC=local&#x27; -AccountPassword $tjelszo -Enabled $true</span>
+<span class="s">Add-ADGroupMember -Identity G_Tanarok -Members tanar01</span>
+
+<span class="c"># Mappa és megosztás (SMB-jog)</span>
+<span class="s">New-Item -ItemType Directory -Path C:\Tananyagok</span>
+<span class="s">New-SmbShare -Name Tananyagok -Path C:\Tananyagok -FullAccess &#x27;SULI\G_Tanarok&#x27; -ReadAccess &#x27;SULI\G_Diakok&#x27;</span>
+
+<span class="c"># NTFS-jog: öröklés ki, tanárok teljes, diákok olvasás (+ rendszergazdák és SYSTEM teljes)</span>
+<span class="s">icacls C:\Tananyagok /inheritance:r /grant &#x27;SULI\G_Tanarok:(OI)(CI)F&#x27; &#x27;SULI\G_Diakok:(OI)(CI)RX&#x27; &#x27;Administrators:(OI)(CI)F&#x27; &#x27;SYSTEM:(OI)(CI)F&#x27;</span></pre></div>
+<p>Futtatás:</p>
+<div class="blk S"><div class="lab"><span>DC-SULI-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">.\3_ad_es_megosztas.ps1</span></pre></div>
+<p>Ellenőrzés:</p>
+<div class="blk S"><div class="lab"><span>DC-SULI-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Get-ADOrganizationalUnit -Filter * | Select-Object Name                 </span><span class="c"># Oktatas, Tanarok, Diakok (+ Domain Controllers)</span>
+<span class="s">Get-ADUser -Filter * -SearchBase &#x27;OU=Oktatas,DC=suli,DC=local&#x27; | Select-Object Name, Enabled</span>
+<span class="s">Get-ADGroupMember G_Diakok | Select-Object Name                        </span><span class="c"># diak01 ... diak05</span>
+<span class="s">Get-ADGroupMember G_Tanarok | Select-Object Name                       </span><span class="c"># tanar01</span>
+<span class="s">Get-SmbShareAccess Tananyagok                                          </span><span class="c"># G_Tanarok Full, G_Diakok Read</span>
+<span class="s">icacls C:\Tananyagok                                                   </span><span class="c"># G_Tanarok F, G_Diakok RX</span></pre></div>
+<p>Az icacls rövidítései: <b>F</b> = teljes hozzáférés, <b>RX</b> = olvasás és végrehajtás, <b>(OI)(CI)</b> = a fájlok és az almappák is öröklik, <b>/inheritance:r</b> = a C:\-ről örökölt jogok törlése.</p>
+<h2>4. 4_KLIENS.PS1 – DHCP, ÁTNEVEZÉS, TARTOMÁNY, ELLENŐRZÉS (HÁROM RÉSZ)</h2>
+<p><b>A kliensen:</b> lépj be a helyi rendszergazdával, Start -&gt; jobb klikk -&gt; <b>Terminal (Admin)</b>. A parancssor <b>PS C:\Windows\system32&amp;gt;</b> legyen (nem C:\Users\...).</p>
+<div class="blk W"><div class="lab"><span>KLIENS-01 – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">Get-NetAdapter                                      </span><span class="c"># a kártya neve: Ethernet</span>
+<span class="w">$mappa = &quot;C:\SZK-$(Get-Date -Format &#x27;yyyyMMdd&#x27;)&quot;</span>
+<span class="w">New-Item -ItemType Directory -Path $mappa -Force</span>
+<span class="w">Set-Location $mappa</span>
+<span class="w">notepad 4_kliens.ps1</span></pre></div>
+<div class="blk W"><div class="lab"><span>4_kliens.ps1 – ezt mentsd a Jegyzettömbbe</span><button type="button">Másolás</button></div><pre><span class="c"># 4_kliens.ps1 - KLIENS-01</span>
+<span class="c"># Két újraindítás van benne: az 1. és a 2. rész végén.</span>
+
+<span class="c"># ===== 1. rész: dinamikus IP és DNS, átnevezés =====</span>
+<span class="w">Set-NetIPInterface -InterfaceAlias Ethernet -Dhcp Enabled</span>
+<span class="w">Set-DnsClientServerAddress -InterfaceAlias Ethernet -ResetServerAddresses</span>
+<span class="w">ipconfig /renew</span>
+<span class="w">Rename-Computer -NewName KLIENS-01 -Restart</span>
+
+<span class="c"># ===== 2. rész: belépés a tartományba =====</span>
+<span class="w">Add-Computer -DomainName suli.local -Credential SULI\Administrator -Restart</span>
+
+<span class="c"># ===== 3. rész: ellenőrzés =====</span>
+<span class="w">Get-CimInstance Win32_ComputerSystem | Select-Object Name, Domain, PartOfDomain</span>
+<span class="w">Get-NetIPAddress -InterfaceAlias Ethernet -AddressFamily IPv4 | Select-Object IPAddress, PrefixOrigin</span>
+<span class="w">Resolve-DnsName oktatas.suli.local</span></pre></div>
+<p><b>1. rész</b>:</p>
+<div class="blk W"><div class="lab"><span>KLIENS-01 – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">Set-NetIPInterface -InterfaceAlias Ethernet -Dhcp Enabled</span>
+<span class="w">Set-DnsClientServerAddress -InterfaceAlias Ethernet -ResetServerAddresses</span>
+<span class="w">ipconfig /renew</span></pre></div>
+<p>Az ipconfig kimenetében: IPv4 Address 172.16.10.100 (a hatókör első címe), Default Gateway 172.16.10.254. Ha 169.254-es címet kap, a szerver DHCP-je nem válaszol - ne folytasd, küldd el. Ha jó, az átnevezés:</p>
+<div class="blk W"><div class="lab"><span>KLIENS-01 – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">Rename-Computer -NewName KLIENS-01 -Restart</span></pre></div>
+<p>Újraindulás után lépj be újra a helyi rendszergazdával, Terminal (Admin), <b>2. rész</b> (felugró ablak: SULI\Administrator / P@ssw0rd123):</p>
+<div class="blk W"><div class="lab"><span>KLIENS-01 – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">hostname                                            </span><span class="c"># KLIENS-01</span>
+<span class="w">Add-Computer -DomainName suli.local -Credential SULI\Administrator -Restart</span></pre></div>
+<p>Újraindulás után a belépőképernyőn: <b>Other user</b> -&gt; <b>SULI\Administrator</b> / P@ssw0rd123. Terminal (Admin), <b>3. rész</b>:</p>
+<div class="blk W"><div class="lab"><span>KLIENS-01 – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">Get-CimInstance Win32_ComputerSystem | Select-Object Name, Domain, PartOfDomain</span>
+<span class="w">Get-NetIPAddress -InterfaceAlias Ethernet -AddressFamily IPv4 | Select-Object IPAddress, PrefixOrigin</span>
+<span class="w">Resolve-DnsName oktatas.suli.local</span></pre></div>
+<p>Elvárt: KLIENS-01, suli.local, True · 172.16.10.100, Dhcp · oktatas.suli.local -&gt; CNAME dc-suli-01.suli.local -&gt; 172.16.10.1.</p>
+<h2>5. TESZTELÉS</h2>
+<p><b>A szerveren</b>: a kliens megjelent az AD-ban és a DHCP-bérletek között?</p>
+<div class="blk S"><div class="lab"><span>DC-SULI-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Get-ADComputer -Filter * | Select-Object Name                       </span><span class="c"># DC-SULI-01 és KLIENS-01</span>
+<span class="s">Get-DhcpServerv4Lease -ScopeId 172.16.10.0                          </span><span class="c"># 172.16.10.100 KLIENS-01.suli.local</span>
+<span class="s">Resolve-DnsName kliens-01.suli.local                                </span><span class="c"># 172.16.10.100</span></pre></div>
+<p><b>A kliensen</b>: jelentkezz ki, és lépj be <b>SULI\diak01</b> / Diak2026! -&gt; a Windows azonnal <b>új jelszót kér</b> (kötelező jelszócsere). Adj meg egy újat, pl. <b>Diak2026!uj</b>. Utána sima PowerShell:</p>
+<div class="blk W"><div class="lab"><span>KLIENS-01 – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">whoami                                              </span><span class="c"># suli\diak01</span>
+<span class="w">Get-ChildItem \\dc-suli-01\Tananyagok               </span><span class="c"># olvasni tud (üres lehet)</span>
+<span class="w">New-Item \\dc-suli-01\Tananyagok\diak.txt       </span><span class="c"># piros hiba: Access is denied - helyes, a diák csak olvashat</span></pre></div>
+<p>Jelentkezz ki, lépj be <b>SULI\tanar01</b> / Tanar2026!:</p>
+<div class="blk W"><div class="lab"><span>KLIENS-01 – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">whoami                                              </span><span class="c"># suli\tanar01</span>
+<span class="w">New-Item \\dc-suli-01\Tananyagok\tanar.txt      </span><span class="c"># sikerül</span>
+<span class="w">Get-ChildItem \\dc-suli-01\Tananyagok</span>
+<span class="w">Remove-Item \\dc-suli-01\Tananyagok\tanar.txt       </span><span class="c"># teljes joga van: törölni is tud</span></pre></div>
+<p><b>RDP próba a kliensről</b> (bármelyik felhasználóval):</p>
+<div class="blk W"><div class="lab"><span>KLIENS-01 – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">Test-NetConnection dc-suli-01 -Port 3389            </span><span class="c"># TcpTestSucceeded: True</span>
+<span class="w">mstsc /v:dc-suli-01                                 </span><span class="c"># belépés: SULI\Administrator / P@ssw0rd123</span></pre></div>
+<p><b>Mentés:</b> az 1-3. szkript a szerver, a 4. a kliens C:\SZK-20261212 mappájában van. Ha mind egy helyen kell: a kliensen SULI\Administrator-ként <b>Copy-Item C:\SZK-20261212\4_kliens.ps1 \\dc-suli-01\C$\SZK-20261212\</b></p>
+<h2>F. FÜGGELÉK: HYPER-V KÖRNYEZET (CSAK HA A GÉPEKET MÉG LÉTRE KELL HOZNI)</h2>
+<p>Ez nem része a feladatnak. Akkor kell, ha a két gépet Hyper-V-ben most hozod létre: a gazdagép lesz a 172.16.10.254 átjáró (Internal switch + NAT), utána a két VM és a telepítés.</p>
+<h3>F.1 ELŐKÉSZÍTÉS</h3>
+<p>A saját gépeden nyiss rendszergazdaként futtatott PowerShellt.</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="c"># A többi gép ne foglalja a memóriát</span>
+<span class="h">Get-VM | Select-Object Name, State, @{n=&#x27;RAM_GB&#x27;;e={$_.MemoryAssigned/1GB}}</span>
+<span class="h">Get-VM | Where-Object State -eq &#x27;Running&#x27; | Stop-VM</span>
+
+<span class="c"># Változók</span>
+<span class="h">$ROOT   = &#x27;C:\HyperV&#x27;</span>
+<span class="h">$SRV    = &#x27;DC-SULI-01&#x27;</span>
+<span class="h">$KL     = &#x27;KLIENS-01&#x27;</span>
+<span class="h">$SW     = &#x27;Tanterem&#x27;</span>
+<span class="h">$GW     = &#x27;172.16.10.254&#x27;</span>
+<span class="h">$PREFIX = &#x27;172.16.10.0/24&#x27;</span>
+<span class="h">$ISO    = &quot;$ROOT\2025_Windows_Server.iso&quot;</span>
+<span class="h">$W11ISO = &quot;$ROOT\Win11.iso&quot;</span>
+<span class="h">Test-Path $ISO, $W11ISO                           </span><span class="c"># True, True kell</span></pre></div>
+<p>Ha bezárod ezt az ablakot, a változós részt futtasd le újra.</p>
+<h3>F.2 TANTEREM HÁLÓZAT: SWITCH, ÁTJÁRÓ (.254), NAT – A GAZDAGÉPEN</h3>
+<p>Internal switch: a virtuális gépek és a gazdagép is rajta van. A gazdagép kártyája kapja a 172.16.10.254-et, és a NAT ezen keresztül engedi ki a gépeket az internetre.</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="c"># a) Csak egy NAT lehet: a 01-es jegyzet szk-nat-ját töröljük (a jegyzet végén visszaállítható)</span>
+<span class="h">Get-NetNat | Select-Object Name, InternalIPInterfaceAddressPrefix</span>
+<span class="h">Remove-NetNat -Name &#x27;szk-nat&#x27; -Confirm:$false -ErrorAction SilentlyContinue</span>
+<span class="h">Get-NetNat                                          </span><span class="c"># üres</span>
+
+<span class="c"># b) Switch + a gazdagép címe: 172.16.10.254 / 24</span>
+<span class="h">New-VMSwitch -Name $SW -SwitchType Internal</span>
+<span class="h">Set-NetIPInterface -InterfaceAlias &quot;vEthernet ($SW)&quot; -Dhcp Disabled</span>
+<span class="h">New-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -IPAddress $GW -PrefixLength 24</span>
+
+<span class="c"># c) NAT a 172.16.10.0/24 hálónak</span>
+<span class="h">New-NetNat -Name &#x27;suli-nat&#x27; -InternalIPInterfaceAddressPrefix $PREFIX</span>
+
+<span class="c"># d) Ellenőrzés</span>
+<span class="h">Get-VMSwitch -Name $SW | Select-Object Name, SwitchType</span>
+<span class="h">Get-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -AddressFamily IPv4 | Select-Object IPAddress, PrefixLength</span>
+<span class="h">Get-NetNat | Select-Object Name, InternalIPInterfaceAddressPrefix, Active</span></pre></div>
+<p>Elvárt: Tanterem / Internal · csak 172.16.10.254 / 24 (ha 169.254-es is van: <b>Remove-NetIPAddress -IPAddress 169.254.* -Confirm:$false</b>) · suli-nat / 172.16.10.0/24 / True.</p>
+<h3>F.3 DC-SULI-01: VIRTUÁLIS GÉP ÉS TELEPÍTÉS</h3>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">New-VM -Name $SRV -Generation 2 -MemoryStartupBytes 4GB -Path $ROOT `</span>
+<span class="h">       -NewVHDPath &quot;$ROOT\$SRV\Virtual Hard Disks\$SRV.vhdx&quot; -NewVHDSizeBytes 60GB `</span>
+<span class="h">       -SwitchName $SW</span>
+<span class="h">Set-VMMemory -VMName $SRV -DynamicMemoryEnabled $true -MinimumBytes 2GB -StartupBytes 4GB -MaximumBytes 4GB</span>
+<span class="h">Set-VMProcessor -VMName $SRV -Count 2</span>
+<span class="h">Add-VMDvdDrive -VMName $SRV -Path $ISO</span>
+<span class="h">Set-VMFirmware -VMName $SRV -FirstBootDevice (Get-VMDvdDrive -VMName $SRV) -EnableSecureBoot On -SecureBootTemplate MicrosoftWindows</span>
+<span class="h">Set-VM -Name $SRV -CheckpointType Production -AutomaticCheckpointsEnabled $false</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="h">Get-VM -Name $SRV | Select-Object Name, Generation, ProcessorCount, @{n=&#x27;RAM_GB&#x27;;e={$_.MemoryStartup/1GB}}</span>
+<span class="h">Get-VMNetworkAdapter -VMName $SRV | Select-Object VMName, SwitchName       </span><span class="c"># Tanterem</span>
+
+<span class="c"># Képernyő, indítás</span>
+<span class="h">vmconnect.exe localhost $SRV</span>
+<span class="h">Start-VM -Name $SRV</span></pre></div>
+<p><b>Most a szerver ablakában</b> (kézzel): &quot;Press any key&quot; -&gt; billentyű · Hungarian · kiadás: <b>Windows Server 2025 Standard Evaluation (Desktop Experience)</b> · Custom telepítés a 60 GB-os lemezre · Administrator jelszó: <b>P@ssw0rd123</b>.</p>
+<p>Ha megjelent a belépőképernyő, vissza a gazdagépre - DVD ki. Ha a DvdMediaType még ISO, várj fél percet, és futtasd újra.</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">Get-VMDvdDrive -VMName $SRV | Set-VMDvdDrive -Path $null -Verbose</span>
+<span class="h">Set-VMFirmware -VMName $SRV -FirstBootDevice (Get-VMHardDiskDrive -VMName $SRV | Select-Object -First 1)</span>
+<span class="h">Get-VMDvdDrive -VMName $SRV                         </span><span class="c"># DvdMediaType: None</span></pre></div>
+<h3>F.4 KLIENS-01: VIRTUÁLIS GÉP ÉS TELEPÍTÉS</h3>
+<p>Windows 11: vTPM, Secure Boot, legalább 4 GB memória és 64 GB lemez kell. Telepítés közben a hálókártyát lecsatlakoztatjuk, így a beüzemelés engedi a helyi fiókot.</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">New-VM -Name $KL -Generation 2 -MemoryStartupBytes 4GB -Path $ROOT `</span>
+<span class="h">       -NewVHDPath &quot;$ROOT\$KL\Virtual Hard Disks\$KL.vhdx&quot; -NewVHDSizeBytes 64GB `</span>
+<span class="h">       -SwitchName $SW</span>
+<span class="h">Set-VMMemory -VMName $KL -DynamicMemoryEnabled $false</span>
+<span class="h">Set-VMProcessor -VMName $KL -Count 2</span>
+<span class="h">Set-VMKeyProtector -VMName $KL -NewLocalKeyProtector</span>
+<span class="h">Enable-VMTPM -VMName $KL</span>
+<span class="h">Add-VMDvdDrive -VMName $KL -Path $W11ISO</span>
+<span class="h">Set-VMFirmware -VMName $KL -FirstBootDevice (Get-VMDvdDrive -VMName $KL) -EnableSecureBoot On -SecureBootTemplate MicrosoftWindows</span>
+<span class="h">Set-VM -Name $KL -CheckpointType Production -AutomaticCheckpointsEnabled $false</span>
+<span class="c"># Telepítés alatt NINCS háló (helyi fiók miatt)</span>
+<span class="h">Disconnect-VMNetworkAdapter -VMName $KL</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="h">Get-VM -Name $KL | Select-Object Name, Generation, ProcessorCount, @{n=&#x27;RAM_GB&#x27;;e={$_.MemoryStartup/1GB}}</span>
+<span class="h">Get-VMSecurity -VMName $KL | Select-Object TpmEnabled, SecureBootEnabled   </span><span class="c"># True, True</span>
+<span class="h">Get-VMNetworkAdapter -VMName $KL | Select-Object VMName, SwitchName, Connected   </span><span class="c"># Connected: False</span>
+
+<span class="h">vmconnect.exe localhost $KL</span>
+<span class="h">Start-VM -Name $KL</span></pre></div>
+<p><b>A kliens ablakában</b> (kézzel): &quot;Press any key&quot; -&gt; billentyű · Hungarian · &quot;I don&#x27;t have a product key&quot; · kiadás: <b>Windows 11 Enterprise LTSC</b> (NEM az N) · Custom telepítés a 64 GB-os lemezre.</p>
+<p>Beüzemelés: háló nincs -&gt; <b>&quot;I don&#x27;t have internet&quot;</b> / &quot;Continue with limited setup&quot; · felhasználó: <b>vizsga</b>, jelszó: <b>P@ssw0rd123</b> · biztonsági kérdések: bármi · adatvédelmi kérdések: mindegy.</p>
+<p>Ha nincs &quot;I don&#x27;t have internet&quot; lehetőség: <b>Shift+F10</b> -&gt; a parancssorba: <b>start ms-cxh:localonly</b> -&gt; Enter, és ott hozd létre a helyi fiókot.</p>
+<p>Ha megjelent az asztal, vissza a gazdagépre: DVD ki, háló vissza.</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">Get-VMDvdDrive -VMName $KL | Set-VMDvdDrive -Path $null -Verbose</span>
+<span class="h">Set-VMFirmware -VMName $KL -FirstBootDevice (Get-VMHardDiskDrive -VMName $KL | Select-Object -First 1)</span>
+<span class="h">Get-VMDvdDrive -VMName $KL                          </span><span class="c"># DvdMediaType: None</span>
+<span class="h">Connect-VMNetworkAdapter -VMName $KL -SwitchName $SW</span>
+<span class="h">Get-VMNetworkAdapter -VMName $KL | Select-Object VMName, SwitchName, Connected   </span><span class="c"># Tanterem, True</span></pre></div>
+<h3>F.5 VISSZAÁLLÍTÁS – HA A 01-ES JEGYZETTEL FOLYTATOD</h3>
+<p>A szk-nat-ot töröltük, mert egyszerre csak egy NAT lehet. Ha a szk-srv01-gyel (01-es jegyzet) dolgoznál tovább:</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">Get-VM -Name &#x27;DC-SULI-01&#x27;, &#x27;KLIENS-01&#x27; | Stop-VM</span>
+<span class="h">Remove-NetNat -Name &#x27;suli-nat&#x27; -Confirm:$false</span>
+<span class="h">New-NetNat -Name &#x27;szk-nat&#x27; -InternalIPInterfaceAddressPrefix &#x27;192.168.200.0/24&#x27;</span>
+<span class="h">Get-NetNat | Select-Object Name, InternalIPInterfaceAddressPrefix, Active</span></pre></div>
+<p>Vissza a Gyak6-hoz: ugyanez fordítva (Remove-NetNat szk-nat, New-NetNat suli-nat 172.16.10.0/24).</p>
+<script>
+document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.blk').querySelector('pre').innerText;
+ function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var r=document.createRange();r.selectNodeContents(b.closest('.blk').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+})});
+</script></body></html>

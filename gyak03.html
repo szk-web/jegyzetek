@@ -1,0 +1,494 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gyakfeladat 3 – tartományvezérlő, NAT, DNS, AD, W10</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+</style></head><body>
+<div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="index.html" style="color:#2563eb;text-decoration:none">← Főoldal (tartalomjegyzék)</a></div>
+<h1>GYAKFELADAT 3 – TARTOMÁNYVEZÉRLŐ, NAT, DNS, AD, MEGOSZTÁS, FSRM, MUNKAÁLLOMÁS</h1>
+<p>Csak PowerShell-parancsokkal, Hyper-V-ben (a feladat VirtualBoxot ír). A te adataiddal: tartomány <b>SZK26.HU</b>, NetBIOS <b>SZK26</b>, szerver ISO: Windows Server 2025, munkaállomás ISO: Windows 10.</p>
+<p>A végén: <b>VIZSGA-SERVER</b> (gépnév DC-SERVER) = NAT kártya DHCP-vel + Belső kártya 172.16.20.1 · <b>W10</b> = 172.16.20.120, belépve az SZK26.HU tartományba.</p>
+<h3>HOGYAN HASZNÁLD?</h3>
+<p>Fentről lefelé haladj, blokkról blokkra. A blokk bal szélének és fejlécének színe mutatja, HOL vagy:</p>
+<div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = VIZSGA-SERVER</span><span class="w">■ zöld = W10</span><span class="c">■ szürke = magyarázat</span></div>
+<p><b>Fekete</b> blokk: a saját gépeden, rendszergazdaként futtatott PowerShellben.</p>
+<p><b>Kék</b> blokk: a VIZSGA-SERVER ablakában (vmconnect), rendszergazdaként futtatott PowerShellben.</p>
+<p><b>Zöld</b> blokk: a W10 ablakában (vmconnect), rendszergazdaként futtatott PowerShellben.</p>
+<p>A szürke sorok magyarázatok, nem futnak le. A <b>Másolás</b> gomb a blokk egészét másolja - a gépek ablakában jobb klikkel vagy Ctrl+V-vel illeszted be (bővített munkamenetben, bepipált Vágólappal).</p>
+<p>A változók csak abban az ablakban élnek, ahol létrehoztad őket. Ha bezártad, a lépés elején lévő változós blokkot futtasd le újra.</p>
+<h3>ELTÉRÉSEK A FELADATLAPTÓL (Hyper-V miatt, vagy mert nincs rá PowerShell)</h3>
+<p><b>VirtualBox &quot;NAT&quot; kártya</b> -&gt; Hyper-V <b>Default Switch</b>: a gazdagép NAT-ja, DHCP-vel ad címet. <b>VirtualBox &quot;Belső csatoló&quot;</b> -&gt; Hyper-V <b>Private</b> switch &quot;Belso&quot;: csak a virtuális gépek látják egymást.</p>
+<p><b>Windows Server 2025</b> a 2019 helyett: a &quot;legmagasabb szint&quot; így Windows Server 2025 (Win2025).</p>
+<p><b>2.2 NAT</b>: az Útválasztás és távelérés NAT-beállításának nincs PowerShell parancsa, csak a netsh. A netsh sorokat PowerShellből futtatjuk.</p>
+<p><b>3.1 jelszavak</b>: a feladat nem adja meg a felhasználók jelszavát, Password123-at használunk.</p>
+<p><b>3.1 e) Z: meghajtó</b>: csoportházirend-beállítással (Drive Maps) készül; ehhez sincs PowerShell parancs, a beállítás XML-fájlját írjuk meg - a 3.1 e) részben ellenőrizzük.</p>
+<h3>A FOLYAMAT</h3>
+<p><b>0.</b> előkészítés (fekete) · <b>1.1</b> szerver VM + telepítés (fekete + kézi) · <b>1.2</b> hálókártyák, gépnév (fekete + kék)</p>
+<p><b>2.1</b> Active Directory + DNS (kék) · <b>2.2</b> NAT (kék) · <b>2.3</b> DNS-beállítások (kék)</p>
+<p><b>3.1 a-b</b> OU, felhasználók, csoport · <b>c</b> belépési idő · <b>d</b> jelszóházirend · <b>e</b> megosztás + Z: · <b>f</b> FSRM (mind kék)</p>
+<p><b>4.1</b> W10 VM + telepítés (fekete + kézi) · <b>4.2</b> IP (zöld) · <b>4.3</b> tartományba léptetés (zöld) · <b>4.4</b> tesztelés (zöld + kék)</p>
+<h2>0. ELŐKÉSZÍTÉS</h2>
+<p>A saját gépeden nyiss rendszergazdaként futtatott PowerShellt.</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="c"># A 01-es jegyzet szervere ne foglalja a memóriát (ha fut, leállítjuk)</span>
+<span class="h">Get-VM | Select-Object Name, State, @{n=&#x27;RAM_GB&#x27;;e={$_.MemoryAssigned/1GB}}</span>
+<span class="h">Stop-VM -Name &#x27;szk-srv01&#x27; -ErrorAction SilentlyContinue</span>
+
+<span class="c"># Változók</span>
+<span class="h">$ROOT   = &#x27;C:\HyperV&#x27;</span>
+<span class="h">$SRV    = &#x27;VIZSGA-SERVER&#x27;</span>
+<span class="h">$KL     = &#x27;W10&#x27;</span>
+<span class="h">$BELSO  = &#x27;Belso&#x27;</span>
+<span class="h">$ISO    = &quot;$ROOT\2025_Windows_Server.iso&quot;</span>
+<span class="h">$W10ISO = &quot;$ROOT\Win10.iso&quot;</span>
+<span class="h">Test-Path $ISO, $W10ISO                           </span><span class="c"># True, True kell</span>
+
+<span class="c"># A feladat mappája: Monogram-Dátum (ide mentsd a képernyőképeket és a kimeneteket)</span>
+<span class="h">$mentes = &quot;C:\SZK-$(Get-Date -Format &#x27;yyyyMMdd&#x27;)&quot;</span>
+<span class="h">New-Item -ItemType Directory -Path $mentes -Force</span></pre></div>
+<p>Ha a Test-Path második értéke False: a Win10 ISO még nincs a C:\HyperV mappában Win10.iso néven.</p>
+<h2>1.1 VIZSGA-SERVER: VIRTUÁLIS GÉP ÉS TELEPÍTÉS</h2>
+<p>Feladat: név VIZSGA-SERVER, 4 GB memória, 70 GB dinamikus lemez, két hálókártya, Standard (GUI), jelszó Password123.</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="c"># a) Belső hálózat: Private switch - csak a virtuális gépek látják egymást (= VirtualBox &quot;Belső csatoló&quot;)</span>
+<span class="h">New-VMSwitch -Name $BELSO -SwitchType Private</span>
+<span class="h">Get-VMSwitch | Select-Object Name, SwitchType</span>
+
+<span class="c"># b) A gép: 1. kártya a Default Switch-en (NAT, DHCP), 70 GB dinamikus lemez (a New-VM alapból dinamikusat készít)</span>
+<span class="h">New-VM -Name $SRV -Generation 2 -MemoryStartupBytes 4GB -Path $ROOT `</span>
+<span class="h">       -NewVHDPath &quot;$ROOT\$SRV\Virtual Hard Disks\$SRV.vhdx&quot; -NewVHDSizeBytes 70GB `</span>
+<span class="h">       -SwitchName &#x27;Default Switch&#x27;</span>
+<span class="c"># 2. kártya a belső hálóra</span>
+<span class="h">Add-VMNetworkAdapter -VMName $SRV -SwitchName $BELSO</span>
+<span class="c"># Fix 4 GB, 2 processzormag</span>
+<span class="h">Set-VMMemory -VMName $SRV -DynamicMemoryEnabled $false</span>
+<span class="h">Set-VMProcessor -VMName $SRV -Count 2</span>
+<span class="c"># DVD a telepítővel, indulás a DVD-ről</span>
+<span class="h">Add-VMDvdDrive -VMName $SRV -Path $ISO</span>
+<span class="h">Set-VMFirmware -VMName $SRV -FirstBootDevice (Get-VMDvdDrive -VMName $SRV) -EnableSecureBoot On -SecureBootTemplate MicrosoftWindows</span>
+<span class="h">Set-VM -Name $SRV -CheckpointType Production -AutomaticCheckpointsEnabled $false</span>
+
+<span class="c"># c) Ellenőrzés</span>
+<span class="h">Get-VM -Name $SRV | Select-Object Name, Generation, ProcessorCount, @{n=&#x27;RAM_GB&#x27;;e={$_.MemoryStartup/1GB}}</span>
+<span class="h">Get-VHD -Path &quot;$ROOT\$SRV\Virtual Hard Disks\$SRV.vhdx&quot; | Select-Object VhdType, @{n=&#x27;MaxGB&#x27;;e={$_.Size/1GB}}   </span><span class="c"># Dynamic, 70</span>
+<span class="h">Get-VMNetworkAdapter -VMName $SRV | Select-Object Name, SwitchName</span>
+
+<span class="c"># d) Képernyő megnyitása, indítás</span>
+<span class="h">vmconnect.exe localhost $SRV</span>
+<span class="h">Start-VM -Name $SRV</span></pre></div>
+<p><b>Most a szerver ablakában</b> (kézzel): &quot;Press any key&quot; -&gt; billentyű · billentyűzet: Hungarian · kiadás: <b>Windows Server 2025 Standard Evaluation (Desktop Experience)</b> · Egyéni telepítés a 70 GB-os lemezre · Administrator jelszó: <b>Password123</b>.</p>
+<p>Ha a belépőképernyő megjelent, vissza a gazdagépre:</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="c"># DVD ki (csővezetékkel, így biztosan a DVD-meghajtót kapja), indulás a lemezről</span>
+<span class="h">Get-VMDvdDrive -VMName $SRV | Set-VMDvdDrive -Path $null</span>
+<span class="h">Set-VMFirmware -VMName $SRV -FirstBootDevice (Get-VMHardDiskDrive -VMName $SRV | Select-Object -First 1)</span>
+<span class="h">Get-VMDvdDrive -VMName $SRV                         </span><span class="c"># DvdMediaType: None</span></pre></div>
+<h2>1.2 HÁLÓKÁRTYÁK ÉS GÉPNÉV</h2>
+<p>A szerverben két &quot;Ethernet&quot; kártya lesz, és nem látszik, melyik melyik switchen van. A Hyper-V-ben viszont látszik a MAC-címük - ez alapján nevezzük át őket NAT-ra és Belso-ra.</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="c"># A két kártya MAC-címe (a gép fut, ezért már valódi címek vannak) - ezt a két sort jegyezd fel</span>
+<span class="h">Get-VMNetworkAdapter -VMName $SRV | Select-Object SwitchName, MacAddress</span></pre></div>
+<p><b>Most a szerver ablakában:</b> lépj be (Administrator / Password123), és nyiss rendszergazdai PowerShellt.</p>
+<div class="blk S"><div class="lab"><span>VIZSGA-SERVER (DC-SERVER) – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="c"># Segédfüggvény: kártya átnevezése MAC-cím alapján.</span>
+<span class="c"># A gazdagépen a MAC 00155D0A0B01 alakú, a szerverben 00-15-5D-0A-0B-01 - a függvény átalakítja.</span>
+<span class="s">function Rename-KartyaMacSzerint {</span>
+<span class="s">    param([Parameter(Mandatory)][string]$Mac, [Parameter(Mandatory)][string]$UjNev)</span>
+<span class="s">    $m = ($Mac -replace &#x27;[-:]&#x27;, &#x27;&#x27; -replace &#x27;(..)(?!$)&#x27;, &#x27;$1-&#x27;).ToUpper()</span>
+<span class="s">    Get-NetAdapter | Where-Object MacAddress -eq $m | Rename-NetAdapter -NewName $UjNev -PassThru</span>
+<span class="s">}</span>
+
+<span class="c"># A két kártya a szerver szemszögéből</span>
+<span class="s">Get-NetAdapter | Select-Object Name, MacAddress, Status</span>
+
+<span class="c"># Átnevezés: írd be a gazdagépen látott MAC-címeket (Default Switch -&gt; NAT, Belso -&gt; Belso)</span>
+<span class="s">Rename-KartyaMacSzerint -Mac &#x27;IDE_A_DEFAULT_SWITCH_MAC&#x27; -UjNev &#x27;NAT&#x27;</span>
+<span class="s">Rename-KartyaMacSzerint -Mac &#x27;IDE_A_BELSO_MAC&#x27;          -UjNev &#x27;Belso&#x27;</span>
+<span class="s">Get-NetAdapter | Select-Object Name, MacAddress, Status</span>
+
+<span class="c"># NAT kártya: dinamikus IP (DHCP a Default Switch-től), DNS: 127.0.0.1</span>
+<span class="s">Set-NetIPInterface -InterfaceAlias &#x27;NAT&#x27; -Dhcp Enabled</span>
+<span class="s">Set-DnsClientServerAddress -InterfaceAlias &#x27;NAT&#x27; -ServerAddresses &#x27;127.0.0.1&#x27;</span>
+<span class="s">ipconfig /renew NAT                                 </span><span class="c"># azonnal kérjen címet a Default Switch-től (különben 169.254.x.x maradhat)</span>
+
+<span class="c"># Belső kártya: fix 172.16.20.1 / 255.255.255.0 (= /24), DNS: 127.0.0.1 - átjáró NINCS (az a NAT kártyán van)</span>
+<span class="s">Set-NetIPInterface -InterfaceAlias &#x27;Belso&#x27; -Dhcp Disabled</span>
+<span class="s">Remove-NetIPAddress -InterfaceAlias &#x27;Belso&#x27; -AddressFamily IPv4 -Confirm:$false -ErrorAction SilentlyContinue</span>
+<span class="s">New-NetIPAddress -InterfaceAlias &#x27;Belso&#x27; -IPAddress 172.16.20.1 -PrefixLength 24</span>
+<span class="s">Set-DnsClientServerAddress -InterfaceAlias &#x27;Belso&#x27; -ServerAddresses &#x27;127.0.0.1&#x27;</span>
+
+<span class="c"># Ellenőrzés: NAT = 172.x.x.x (Default Switch), átjáróval; Belso = 172.16.20.1 (ha a NAT 169.254.x.x: ipconfig /renew NAT újra)</span>
+<span class="s">&#x27;NAT&#x27;, &#x27;Belso&#x27; | ForEach-Object { Get-NetIPConfiguration -InterfaceAlias $_ }   </span><span class="c"># az -InterfaceAlias egyszerre csak EGY nevet fogad el</span>
+<span class="s">Test-NetConnection -ComputerName 8.8.8.8 | Select-Object RemoteAddress, PingSucceeded   </span><span class="c"># True = van internet</span>
+<span class="c"># (Névfeloldás most még NEM működik, mert a 127.0.0.1-en még nincs DNS-szerver - a 2.1 telepíti.)</span>
+
+<span class="c"># Időzóna és gépnév (újraindul)</span>
+<span class="s">Set-TimeZone -Id &#x27;Central Europe Standard Time&#x27;</span>
+<span class="s">Rename-Computer -NewName &#x27;DC-SERVER&#x27; -Restart</span></pre></div>
+<p>Újraindulás után lépj be, nyiss rendszergazdai PowerShellt:</p>
+<div class="blk S"><div class="lab"><span>VIZSGA-SERVER (DC-SERVER) – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">hostname                                            </span><span class="c"># DC-SERVER</span></pre></div>
+<h2>2.1 ACTIVE DIRECTORY + DNS</h2>
+<p>Feladat: új tartomány új erdőben, a legmagasabb szinten, SZK26.HU, NetBIOS SZK26, DNS-sel, helyreállítási jelszó Password123.</p>
+<div class="blk S"><div class="lab"><span>VIZSGA-SERVER (DC-SERVER) – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="c"># Változók (a szerveren)</span>
+<span class="s">$DOMAIN  = &#x27;SZK26.HU&#x27;</span>
+<span class="s">$NETBIOS = &#x27;SZK26&#x27;</span>
+<span class="s">$DN      = &#x27;DC=SZK26,DC=HU&#x27;</span>
+<span class="s">$JELSZO  = ConvertTo-SecureString &#x27;Password123&#x27; -AsPlainText -Force</span>
+
+<span class="c"># Szerepkör telepítése (a kezelőeszközökkel és a csoportházirend-kezelővel együtt)</span>
+<span class="s">Install-WindowsFeature -Name AD-Domain-Services, GPMC -IncludeManagementTools</span>
+
+<span class="c"># Milyen működési szinteket ismer ez a szerver? A legutolsó a legmagasabb (Server 2025-ön: Win2025)</span>
+<span class="s">(Get-Command Install-ADDSForest).Parameters[&#x27;ForestMode&#x27;].ParameterType.GetEnumNames()</span>
+<span class="c"># Ha a listában NINCS Win2025, az alábbi két parancsban írd át Win2025-öt a lista legmagasabb elemére.</span>
+
+<span class="c"># Próba: megnézi, minden feltétel teljesül-e (figyelmeztetéseket ír, de a végén &quot;Success&quot; kell)</span>
+<span class="s">Test-ADDSForestInstallation -DomainName $DOMAIN -DomainNetbiosName $NETBIOS -ForestMode Win2025 -DomainMode Win2025 -InstallDns -SafeModeAdministratorPassword $JELSZO</span>
+
+<span class="c"># Éles telepítés: új erdő, legmagasabb szint (Server 2025-ön: Win2025), DNS-sel - a végén magától újraindul</span>
+<span class="s">Install-ADDSForest -DomainName $DOMAIN -DomainNetbiosName $NETBIOS `</span>
+<span class="s">    -ForestMode Win2025 -DomainMode Win2025 `</span>
+<span class="s">    -InstallDns -SafeModeAdministratorPassword $JELSZO -Force</span></pre></div>
+<p>Az újraindulás a szokásosnál tovább tart (&quot;Applying computer settings&quot;). Utána a belépés már a tartományba megy: <b>SZK26\Administrator</b> / Password123. Nyiss rendszergazdai PowerShellt.</p>
+<div class="blk S"><div class="lab"><span>VIZSGA-SERVER (DC-SERVER) – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="c"># A változók az újraindulással elvesztek - újra:</span>
+<span class="s">$DOMAIN  = &#x27;SZK26.HU&#x27;</span>
+<span class="s">$NETBIOS = &#x27;SZK26&#x27;</span>
+<span class="s">$DN      = &#x27;DC=SZK26,DC=HU&#x27;</span>
+<span class="s">$JELSZO  = ConvertTo-SecureString &#x27;Password123&#x27; -AsPlainText -Force</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">Get-ADDomain | Select-Object DNSRoot, NetBIOSName, DomainMode</span>
+<span class="s">Get-ADForest | Select-Object Name, ForestMode</span>
+<span class="s">Get-Service NTDS, DNS, Netlogon | Select-Object Name, Status</span></pre></div>
+<h2>2.2 ÚTVÁLASZTÁS ÉS TÁVELÉRÉS - NAT</h2>
+<p>Feladat: Útválasztás és távelérés, NAT-tal, a külső háló a NAT kártya. Így a W10 a szerveren keresztül kijut az internetre.</p>
+<div class="blk S"><div class="lab"><span>VIZSGA-SERVER (DC-SERVER) – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="c"># Szerepkör: csak útválasztás (VPN nélkül)</span>
+<span class="s">Install-WindowsFeature -Name Routing -IncludeManagementTools</span>
+<span class="s">Install-RemoteAccess -VpnType RoutingOnly</span>
+<span class="s">Get-RemoteAccess | Select-Object RoutingStatus     </span><span class="c"># Installed</span>
+
+<span class="c"># NAT beállítása - erre NINCS PowerShell parancs, a netsh-t PowerShellből futtatjuk</span>
+<span class="s">netsh routing ip nat install</span>
+<span class="s">netsh routing ip nat add interface name=&quot;NAT&quot;   mode=full       </span><span class="c"># külső: ezen megy ki a forgalom</span>
+<span class="s">netsh routing ip nat add interface name=&quot;Belso&quot; mode=private    </span><span class="c"># belső hálózat</span>
+<span class="s">netsh routing ip nat show interface</span>
+<span class="s">Restart-Service -Name RemoteAccess</span>
+<span class="s">Get-Service RemoteAccess | Select-Object Name, Status, StartType</span></pre></div>
+<p>Ha a netsh azt írja, hogy a &quot;routing&quot; parancs nem található: írd meg, és megnézzük a másik utat (New-NetNat).</p>
+<h2>2.3 DNS: BELSŐ KÁRTYA, TOVÁBBÍTÓK, CNAME REKORDOK</h2>
+<div class="blk S"><div class="lab"><span>VIZSGA-SERVER (DC-SERVER) – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="c"># a) A DNS-szerver csak a belső kártyán (172.16.20.1) figyeljen</span>
+<span class="s">$dnsBeall = Get-DnsServerSetting -All</span>
+<span class="s">$dnsBeall.ListeningIPAddress = @(&#x27;172.16.20.1&#x27;)</span>
+<span class="s">Set-DnsServerSetting -InputObject $dnsBeall</span>
+<span class="s">(Get-DnsServerSetting -All).ListeningIPAddress     </span><span class="c"># 172.16.20.1</span>
+
+<span class="c"># Válaszol-e még a DNS a 127.0.0.1-en? (A szerver kártyáin a feladat szerint 127.0.0.1 a DNS.)</span>
+<span class="s">Resolve-DnsName -Name &quot;dc-server.$DOMAIN&quot; -Server 127.0.0.1</span>
+<span class="c"># Ha ez HIBÁT ad: a DNS-szerver most már csak a 172.16.20.1-en figyel, ezért a szerver saját magát</span>
+<span class="c"># ezen a címen kérdezze (ez eltérés a feladattól, de a kettő együtt nem működik):</span>
+<span class="c">#   Set-DnsClientServerAddress -InterfaceAlias &#x27;NAT&#x27;, &#x27;Belso&#x27; -ServerAddresses &#x27;172.16.20.1&#x27;</span>
+
+<span class="c"># A NAT kártya címe ne kerüljön a DNS-be (különben a W10 rossz címen keresné a tartományvezérlőt)</span>
+<span class="s">Set-DnsClient -InterfaceAlias &#x27;NAT&#x27; -RegisterThisConnectionsAddress $false</span>
+<span class="s">Get-DnsServerResourceRecord -ZoneName $DOMAIN -RRType A | Where-Object { $_.RecordData.IPv4Address -ne &#x27;172.16.20.1&#x27; } |</span>
+<span class="s">    Remove-DnsServerResourceRecord -ZoneName $DOMAIN -Force</span>
+<span class="s">Get-DnsServerResourceRecord -ZoneName $DOMAIN -RRType A     </span><span class="c"># csak 172.16.20.1-es rekordok maradjanak</span>
+<span class="c"># A tartományvezérlő Netlogon szolgáltatása a tartomány saját A rekordját (@) és a GC rekordot MINDEN kártyáról</span>
+<span class="c"># újra beírja (ezt a fenti beállítás nem tiltja) - ezt a Netlogonnak külön meg kell tiltani:</span>
+<span class="s">Set-ItemProperty -Path &#x27;HKLM:\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters&#x27; -Name &#x27;DnsAvoidRegisterRecords&#x27; -Value @(&#x27;LdapIpAddress&#x27;, &#x27;GcIpAddress&#x27;) -Type MultiString</span>
+<span class="s">Restart-Service Netlogon</span>
+<span class="s">Start-Sleep -Seconds 15</span>
+<span class="c"># A NAT címre mutató rekordok törlése mindkét zónából</span>
+<span class="s">foreach ($z in $DOMAIN, &quot;_msdcs.$DOMAIN&quot;) {</span>
+<span class="s">    Get-DnsServerResourceRecord -ZoneName $z -RRType A | Where-Object { $_.RecordData.IPv4Address -ne &#x27;172.16.20.1&#x27; } |</span>
+<span class="s">        Remove-DnsServerResourceRecord -ZoneName $z -Force</span>
+<span class="s">}</span>
+<span class="c"># Helyette kézzel, statikusan a Belso címre: tartomány (@) és globális katalógus (gc._msdcs)</span>
+<span class="s">Add-DnsServerResourceRecordA -ZoneName $DOMAIN -Name &#x27;@&#x27; -IPv4Address &#x27;172.16.20.1&#x27; -ErrorAction SilentlyContinue</span>
+<span class="s">Add-DnsServerResourceRecordA -ZoneName &quot;_msdcs.$DOMAIN&quot; -Name &#x27;gc&#x27; -IPv4Address &#x27;172.16.20.1&#x27; -ErrorAction SilentlyContinue</span>
+<span class="s">Resolve-DnsName -Name $DOMAIN -Server 127.0.0.1 -Type A                 </span><span class="c"># csak 172.16.20.1</span>
+<span class="s">Resolve-DnsName -Name &quot;gc._msdcs.$DOMAIN&quot; -Server 127.0.0.1 -Type A     </span><span class="c"># csak 172.16.20.1</span>
+
+<span class="c"># b) Továbbítók: amit a szerver nem tud, a Google DNS-től kérdezi</span>
+<span class="s">Set-DnsServerForwarder -IPAddress &#x27;8.8.8.8&#x27;, &#x27;8.8.4.4&#x27;</span>
+<span class="s">Get-DnsServerForwarder</span>
+
+<span class="c"># c) ALIAS (CNAME) rekordok: FTP, WWW, MAIL -&gt; dc-server.szk26.hu</span>
+<span class="s">&#x27;FTP&#x27;, &#x27;WWW&#x27;, &#x27;MAIL&#x27; | ForEach-Object {</span>
+<span class="s">    Add-DnsServerResourceRecordCName -ZoneName $DOMAIN -Name $_ -HostNameAlias &quot;dc-server.$DOMAIN&quot;</span>
+<span class="s">}</span>
+<span class="s">Get-DnsServerResourceRecord -ZoneName $DOMAIN -RRType CName</span>
+
+<span class="c"># d) Próba</span>
+<span class="s">Resolve-DnsName -Name &quot;www.$DOMAIN&quot;                 </span><span class="c"># CNAME -&gt; dc-server.szk26.hu -&gt; 172.16.20.1</span>
+<span class="s">Resolve-DnsName -Name &#x27;microsoft.com&#x27;               </span><span class="c"># a továbbítón keresztül</span></pre></div>
+<h2>3.1 a-b) SULI SZERVEZETI EGYSÉG, FELHASZNÁLÓK, DIAKOK CSOPORT</h2>
+<div class="blk S"><div class="lab"><span>VIZSGA-SERVER (DC-SERVER) – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">New-ADOrganizationalUnit -Name &#x27;SULI&#x27; -Path $DN</span>
+<span class="s">$SULI = &quot;OU=SULI,$DN&quot;</span>
+
+<span class="s">foreach ($f in &#x27;IGAZGATO&#x27;, &#x27;DIAK1&#x27;, &#x27;DIAK2&#x27;, &#x27;TANAR&#x27;) {</span>
+<span class="s">    New-ADUser -Name $f -SamAccountName $f -UserPrincipalName &quot;$f@$DOMAIN&quot; `</span>
+<span class="s">               -Path $SULI -AccountPassword $JELSZO -Enabled $true</span>
+<span class="s">}</span>
+<span class="s">New-ADGroup -Name &#x27;DIAKOK&#x27; -GroupScope Global -GroupCategory Security -Path $SULI</span>
+<span class="s">Add-ADGroupMember -Identity &#x27;DIAKOK&#x27; -Members &#x27;DIAK1&#x27;, &#x27;DIAK2&#x27;</span>
+
+<span class="s">Get-ADUser -Filter * -SearchBase $SULI | Select-Object Name, Enabled</span>
+<span class="s">Get-ADGroupMember -Identity &#x27;DIAKOK&#x27; | Select-Object Name</span></pre></div>
+<h2>3.1 c) DIAK2: CSAK MUNKANAPOKON 8-15 ÓRA KÖZÖTT</h2>
+<p>Az AD a hét 7×24 óráját 21 bájtban, UTC időben tárolja (logonHours). A grafikus felület ezt helyi időből számolja át - PowerShellben ezt a két függvény csinálja meg. Előbb másold be őket.</p>
+<div class="blk S"><div class="lab"><span>VIZSGA-SERVER (DC-SERVER) – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="c"># Napok: 0 = vasárnap, 1 = hétfő ... 6 = szombat.  Tol / Ig: egész óra helyi idő szerint.</span>
+<span class="s">function Set-BelepesiIdo {</span>
+<span class="s">    param(</span>
+<span class="s">        [Parameter(Mandatory)][string[]]$Felhasznalo,</span>
+<span class="s">        [int[]]$Napok = (1..5),</span>
+<span class="s">        [Parameter(Mandatory)][int]$Tol,</span>
+<span class="s">        [Parameter(Mandatory)][int]$Ig</span>
+<span class="s">    )</span>
+<span class="s">    $eltolas = [int][System.TimeZoneInfo]::Local.BaseUtcOffset.TotalHours      </span><span class="c"># Magyarország: +1</span>
+<span class="s">    $bajtok = New-Object byte[] 21</span>
+<span class="s">    foreach ($nap in $Napok) {</span>
+<span class="s">        for ($ora = $Tol; $ora -lt $Ig; $ora++) {</span>
+<span class="s">            $bit = (($nap * 24) + $ora - $eltolas + 168) % 168</span>
+<span class="s">            $i = [int][math]::Floor($bit / 8)</span>
+<span class="s">            $bajtok[$i] = $bajtok[$i] -bor (1 -shl ($bit % 8))</span>
+<span class="s">        }</span>
+<span class="s">    }</span>
+<span class="s">    foreach ($f in $Felhasznalo) { Set-ADUser -Identity $f -Replace @{ logonHours = $bajtok } }</span>
+<span class="s">}</span>
+<span class="s">function Get-BelepesiIdo {</span>
+<span class="s">    param([Parameter(Mandatory)][string]$Felhasznalo)</span>
+<span class="s">    $b = (Get-ADUser -Identity $Felhasznalo -Properties logonHours).logonHours</span>
+<span class="s">    if (-not $b) { return &quot;$Felhasznalo : nincs korlátozás&quot; }</span>
+<span class="s">    $eltolas = [int][System.TimeZoneInfo]::Local.BaseUtcOffset.TotalHours</span>
+<span class="s">    $napnev = &#x27;vasárnap&#x27;, &#x27;hétfő&#x27;, &#x27;kedd&#x27;, &#x27;szerda&#x27;, &#x27;csütörtök&#x27;, &#x27;péntek&#x27;, &#x27;szombat&#x27;</span>
+<span class="s">    foreach ($nap in 0..6) {</span>
+<span class="s">        $orak = foreach ($ora in 0..23) {</span>
+<span class="s">            $bit = (($nap * 24) + $ora - $eltolas + 168) % 168</span>
+<span class="s">            if ($b[[int][math]::Floor($bit / 8)] -band (1 -shl ($bit % 8))) { $ora }</span>
+<span class="s">        }</span>
+<span class="s">        $sav = if ($orak) { &#x27;{0}:00-{1}:00&#x27; -f ($orak | Select-Object -First 1), (($orak | Select-Object -Last 1) + 1) } else { &#x27;tiltva&#x27; }</span>
+<span class="s">        &#x27;{0,-10} {1}&#x27; -f $napnev[$nap], $sav</span>
+<span class="s">    }</span>
+<span class="s">}</span>
+
+<span class="c"># Beállítás és ellenőrzés</span>
+<span class="s">Set-BelepesiIdo -Felhasznalo &#x27;DIAK2&#x27; -Napok (1..5) -Tol 8 -Ig 15</span>
+<span class="s">Get-BelepesiIdo -Felhasznalo &#x27;DIAK2&#x27;               </span><span class="c"># hétfő-péntek 8:00-15:00, szombat-vasárnap tiltva</span></pre></div>
+<h2>3.1 d) JELSZÓHÁZIREND: MIN. 3 KARAKTER, KOMPLEXITÁS KI, 3 HIBA UTÁN 30 PERC ZÁROLÁS</h2>
+<p>A Set-ADDefaultDomainPasswordPolicy azonnal hat, de a tartományvezérlő a &quot;Default Domain Policy&quot; csoportházirend értékeit később visszaírja. Ezért a csoportházirend fájljában (GptTmpl.inf) is átírjuk, és megemeljük a verziószámát. Előbb a két függvény:</p>
+<div class="blk S"><div class="lab"><span>VIZSGA-SERVER (DC-SERVER) – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">function Set-GpoVerzio {</span>
+<span class="s">    param([Parameter(Mandatory)][guid]$Id, [switch]$Felhasznalo, [switch]$Szamitogep)</span>
+<span class="s">    $dom = Get-ADDomain</span>
+<span class="s">    $ad  = Get-ADObject -Identity &quot;CN={$Id},CN=Policies,CN=System,$($dom.DistinguishedName)&quot; -Properties versionNumber</span>
+<span class="s">    $novel = 0</span>
+<span class="s">    if ($Felhasznalo) { $novel += 65536 }       </span><span class="c"># a felső 16 bit a felhasználói rész verziója</span>
+<span class="s">    if ($Szamitogep)  { $novel += 1 }           </span><span class="c"># az alsó 16 bit a számítógép-részé</span>
+<span class="s">    $uj = [int]$ad.versionNumber + $novel</span>
+<span class="s">    Set-ADObject -Identity $ad.DistinguishedName -Replace @{ versionNumber = $uj }</span>
+<span class="s">    $ini = &quot;\\$($dom.DNSRoot)\SYSVOL\$($dom.DNSRoot)\Policies\{$Id}\GPT.INI&quot;</span>
+<span class="s">    (Get-Content -Path $ini) -replace &#x27;^Version=\d+&#x27;, &quot;Version=$uj&quot; | Set-Content -Path $ini -Encoding Ascii</span>
+<span class="s">    $uj</span>
+<span class="s">}</span>
+<span class="s">function Set-AlapJelszoHazirend {</span>
+<span class="s">    param(</span>
+<span class="s">        [Parameter(Mandatory)][int]$MinHossz,</span>
+<span class="s">        [Parameter(Mandatory)][bool]$Komplex,</span>
+<span class="s">        [int]$ZarolasiKuszob = 0,</span>
+<span class="s">        [int]$ZarolasPerc    = 30</span>
+<span class="s">    )</span>
+<span class="s">    </span><span class="c"># 1) Azonnal</span>
+<span class="s">    $p = @{ Identity = (Get-ADDomain).DNSRoot; MinPasswordLength = $MinHossz; ComplexityEnabled = $Komplex; LockoutThreshold = $ZarolasiKuszob }</span>
+<span class="s">    if ($ZarolasiKuszob -gt 0) { $p.LockoutDuration = New-TimeSpan -Minutes $ZarolasPerc; $p.LockoutObservationWindow = New-TimeSpan -Minutes $ZarolasPerc }</span>
+<span class="s">    Set-ADDefaultDomainPasswordPolicy @p</span>
+<span class="s">    </span><span class="c"># 2) Tartósan a Default Domain Policy-ben (állandó azonosító: 31B2F340-...)</span>
+<span class="s">    $id  = &#x27;31B2F340-016D-11D2-945F-00C04FB984F9&#x27;</span>
+<span class="s">    $dom = (Get-ADDomain).DNSRoot</span>
+<span class="s">    $inf = &quot;\\$dom\SYSVOL\$dom\Policies\{$id}\MACHINE\Microsoft\Windows NT\SecEdit\GptTmpl.inf&quot;</span>
+<span class="s">    $sorok = [System.Collections.Generic.List[string]](Get-Content -Path $inf -Encoding Unicode)</span>
+<span class="s">    $ertek = [ordered]@{ MinimumPasswordLength = $MinHossz; PasswordComplexity = [int]$Komplex; LockoutBadCount = $ZarolasiKuszob }</span>
+<span class="s">    if ($ZarolasiKuszob -gt 0) { $ertek.LockoutDuration = $ZarolasPerc; $ertek.ResetLockoutCount = $ZarolasPerc }</span>
+<span class="s">    foreach ($kulcs in $ertek.Keys) {</span>
+<span class="s">        $hol = $sorok.FindIndex([Predicate[string]]{ param($s) $s -match &quot;^\s*$kulcs\s*=&quot; })</span>
+<span class="s">        if ($hol -ge 0) { $sorok[$hol] = &quot;$kulcs = $($ertek[$kulcs])&quot; }</span>
+<span class="s">        else { $sorok.Insert($sorok.IndexOf(&#x27;[System Access]&#x27;) + 1, &quot;$kulcs = $($ertek[$kulcs])&quot;) }</span>
+<span class="s">    }</span>
+<span class="s">    Set-Content -Path $inf -Value $sorok -Encoding Unicode</span>
+<span class="s">    Set-GpoVerzio -Id $id -Szamitogep | Out-Null</span>
+<span class="s">    Get-ADDefaultDomainPasswordPolicy | Select-Object MinPasswordLength, ComplexityEnabled, LockoutThreshold, LockoutDuration</span>
+<span class="s">}</span>
+
+<span class="c"># Beállítás: min. 3 karakter, komplexitás ki, 3 rossz jelszó után 30 perc zárolás</span>
+<span class="s">Set-AlapJelszoHazirend -MinHossz 3 -Komplex $false -ZarolasiKuszob 3 -ZarolasPerc 30</span>
+<span class="c"># Ellenőrzés a csoportházirend jelentéséből is</span>
+<span class="s">Get-GPOReport -Name &#x27;Default Domain Policy&#x27; -ReportType Html -Path &#x27;C:\gpo_jelszo.html&#x27;</span>
+<span class="s">Invoke-Item &#x27;C:\gpo_jelszo.html&#x27;                     </span><span class="c"># &quot;Account Policies&quot; résznél: 3, Disabled, 3, 30 minutes</span></pre></div>
+<h2>3.1 e) C:\FELADAT MEGOSZTÁS (MINDENKI OLVAS, TANAR ÍR) + Z: MEGHAJTÓ</h2>
+<p>Két réteg kell: az <b>NTFS-jog</b> (a mappán) és a <b>megosztási jog</b> (a hálózaton). A ténylegesen érvényes a kettő közül a szigorúbb. Előbb a két segédfüggvény:</p>
+<div class="blk S"><div class="lab"><span>VIZSGA-SERVER (DC-SERVER) – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="c"># Beépített csoport neve nyelvfüggetlenül (S-1-1-0 = Mindenki / Everyone)</span>
+<span class="s">function Get-SidNev([string]$Sid) {</span>
+<span class="s">    ([System.Security.Principal.SecurityIdentifier]$Sid).Translate([System.Security.Principal.NTAccount]).Value</span>
+<span class="s">}</span>
+<span class="c"># NTFS-jog: öröklés ki, Rendszergazdák + SYSTEM teljes, a többi a -Jogok szerint</span>
+<span class="s">function Set-MappaJog {</span>
+<span class="s">    param([Parameter(Mandatory)][string]$Mappa, [Parameter(Mandatory)][hashtable]$Jogok)</span>
+<span class="s">    $acl = (Get-Item -Path $Mappa).GetAccessControl(&#x27;Access&#x27;)</span>
+<span class="s">    $acl.SetAccessRuleProtection($true, $false)</span>
+<span class="s">    foreach ($szabaly in @($acl.Access)) { [void]$acl.RemoveAccessRule($szabaly) }</span>
+<span class="s">    $Jogok = $Jogok.Clone(); $Jogok[&#x27;S-1-5-32-544&#x27;] = &#x27;FullControl&#x27;; $Jogok[&#x27;S-1-5-18&#x27;] = &#x27;FullControl&#x27;</span>
+<span class="s">    foreach ($kinek in @($Jogok.Keys)) {</span>
+<span class="s">        $id = if ($kinek -like &#x27;S-1-*&#x27;) { [System.Security.Principal.SecurityIdentifier]$kinek } else { [System.Security.Principal.NTAccount]$kinek }</span>
+<span class="s">        $acl.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule($id, $Jogok[$kinek], &#x27;ContainerInherit, ObjectInherit&#x27;, &#x27;None&#x27;, &#x27;Allow&#x27;)))</span>
+<span class="s">    }</span>
+<span class="s">    Set-Acl -Path $Mappa -AclObject $acl</span>
+<span class="s">}</span>
+
+<span class="c"># Mappa + NTFS-jog: Mindenki olvasás, TANAR módosítás</span>
+<span class="s">New-Item -ItemType Directory -Path &#x27;C:\FELADAT&#x27; -Force</span>
+<span class="s">Set-MappaJog -Mappa &#x27;C:\FELADAT&#x27; -Jogok @{ &#x27;S-1-1-0&#x27; = &#x27;ReadAndExecute&#x27;; &quot;$NETBIOS\TANAR&quot; = &#x27;Modify&#x27; }</span>
+<span class="s">(Get-Acl &#x27;C:\FELADAT&#x27;).Access | Select-Object IdentityReference, FileSystemRights</span>
+
+<span class="c"># Megosztás: Mindenki olvasás, TANAR módosítás</span>
+<span class="s">$MINDENKI = Get-SidNev &#x27;S-1-1-0&#x27;</span>
+<span class="s">New-SmbShare -Name &#x27;FELADAT&#x27; -Path &#x27;C:\FELADAT&#x27; -ReadAccess $MINDENKI -ChangeAccess &quot;$NETBIOS\TANAR&quot;</span>
+<span class="s">Get-SmbShareAccess -Name &#x27;FELADAT&#x27;</span></pre></div>
+<p>Z: meghajtó minden felhasználónak: egy csoportházirend, a tartomány gyökeréhez kötve. A meghajtó-csatlakoztatás beállítását a grafikus szerkesztő egy XML-fájlba írja - ezt csinálják az alábbi függvények.</p>
+<div class="blk S"><div class="lab"><span>VIZSGA-SERVER (DC-SERVER) – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">function Add-GppElem {</span>
+<span class="s">    param(</span>
+<span class="s">        [Parameter(Mandatory)][string]$GpoNev, [Parameter(Mandatory)][string]$Almappa,</span>
+<span class="s">        [Parameter(Mandatory)][string]$FajlNev, [Parameter(Mandatory)][string]$Xml,</span>
+<span class="s">        [Parameter(Mandatory)][string]$CseGuid, [Parameter(Mandatory)][string]$EszkozGuid</span>
+<span class="s">    )</span>
+<span class="s">    $gpo = Get-GPO -Name $GpoNev</span>
+<span class="s">    $dom = Get-ADDomain</span>
+<span class="s">    $mappa = &quot;\\$($dom.DNSRoot)\SYSVOL\$($dom.DNSRoot)\Policies\{$($gpo.Id)}\User\Preferences\$Almappa&quot;</span>
+<span class="s">    New-Item -ItemType Directory -Path $mappa -Force | Out-Null</span>
+<span class="s">    [IO.File]::WriteAllText(&quot;$mappa\$FajlNev&quot;, $Xml, (New-Object System.Text.UTF8Encoding($true)))</span>
+<span class="s">    $dn  = &quot;CN={$($gpo.Id)},CN=Policies,CN=System,$($dom.DistinguishedName)&quot;</span>
+<span class="s">    $ext = &quot;[{00000000-0000-0000-0000-000000000000}{$EszkozGuid}][{$CseGuid}{$EszkozGuid}]&quot;</span>
+<span class="s">    Set-ADObject -Identity $dn -Replace @{ gPCUserExtensionNames = $ext }</span>
+<span class="s">    Set-GpoVerzio -Id $gpo.Id -Felhasznalo | Out-Null</span>
+<span class="s">    &quot;$GpoNev : $FajlNev beírva&quot;</span>
+<span class="s">}</span>
+<span class="s">function Add-GppMeghajto {</span>
+<span class="s">    param([Parameter(Mandatory)][string]$GpoNev, [Parameter(Mandatory)][char]$Betu,</span>
+<span class="s">          [Parameter(Mandatory)][string]$Utvonal, [string]$Cimke = &#x27;&#x27;)</span>
+<span class="s">    $most = Get-Date -Format &#x27;yyyy-MM-dd HH:mm:ss&#x27;</span>
+<span class="s">    $uid  = &#x27;{&#x27; + [guid]::NewGuid().ToString().ToUpper() + &#x27;}&#x27;</span>
+<span class="s">    $xml = @&quot;</span>
+<span class="s">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;</span>
+<span class="s">&lt;Drives clsid=&quot;{8FDDCC1A-0C3C-43cd-A6B4-71A6DF20DA8C}&quot;&gt;&lt;Drive clsid=&quot;{935D1B74-9CB8-4e3c-9914-7DD559B7A417}&quot; name=&quot;${Betu}:&quot; status=&quot;${Betu}:&quot; image=&quot;2&quot; changed=&quot;$most&quot; uid=&quot;$uid&quot; bypassErrors=&quot;1&quot;&gt;&lt;Properties action=&quot;U&quot; thisDrive=&quot;NOCHANGE&quot; allDrives=&quot;NOCHANGE&quot; userName=&quot;&quot; path=&quot;$Utvonal&quot; label=&quot;$Cimke&quot; persistent=&quot;1&quot; useLetter=&quot;1&quot; letter=&quot;$Betu&quot;/&gt;&lt;/Drive&gt;&lt;/Drives&gt;</span>
+<span class="s">&quot;@</span>
+<span class="s">    Add-GppElem -GpoNev $GpoNev -Almappa &#x27;Drives&#x27; -FajlNev &#x27;Drives.xml&#x27; -Xml $xml `</span>
+<span class="s">        -CseGuid &#x27;5794DAFD-BE60-433F-88A2-1A31939AC01F&#x27; -EszkozGuid &#x27;2EA1A81B-48E5-45E9-8BB7-A6E3AC170006&#x27;</span>
+<span class="s">}</span>
+
+<span class="c"># A csoportházirend létrehozása, a Z: beállítás, és hozzákötés a tartomány gyökeréhez</span>
+<span class="s">New-GPO -Name &#x27;Z meghajto - FELADAT&#x27;</span>
+<span class="s">Add-GppMeghajto -GpoNev &#x27;Z meghajto - FELADAT&#x27; -Betu &#x27;Z&#x27; -Utvonal &#x27;\\DC-SERVER\FELADAT&#x27; -Cimke &#x27;FELADAT&#x27;</span>
+<span class="s">New-GPLink -Name &#x27;Z meghajto - FELADAT&#x27; -Target $DN</span>
+
+<span class="c"># Ellenőrzés: a jelentésben a &quot;User Configuration&quot; alatt meg kell jelennie a &quot;Drive Maps&quot; résznek, benne Z:</span>
+<span class="s">Get-GPOReport -Name &#x27;Z meghajto - FELADAT&#x27; -ReportType Html -Path &#x27;C:\gpo_Z.html&#x27;</span>
+<span class="s">Invoke-Item &#x27;C:\gpo_Z.html&#x27;</span></pre></div>
+<h2>3.1 f) FSRM: FUTTATHATÓ FÁJLOK TILTÁSA A MEGOSZTOTT MAPPÁBAN</h2>
+<div class="blk S"><div class="lab"><span>VIZSGA-SERVER (DC-SERVER) – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Install-WindowsFeature -Name FS-Resource-Manager -IncludeManagementTools</span>
+
+<span class="c"># Fájlcsoport a futtatható kiterjesztésekkel, és aktív (tiltó) fájlszűrés a C:\FELADAT mappán</span>
+<span class="s">New-FsrmFileGroup -Name &#x27;Futtathato fajlok&#x27; -IncludePattern @(&#x27;*.exe&#x27;, &#x27;*.com&#x27;, &#x27;*.bat&#x27;, &#x27;*.cmd&#x27;, &#x27;*.msi&#x27;, &#x27;*.scr&#x27;, &#x27;*.vbs&#x27;, &#x27;*.ps1&#x27;)</span>
+<span class="s">New-FsrmFileScreen -Path &#x27;C:\FELADAT&#x27; -IncludeGroup &#x27;Futtathato fajlok&#x27; -Active</span>
+<span class="s">Get-FsrmFileScreen | Select-Object Path, IncludeGroup, Active      </span><span class="c"># Active: True = tilt (False = csak figyel)</span>
+
+<span class="c"># Próba helyben (a rendszergazdára is vonatkozik): hibát kell kapnod</span>
+<span class="s">try { Copy-Item -Path &quot;$env:windir\System32\notepad.exe&quot; -Destination &#x27;C:\FELADAT\&#x27; -ErrorAction Stop } catch { &quot;Tiltva: $($_.Exception.Message)&quot; }</span></pre></div>
+<p>A szerver ezzel kész. A következő lépés a gazdagépen folytatódik.</p>
+<h2>4.1 W10: VIRTUÁLIS GÉP ÉS TELEPÍTÉS</h2>
+<p>Feladat: név W10, 2 GB memória, 40 GB dinamikus lemez, egy hálókártya a belső hálón; felhasználó vizsga / Password123.</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">New-VM -Name $KL -Generation 2 -MemoryStartupBytes 2GB -Path $ROOT `</span>
+<span class="h">       -NewVHDPath &quot;$ROOT\$KL\Virtual Hard Disks\$KL.vhdx&quot; -NewVHDSizeBytes 40GB `</span>
+<span class="h">       -SwitchName $BELSO</span>
+<span class="h">Set-VMMemory -VMName $KL -DynamicMemoryEnabled $false</span>
+<span class="h">Set-VMProcessor -VMName $KL -Count 2</span>
+<span class="h">Add-VMDvdDrive -VMName $KL -Path $W10ISO</span>
+<span class="h">Set-VMFirmware -VMName $KL -FirstBootDevice (Get-VMDvdDrive -VMName $KL) -EnableSecureBoot On -SecureBootTemplate MicrosoftWindows</span>
+<span class="h">Set-VM -Name $KL -CheckpointType Production -AutomaticCheckpointsEnabled $false</span>
+<span class="h">Get-VM -Name $SRV, $KL | Select-Object Name, State, @{n=&#x27;RAM_GB&#x27;;e={$_.MemoryStartup/1GB}}</span>
+<span class="h">Get-VMNetworkAdapter -VMName $KL | Select-Object VMName, SwitchName       </span><span class="c"># Belso</span>
+
+<span class="h">vmconnect.exe localhost $KL</span>
+<span class="h">Start-VM -Name $KL</span></pre></div>
+<p><b>Most a W10 ablakában</b> (kézzel): &quot;Press any key&quot; -&gt; billentyű · nyelv, billentyűzet: Hungarian · &quot;Nincs termékkulcsom&quot; · kiadás: Windows 10 Pro (a te ISO-don nincs Pro: <b>Windows 10 Enterprise LTSC</b> - NEM az &quot;N&quot; változat) · Egyéni telepítés a 40 GB-os lemezre.</p>
+<p>Beüzemelés: a belső hálón nincs internet, ezért a gép <b>helyi fiókot</b> enged: &quot;Nincs internetem&quot; / &quot;Korlátozott beállítás folytatása&quot; -&gt; felhasználónév: <b>vizsga</b>, jelszó: <b>Password123</b> (a biztonsági kérdésekre bármi).</p>
+<p>Ha a Windows elindult, vissza a gazdagépre:</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">Get-VMDvdDrive -VMName $KL | Set-VMDvdDrive -Path $null</span>
+<span class="h">Set-VMFirmware -VMName $KL -FirstBootDevice (Get-VMHardDiskDrive -VMName $KL | Select-Object -First 1)</span>
+<span class="h">Get-VMDvdDrive -VMName $KL                          </span><span class="c"># DvdMediaType: None</span></pre></div>
+<h2>4.2 W10: IP-CÍM</h2>
+<p><b>Most a W10 ablakában:</b> Start -&gt; írd be: PowerShell -&gt; jobb klikk -&gt; Futtatás rendszergazdaként.</p>
+<div class="blk W"><div class="lab"><span>W10 – a munkaállomás ablakában</span><button type="button">Másolás</button></div><pre><span class="w">$nic = Get-NetAdapter | Where-Object Status -eq &#x27;Up&#x27; | Select-Object -First 1</span>
+<span class="w">Set-NetIPInterface -InterfaceIndex $nic.ifIndex -Dhcp Disabled</span>
+<span class="w">Remove-NetIPAddress -InterfaceIndex $nic.ifIndex -AddressFamily IPv4 -Confirm:$false -ErrorAction SilentlyContinue</span>
+<span class="w">Remove-NetRoute     -InterfaceIndex $nic.ifIndex -AddressFamily IPv4 -Confirm:$false -ErrorAction SilentlyContinue</span>
+<span class="c"># IP 172.16.20.120, maszk 255.255.255.0 (= /24), átjáró és DNS: 172.16.20.1 (a szerver)</span>
+<span class="w">New-NetIPAddress -InterfaceIndex $nic.ifIndex -IPAddress 172.16.20.120 -PrefixLength 24 -DefaultGateway 172.16.20.1</span>
+<span class="w">Set-DnsClientServerAddress -InterfaceIndex $nic.ifIndex -ServerAddresses 172.16.20.1</span>
+<span class="w">Get-NetIPConfiguration -InterfaceIndex $nic.ifIndex</span>
+
+<span class="c"># Látja-e a szervert és a tartományt?</span>
+<span class="w">Test-Connection -ComputerName 172.16.20.1 -Count 2</span>
+<span class="w">Resolve-DnsName -Name &#x27;SZK26.HU&#x27;                    </span><span class="c"># csak 172.16.20.1 lehet - ha más cím is jön, szólj</span>
+<span class="w">Resolve-DnsName -Name &#x27;dc-server.szk26.hu&#x27;</span></pre></div>
+<h2>4.3 W10: TARTOMÁNYBA LÉPTETÉS</h2>
+<div class="blk W"><div class="lab"><span>W10 – a munkaállomás ablakában</span><button type="button">Másolás</button></div><pre><span class="w">hostname                                            </span><span class="c"># most még DESKTOP-xxxxxxx (a telepítő adta)</span>
+<span class="c"># 1) Előbb átnevezés (helyben), újraindul. (Az Add-Computer -NewName gyakran &quot;The directory service is busy&quot; hibát ad.)</span>
+<span class="w">Rename-Computer -NewName &#x27;W10&#x27; -Restart</span></pre></div>
+<p>Újraindulás után lépj be újra <b>vizsga</b>-ként, nyiss rendszergazdai PowerShellt:</p>
+<div class="blk W"><div class="lab"><span>W10 – a munkaállomás ablakában</span><button type="button">Másolás</button></div><pre><span class="w">hostname                                            </span><span class="c"># W10</span>
+<span class="c"># 2) Tartományba léptetés. Felugró ablak: SZK26\Administrator / Password123. A végén újraindul.</span>
+<span class="w">Add-Computer -DomainName &#x27;SZK26.HU&#x27; -Credential &#x27;SZK26\Administrator&#x27; -Restart</span></pre></div>
+<p>Újraindulás után a belépőképernyőn: <b>Más felhasználó</b> -&gt; <b>SZK26\DIAK1</b> / Password123.</p>
+<h2>4.4 TESZTELÉS</h2>
+<p><b>W10 ablakában, DIAK1-ként belépve</b> (sima, nem rendszergazdai PowerShell is elég):</p>
+<div class="blk W"><div class="lab"><span>W10 – a munkaállomás ablakában</span><button type="button">Másolás</button></div><pre><span class="c"># Tartományi kapcsolat és a gép neve</span>
+<span class="w">whoami                                              </span><span class="c"># szk26\diak1</span>
+<span class="w">(Get-CimInstance Win32_ComputerSystem) | Select-Object Name, Domain, PartOfDomain</span>
+
+<span class="c"># DNS: CNAME rekordok, továbbító</span>
+<span class="w">Resolve-DnsName -Name &#x27;www.szk26.hu&#x27;</span>
+<span class="w">Resolve-DnsName -Name &#x27;ftp.szk26.hu&#x27;</span>
+<span class="w">Resolve-DnsName -Name &#x27;mail.szk26.hu&#x27;</span>
+<span class="w">Resolve-DnsName -Name &#x27;microsoft.com&#x27;</span>
+
+<span class="c"># Internet a szerver NAT-ján keresztül</span>
+<span class="w">Test-NetConnection -ComputerName 8.8.8.8 | Select-Object RemoteAddress, PingSucceeded</span>
+
+<span class="c"># Z: meghajtó (ha még nincs: gpupdate /force, majd ki- és bejelentkezés)</span>
+<span class="w">Get-PSDrive -Name Z</span>
+<span class="w">Get-ChildItem Z:\                                   </span><span class="c"># olvasni tud</span>
+<span class="w">try { Set-Content Z:\diak.txt &#x27;x&#x27; -ErrorAction Stop } catch { &#x27;DIAK1: írás tiltva - helyes&#x27; }</span></pre></div>
+<p><b>Jelentkezz ki, és lépj be TANAR-ként</b> (SZK26\TANAR / Password123):</p>
+<div class="blk W"><div class="lab"><span>W10 – a munkaállomás ablakában</span><button type="button">Másolás</button></div><pre><span class="w">Set-Content Z:\tanar.txt &#x27;a tanár tud írni&#x27;         </span><span class="c"># sikerül</span>
+<span class="w">Get-ChildItem Z:\</span>
+<span class="w">try { Copy-Item &quot;$env:windir\System32\notepad.exe&quot; Z:\ -ErrorAction Stop } catch { &quot;FSRM tiltja: $($_.Exception.Message)&quot; }</span></pre></div>
+<p><b>Belépési idő:</b> próbálj belépni <b>DIAK2</b>-ként. Hétvégén vagy hétköznap 15 óra után a Windows nem engedi (&quot;A fiókra időkorlátozás vonatkozik&quot;). Hétköznap 8 és 15 óra között beléphet.</p>
+<p><b>Zárolás:</b> a belépőképernyőn add meg háromszor rossz jelszóval DIAK1-et - a negyedik próbálkozásra a fiók zárolva lesz. Ellenőrzés és feloldás a szerveren:</p>
+<div class="blk S"><div class="lab"><span>VIZSGA-SERVER (DC-SERVER) – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Search-ADAccount -LockedOut | Select-Object Name, LockedOut          </span><span class="c"># DIAK1 a listában</span>
+<span class="s">Unlock-ADAccount -Identity &#x27;DIAK1&#x27;                                   </span><span class="c"># feloldás a 30 perc letelte előtt</span>
+<span class="s">Get-ADComputer -Filter * | Select-Object Name, DNSHostName           </span><span class="c"># DC-SERVER és W10</span></pre></div>
+<p><b>Mentés:</b> a képernyőképeket és a kimeneteket a gazdagépen a C:\SZK-dátum mappába tedd (0. lépés).</p>
+<script>
+document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.blk').querySelector('pre').innerText;
+ function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var r=document.createRange();r.selectNodeContents(b.closest('.blk').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+})});
+</script></body></html>
