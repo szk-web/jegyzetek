@@ -57,7 +57,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="h">vmconnect.exe localhost $SRV</span>
 <span class="h">vmconnect.exe localhost $KL</span></pre></div>
 <h2>1. 1_SZERVER_ALAP.PS1 – NÉV, IP, IPV6 KI, MAPPÁK</h2>
-<p><b>A szerveren</b> (Administrator / P@ssw0rd123), Terminal (Admin):</p>
+<p><b>A szerveren</b> (Administrator / Password123), Terminal (Admin):</p>
 <div class="blk S"><div class="lab"><span>DC-CEG-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">$mappa = &quot;C:\SZK-$(Get-Date -Format &#x27;yyyyMMdd&#x27;)&quot;</span>
 <span class="s">New-Item -ItemType Directory -Path $mappa -Force</span>
 <span class="s">Set-Location $mappa</span>
@@ -89,7 +89,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="c"># Átnevezés és újraindítás</span>
 <span class="s">Rename-Computer -NewName $Nev -Force -Restart</span></pre></div>
 <div class="blk S"><div class="lab"><span>DC-CEG-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">.\1_szerver_alap.ps1</span></pre></div>
-<p>Újraindulás után lépj be (Administrator / P@ssw0rd123), Terminal (Admin), ellenőrzés:</p>
+<p>Újraindulás után lépj be (Administrator / Password123), Terminal (Admin), ellenőrzés:</p>
 <div class="blk S"><div class="lab"><span>DC-CEG-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">hostname                                            </span><span class="c"># DC-CEG-01</span>
 <span class="s">Get-NetIPConfiguration                              </span><span class="c"># 192.168.50.1, átjáró .254, DNS 127.0.0.1</span>
 <span class="s">Get-NetAdapterBinding -ComponentID ms_tcpip6        </span><span class="c"># Enabled: False</span>
@@ -141,7 +141,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">Set-GPRegistryValue -Name $GPO -Key &#x27;HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer&#x27; `</span>
 <span class="s">    -ValueName &#x27;NoControlPanel&#x27; -Type DWord -Value 1</span></pre></div>
 <p><b>1. rész</b> - a szkript 1. részét illeszd be (a &quot;# ===== 1. rész&quot; sortól a &quot;# ===== 2. rész&quot; előttig). Két sárga figyelmeztetés jön (IPv6, delegáció) - nem hibák. A végén újraindul.</p>
-<p>Újraindulás után: <b>CEGEM\Administrator</b> / P@ssw0rd123, Terminal (Admin), és illeszd be a szkript <b>2. részét</b> (a &quot;# ===== 2. rész&quot; sortól a végéig).</p>
+<p>Újraindulás után: <b>CEGEM\Administrator</b> / Password123, Terminal (Admin), és illeszd be a szkript <b>2. részét</b> (a &quot;# ===== 2. rész&quot; sortól a végéig).</p>
 <p>Ellenőrzés:</p>
 <div class="blk S"><div class="lab"><span>DC-CEG-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Get-ADDomain | Select-Object DNSRoot, NetBIOSName</span>
 <span class="s">Get-DnsServerZone | Select-Object ZoneName, IsReverseLookupZone   </span><span class="c"># 50.168.192.in-addr.arpa True</span>
@@ -226,13 +226,13 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="c"># ===== KLIENS - 3. rész: P: meghajtó (tartományi felhasználóként, SIMA PowerShellben) =====</span>
 <span class="s">New-PSDrive -Name &#x27;P&#x27; -PSProvider FileSystem -Root &#x27;\\dc-ceg-01\Penzugy$&#x27; -Persist</span></pre></div>
 <p><b>Szerver rész</b> - a szerveren illeszd be a &quot;# ===== SZERVER&quot; részt. A mentés pár perc; a végén &quot;The backup operation completed successfully&quot;-féle sort ír.</p>
-<p><b>Kliens</b>: lépj be a helyi <b>vizsga</b> / P@ssw0rd123 fiókkal, Terminal (Admin), előbb a munkamappa, utána a <b>KLIENS - 1. rész</b>:</p>
+<p><b>Kliens</b>: lépj be a helyi <b>vizsga</b> / Password123 fiókkal, Terminal (Admin), előbb a munkamappa, utána a <b>KLIENS - 1. rész</b>:</p>
 <div class="blk W"><div class="lab"><span>KLIENS-PU01 – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">$mappa = &quot;C:\SZK-$(Get-Date -Format &#x27;yyyyMMdd&#x27;)&quot;</span>
 <span class="w">New-Item -ItemType Directory -Path $mappa -Force</span>
 <span class="w">Set-Location $mappa</span>
 <span class="w">notepad 4_mentes_kliens.ps1</span></pre></div>
 <p>Ide ugyanazt a 4_mentes_kliens.ps1-et mentsd (a feladat szerint a szkript a szerverre és a kliensre is vonatkozik). Mentés után illeszd be a <b>KLIENS - 1. rész</b>-t - a gép újraindul.</p>
-<p>Újraindulás után újra vizsga-ként, Terminal (Admin): <b>KLIENS - 2. rész</b>. A felugró ablakba: <b>CEGEM\Administrator</b> / P@ssw0rd123. A gép újraindul.</p>
+<p>Újraindulás után újra vizsga-ként, Terminal (Admin): <b>KLIENS - 2. rész</b>. A felugró ablakba: <b>CEGEM\Administrator</b> / Password123. A gép újraindul.</p>
 <p>Újraindulás után: <b>Other user</b> -&gt; <b>CEGEM\kiss.anna</b> / Ceg2026!. Indíts <b>sima</b> PowerShellt (nem rendszergazdait - különben a P: nem látszik a Fájlkezelőben), és illeszd be a <b>KLIENS - 3. rész</b>-t.</p>
 <h2>5. TESZTELÉS</h2>
 <p><b>A kliensen</b> (kiss.anna, sima PowerShell):</p>

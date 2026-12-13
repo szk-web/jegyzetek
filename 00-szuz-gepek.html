@@ -46,19 +46,20 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <h2>2. SZERVER VM ÉS TELEPÍTÉS</h2>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">New-VM -Name $SRV -Generation 2 -MemoryStartupBytes 4GB -Path $ROOT `</span>
 <span class="h">       -NewVHDPath &quot;$ROOT\$SRV\Virtual Hard Disks\$SRV.vhdx&quot; -NewVHDSizeBytes 60GB -SwitchName $SW</span>
-<span class="h">Set-VMMemory -VMName $SRV -DynamicMemoryEnabled $true -MinimumBytes 2GB -StartupBytes 4GB -MaximumBytes 4GB</span>
+<span class="h">Set-VMMemory -VMName $SRV -DynamicMemoryEnabled $false   </span><span class="c"># fix 4 GB (dinamikus memóriával a telepítés megakadhat)</span>
 <span class="h">Set-VMProcessor -VMName $SRV -Count 2</span>
 <span class="h">Add-VMDvdDrive -VMName $SRV -Path $ISO</span>
 <span class="h">Set-VMFirmware -VMName $SRV -FirstBootDevice (Get-VMDvdDrive -VMName $SRV) -EnableSecureBoot On -SecureBootTemplate MicrosoftWindows</span>
 <span class="h">Set-VM -Name $SRV -CheckpointType Production -AutomaticCheckpointsEnabled $false</span>
 <span class="h">vmconnect.exe localhost $SRV</span>
 <span class="h">Start-VM -Name $SRV</span></pre></div>
-<p><b>A szerver ablakában</b> (kézzel): &quot;Press any key&quot; -&gt; billentyű · Hungarian · <b>Windows Server 2025 Standard Evaluation (Desktop Experience)</b> · Custom, a 60 GB-os lemezre · Administrator jelszó: <b>P@ssw0rd123</b>.</p>
-<p>Ha megjelent a belépőképernyő: vissza a gazdagépre, DVD ki (ha a DvdMediaType még ISO, várj fél percet és futtasd újra).</p>
+<p><b>A szerver ablakában</b> (kézzel): &quot;Press any key&quot; -&gt; billentyű · Hungarian · <b>Windows Server 2025 Standard Evaluation (Desktop Experience)</b> · Custom, a 60 GB-os lemezre · Administrator jelszó: <b>Password123</b>.</p>
+<p><b>FONTOS: a telepítés alatt ne nyúlj a DVD-hez és az indítási sorrendhez!</b> A lemezválasztás után fájlmásolás és 1-2 újraindulás jön - ehhez még kell a DVD. Ha a kép fekete, kattints bele és nyomj egy billentyűt; ha a gazdagépen a Get-VM CPUUsage tartósan 0, a gép megakadt: Stop-VM -TurnOff, majd Start-VM.</p>
+<p><b>Csak ha már látod a belépőképernyőt</b> (Ctrl+Alt+Del felirat): vissza a gazdagépre, DVD ki (ha a DvdMediaType még ISO, várj fél percet és futtasd újra).</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">Get-VMDvdDrive -VMName $SRV | Set-VMDvdDrive -Path $null -Verbose</span>
 <span class="h">Set-VMFirmware -VMName $SRV -FirstBootDevice (Get-VMHardDiskDrive -VMName $SRV | Select-Object -First 1)</span>
 <span class="h">Get-VMDvdDrive -VMName $SRV                         </span><span class="c"># DvdMediaType: None</span></pre></div>
-<p>Lépj be egyszer a szerverre (Administrator / P@ssw0rd123), várd meg, amíg a Server Manager betölt, majd zárd be. Mást ne állíts be.</p>
+<p>Lépj be egyszer a szerverre (Administrator / Password123), várd meg, amíg a Server Manager betölt, majd zárd be. Mást ne állíts be.</p>
 <h2>3. KLIENS VM (WINDOWS 11) ÉS TELEPÍTÉS</h2>
 <p>Win11: vTPM, 4 GB, 64 GB. Telepítés közben NINCS háló, így a beüzemelés helyi fiókot enged.</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">New-VM -Name $KL -Generation 2 -MemoryStartupBytes 4GB -Path $ROOT `</span>
@@ -74,8 +75,8 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="h">vmconnect.exe localhost $KL</span>
 <span class="h">Start-VM -Name $KL</span></pre></div>
 <p><b>A kliens ablakában</b> (kézzel): &quot;Press any key&quot; · Hungarian · &quot;I don&#x27;t have a product key&quot; · <b>Windows 11 Enterprise LTSC</b> (NEM az N) · Custom, a 64 GB-os lemezre.</p>
-<p>Beüzemelés: <b>&quot;I don&#x27;t have internet&quot;</b> / &quot;Continue with limited setup&quot; · felhasználó: <b>vizsga</b> · jelszó: <b>P@ssw0rd123</b> · biztonsági kérdések: bármi. Ha nincs &quot;I don&#x27;t have internet&quot;: <b>Shift+F10</b> -&gt; <b>start ms-cxh:localonly</b>.</p>
-<p>Ha megjelent az asztal: vissza a gazdagépre.</p>
+<p>Beüzemelés: <b>&quot;I don&#x27;t have internet&quot;</b> / &quot;Continue with limited setup&quot; · felhasználó: <b>vizsga</b> · jelszó: <b>Password123</b> · biztonsági kérdések: bármi. Ha nincs &quot;I don&#x27;t have internet&quot;: <b>Shift+F10</b> -&gt; <b>start ms-cxh:localonly</b>.</p>
+<p><b>Csak ha már megjelent az asztal</b>: vissza a gazdagépre (a telepítés alatt a DVD-hez és az indítási sorrendhez ne nyúlj).</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">Get-VMDvdDrive -VMName $KL | Set-VMDvdDrive -Path $null -Verbose</span>
 <span class="h">Set-VMFirmware -VMName $KL -FirstBootDevice (Get-VMHardDiskDrive -VMName $KL | Select-Object -First 1)</span>
 <span class="h">Connect-VMNetworkAdapter -VMName $KL -SwitchName $SW</span>
