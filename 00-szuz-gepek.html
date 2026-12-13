@@ -83,8 +83,13 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="h">Get-VMDvdDrive -VMName $KL                          </span><span class="c"># DvdMediaType: None</span>
 <span class="h">Get-VMNetworkAdapter -VMName $KL | Select-Object SwitchName, Connected   </span><span class="c"># Vizsga, True</span></pre></div>
 <h2>4. SZUZ ELLENŐRZŐPONT</h2>
-<p>A két gépet leállítjuk, és kikapcsolt állapotban mentjük - így a visszaállítás után tiszta indulás lesz.</p>
+<p>A két gépet leállítjuk, rugalmas memóriát kapnak, és kikapcsolt állapotban mentjük - így a visszaállítás után tiszta indulás lesz. A memória-beállítás a mentés ELŐTT kell: a visszaállítás a mentett beállításokat hozza vissza.</p>
+<p>Telepítéskor egyszerre csak egy gép fusson (a Win11 telepítője 4 GB-ot kér): a kliens telepítése előtt állítsd le a szervert (Stop-VM -Name $SRV).</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">Stop-VM -Name $SRV, $KL</span>
+<span class="c"># Kisebb, rugalmas memória - így a feladatoknál a két gép egyszerre is elfér (a Win11 csak telepítéskor kéri a fix 4 GB-ot)</span>
+<span class="h">Set-VMMemory -VMName $SRV -DynamicMemoryEnabled $true -MinimumBytes 1GB -StartupBytes 2GB -MaximumBytes 4GB</span>
+<span class="h">Set-VMMemory -VMName $KL  -DynamicMemoryEnabled $true -MinimumBytes 1GB -StartupBytes 2GB -MaximumBytes 4GB</span>
+<span class="h">Get-VMMemory -VMName $SRV, $KL | Select-Object VMName, DynamicMemoryEnabled, @{n=&#x27;Indulo_GB&#x27;;e={$_.Startup/1GB}}</span>
 <span class="h">Checkpoint-VM -Name $SRV, $KL -SnapshotName &#x27;szuz&#x27;</span>
 <span class="h">Get-VMSnapshot -VMName $SRV, $KL | Select-Object VMName, Name, CreationTime</span></pre></div>
 <h2>5. HASZNÁLAT: MINDEN FELADAT ELEJÉN</h2>
