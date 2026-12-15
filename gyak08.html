@@ -171,15 +171,16 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">function Get-SzerverAllapot {</span>
 <span class="s">    $Cpu   = (Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average</span>
 <span class="s">    $Szabad = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024)</span>
-<span class="s">    Write-Output &quot;CPU terhelés: $Cpu %&quot;</span>
-<span class="s">    Write-Output &quot;Szabad memória: $Szabad MB&quot;</span>
+<span class="s">    Write-Output &quot;CPU terheles: $Cpu %&quot;</span>
+<span class="s">    Write-Output &quot;Szabad memoria: $Szabad MB&quot;</span>
 <span class="s">    Get-Service -Name ADWS, DNS, NTDS | Select-Object Name, Status</span>
 <span class="s">}</span>
 
 <span class="c"># A függvény futtatása</span>
 <span class="s">Get-SzerverAllapot</span></pre></div>
 <div class="blk S"><div class="lab"><span>DC-CORE-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">.\3_dns_es_monitor.ps1</span></pre></div>
-<p>Elvárt: portal 10.10.10.50, wiki 10.10.10.51 · &quot;CPU terhelés: ... %&quot; · &quot;Szabad memória: ... MB&quot; · ADWS, DNS, NTDS: <b>Running</b>.</p>
+<p>Elvárt: portal 10.10.10.50, wiki 10.10.10.51 · &quot;CPU terheles: ... %&quot; · &quot;Szabad memoria: ... MB&quot; · ADWS, DNS, NTDS: <b>Running</b>.</p>
+<p><b>Ékezetek a .ps1-ben</b>: a Jegyzettömb alapból BOM nélküli UTF-8-ban ment, a Windows PowerShell 5.1 ezt rossz kódolással olvassa, ezért a kiírt <b>szövegben</b> az ékezetek elromlanak (pl. &quot;terhelĂ©s&quot;). Megoldás: a kiírt szövegekben ne használj ékezetet, VAGY mentésnél <b>Fájl -&gt; Mentés másként -&gt; Kódolás: UTF-8 with BOM</b>. A megjegyzésekben (#) lévő ékezet nem okoz gondot.</p>
 <p>A <b>FreePhysicalMemory</b> kilobájtban (KB) adja a szabad memóriát - <b>/ 1024</b> = MB. A <b>[math]::Round()</b> egész számra kerekít.</p>
 <div class="blk S"><div class="lab"><span>DC-CORE-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Resolve-DnsName portal.intranet.local -Server 127.0.0.1           </span><span class="c"># 10.10.10.50</span>
 <span class="s">Resolve-DnsName wiki.intranet.local -Server 127.0.0.1             </span><span class="c"># 10.10.10.51</span></pre></div>
