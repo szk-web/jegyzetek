@@ -224,9 +224,11 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">Set-DnsClientServerAddress -InterfaceAlias $Adapter -ServerAddresses $DNS</span>
 <span class="s">Rename-Computer -NewName $Nev -Force -Restart</span>
 
-<span class="c"># ===== KLIENS - 2. rész: belépés a tartományba (felugró ablak: CEGEM\Administrator) =====</span>
+<span class="c"># ===== KLIENS - 2. rész: belépés a tartományba (csak a jelszót kéri: a tartományi rendszergazdáé) =====</span>
 <span class="s">$Domain = &#x27;cegem.local&#x27;</span>
-<span class="s">Add-Computer -DomainName $Domain -Credential (Get-Credential) -Force -Restart</span>
+<span class="s">$Admin  = &#x27;CEGEM\Administrator&#x27;</span>
+<span class="s">$cred = Get-Credential -UserName $Admin -Message &#x27;A tartományi rendszergazda jelszava&#x27;</span>
+<span class="s">Add-Computer -DomainName $Domain -Credential $cred -Force -Restart</span>
 
 <span class="c"># ===== KLIENS - 3. rész: P: meghajtó (tartományi felhasználóként, SIMA PowerShellben) =====</span>
 <span class="s">New-PSDrive -Name &#x27;P&#x27; -PSProvider FileSystem -Root &#x27;\\dc-ceg-01\Penzugy$&#x27; -Persist</span></pre></div>
@@ -253,8 +255,10 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="w">Resolve-DnsName cegem.local                         </span><span class="c"># 192.168.50.1</span></pre></div>
 <p>Ha mindhárom jó: a <b>KLIENS - 2. rész</b> (a szkript-blokkból):</p>
 <div class="blk W"><div class="lab"><span>KLIENS-PU01 – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">$Domain = &#x27;cegem.local&#x27;</span>
-<span class="w">Add-Computer -DomainName $Domain -Credential (Get-Credential) -Force -Restart</span></pre></div>
-<p>A felugró ablakba: <b>CEGEM\Administrator</b> / Password123. A gép újraindul.</p>
+<span class="w">$Admin  = &#x27;CEGEM\Administrator&#x27;</span>
+<span class="w">$cred = Get-Credential -UserName $Admin -Message &#x27;A tartományi rendszergazda jelszava&#x27;</span>
+<span class="w">Add-Computer -DomainName $Domain -Credential $cred -Force -Restart</span></pre></div>
+<p>A jelszó itt a <b>tartományi rendszergazdáé</b> (CEGEM\Administrator): <b>Password123</b> - NEM a kiss.anna jelszava (Ceg2026!), az csak a 3. részhez, a belépéshez kell. Gépelés közben nem látszik semmi. Ha &quot;The user name or password is incorrect&quot;: a gép nem lépett be, újra lehet próbálni. A gép sikeres belépés után újraindul.</p>
 <p>Újraindulás után: <b>Other user</b> -&gt; <b>CEGEM\kiss.anna</b> / Ceg2026!. Indíts <b>sima</b> PowerShellt (nem rendszergazdait - különben a P: nem látszik a Fájlkezelőben), és illeszd be a <b>KLIENS - 3. rész</b>-t.</p>
 <h2>5. TESZTELÉS</h2>
 <p><b>A kliensen</b> (kiss.anna, sima PowerShell):</p>
