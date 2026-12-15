@@ -231,7 +231,12 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="c"># ===== KLIENS - 3. rész: P: meghajtó (tartományi felhasználóként, SIMA PowerShellben) =====</span>
 <span class="s">New-PSDrive -Name &#x27;P&#x27; -PSProvider FileSystem -Root &#x27;\\dc-ceg-01\Penzugy$&#x27; -Persist</span></pre></div>
 <p><b>Szerver rész</b> - a szerveren illeszd be a &quot;# ===== SZERVER&quot; részt. A mentés pár perc; a végén &quot;The backup operation completed successfully&quot;-féle sort ír.</p>
-<p><b>Kliens</b>: lépj be a helyi <b>vizsga</b> / Password123 fiókkal, Terminal (Admin), előbb a munkamappa, utána a <b>KLIENS - 1. rész</b>:</p>
+<p><b>Kliens</b> (a VIZSGA-KLIENS ablakában - nézd meg a címsort!):</p>
+<p><b>1.</b> Belépés: a vmconnect ablakban <b>Ctrl+Alt+End</b> (vagy az eszköztár bal szélső gombja) - a Ctrl+Alt+Delete-et a saját géped kapja el.</p>
+<p><b>2.</b> Felhasználó: <b>.\vizsga</b> (a <b>.\</b> = ennek a gépnek a helyi fiókja), jelszó: <b>Password123</b>.</p>
+<p><b>3.</b> Parancssor rendszergazdaként: <b>Start gombon jobb klikk -&gt; Terminal (Admin)</b> (vagy: Start -&gt; írd be: PowerShell -&gt; jobb klikk -&gt; Futtatás rendszergazdaként) -&gt; a felugró ablakban <b>Igen</b>.</p>
+<p><b>4.</b> Ellenőrizd: a parancssor <b>PS C:\Windows\system32&amp;gt;</b> legyen. Ha <b>C:\Users\vizsga&amp;gt;</b>, akkor NEM rendszergazdaként fut - zárd be, és indítsd újra a 3. pont szerint.</p>
+<p>Utána előbb a munkamappa, majd a <b>KLIENS - 1. rész</b>:</p>
 <div class="blk W"><div class="lab"><span>KLIENS-PU01 – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">$mappa = &quot;C:\SZK-$(Get-Date -Format &#x27;yyyyMMdd&#x27;)&quot;</span>
 <span class="w">New-Item -ItemType Directory -Path $mappa -Force</span>
 <span class="w">Set-Location $mappa</span>
