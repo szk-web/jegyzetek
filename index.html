@@ -3,44 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PowerShell jegyzetek – Szili Kinga</title>
+<title>Jegyzetek – Szili Kinga</title>
 <style>
 body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:30px auto;padding:0 16px;color:#1f2937;line-height:1.5}
 h1{font-size:26px;margin-bottom:4px}
 .al{color:#6b7280;margin-top:0}
-h2{font-size:18px;margin-top:28px;border-bottom:2px solid #e5e7eb;padding-bottom:4px}
-ul{list-style:none;padding:0}
-li{margin:8px 0;padding:10px 14px;border:1px solid #e5e7eb;border-radius:8px}
-li a{font-weight:600;color:#2563eb;text-decoration:none}
-li span{display:block;color:#6b7280;font-size:14px}
-.jel{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#dcfce7;color:#166534;margin-left:6px}
-.folyamat{background:#fef9c3;color:#854d0e}
-.szinek span{display:inline-block;margin-right:14px}
-.sz{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.temak{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:24px}
+.tema{display:block;border:1px solid #e5e7eb;border-radius:10px;padding:16px 18px;text-decoration:none;color:#1f2937}
+a.tema:hover{border-color:#2563eb}
+.tema b{font-size:19px;color:#2563eb}
+.tema span{display:block;color:#6b7280;font-size:14px;margin-top:4px}
+.jel{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#dcfce7;color:#166534;margin-left:6px;vertical-align:middle}
+.hamar{background:#f3f4f6;color:#6b7280}
+div.tema b{color:#6b7280}
 </style>
 </head>
 <body>
-<h1>PowerShell jegyzetek</h1>
-<p class="al">Windows Server, Active Directory, DNS, DHCP, megosztások, házirendek – gyakorló vizsgafeladatok megoldásai</p>
+<h1>Jegyzetek</h1>
+<p class="al">Rendszergazda vizsgafelkészülés – témakörönként: gyakorló feladatok megoldásai és összefoglalók</p>
 
-<p class="szinek"><span><i class="sz" style="background:#111827"></i>gazdagép</span><span><i class="sz" style="background:#2563eb"></i>szerver</span><span><i class="sz" style="background:#16a34a"></i>kliens</span></p>
-
-<h2>Témakörös összefoglaló</h2>
-<ul>
-<li><a href="osszefoglalo.html">Témakörös összefoglaló</a><span class="jel">a 3, 6, 7, 8. feladat alapján</span><span>Témánként sablon VÁLTOZÓKKAL: munkamappa, hálózat, tartomány, DNS, DHCP, OU/csoport/felhasználó (CSV is), NTFS + megosztás, GPO + házirend, FSRM, tűzfal/RDP/WinRM, lemez + mentés, NAT, kliens, távoli kezelés, ellenőrzés, gyakori hibák</span></li>
-</ul>
-
-<h2>Gyakorló feladatok</h2>
-<ul>
-<li><a href="gyak03.html">Gyakfeladat 3</a><span class="jel">kész</span><span>Tartományvezérlő, NAT, DNS (CNAME, továbbítók), OU, belépési idő, jelszóházirend, megosztás + Z: meghajtó, FSRM, W10 a tartományban</span></li>
-<li><a href="gyak06.html">Gyakfeladat 6</a><span class="jel">kész</span><span>DC-SULI-01: statikus IP, RDP, AD DS + DNS + DHCP, OU-k, csoportok, diákok ciklussal, Tananyagok megosztás, Windows 11 kliens</span></li>
-<li><a href="gyak07-megoldas.html">Gyakfeladat 7 – megoldás</a><span class="jel">kész</span> · <a href="gyak07.html" style="font-weight:400">teljes jegyzet</a> · <a href="gyak07/1_szerver_alap.ps1" style="font-weight:400">.ps1 fájlok:</a> <a href="gyak07/1_szerver_alap.ps1" style="font-weight:400">1</a> <a href="gyak07/2_ad_gpo.ps1" style="font-weight:400">2</a> <a href="gyak07/3_fsrm_es_tuzfal.ps1" style="font-weight:400">3</a> <a href="gyak07/4_mentes_kliens.ps1" style="font-weight:400">4</a><span>Fájlszerver: IPv6 ki, reverz zóna + PTR, GPO (Vezérlőpult tiltás), rejtett megosztás, FSRM kvóta + fájlszűrés, tűzfalszabály, Windows Server Backup, P: meghajtó</span></li>
-<li><a href="gyak08-megoldas.html">Gyakfeladat 8 – megoldás</a><span class="jel">kész</span> · <a href="gyak08.html" style="font-weight:400">teljes jegyzet</a> · .ps1 fájlok: <a href="gyak08/1_dc_telepites.ps1" style="font-weight:400">1</a> <a href="gyak08/2_csv_import.ps1" style="font-weight:400">2</a> <a href="gyak08/3_dns_es_monitor.ps1" style="font-weight:400">3</a> <a href="gyak08/4_tavoli_kezeles.ps1" style="font-weight:400">4</a><span>CSV-ből tömeges felhasználók (OU + G_részleg csoport), WinRM, intranet.local zóna, Get-SzerverAllapot függvény, Invoke-Command / Enter-PSSession</span></li>
-</ul>
-
-<h2>Környezet</h2>
-<ul>
-<li><a href="00-szuz-gepek.html">00 – Szűz gépek</a><span>Hyper-V: szerver + Windows 11 kliens, 'szuz' ellenőrzőpont, feladatonkénti visszaállítás és átjáró</span></li>
-</ul>
+<div class="temak">
+<a class="tema" href="powershell/index.html"><b>PowerShell</b><span class="jel">folyamatban</span><span>Windows Server, Active Directory, DNS, DHCP, megosztások, házirendek – gyakorló feladatok + témakörös összefoglaló</span></a>
+<div class="tema"><b>Bash</b><span class="jel hamar">hamarosan</span><span>Linux parancssor</span></div>
+</div>
 </body>
 </html>
