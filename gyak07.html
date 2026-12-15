@@ -231,6 +231,11 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="c"># ===== KLIENS - 3. rész: P: meghajtó (tartományi felhasználóként, SIMA PowerShellben) =====</span>
 <span class="s">New-PSDrive -Name &#x27;P&#x27; -PSProvider FileSystem -Root &#x27;\\dc-ceg-01\Penzugy$&#x27; -Persist</span></pre></div>
 <p><b>Szerver rész</b> - a szerveren illeszd be a &quot;# ===== SZERVER&quot; részt. A mentés pár perc; a végén &quot;The backup operation completed successfully&quot;-féle sort ír.</p>
+<p><b>Ha a kliens nem fut, vagy bezártad az ablakát</b> - a gazdagépen:</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">$KL = &#x27;VIZSGA-KLIENS&#x27;</span>
+<span class="h">Get-VM -Name $KL | Select-Object Name, State        </span><span class="c"># Running = fut, Off = ki van kapcsolva</span>
+<span class="h">Start-VM -Name $KL                                  </span><span class="c"># ha Off (ha már fut, csak egy sárga figyelmeztetést ír)</span>
+<span class="h">vmconnect.exe localhost $KL                         </span><span class="c"># a kliens ablaka</span></pre></div>
 <p><b>Kliens</b> (a VIZSGA-KLIENS ablakában - nézd meg a címsort!):</p>
 <p><b>1.</b> Belépés: a vmconnect ablakban <b>Ctrl+Alt+End</b> (vagy az eszköztár bal szélső gombja) - a Ctrl+Alt+Delete-et a saját géped kapja el.</p>
 <p><b>2.</b> Felhasználó: <b>.\vizsga</b> (a <b>.\</b> = ennek a gépnek a helyi fiókja), jelszó: <b>Password123</b>.</p>
