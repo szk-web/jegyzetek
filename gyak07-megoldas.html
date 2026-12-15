@@ -1,0 +1,178 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gyakfeladat 7 – megoldás</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+</style></head><body>
+<div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="index.html" style="color:#2563eb;text-decoration:none">← Főoldal (tartalomjegyzék)</a></div>
+<h1>GYAKFELADAT 7 – MEGOLDÁS (CSAK A SZKRIPTEK)</h1>
+<p>Vállalati fájlszerver, kvóták, csoportházirend és mentés. A négy szkript a <b>C:\SZK-dátum</b> munkamappába kerül (mappa: <b>New-Item -ItemType Directory C:\SZK-20261215</b>, majd <b>notepad 1_szerver_alap.ps1</b> stb.).</p>
+<p>Vizsgán: csak a <b>VÁLTOZÓK</b> részt igazítsd a feladat szövegéhez. Ahol a szkript részekre van osztva, a részeket külön, az újraindulások között illeszd be (a fájlba viszont a teljes szkript kerül).</p>
+<p>Belépések: szerver <b>Administrator</b>, a tartomány után <b>CEGEM\Administrator</b> (Password123) · kliens helyi <b>.\vizsga</b>, a tartomány után <b>CEGEM\kiss.anna</b> (Ceg2026!).</p>
+<div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = szerver</span><span class="w">■ zöld = kliens</span><span class="c">■ szürke = magyarázat</span></div>
+<h2>1_szerver_alap.ps1 (szerver)</h2>
+<p>Egyben futtatható: <b>.\1_szerver_alap.ps1</b> - a végén újraindul.</p>
+<div class="blk S"><div class="lab"><span>1_szerver_alap.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 1_szerver_alap.ps1 - DC-CEG-01 alapbeállításai</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Nev    = &#x27;DC-CEG-01&#x27;</span>
+<span class="s">$IP     = &#x27;192.168.50.1&#x27;</span>
+<span class="s">$Prefix = 24                                   </span><span class="c"># 255.255.255.0</span>
+<span class="s">$Atjaro = &#x27;192.168.50.254&#x27;</span>
+<span class="s">$DNS    = &#x27;127.0.0.1&#x27;</span>
+<span class="s">$Mappak = &#x27;C:\VallalatiAdatok\Penzugy&#x27;, &#x27;C:\VallalatiAdatok\Logisztika&#x27;, &#x27;C:\VallalatiAdatok\Kozos&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="c"># Hálókártya neve (az első, ami működik)</span>
+<span class="s">$Adapter = (Get-NetAdapter | Where-Object Status -eq &#x27;Up&#x27; | Select-Object -First 1).Name</span>
+
+<span class="c"># Statikus IP, átjáró, DNS</span>
+<span class="s">New-NetIPAddress -InterfaceAlias $Adapter -IPAddress $IP -PrefixLength $Prefix -DefaultGateway $Atjaro</span>
+<span class="s">Set-DnsClientServerAddress -InterfaceAlias $Adapter -ServerAddresses $DNS</span>
+
+<span class="c"># IPv6 letiltása a kártyán</span>
+<span class="s">Disable-NetAdapterBinding -Name $Adapter -ComponentID ms_tcpip6</span>
+
+<span class="c"># Mappák</span>
+<span class="s">New-Item -ItemType Directory -Path $Mappak -Force</span>
+
+<span class="c"># Időzóna (a gyári csendes-óceáni idő helyett magyar idő)</span>
+<span class="s">Set-TimeZone -Id &#x27;Central Europe Standard Time&#x27;</span>
+<span class="s">Get-Date</span>
+
+<span class="c"># Átnevezés és újraindítás</span>
+<span class="s">Rename-Computer -NewName $Nev -Force -Restart</span></pre></div>
+<h2>2_ad_gpo.ps1 (szerver)</h2>
+<p><b>1. rész</b> beillesztve -&gt; újraindul -&gt; belépés CEGEM\Administrator -&gt; <b>2. rész</b> beillesztve.</p>
+<div class="blk S"><div class="lab"><span>2_ad_gpo.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 2_ad_gpo.ps1 - AD DS, DNS, reverz zóna, OU, felhasználók, GPO</span>
+<span class="c"># Az 1. rész végén a szerver újraindul, a 2. részt utána futtasd (CEGEM\Administrator).</span>
+
+<span class="c"># ===== 1. rész: szerepkörök és új tartomány =====</span>
+<span class="s">$Domain  = &#x27;cegem.local&#x27;</span>
+<span class="s">$NetBios = &#x27;CEGEM&#x27;</span>
+<span class="s">$Jelszo  = &#x27;P@ssw0rd123&#x27;</span>
+
+<span class="s">Install-WindowsFeature -Name AD-Domain-Services, DNS, GPMC -IncludeManagementTools</span>
+<span class="s">Install-ADDSForest -DomainName $Domain -DomainNetbiosName $NetBios -InstallDns -Force `</span>
+<span class="s">    -SafeModeAdministratorPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force)</span>
+
+<span class="c"># ===== 2. rész: újraindulás után =====</span>
+<span class="s">$Domain     = &#x27;cegem.local&#x27;</span>
+<span class="s">$DN         = &#x27;DC=cegem,DC=local&#x27;</span>
+<span class="s">$Halozat    = &#x27;192.168.50.0/24&#x27;</span>
+<span class="s">$RevZona    = &#x27;50.168.192.in-addr.arpa&#x27;         </span><span class="c"># a hálózat első 3 száma fordítva</span>
+<span class="s">$Szerver    = &#x27;dc-ceg-01.cegem.local&#x27;</span>
+<span class="s">$OU         = &#x27;Penzugy&#x27;</span>
+<span class="s">$Csoport    = &#x27;G_Penzugy&#x27;</span>
+<span class="s">$Felhasznalok = &#x27;kiss.anna&#x27;, &#x27;nagy.bela&#x27;</span>
+<span class="s">$UserJelszo = &#x27;Ceg2026!&#x27;</span>
+<span class="s">$GPO        = &#x27;Penzugy_Policy&#x27;</span>
+
+<span class="c"># Reverz zóna és PTR rekord (192.168.50.1 -&gt; dc-ceg-01.cegem.local)</span>
+<span class="s">Add-DnsServerPrimaryZone -NetworkID $Halozat -ReplicationScope Domain</span>
+<span class="s">Add-DnsServerResourceRecordPtr -ZoneName $RevZona -Name &#x27;1&#x27; -PtrDomainName $Szerver</span>
+
+<span class="c"># OU, csoport, felhasználók</span>
+<span class="s">New-ADOrganizationalUnit -Name $OU -Path $DN</span>
+<span class="s">New-ADGroup -Name $Csoport -GroupScope Global -GroupCategory Security -Path &quot;OU=$OU,$DN&quot;</span>
+<span class="s">foreach ($u in $Felhasznalok) {</span>
+<span class="s">    New-ADUser -Name $u -SamAccountName $u -UserPrincipalName &quot;$u@$Domain&quot; -Path &quot;OU=$OU,$DN&quot; `</span>
+<span class="s">        -AccountPassword (ConvertTo-SecureString $UserJelszo -AsPlainText -Force) -Enabled $true</span>
+<span class="s">    Add-ADGroupMember -Identity $Csoport -Members $u</span>
+<span class="s">}</span>
+
+<span class="c"># GPO: létrehozás, kapcsolás az OU-hoz, Vezérlőpult tiltása</span>
+<span class="s">New-GPO -Name $GPO | New-GPLink -Target &quot;OU=$OU,$DN&quot;</span>
+<span class="s">Set-GPRegistryValue -Name $GPO -Key &#x27;HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer&#x27; `</span>
+<span class="s">    -ValueName &#x27;NoControlPanel&#x27; -Type DWord -Value 1</span></pre></div>
+<h2>3_fsrm_es_tuzfal.ps1 (szerver)</h2>
+<p>Egyben futtatható: <b>.\3_fsrm_es_tuzfal.ps1</b>.</p>
+<div class="blk S"><div class="lab"><span>3_fsrm_es_tuzfal.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 3_fsrm_es_tuzfal.ps1 - FSRM, rejtett megosztás, kvóta, fájlszűrés, tűzfal</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Mappa    = &#x27;C:\VallalatiAdatok\Penzugy&#x27;</span>
+<span class="s">$Megoszt  = &#x27;Penzugy$&#x27;                         </span><span class="c"># a $ a végén = rejtett megosztás</span>
+<span class="s">$Csoport  = &#x27;CEGEM\G_Penzugy&#x27;</span>
+<span class="s">$Kvota    = 500MB</span>
+<span class="s">$Tiltott  = &#x27;*.mp3&#x27;, &#x27;*.mp4&#x27;, &#x27;*.avi&#x27;</span>
+<span class="s">$Halozat  = &#x27;192.168.50.0/24&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="c"># FSRM szolgáltatás</span>
+<span class="s">Install-WindowsFeature -Name FS-Resource-Manager -IncludeManagementTools</span>
+
+<span class="c"># Rejtett megosztás: a csoport és a rendszergazdák teljes joggal</span>
+<span class="s">New-SmbShare -Name $Megoszt -Path $Mappa -FullAccess $Csoport, &#x27;Administrators&#x27;</span>
+<span class="c"># NTFS-jog a csoportnak (hogy a mappában tényleg írni is tudjanak)</span>
+<span class="s">icacls $Mappa /grant &quot;${Csoport}:(OI)(CI)M&quot;</span>
+
+<span class="c"># Kemény (Hard) kvóta - a New-FsrmQuota alapból kemény</span>
+<span class="s">New-FsrmQuota -Path $Mappa -Size $Kvota</span>
+
+<span class="c"># Fájlszűrés: multimédia tiltása (aktív = tényleg tilt)</span>
+<span class="s">New-FsrmFileGroup -Name &#x27;Multimedia&#x27; -IncludePattern $Tiltott</span>
+<span class="s">New-FsrmFileScreen -Path $Mappa -IncludeGroup &#x27;Multimedia&#x27; -Active</span>
+
+<span class="c"># Tűzfal: ping (ICMPv4 echo = típus 8) csak a helyi alhálózatból</span>
+<span class="s">New-NetFirewallRule -DisplayName &#x27;Ping csak a helyi halozatbol&#x27; -Direction Inbound -Protocol ICMPv4 -IcmpType 8 `</span>
+<span class="s">    -RemoteAddress $Halozat -Action Allow</span></pre></div>
+<h2>4_mentes_kliens.ps1 (szerver + kliens)</h2>
+<p><b>SZERVER</b> rész a szerveren. A kliensen: <b>1. rész</b> -&gt; újraindul -&gt; <b>2. rész</b> -&gt; újraindul -&gt; belépés CEGEM\kiss.anna, <b>sima</b> (nem rendszergazdai) PowerShell -&gt; <b>3. rész</b>.</p>
+<div class="blk S"><div class="lab"><span>4_mentes_kliens.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 4_mentes_kliens.ps1 - mentés (szerver) és kliens beállítás</span>
+
+<span class="c"># ===== SZERVER: mentési meghajtó (E:) és Windows Server Backup =====</span>
+<span class="s">$Forras = &#x27;C:\VallalatiAdatok&#x27;</span>
+<span class="s">$Cel    = &#x27;E:&#x27;</span>
+
+<span class="c"># Az új, üres lemezből E: meghajtó (ha már van mentési meghajtó, ez a sor kimarad)</span>
+<span class="s">Get-Disk | Where-Object PartitionStyle -eq &#x27;RAW&#x27; | Initialize-Disk -PartitionStyle GPT -PassThru |</span>
+<span class="s">    New-Partition -DriveLetter E -UseMaximumSize | Format-Volume -FileSystem NTFS -NewFileSystemLabel &#x27;Mentes&#x27; -Confirm:$false</span>
+
+<span class="s">Install-WindowsFeature -Name Windows-Server-Backup -IncludeManagementTools</span>
+<span class="s">$Policy = New-WBPolicy</span>
+<span class="s">Add-WBFileSpec -Policy $Policy -FileSpec (New-WBFileSpec -FileSpec $Forras)</span>
+<span class="s">Add-WBBackupTarget -Policy $Policy -Target (New-WBBackupTarget -VolumePath $Cel)</span>
+<span class="s">Start-WBBackup -Policy $Policy</span>
+
+<span class="c"># ===== KLIENS - 1. rész: IP, DNS, átnevezés =====</span>
+<span class="s">$IP     = &#x27;192.168.50.10&#x27;</span>
+<span class="s">$Prefix = 24</span>
+<span class="s">$Atjaro = &#x27;192.168.50.254&#x27;</span>
+<span class="s">$DNS    = &#x27;192.168.50.1&#x27;</span>
+<span class="s">$Nev    = &#x27;KLIENS-PU01&#x27;</span>
+
+<span class="s">$Adapter = (Get-NetAdapter | Where-Object Status -eq &#x27;Up&#x27; | Select-Object -First 1).Name</span>
+<span class="s">New-NetIPAddress -InterfaceAlias $Adapter -IPAddress $IP -PrefixLength $Prefix -DefaultGateway $Atjaro</span>
+<span class="s">Set-DnsClientServerAddress -InterfaceAlias $Adapter -ServerAddresses $DNS</span>
+<span class="s">Rename-Computer -NewName $Nev -Force -Restart</span>
+
+<span class="c"># ===== KLIENS - 2. rész: belépés a tartományba (a tartományi rendszergazda adataival, nem kérdez) =====</span>
+<span class="s">$Domain      = &#x27;cegem.local&#x27;</span>
+<span class="s">$Admin       = &#x27;CEGEM\Administrator&#x27;</span>
+<span class="s">$AdminJelszo = &#x27;Password123&#x27;                   </span><span class="c"># a tartományi rendszergazda jelszava</span>
+<span class="s">$cred = New-Object System.Management.Automation.PSCredential($Admin, (ConvertTo-SecureString $AdminJelszo -AsPlainText -Force))</span>
+<span class="s">Add-Computer -DomainName $Domain -Credential $cred -Force -Restart</span>
+
+<span class="c"># ===== KLIENS - 3. rész: P: meghajtó (tartományi felhasználóként, SIMA PowerShellben) =====</span>
+<span class="s">New-PSDrive -Name &#x27;P&#x27; -PSProvider FileSystem -Root &#x27;\\dc-ceg-01\Penzugy$&#x27; -Persist</span></pre></div>
+<script>
+document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.blk').querySelector('pre').innerText;
+ function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var r=document.createRange();r.selectNodeContents(b.closest('.blk').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+})});
+</script></body></html>
