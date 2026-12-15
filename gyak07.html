@@ -41,7 +41,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="h">$ROOT = &#x27;C:\HyperV&#x27;; $SRV = &#x27;VIZSGA-SRV&#x27;; $KL = &#x27;VIZSGA-KLIENS&#x27;; $SW = &#x27;Vizsga&#x27;</span>
 
 <span class="h">Get-VM | Where-Object State -eq &#x27;Running&#x27; | Stop-VM -Force</span>
-<span class="h">Restore-VMSnapshot -VMName $SRV, $KL -Name &#x27;szuz&#x27; -Confirm:$false</span>
+<span class="h">Get-VMSnapshot -VMName $SRV, $KL -Name &#x27;szuz&#x27; | Restore-VMSnapshot -Confirm:$false   </span><span class="c"># a Restore-VMSnapshot -VMName egyszerre csak EGY gépnevet fogad el</span>
 
 <span class="h">Get-NetNat | Remove-NetNat -Confirm:$false</span>
 <span class="h">Get-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -AddressFamily IPv4 -ErrorAction SilentlyContinue | Remove-NetIPAddress -Confirm:$false</span>

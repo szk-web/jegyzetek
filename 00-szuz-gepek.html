@@ -103,7 +103,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 
 <span class="c"># 1) Vissza a szűz állapotba</span>
 <span class="h">Get-VM | Where-Object State -eq &#x27;Running&#x27; | Stop-VM -Force</span>
-<span class="h">Restore-VMSnapshot -VMName $SRV, $KL -Name &#x27;szuz&#x27; -Confirm:$false</span>
+<span class="h">Get-VMSnapshot -VMName $SRV, $KL -Name &#x27;szuz&#x27; | Restore-VMSnapshot -Confirm:$false   </span><span class="c"># a Restore-VMSnapshot -VMName egyszerre csak EGY gépnevet fogad el</span>
 
 <span class="c"># 2) Átjáró: a gazdagép kapja a feladat átjáró-címét, NAT a feladat hálózatára</span>
 <span class="h">Get-NetNat | Remove-NetNat -Confirm:$false</span>
