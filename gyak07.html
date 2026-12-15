@@ -86,11 +86,16 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="c"># Mappák</span>
 <span class="s">New-Item -ItemType Directory -Path $Mappak -Force</span>
 
+<span class="c"># Időzóna (a gyári csendes-óceáni idő helyett magyar idő)</span>
+<span class="s">Set-TimeZone -Id &#x27;Central Europe Standard Time&#x27;</span>
+<span class="s">Get-Date</span>
+
 <span class="c"># Átnevezés és újraindítás</span>
 <span class="s">Rename-Computer -NewName $Nev -Force -Restart</span></pre></div>
 <div class="blk S"><div class="lab"><span>DC-CEG-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">.\1_szerver_alap.ps1</span></pre></div>
 <p>Újraindulás után lépj be (Administrator / Password123), Terminal (Admin), ellenőrzés:</p>
 <div class="blk S"><div class="lab"><span>DC-CEG-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">hostname                                            </span><span class="c"># DC-CEG-01</span>
+<span class="s">Get-TimeZone | Select-Object Id                     </span><span class="c"># Central Europe Standard Time</span>
 <span class="s">Get-NetIPConfiguration                              </span><span class="c"># 192.168.50.1, átjáró .254, DNS 127.0.0.1</span>
 <span class="s">Get-NetAdapterBinding -ComponentID ms_tcpip6        </span><span class="c"># Enabled: False</span>
 <span class="s">Get-ChildItem C:\VallalatiAdatok                    </span><span class="c"># Kozos, Logisztika, Penzugy</span>
