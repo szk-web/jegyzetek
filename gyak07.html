@@ -247,7 +247,14 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="w">Set-Location $mappa</span>
 <span class="w">notepad 4_mentes_kliens.ps1</span></pre></div>
 <p>Ide ugyanazt a 4_mentes_kliens.ps1-et mentsd (a feladat szerint a szkript a szerverre és a kliensre is vonatkozik). Mentés után illeszd be a <b>KLIENS - 1. rész</b>-t - a gép újraindul.</p>
-<p>Újraindulás után újra vizsga-ként, Terminal (Admin): <b>KLIENS - 2. rész</b>. A felugró ablakba: <b>CEGEM\Administrator</b> / Password123. A gép újraindul.</p>
+<p>Újraindulás után újra <b>vizsga</b>-ként, Terminal (Admin). Előbb ellenőrzés - a belépéshez a kliensnek meg kell találnia a tartományvezérlőt a DNS-en át:</p>
+<div class="blk W"><div class="lab"><span>KLIENS-PU01 – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">hostname                                            </span><span class="c"># KLIENS-PU01</span>
+<span class="w">Get-NetIPConfiguration                              </span><span class="c"># 192.168.50.10, átjáró .254, DNS 192.168.50.1</span>
+<span class="w">Resolve-DnsName cegem.local                         </span><span class="c"># 192.168.50.1</span></pre></div>
+<p>Ha mindhárom jó: a <b>KLIENS - 2. rész</b> (a szkript-blokkból):</p>
+<div class="blk W"><div class="lab"><span>KLIENS-PU01 – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">$Domain = &#x27;cegem.local&#x27;</span>
+<span class="w">Add-Computer -DomainName $Domain -Credential (Get-Credential) -Force -Restart</span></pre></div>
+<p>A felugró ablakba: <b>CEGEM\Administrator</b> / Password123. A gép újraindul.</p>
 <p>Újraindulás után: <b>Other user</b> -&gt; <b>CEGEM\kiss.anna</b> / Ceg2026!. Indíts <b>sima</b> PowerShellt (nem rendszergazdait - különben a P: nem látszik a Fájlkezelőben), és illeszd be a <b>KLIENS - 3. rész</b>-t.</p>
 <h2>5. TESZTELÉS</h2>
 <p><b>A kliensen</b> (kiss.anna, sima PowerShell):</p>
