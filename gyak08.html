@@ -1,0 +1,247 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gyakfeladat 8 – CSV, tömeges felhasználók, távoli kezelés</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+</style></head><body>
+<div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="index.html" style="color:#2563eb;text-decoration:none">← Főoldal (tartalomjegyzék)</a></div>
+<h1>GYAKFELADAT 8 – CSV ALAPÚ TÖMEGES FELHASZNÁLÓKEZELÉS, TÁVOLI MENEDZSMENT</h1>
+<p>Négy szkript a <b>C:\SZK-dátum</b> munkamappába: <b>1_dc_telepites.ps1</b>, <b>2_csv_import.ps1</b>, <b>3_dns_es_monitor.ps1</b> (szerver), <b>4_tavoli_kezeles.ps1</b> (kliens).</p>
+<p>A végén: <b>DC-CORE-01</b> = 10.10.10.1, tartomány iroda.local (IRODA), WinRM engedélyezve · részlegenként OU + G_részleg csoport, a dolgozók CSV-ből · intranet.local zóna (portal, wiki) · Get-SzerverAllapot függvény · <b>ADMIN-PC</b> = 10.10.10.10, tartományban, távoli lekérdezés a szerverről.</p>
+<h3>HOGYAN HASZNÁLD?</h3>
+<div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = DC-CORE-01</span><span class="w">■ zöld = ADMIN-PC</span><span class="c">■ szürke = magyarázat</span></div>
+<p><b>Kék</b>: szerver, <b>zöld</b>: kliens - mindkettőn rendszergazdai PowerShell (Start gombon jobb klikk -&gt; Terminal (Admin)). <b>Fekete</b>: gazdagép (csak az előkészítés).</p>
+<p><b>Szkript-blokk</b> (fejlécében a fájl neve): a Jegyzettömbbe mentendő .ps1. A szkript elején a <b>VÁLTOZÓK</b> - vizsgán csak ezt igazítsd a feladathoz.</p>
+<p>Ahol újraindulás van, a szkript részekre van osztva (# ===== 1. rész ===== ...): a fájlba a teljes szkript kerül, a részeket külön, az újraindulások között illeszd be. Minden rész a saját változóival kezdődik.</p>
+<p>Sorrend minden szkriptnél: <b>mappa -&gt; notepad -&gt; bemásolás + mentés -&gt; futtatás</b>.</p>
+<h3>MEGJEGYZÉSEK A FELADATHOZ</h3>
+<p><b>Server Core</b>: a feladat címe Core-t említ, a parancsok ugyanazok - mi a grafikus (Desktop Experience) szerverrel dolgozunk.</p>
+<p><b>1_dc_telepites.ps1 három részben</b>: (1) IP + név + újraindítás, (2) szerepkörök + tartomány (újraindul), (3) WinRM + tűzfal. A tanári megoldás a névcsere után újraindítás nélkül hozza létre a tartományt - függő névcserével az Install-ADDSForest hibát adhat, ezért külön rész.</p>
+<p><b>2_csv_import.ps1 if nélkül</b>: előbb a részlegek listájából (egyedi értékek) létrehozza az OU-kat és csoportokat, utána a felhasználókat - így nem kell ellenőrizni, létezik-e már.</p>
+<p><b>Kliens</b>: a feladat átjárót nem ad - 10.10.10.254. Előbb átnevezés + újraindítás, utána belépés kérdezés nélküli hitelesítéssel (mint a Gyak7-ben).</p>
+<p><b>Jelszavak</b>: gépek belépése Password123 (IRODA\Administrator is), helyreállítási jelszó P@ssw0rd123, dolgozók Iroda2026!.</p>
+<h3>A FOLYAMAT</h3>
+<p><b>0.</b> előkészítés a gazdagépen · <b>1.</b> 1_dc_telepites.ps1 (3 rész) · <b>2.</b> 2_csv_import.ps1 · <b>3.</b> 3_dns_es_monitor.ps1 · <b>4.</b> 4_tavoli_kezeles.ps1 (kliens, 3 rész) · <b>5.</b> tesztelés</p>
+<h2>0. ELŐKÉSZÍTÉS A GAZDAGÉPEN (NEM RÉSZE A FELADATNAK)</h2>
+<p>A szűz gépek visszaállítása, a gazdagép lesz a 10.10.10.254 átjáró.</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">$GW  = &#x27;10.10.10.254&#x27;</span>
+<span class="h">$NET = &#x27;10.10.10.0/24&#x27;</span>
+<span class="h">$ROOT = &#x27;C:\HyperV&#x27;; $SRV = &#x27;VIZSGA-SRV&#x27;; $KL = &#x27;VIZSGA-KLIENS&#x27;; $SW = &#x27;Vizsga&#x27;</span>
+
+<span class="h">Get-VM | Where-Object State -eq &#x27;Running&#x27; | Stop-VM -Force</span>
+<span class="h">Get-VMSnapshot -VMName $SRV, $KL -Name &#x27;szuz&#x27; | Restore-VMSnapshot -Confirm:$false</span>
+
+<span class="h">Get-NetNat | Remove-NetNat -Confirm:$false</span>
+<span class="h">Get-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -AddressFamily IPv4 -ErrorAction SilentlyContinue | Remove-NetIPAddress -Confirm:$false</span>
+<span class="h">New-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -IPAddress $GW -PrefixLength 24</span>
+<span class="h">New-NetNat -Name &#x27;vizsga-nat&#x27; -InternalIPInterfaceAddressPrefix $NET</span>
+
+<span class="h">Start-VM -Name $SRV, $KL</span>
+<span class="h">vmconnect.exe localhost $SRV</span>
+<span class="h">vmconnect.exe localhost $KL</span></pre></div>
+<p>A vmconnect ablakban a Ctrl+Alt+Delete helyett: <b>Ctrl+Alt+End</b> (vagy az eszköztár bal szélső gombja).</p>
+<h2>1. 1_DC_TELEPITES.PS1 – IP, NÉV, AD DS + DNS, WINRM (HÁROM RÉSZ)</h2>
+<p><b>A szerveren</b> (Administrator / Password123), Terminal (Admin):</p>
+<div class="blk S"><div class="lab"><span>DC-CORE-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Set-TimeZone -Id &#x27;Central Europe Standard Time&#x27;</span>
+<span class="s">$mappa = &quot;C:\SZK-$(Get-Date -Format &#x27;yyyyMMdd&#x27;)&quot;</span>
+<span class="s">New-Item -ItemType Directory -Path $mappa -Force</span>
+<span class="s">Set-Location $mappa</span>
+<span class="s">notepad 1_dc_telepites.ps1</span></pre></div>
+<p>A Jegyzettömb kérdésére: <b>Igen</b>. Illeszd be a teljes szkriptet, Ctrl+S, zárd be.</p>
+<div class="blk S"><div class="lab"><span>1_dc_telepites.ps1 – ezt mentsd a Jegyzettömbbe</span><button type="button">Másolás</button></div><pre><span class="c"># 1_dc_telepites.ps1 - DC-CORE-01: IP, név, AD DS + DNS, WinRM</span>
+<span class="c"># Három rész: az 1. és a 2. rész végén a szerver újraindul.</span>
+
+<span class="c"># ===== 1. rész: IP, DNS, időzóna, név =====</span>
+<span class="s">$Nev    = &#x27;DC-CORE-01&#x27;</span>
+<span class="s">$IP     = &#x27;10.10.10.1&#x27;</span>
+<span class="s">$Prefix = 24</span>
+<span class="s">$Atjaro = &#x27;10.10.10.254&#x27;</span>
+<span class="s">$DNS    = &#x27;127.0.0.1&#x27;</span>
+
+<span class="s">$Adapter = (Get-NetAdapter | Where-Object Status -eq &#x27;Up&#x27; | Select-Object -First 1).Name</span>
+<span class="s">New-NetIPAddress -InterfaceAlias $Adapter -IPAddress $IP -PrefixLength $Prefix -DefaultGateway $Atjaro</span>
+<span class="s">Set-DnsClientServerAddress -InterfaceAlias $Adapter -ServerAddresses $DNS</span>
+<span class="s">Set-TimeZone -Id &#x27;Central Europe Standard Time&#x27;</span>
+<span class="s">Rename-Computer -NewName $Nev -Force -Restart</span>
+
+<span class="c"># ===== 2. rész: AD DS + DNS, új tartomány (újraindulás után, Administrator) =====</span>
+<span class="s">$Domain  = &#x27;iroda.local&#x27;</span>
+<span class="s">$NetBios = &#x27;IRODA&#x27;</span>
+<span class="s">$Jelszo  = &#x27;P@ssw0rd123&#x27;</span>
+
+<span class="s">Install-WindowsFeature -Name AD-Domain-Services, DNS -IncludeManagementTools</span>
+<span class="s">Install-ADDSForest -DomainName $Domain -DomainNetbiosName $NetBios -InstallDns -Force `</span>
+<span class="s">    -SafeModeAdministratorPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force)</span>
+
+<span class="c"># ===== 3. rész: PowerShell Remoting (WinRM) + tűzfal (újraindulás után, IRODA\Administrator) =====</span>
+<span class="s">Enable-PSRemoting -Force</span>
+<span class="s">Enable-NetFirewallRule -DisplayGroup &#x27;Windows Remote Management&#x27;</span>
+<span class="s">Get-Service WinRM | Select-Object Name, Status, StartType</span>
+<span class="s">Get-NetFirewallRule -DisplayGroup &#x27;Windows Remote Management&#x27; | Select-Object DisplayName, Enabled, Profile</span></pre></div>
+<p><b>1. rész</b>: illeszd be a &quot;# ===== 1. rész&quot; sortól a &quot;# ===== 2. rész&quot; előttig. A szerver újraindul.</p>
+<p>Újraindulás után (Administrator / Password123, Terminal (Admin)) ellenőrzés, majd a <b>2. rész</b>:</p>
+<div class="blk S"><div class="lab"><span>DC-CORE-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">hostname                                            </span><span class="c"># DC-CORE-01</span>
+<span class="s">Get-NetIPConfiguration                              </span><span class="c"># 10.10.10.1, átjáró .254, DNS 127.0.0.1</span>
+<span class="s">Test-NetConnection 8.8.8.8                          </span><span class="c"># PingSucceeded: True</span></pre></div>
+<p>A 2. rész két sárga figyelmeztetést ír (IPv6, delegáció) - nem hibák. A végén újraindul; a &quot;Megszakadt a munkamenet kapcsolata&quot; ablakban: <b>Kapcsolat helyreállítása</b>. Az első indulás hosszú.</p>
+<p>Újraindulás után: <b>IRODA\Administrator</b> / Password123, Terminal (Admin), <b>3. rész</b>. Elvárt: WinRM <b>Running / Automatic</b>, a &quot;Windows Remote Management&quot; szabályok <b>Enabled: True</b>.</p>
+<div class="blk S"><div class="lab"><span>DC-CORE-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Get-ADDomain | Select-Object DNSRoot, NetBIOSName  </span><span class="c"># iroda.local, IRODA</span>
+<span class="s">Get-Service NTDS, DNS, ADWS | Select-Object Name, Status</span></pre></div>
+<h2>2. 2_CSV_IMPORT.PS1 – CSV, OU-K, CSOPORTOK, FELHASZNÁLÓK</h2>
+<div class="blk S"><div class="lab"><span>DC-CORE-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">cd C:\SZK-*</span>
+<span class="s">notepad 2_csv_import.ps1</span></pre></div>
+<div class="blk S"><div class="lab"><span>2_csv_import.ps1 – ezt mentsd a Jegyzettömbbe</span><button type="button">Másolás</button></div><pre><span class="c"># 2_csv_import.ps1 - dolgozók felvétele CSV-ből</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$CsvUt      = &#x27;C:\dolgozok.csv&#x27;</span>
+<span class="s">$Domain     = &#x27;iroda.local&#x27;</span>
+<span class="s">$DN         = &#x27;DC=iroda,DC=local&#x27;</span>
+<span class="s">$AlapJelszo = &#x27;Iroda2026!&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="c"># 1) A CSV elkészítése (a záró &quot;@ a sor legelején legyen!)</span>
+<span class="s">@&quot;</span>
+<span class="s">Vezeteknev,Keresztnev,Reszleg,Felhasznalonev</span>
+<span class="s">Kovacs,Janos,HR,kovacs.janos</span>
+<span class="s">Szabo,Eszter,IT,szabo.eszter</span>
+<span class="s">Toth,Gabor,Sales,toth.gabor</span>
+<span class="s">Horvath,Zsofia,IT,horvath.zsofia</span>
+<span class="s">&quot;@ | Out-File -FilePath $CsvUt -Encoding UTF8</span>
+
+<span class="c"># 2) Beolvasás</span>
+<span class="s">$Dolgozok  = Import-Csv -Path $CsvUt</span>
+<span class="s">$Reszlegek = $Dolgozok.Reszleg | Sort-Object -Unique        </span><span class="c"># HR, IT, Sales (mindegyik egyszer)</span>
+
+<span class="c"># 3) Részlegenként egy OU a tartomány gyökerében + egy globális biztonsági csoport (G_részleg) benne</span>
+<span class="s">foreach ($r in $Reszlegek) {</span>
+<span class="s">    New-ADOrganizationalUnit -Name $r -Path $DN</span>
+<span class="s">    New-ADGroup -Name &quot;G_$r&quot; -GroupScope Global -GroupCategory Security -Path &quot;OU=$r,$DN&quot;</span>
+<span class="s">}</span>
+
+<span class="c"># 4) Felhasználók a részlegük OU-jában, megjelenítendő név, UPN, jelszó, csoporttagság</span>
+<span class="s">foreach ($d in $Dolgozok) {</span>
+<span class="s">    $Teljes = &quot;$($d.Vezeteknev) $($d.Keresztnev)&quot;</span>
+<span class="s">    New-ADUser -Name $Teljes -DisplayName $Teljes -GivenName $d.Keresztnev -Surname $d.Vezeteknev `</span>
+<span class="s">        -SamAccountName $d.Felhasznalonev -UserPrincipalName &quot;$($d.Felhasznalonev)@$Domain&quot; `</span>
+<span class="s">        -Path &quot;OU=$($d.Reszleg),$DN&quot; -Enabled $true `</span>
+<span class="s">        -AccountPassword (ConvertTo-SecureString $AlapJelszo -AsPlainText -Force)</span>
+<span class="s">    Add-ADGroupMember -Identity &quot;G_$($d.Reszleg)&quot; -Members $d.Felhasznalonev</span>
+<span class="s">}</span>
+
+<span class="c"># 5) Ellenőrzés: az új felhasználók és csoporttagságaik</span>
+<span class="s">Get-ADUser -Filter &quot;UserPrincipalName -like &#x27;*@$Domain&#x27;&quot; -Properties DisplayName, MemberOf |</span>
+<span class="s">    Select-Object SamAccountName, DisplayName, UserPrincipalName, MemberOf</span></pre></div>
+<div class="blk S"><div class="lab"><span>DC-CORE-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">.\2_csv_import.ps1</span></pre></div>
+<p>Elvárt: 4 sor - kovacs.janos (Kovacs Janos, CN=G_HR...), szabo.eszter és horvath.zsofia (CN=G_IT...), toth.gabor (CN=G_Sales...).</p>
+<p>Mi az a <b>$($d.Vezeteknev)</b>? Idézőjeles szövegben egy változó <b>tulajdonságát</b> csak <b>$( )</b> közé téve lehet beírni - különben a PowerShell csak a $d-t helyettesítené be.</p>
+<div class="blk S"><div class="lab"><span>DC-CORE-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Get-ADOrganizationalUnit -Filter * | Select-Object Name          </span><span class="c"># HR, IT, Sales (+ Domain Controllers)</span>
+<span class="s">Get-ADGroupMember G_IT | Select-Object Name                        </span><span class="c"># Szabo Eszter, Horvath Zsofia</span>
+<span class="s">Get-Content C:\dolgozok.csv</span></pre></div>
+<h2>3. 3_DNS_ES_MONITOR.PS1 – INTRANET ZÓNA, A REKORDOK, ÁLLAPOTFIGYELŐ FÜGGVÉNY</h2>
+<div class="blk S"><div class="lab"><span>DC-CORE-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">cd C:\SZK-*</span>
+<span class="s">notepad 3_dns_es_monitor.ps1</span></pre></div>
+<div class="blk S"><div class="lab"><span>3_dns_es_monitor.ps1 – ezt mentsd a Jegyzettömbbe</span><button type="button">Másolás</button></div><pre><span class="c"># 3_dns_es_monitor.ps1 - intranet.local zóna, A rekordok, állapotfigyelés</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Zona = &#x27;intranet.local&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="c"># Új elsődleges előretekintő zóna (AD-be integrálva, a tartományban replikálódik)</span>
+<span class="s">Add-DnsServerPrimaryZone -Name $Zona -ReplicationScope Domain</span>
+
+<span class="c"># A rekordok</span>
+<span class="s">Add-DnsServerResourceRecordA -ZoneName $Zona -Name &#x27;portal&#x27; -IPv4Address &#x27;10.10.10.50&#x27;</span>
+<span class="s">Add-DnsServerResourceRecordA -ZoneName $Zona -Name &#x27;wiki&#x27;   -IPv4Address &#x27;10.10.10.51&#x27;</span>
+<span class="s">Get-DnsServerResourceRecord -ZoneName $Zona -RRType A</span>
+
+<span class="c"># Állapotfigyelő függvény</span>
+<span class="s">function Get-SzerverAllapot {</span>
+<span class="s">    $Cpu   = (Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average</span>
+<span class="s">    $Szabad = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024)</span>
+<span class="s">    Write-Output &quot;CPU terhelés: $Cpu %&quot;</span>
+<span class="s">    Write-Output &quot;Szabad memória: $Szabad MB&quot;</span>
+<span class="s">    Get-Service -Name ADWS, DNS, NTDS | Select-Object Name, Status</span>
+<span class="s">}</span>
+
+<span class="c"># A függvény futtatása</span>
+<span class="s">Get-SzerverAllapot</span></pre></div>
+<div class="blk S"><div class="lab"><span>DC-CORE-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">.\3_dns_es_monitor.ps1</span></pre></div>
+<p>Elvárt: portal 10.10.10.50, wiki 10.10.10.51 · &quot;CPU terhelés: ... %&quot; · &quot;Szabad memória: ... MB&quot; · ADWS, DNS, NTDS: <b>Running</b>.</p>
+<p>A <b>FreePhysicalMemory</b> kilobájtban (KB) adja a szabad memóriát - <b>/ 1024</b> = MB. A <b>[math]::Round()</b> egész számra kerekít.</p>
+<div class="blk S"><div class="lab"><span>DC-CORE-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Resolve-DnsName portal.intranet.local -Server 127.0.0.1           </span><span class="c"># 10.10.10.50</span>
+<span class="s">Resolve-DnsName wiki.intranet.local -Server 127.0.0.1             </span><span class="c"># 10.10.10.51</span></pre></div>
+<h2>4. 4_TAVOLI_KEZELES.PS1 – KLIENS: IP, NÉV, TARTOMÁNY, TÁVOLI LEKÉRDEZÉS</h2>
+<p><b>A kliensen</b> (VIZSGA-KLIENS ablak): Ctrl+Alt+End -&gt; <b>vizsga</b> / Password123 -&gt; Start gombon jobb klikk -&gt; <b>Terminal (Admin)</b> -&gt; Igen. A parancssor <b>PS C:\Windows\system32&amp;gt;</b> legyen.</p>
+<div class="blk W"><div class="lab"><span>ADMIN-PC – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">Set-TimeZone -Id &#x27;Central Europe Standard Time&#x27;</span>
+<span class="w">$mappa = &quot;C:\SZK-$(Get-Date -Format &#x27;yyyyMMdd&#x27;)&quot;</span>
+<span class="w">New-Item -ItemType Directory -Path $mappa -Force</span>
+<span class="w">Set-Location $mappa</span>
+<span class="w">notepad 4_tavoli_kezeles.ps1</span></pre></div>
+<div class="blk W"><div class="lab"><span>4_tavoli_kezeles.ps1 – ezt mentsd a Jegyzettömbbe</span><button type="button">Másolás</button></div><pre><span class="c"># 4_tavoli_kezeles.ps1 - ADMIN-PC: IP, név, tartomány, távoli lekérdezés a DC-CORE-01-ről</span>
+<span class="c"># Három rész: az 1. és a 2. rész végén a kliens újraindul.</span>
+
+<span class="c"># ===== 1. rész: IP, DNS, név =====</span>
+<span class="w">$IP     = &#x27;10.10.10.10&#x27;</span>
+<span class="w">$Prefix = 24</span>
+<span class="w">$Atjaro = &#x27;10.10.10.254&#x27;</span>
+<span class="w">$DNS    = &#x27;10.10.10.1&#x27;</span>
+<span class="w">$Nev    = &#x27;ADMIN-PC&#x27;</span>
+
+<span class="w">$Adapter = (Get-NetAdapter | Where-Object Status -eq &#x27;Up&#x27; | Select-Object -First 1).Name</span>
+<span class="w">New-NetIPAddress -InterfaceAlias $Adapter -IPAddress $IP -PrefixLength $Prefix -DefaultGateway $Atjaro</span>
+<span class="w">Set-DnsClientServerAddress -InterfaceAlias $Adapter -ServerAddresses $DNS</span>
+<span class="w">Rename-Computer -NewName $Nev -Force -Restart</span>
+
+<span class="c"># ===== 2. rész: belépés a tartományba (kérdezés nélkül) =====</span>
+<span class="w">$Domain      = &#x27;iroda.local&#x27;</span>
+<span class="w">$Admin       = &#x27;IRODA\Administrator&#x27;</span>
+<span class="w">$AdminJelszo = &#x27;Password123&#x27;</span>
+<span class="w">$cred = New-Object System.Management.Automation.PSCredential($Admin, (ConvertTo-SecureString $AdminJelszo -AsPlainText -Force))</span>
+<span class="w">Add-Computer -DomainName $Domain -Credential $cred -Force -Restart</span>
+
+<span class="c"># ===== 3. rész: távoli lekérdezés a szerverről (IRODA\Administrator-ként belépve) =====</span>
+<span class="w">$Szerver = &#x27;DC-CORE-01&#x27;</span>
+<span class="w">Invoke-Command -ComputerName $Szerver -ScriptBlock {</span>
+<span class="w">    Get-PSDrive C | Select-Object Name, @{n=&#x27;SzabadGB&#x27;; e={[math]::Round($_.Free / 1GB, 2)}}</span>
+<span class="w">    Get-EventLog -LogName System -Newest 10 | Select-Object TimeGenerated, EntryType, Source, Message</span>
+<span class="w">}</span></pre></div>
+<p><b>1. rész</b>: illeszd be az 1. részt. A kliens újraindul.</p>
+<p>Újraindulás után (<b>vizsga</b> / Password123, Terminal (Admin)) ellenőrzés, majd a <b>2. rész</b>:</p>
+<div class="blk W"><div class="lab"><span>ADMIN-PC – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">hostname                                            </span><span class="c"># ADMIN-PC</span>
+<span class="w">Get-NetIPConfiguration                              </span><span class="c"># 10.10.10.10, átjáró .254, DNS 10.10.10.1</span>
+<span class="w">Resolve-DnsName iroda.local                         </span><span class="c"># 10.10.10.1</span></pre></div>
+<p>Ha mindhárom jó: a 2. rész. Ha &quot;The user name or password is incorrect&quot;: ellenőrzés <b>net use \\dc-core-01\IPC$ /user:IRODA\Administrator Password123</b>.</p>
+<p>Újraindulás után a belépőképernyőn: <b>Other user</b> -&gt; <b>IRODA\Administrator</b> / Password123 -&gt; Terminal (Admin) -&gt; <b>3. rész</b>.</p>
+<p>Elvárt: egy sor <b>C</b> és a szabad terület GB-ban (pl. 45,3), alatta a szerver utolsó 10 rendszereseménye. A <b>PSComputerName</b> oszlop mutatja: <b>DC-CORE-01</b> - vagyis a parancs a szerveren futott.</p>
+<p>Mi az <b>Invoke-Command</b>? A <b>-ScriptBlock { }</b> közé írt parancsokat a <b>-ComputerName</b> gépen futtatja (WinRM-en át), és az eredményt visszahozza. Interaktív változata: <b>Enter-PSSession DC-CORE-01</b> (a parancssor elé [DC-CORE-01] kerül), kilépés: <b>Exit-PSSession</b>.</p>
+<h2>5. TESZTELÉS</h2>
+<p><b>A kliensen</b> (IRODA\Administrator):</p>
+<div class="blk W"><div class="lab"><span>ADMIN-PC – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">whoami                                              </span><span class="c"># iroda\administrator</span>
+<span class="w">Resolve-DnsName portal.intranet.local               </span><span class="c"># 10.10.10.50</span>
+<span class="w">Test-WSMan DC-CORE-01                               </span><span class="c"># válaszol: a WinRM elérhető</span>
+<span class="w">Enter-PSSession DC-CORE-01                          </span><span class="c"># [DC-CORE-01]: PS ...&gt; - innen a szerveren futnak a parancsok</span></pre></div>
+<p>A [DC-CORE-01] parancssorban próbáld ki: <b>hostname</b>, <b>Get-ADUser -Filter * | Select-Object Name</b>, majd <b>Exit-PSSession</b>.</p>
+<p><b>A szerveren</b>:</p>
+<div class="blk S"><div class="lab"><span>DC-CORE-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Get-ADComputer -Filter * | Select-Object Name                     </span><span class="c"># DC-CORE-01, ADMIN-PC</span></pre></div>
+<p>Belépési próba egy dolgozóval a kliensen: <b>IRODA\szabo.eszter</b> / Iroda2026!.</p>
+<script>
+document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.blk').querySelector('pre').innerText;
+ function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var r=document.createRange();r.selectNodeContents(b.closest('.blk').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+})});
+</script></body></html>
