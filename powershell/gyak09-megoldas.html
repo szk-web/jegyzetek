@@ -1,0 +1,175 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gyakfeladat 9 – megoldás</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">PowerShell tartalomjegyzék</a></div>
+<h1>GYAKFELADAT 9 – MEGOLDÁS (CSAK A SZKRIPTEK)</h1>
+<p>Két hálózatos NAT útválasztás, DHCP foglalás és jelszóházirend. A négy szkript a <b>C:\SZK-dátum</b> munkamappába kerül (<b>New-Item -ItemType Directory C:\SZK-20261216</b>, majd <b>notepad 1_halozat_nat.ps1</b> stb.).</p>
+<p>Vizsgán: csak a <b>VÁLTOZÓK</b> részt igazítsd a feladat szövegéhez. A részekre osztott szkriptek részeit külön, az újraindulások között illeszd be (a fájlba a teljes szkript kerül). A kiírt szövegekben nincs ékezet (a Jegyzettömb kódolása miatt).</p>
+<p>Belépések: szerver <b>Administrator</b>, a tartomány után <b>BIZTONSAG\Administrator</b> (Password123) · kliens helyi <b>vizsga</b>, a tartomány után <b>BIZTONSAG\Administrator</b>.</p>
+<div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = szerver</span><span class="w">■ zöld = kliens</span><span class="c">■ szürke = magyarázat</span></div>
+<h2>1_halozat_nat.ps1 (szerver)</h2>
+<p>Egyben futtatható, a végén újraindul. Előtte a szervernek két kártya kell: a külső DHCP-s címmel, a belső cím nélkül (169.254...).</p>
+<div class="blk S"><div class="lab"><span>1_halozat_nat.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 1_halozat_nat.ps1 - GW-DC-01: két kártya, belső IP, NAT, név</span>
+<span class="c"># A végén a szerver újraindul.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$KulsoNev = &#x27;Kulso_HALO&#x27;</span>
+<span class="s">$BelsoNev = &#x27;Belso_HALO&#x27;</span>
+<span class="s">$IP       = &#x27;172.20.0.1&#x27;</span>
+<span class="s">$Prefix   = 24</span>
+<span class="s">$DNS      = &#x27;127.0.0.1&#x27;</span>
+<span class="s">$NatNev   = &#x27;BelsoNAT&#x27;</span>
+<span class="s">$Halozat  = &#x27;172.20.0.0/24&#x27;</span>
+<span class="s">$Nev      = &#x27;GW-DC-01&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="c"># A két kártya azonosítása: a külső DHCP-től kapott címet, a belsőnek még nincs címe (169.254...)</span>
+<span class="s">Get-NetIPAddress -AddressFamily IPv4 | Select-Object InterfaceAlias, IPAddress, PrefixOrigin</span>
+<span class="s">$Kulso = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object PrefixOrigin -eq &#x27;Dhcp&#x27;).InterfaceAlias</span>
+<span class="s">$Belso = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object IPAddress -like &#x27;169.254*&#x27;).InterfaceAlias</span>
+
+<span class="c"># Átnevezés</span>
+<span class="s">Rename-NetAdapter -Name $Kulso -NewName $KulsoNev</span>
+<span class="s">Rename-NetAdapter -Name $Belso -NewName $BelsoNev</span>
+
+<span class="c"># Kulso_HALO marad DHCP-n, Belso_HALO statikus címet kap</span>
+<span class="s">New-NetIPAddress -InterfaceAlias $BelsoNev -IPAddress $IP -PrefixLength $Prefix</span>
+<span class="s">Set-DnsClientServerAddress -InterfaceAlias $BelsoNev -ServerAddresses $DNS</span>
+<span class="s">Set-DnsClient -InterfaceAlias $KulsoNev -RegisterThisConnectionsAddress $false   </span><span class="c"># a külső cím ne kerüljön a DNS-be</span>
+<span class="s">Set-TimeZone -Id &#x27;Central Europe Standard Time&#x27;</span>
+
+<span class="c"># Útválasztás (Routing) + NAT a belső alhálózatnak</span>
+<span class="s">Install-WindowsFeature -Name Routing -IncludeManagementTools</span>
+<span class="s">New-NetNat -Name $NatNev -InternalIPInterfaceAddressPrefix $Halozat</span>
+<span class="s">Set-NetIPInterface -InterfaceAlias $BelsoNev -Forwarding Enabled                 </span><span class="c"># csomagtovábbítás a két kártya között</span>
+<span class="s">Set-NetIPInterface -InterfaceAlias $KulsoNev -Forwarding Enabled</span>
+
+<span class="c"># Név + újraindítás</span>
+<span class="s">Rename-Computer -NewName $Nev -Force -Restart</span></pre></div>
+<h2>2_ad_biztonsag.ps1 (szerver)</h2>
+<p><b>1. rész</b> -&gt; újraindul -&gt; belépés BIZTONSAG\Administrator -&gt; <b>2. rész</b>.</p>
+<div class="blk S"><div class="lab"><span>2_ad_biztonsag.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 2_ad_biztonsag.ps1 - biztonsag.local, jelszó- és zárolási házirend, OU, sec_admin</span>
+<span class="c"># Két rész: az 1. rész végén a szerver újraindul.</span>
+
+<span class="c"># ===== 1. rész: AD DS + DNS, új tartomány =====</span>
+<span class="s">$Domain  = &#x27;biztonsag.local&#x27;</span>
+<span class="s">$NetBios = &#x27;BIZTONSAG&#x27;</span>
+<span class="s">$Jelszo  = &#x27;P@ssw0rd123&#x27;</span>
+
+<span class="s">Install-WindowsFeature -Name AD-Domain-Services, DNS -IncludeManagementTools</span>
+<span class="s">Install-ADDSForest -DomainName $Domain -DomainNetbiosName $NetBios -InstallDns -Force `</span>
+<span class="s">    -SafeModeAdministratorPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force)</span>
+
+<span class="c"># ===== 2. rész: házirend, OU, felhasználó (újraindulás után, BIZTONSAG\Administrator) =====</span>
+<span class="s">$Domain     = &#x27;biztonsag.local&#x27;</span>
+<span class="s">$DN         = &#x27;DC=biztonsag,DC=local&#x27;</span>
+<span class="s">$MinHossz   = 10</span>
+<span class="s">$Elozmeny   = 5</span>
+<span class="s">$Kuszob     = 3</span>
+<span class="s">$Zarolas    = &#x27;00:15:00&#x27;</span>
+<span class="s">$OU         = &#x27;Rendszergazdak&#x27;</span>
+<span class="s">$Felh       = &#x27;sec_admin&#x27;</span>
+<span class="s">$FelhJelszo = &#x27;SecAdmin2026!@&#x27;</span>
+<span class="s">$Gep        = &#x27;KLIENS-SEC&#x27;</span>
+
+<span class="c"># Jelszó- és fiókzárolási házirend egy parancsban</span>
+<span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -MinPasswordLength $MinHossz -PasswordHistoryCount $Elozmeny `</span>
+<span class="s">    -ComplexityEnabled $true -LockoutThreshold $Kuszob -LockoutDuration $Zarolas -LockoutObservationWindow $Zarolas</span>
+
+<span class="c"># OU + felhasználó, aki csak a KLIENS-SEC gépre léphet be</span>
+<span class="s">New-ADOrganizationalUnit -Name $OU -Path $DN</span>
+<span class="s">New-ADUser -Name $Felh -SamAccountName $Felh -UserPrincipalName &quot;$Felh@$Domain&quot; -Path &quot;OU=$OU,$DN&quot; `</span>
+<span class="s">    -AccountPassword (ConvertTo-SecureString $FelhJelszo -AsPlainText -Force) -LogonWorkstations $Gep -Enabled $true</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">Get-ADDefaultDomainPasswordPolicy</span>
+<span class="s">Get-ADUser $Felh -Properties LogonWorkstations | Select-Object Name, DistinguishedName, LogonWorkstations, Enabled</span></pre></div>
+<h2>3_dhcp_foglalas.ps1 (szerver)</h2>
+<p>Egyben futtatható.</p>
+<div class="blk S"><div class="lab"><span>3_dhcp_foglalas.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 3_dhcp_foglalas.ps1 - DHCP: hatókör, kizárás, foglalás, engedélyezés</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Hatokor     = &#x27;Belso_Halozat&#x27;</span>
+<span class="s">$Halozat     = &#x27;172.20.0.0&#x27;</span>
+<span class="s">$Elso        = &#x27;172.20.0.50&#x27;</span>
+<span class="s">$Utolso      = &#x27;172.20.0.150&#x27;</span>
+<span class="s">$Maszk       = &#x27;255.255.255.0&#x27;</span>
+<span class="s">$Berlet      = &#x27;08:00:00&#x27;</span>
+<span class="s">$Atjaro      = &#x27;172.20.0.1&#x27;</span>
+<span class="s">$DNS         = &#x27;172.20.0.1&#x27;</span>
+<span class="s">$KizarElso   = &#x27;172.20.0.100&#x27;</span>
+<span class="s">$KizarUtolso = &#x27;172.20.0.110&#x27;</span>
+<span class="s">$FoglalIP    = &#x27;172.20.0.60&#x27;</span>
+<span class="s">$MAC         = &#x27;00-15-5D-01-02-03&#x27;</span>
+<span class="s">$FoglalNev   = &#x27;HalozatiNyomtato&#x27;</span>
+<span class="s">$DC          = &#x27;gw-dc-01.biztonsag.local&#x27;</span>
+<span class="s">$DCIP        = &#x27;172.20.0.1&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">Install-WindowsFeature -Name DHCP -IncludeManagementTools</span>
+<span class="s">Add-DhcpServerSecurityGroup</span>
+<span class="s">Add-DhcpServerInDC -DnsName $DC -IPAddress $DCIP                          </span><span class="c"># szerver engedélyezése az AD-ben</span>
+
+<span class="s">Add-DhcpServerv4Scope -Name $Hatokor -StartRange $Elso -EndRange $Utolso -SubnetMask $Maszk -LeaseDuration $Berlet -State Active</span>
+<span class="s">Set-DhcpServerv4OptionValue -ScopeId $Halozat -Router $Atjaro -DnsServer $DNS</span>
+<span class="s">Add-DhcpServerv4ExclusionRange -ScopeId $Halozat -StartRange $KizarElso -EndRange $KizarUtolso</span>
+<span class="s">Add-DhcpServerv4Reservation -ScopeId $Halozat -IPAddress $FoglalIP -ClientId $MAC -Name $FoglalNev</span>
+<span class="s">Restart-Service -Name DHCPServer</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">Get-DhcpServerInDC</span>
+<span class="s">Get-DhcpServerv4Scope | Select-Object Name, ScopeId, StartRange, EndRange, LeaseDuration, State</span>
+<span class="s">Get-DhcpServerv4ExclusionRange -ScopeId $Halozat</span>
+<span class="s">Get-DhcpServerv4Reservation -ScopeId $Halozat</span></pre></div>
+<h2>4_kliens_teszt.ps1 (kliens)</h2>
+<p><b>1. rész</b> -&gt; újraindul -&gt; <b>2. rész</b> -&gt; újraindul -&gt; belépés BIZTONSAG\Administrator -&gt; <b>3. rész</b>.</p>
+<div class="blk W"><div class="lab"><span>4_kliens_teszt.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 4_kliens_teszt.ps1 - KLIENS-SEC: dinamikus IP, név, tartomány, diagnosztika</span>
+<span class="c"># Három rész: az 1. és a 2. rész végén a kliens újraindul.</span>
+
+<span class="c"># ===== 1. rész: dinamikus IP (DHCP), név =====</span>
+<span class="w">$Nev = &#x27;KLIENS-SEC&#x27;</span>
+
+<span class="w">$Adapter = (Get-NetAdapter | Where-Object Status -eq &#x27;Up&#x27; | Select-Object -First 1).Name</span>
+<span class="w">Set-NetIPInterface -InterfaceAlias $Adapter -Dhcp Enabled</span>
+<span class="w">Set-DnsClientServerAddress -InterfaceAlias $Adapter -ResetServerAddresses</span>
+<span class="w">Set-TimeZone -Id &#x27;Central Europe Standard Time&#x27;</span>
+<span class="w">Rename-Computer -NewName $Nev -Force -Restart</span>
+
+<span class="c"># ===== 2. rész: belépés a tartományba (kérdezés nélkül) =====</span>
+<span class="w">$Domain      = &#x27;biztonsag.local&#x27;</span>
+<span class="w">$Admin       = &#x27;BIZTONSAG\Administrator&#x27;</span>
+<span class="w">$AdminJelszo = &#x27;Password123&#x27;</span>
+<span class="w">$cred = New-Object System.Management.Automation.PSCredential($Admin, (ConvertTo-SecureString $AdminJelszo -AsPlainText -Force))</span>
+<span class="w">Add-Computer -DomainName $Domain -Credential $cred -Force -Restart</span>
+
+<span class="c"># ===== 3. rész: diagnosztika (újraindulás után) =====</span>
+<span class="w">$Szerver = &#x27;GW-DC-01&#x27;</span>
+<span class="w">$Kulso   = &#x27;8.8.8.8&#x27;</span>
+
+<span class="w">foreach ($Port in 53, 88, 389) {                 </span><span class="c"># DNS, Kerberos, LDAP</span>
+<span class="w">    Test-NetConnection -ComputerName $Szerver -Port $Port | Select-Object ComputerName, RemotePort, TcpTestSucceeded</span>
+<span class="w">}</span>
+<span class="w">Test-NetConnection -ComputerName $Kulso | Select-Object ComputerName, PingSucceeded    </span><span class="c"># internet a NAT-on át</span></pre></div>
+<script>
+document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.blk').querySelector('pre').innerText;
+ function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var r=document.createRange();r.selectNodeContents(b.closest('.blk').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+})});
+</script></body></html>
