@@ -20,7 +20,7 @@ $Zarolas    = '00:15:00'
 $OU         = 'Rendszergazdak'
 $Felh       = 'sec_admin'
 $FelhJelszo = 'SecAdmin2026!@'
-$Gep        = 'KLIENS-SEC'
+$Gep        = 'KLIENS-SEC'          # belépési próbához: 'KLIENS-SEC,GW-DC-01' (a DC is kell a listába)
 
 # Jelszó- és fiókzárolási házirend egy parancsban
 Set-ADDefaultDomainPasswordPolicy -Identity $Domain -MinPasswordLength $MinHossz -PasswordHistoryCount $Elozmeny `

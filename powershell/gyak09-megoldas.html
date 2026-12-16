@@ -85,7 +85,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">$OU         = &#x27;Rendszergazdak&#x27;</span>
 <span class="s">$Felh       = &#x27;sec_admin&#x27;</span>
 <span class="s">$FelhJelszo = &#x27;SecAdmin2026!@&#x27;</span>
-<span class="s">$Gep        = &#x27;KLIENS-SEC&#x27;</span>
+<span class="s">$Gep        = &#x27;KLIENS-SEC&#x27;          </span><span class="c"># belépési próbához: &#x27;KLIENS-SEC,GW-DC-01&#x27; (a DC is kell a listába)</span>
 
 <span class="c"># Jelszó- és fiókzárolási házirend egy parancsban</span>
 <span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -MinPasswordLength $MinHossz -PasswordHistoryCount $Elozmeny `</span>
@@ -164,7 +164,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="w">foreach ($Port in 53, 88, 389) {                 </span><span class="c"># DNS, Kerberos, LDAP</span>
 <span class="w">    Test-NetConnection -ComputerName $Szerver -Port $Port | Select-Object ComputerName, RemotePort, TcpTestSucceeded</span>
 <span class="w">}</span>
-<span class="w">Test-NetConnection -ComputerName $Kulso | Select-Object ComputerName, PingSucceeded    </span><span class="c"># internet a NAT-on át</span></pre></div>
+<span class="w">Test-NetConnection -ComputerName $Kulso | Select-Object ComputerName, PingSucceeded | Format-List   </span><span class="c"># internet a NAT-on át</span></pre></div>
 <script>
 document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
  var t=b.closest('.blk').querySelector('pre').innerText;

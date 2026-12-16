@@ -24,4 +24,4 @@ $Kulso   = '8.8.8.8'
 foreach ($Port in 53, 88, 389) {                 # DNS, Kerberos, LDAP
     Test-NetConnection -ComputerName $Szerver -Port $Port | Select-Object ComputerName, RemotePort, TcpTestSucceeded
 }
-Test-NetConnection -ComputerName $Kulso | Select-Object ComputerName, PingSucceeded    # internet a NAT-on át
+Test-NetConnection -ComputerName $Kulso | Select-Object ComputerName, PingSucceeded | Format-List   # internet a NAT-on át

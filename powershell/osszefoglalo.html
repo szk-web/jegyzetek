@@ -16,10 +16,9 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 .legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
 .legend span{font:600 13px Consolas,monospace}
 @media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
-</style></head><body>
-<div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">PowerShell tartalomjegyzék</a></div>
+</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">PowerShell tartalomjegyzék</a></div>
 <h1>TÉMAKÖRÖS ÖSSZEFOGLALÓ – BEVÁLT POWERSHELL-BLOKKOK</h1>
-<p>Vizsgán: keresd meg a témát, másold a blokkot, és csak a <b>VÁLTOZÓK</b> részt írd át a feladat szövegéből. A blokkok a 3, 6, 7, 8. gyakorló feladatban kipróbálva működtek. Minden feladat után bővül.</p>
+<p>Vizsgán: keresd meg a témát, másold a blokkot, és csak a <b>VÁLTOZÓK</b> részt írd át a feladat szövegéből. A blokkok a 3, 6, 7, 8, 9. gyakorló feladatban kipróbálva működtek. Minden feladat után bővül.</p>
 <div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = szerver</span><span class="w">■ zöld = kliens</span><span class="c">■ szürke = magyarázat</span></div>
 <h3>TARTALOM</h3>
 <p><b>1.</b> Munkamappa, szkriptfájl · <b>2.</b> Hálózat, gépnév · <b>3.</b> Tartomány (AD DS) · <b>4.</b> DNS · <b>5.</b> DHCP · <b>6.</b> OU, csoport, felhasználó · <b>7.</b> NTFS-jog, megosztás · <b>8.</b> GPO, házirend · <b>9.</b> FSRM · <b>10.</b> Tűzfal, RDP, WinRM · <b>11.</b> Lemez, mentés · <b>12.</b> NAT · <b>13.</b> Kliens: tartomány, meghajtó · <b>14.</b> Távoli kezelés · <b>15.</b> Ellenőrzés · <b>16.</b> Gyakori hibák</p>
@@ -54,6 +53,21 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">Rename-NetAdapter -Name &#x27;Ethernet&#x27; -NewName &#x27;Belso&#x27;                     </span><span class="c"># kártya átnevezése</span>
 <span class="s">Set-NetIPInterface -InterfaceAlias &#x27;NAT&#x27; -Dhcp Enabled                  </span><span class="c"># DHCP-s kártya</span>
 <span class="s">ipconfig /renew                                                         </span><span class="c"># azonnali címkérés DHCP-től</span></pre></div>
+<p><b>Két kártyás szerver</b> (Gyak9): a kártyák azonosítása a címük alapján - a külső DHCP-től kap címet, a belsőnek még nincs (169.254...):</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$KulsoNev = &#x27;Kulso_HALO&#x27;</span>
+<span class="s">$BelsoNev = &#x27;Belso_HALO&#x27;</span>
+<span class="s">$IP       = &#x27;172.20.0.1&#x27;</span>
+<span class="c"># ====================</span>
+<span class="s">Get-NetIPAddress -AddressFamily IPv4 | Select-Object InterfaceAlias, IPAddress, PrefixOrigin    </span><span class="c"># előbb nézd meg!</span>
+<span class="s">$Kulso = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object PrefixOrigin -eq &#x27;Dhcp&#x27;).InterfaceAlias</span>
+<span class="s">$Belso = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object IPAddress -like &#x27;169.254*&#x27;).InterfaceAlias</span>
+<span class="s">Rename-NetAdapter -Name $Kulso -NewName $KulsoNev</span>
+<span class="s">Rename-NetAdapter -Name $Belso -NewName $BelsoNev</span>
+<span class="s">New-NetIPAddress -InterfaceAlias $BelsoNev -IPAddress $IP -PrefixLength 24</span>
+<span class="s">Set-DnsClientServerAddress -InterfaceAlias $BelsoNev -ServerAddresses 127.0.0.1</span>
+<span class="s">Set-DnsClient -InterfaceAlias $KulsoNev -RegisterThisConnectionsAddress $false   </span><span class="c"># a külső cím ne kerüljön a DNS-be</span></pre></div>
+<p>Hyper-V-ben a második kártya a gazdagépen: <b>Add-VMNetworkAdapter -VMName &#x27;VIZSGA-SRV&#x27; -SwitchName &#x27;Default Switch&#x27;</b> (futó gépnél is működik).</p>
 <p>Ha már van IP a kártyán (&quot;already exists&quot;), előbb: <b>Remove-NetIPAddress -InterfaceAlias $Adapter -AddressFamily IPv4 -Confirm:$false</b> és <b>Remove-NetRoute -InterfaceAlias $Adapter -AddressFamily IPv4 -Confirm:$false</b>.</p>
 <h2>3. TARTOMÁNY (AD DS + DNS) – KÉT RÉSZBEN</h2>
 <p>Előtte a gépnév legyen kész és újraindítva. Az Install-ADDSForest a végén újraindít. Utána belépés: <b>TARTOMANY\Administrator</b> (a helyi Administrator jelszavával).</p>
@@ -104,7 +118,19 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">Set-DhcpServerv4OptionValue -ScopeId $Halozat -Router $Atjaro -DnsServer $DNS</span>
 <span class="s">Set-DhcpServerv4Scope -ScopeId $Halozat -State Active          </span><span class="c"># hatókör engedélyezése</span>
 <span class="s">Add-DhcpServerInDC -DnsName $DC -IPAddress $DCIP                </span><span class="c"># szerver engedélyezése (authorize) a tartományban</span></pre></div>
-<p>Kizárás, ha kéri: <b>Add-DhcpServerv4ExclusionRange -ScopeId $Halozat -StartRange 172.16.10.120 -EndRange 172.16.10.130</b> · Bérleti idő: az Add-DhcpServerv4Scope-hoz <b>-LeaseDuration 0.08:00:00</b> (8 óra).</p>
+<p><b>Kizárás, foglalás, bérleti idő</b> (Gyak9), ha kéri:</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$KizarElso   = &#x27;172.16.10.120&#x27;</span>
+<span class="s">$KizarUtolso = &#x27;172.16.10.130&#x27;</span>
+<span class="s">$FoglalIP    = &#x27;172.16.10.110&#x27;</span>
+<span class="s">$MAC         = &#x27;00-15-5D-01-02-03&#x27;               </span><span class="c"># kötőjelekkel</span>
+<span class="s">$FoglalNev   = &#x27;HalozatiNyomtato&#x27;</span>
+<span class="c"># ====================</span>
+<span class="s">Add-DhcpServerv4ExclusionRange -ScopeId $Halozat -StartRange $KizarElso -EndRange $KizarUtolso</span>
+<span class="s">Add-DhcpServerv4Reservation -ScopeId $Halozat -IPAddress $FoglalIP -ClientId $MAC -Name $FoglalNev</span>
+<span class="s">Add-DhcpServerSecurityGroup; Restart-Service -Name DHCPServer</span>
+<span class="s">Get-DhcpServerv4ExclusionRange -ScopeId $Halozat; Get-DhcpServerv4Reservation -ScopeId $Halozat</span></pre></div>
+<p>Bérleti idő: az Add-DhcpServerv4Scope-hoz <b>-LeaseDuration &#x27;08:00:00&#x27;</b> (8 óra), azonnali aktiválás: <b>-State Active</b>. A foglalás állapota <b>InactiveReservation</b>, amíg az eszköz nem jelentkezik - ez nem hiba.</p>
 <h2>6. OU, CSOPORT, FELHASZNÁLÓ</h2>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Domain  = &#x27;cegem.local&#x27;</span>
@@ -122,7 +148,8 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">    Add-ADGroupMember -Identity $Csoport -Members $u</span>
 <span class="s">}</span></pre></div>
 <p>Al-OU: <b>-Path &quot;OU=Oktatas,$DN&quot;</b> -&gt; OU=Tanarok,OU=Oktatas,DC=... · Számozott felhasználók: <b>foreach ($i in 1..5) { $u = &quot;diak0$i&quot; ... }</b></p>
-<p>Kapcsolók: első belépéskor jelszócsere <b>-ChangePasswordAtLogon $true</b> · megjelenítendő név <b>-DisplayName &#x27;Kiss Anna&#x27;</b> · <b>-GivenName</b> / <b>-Surname</b> · jelszó nem jár le <b>-PasswordNeverExpires $true</b> · nem változtathatja <b>-CannotChangePassword $true</b>.</p>
+<p>Kapcsolók: első belépéskor jelszócsere <b>-ChangePasswordAtLogon $true</b> · megjelenítendő név <b>-DisplayName &#x27;Kiss Anna&#x27;</b> · <b>-GivenName</b> / <b>-Surname</b> · jelszó nem jár le <b>-PasswordNeverExpires $true</b> · nem változtathatja <b>-CannotChangePassword $true</b> · csak adott gépre léphet be <b>-LogonWorkstations &#x27;KLIENS-SEC&#x27;</b> (Gyak9).</p>
+<p><b>LogonWorkstations - figyelem</b>: ha csak a kliens van a listában, a Windows 11 belépés &quot;The security context is invalid&quot; hibát ad. A belépés működéséhez a DC is kell: <b>-LogonWorkstations &#x27;KLIENS-SEC,GW-DC-01&#x27;</b>. Vizsgán a feladat szerinti értéket írd, a DC-t csak a kipróbáláshoz vedd fel.</p>
 <p><b>CSV-ből</b> (Gyak8):</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">$CsvUt = &#x27;C:\dolgozok.csv&#x27;</span>
 <span class="s">@&quot;</span>
@@ -173,9 +200,10 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">$Komplex    = $false                           </span><span class="c"># bonyolultság: $true / $false</span>
 <span class="s">$Kuszob     = 3                                </span><span class="c"># ennyi rossz jelszó után zárol</span>
 <span class="s">$Zarolas    = &#x27;00:30:00&#x27;                       </span><span class="c"># zárolás ideje (óó:pp:mm)</span>
+<span class="s">$Elozmeny   = 5                                </span><span class="c"># ennyi régi jelszót jegyez meg (nem használható újra)</span>
 <span class="c"># ====================</span>
 <span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -MinPasswordLength $MinHossz -ComplexityEnabled $Komplex `</span>
-<span class="s">    -LockoutThreshold $Kuszob -LockoutDuration $Zarolas -LockoutObservationWindow $Zarolas</span>
+<span class="s">    -PasswordHistoryCount $Elozmeny -LockoutThreshold $Kuszob -LockoutDuration $Zarolas -LockoutObservationWindow $Zarolas</span>
 <span class="s">Get-ADDefaultDomainPasswordPolicy</span></pre></div>
 <p>Kliensen a GPO frissítése: <b>gpupdate /force</b>, majd ki- és bejelentkezés. Belépési idő korlátozása (logonHours): lásd Gyak3, 3.1 c.</p>
 <h2>9. FSRM: KVÓTA, FÁJLSZŰRÉS</h2>
@@ -233,6 +261,19 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">netsh routing ip nat add interface name=&quot;$Kulso&quot; mode=full</span>
 <span class="s">netsh routing ip nat add interface name=&quot;$Belso&quot; mode=private</span>
 <span class="s">Restart-Service -Name RemoteAccess</span></pre></div>
+<p><b>NAT New-NetNat-tal</b> (Gyak9, ha a feladat ezt kéri - egyszerűbb, mint a netsh):</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$NatNev  = &#x27;BelsoNAT&#x27;</span>
+<span class="s">$Halozat = &#x27;172.20.0.0/24&#x27;                     </span><span class="c"># a belső alhálózat</span>
+<span class="s">$Kulso   = &#x27;Kulso_HALO&#x27;</span>
+<span class="s">$Belso   = &#x27;Belso_HALO&#x27;</span>
+<span class="c"># ====================</span>
+<span class="s">Install-WindowsFeature -Name Routing -IncludeManagementTools          </span><span class="c"># 5-15 perc is lehet, 24%-nál sokáig áll</span>
+<span class="s">New-NetNat -Name $NatNev -InternalIPInterfaceAddressPrefix $Halozat</span>
+<span class="s">Set-NetIPInterface -InterfaceAlias $Belso -Forwarding Enabled</span>
+<span class="s">Set-NetIPInterface -InterfaceAlias $Kulso -Forwarding Enabled</span>
+<span class="s">Get-NetNat | Select-Object Name, InternalIPInterfaceAddressPrefix, Active</span></pre></div>
+<p>Próba a kliensről: <b>Test-NetConnection 8.8.8.8</b> -&gt; PingSucceeded True.</p>
 <h2>13. KLIENS: IP, NÉV, TARTOMÁNY, MEGHAJTÓ</h2>
 <div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="c"># ===== 1. rész: IP (vagy DHCP), név =====</span>
 <span class="w">$IP     = &#x27;192.168.50.10&#x27;</span>
@@ -295,6 +336,14 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="w">whoami; hostname; Test-ComputerSecureChannel</span>
 <span class="w">Get-PSDrive P</span>
 <span class="w">Test-NetConnection dc-01 -Port 3389</span></pre></div>
+<p><b>Portteszt több portra</b> (Gyak9) - a ping külön, Format-List-tel, különben nem látszik:</p>
+<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="w">$Szerver = &#x27;GW-DC-01&#x27;</span>
+<span class="c"># ====================</span>
+<span class="w">foreach ($Port in 53, 88, 389) {                 </span><span class="c"># DNS, Kerberos, LDAP</span>
+<span class="w">    Test-NetConnection -ComputerName $Szerver -Port $Port | Select-Object ComputerName, RemotePort, TcpTestSucceeded</span>
+<span class="w">}</span>
+<span class="w">Test-NetConnection -ComputerName 8.8.8.8 | Select-Object ComputerName, PingSucceeded | Format-List</span></pre></div>
 <h2>16. GYAKORI HIBÁK ÉS MEGOLDÁSUK</h2>
 <p><b>&quot;...is not recognized&quot;</b> egy saját függvénynél: a <b>function</b> blokkot is be kell másolni ugyanabba az ablakba.</p>
 <p><b>&quot;Access is denied&quot;</b> a kliensen: nem rendszergazdai a PowerShell (C:\Users\... a parancssor) -&gt; Terminal (Admin).</p>
@@ -304,6 +353,9 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <p><b>Ékezetek elromlanak</b> a kiírásban: a Jegyzettömb kódolása -&gt; ékezet nélküli szöveg, vagy UTF-8 with BOM.</p>
 <p><b>A parancs &quot;áll&quot;</b>: a PowerShell címsorában &quot;Kijelölés&quot; -&gt; Esc.</p>
 <p><b>169.254.x.x cím</b>: nincs DHCP-válasz -&gt; ipconfig /renew, vagy statikus IP.</p>
+<p><b>&quot;The security context is invalid&quot;</b> belépéskor: a felhasználónak LogonWorkstations korlátozása van -&gt; a DC-t is vedd fel a listába (6. pont).</p>
+<p><b>Egy eredmény &quot;eltűnik&quot;</b> egy táblázatból (pl. PingSucceeded): a PowerShell az előző parancs táblázatába írta -&gt; a sor végére <b>| Format-List</b>.</p>
+<p><b>Terminal: &quot;error 0xd000003a when launching powershell.exe&quot;</b>: újraindításkor vagy rögtön belépés után jön -&gt; zárd be, várj fél percet, nyisd újra.</p>
 <p><b>Virtuális gépen Ctrl+Alt+Delete</b>: Ctrl+Alt+End. <b>Helyi fiók tartományi gépen</b>: .\felhasznalo.</p>
 <script>
 document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){

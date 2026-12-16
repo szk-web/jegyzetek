@@ -31,11 +31,13 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <p><b>Kártyák azonosítása</b>: a tanári megoldás feltételezi, hogy az &quot;Ethernet&quot; a külső. Mi a címük alapján döntünk: a külső a Default Switch DHCP-jétől kap címet (PrefixOrigin: Dhcp), a belsőnek még nincs címe (169.254...). Így mindegy, melyik a sorrendben az első.</p>
 <p><b>Két plusz sor az 1. szkriptben</b>: a külső cím ne regisztrálódjon a DNS-be (a Gyak3-ban ez okozott gondot), és a csomagtovábbítás (Forwarding) bekapcsolása a két kártyán, hogy a NAT biztosan továbbítson.</p>
 <p><b>Kliens</b>: a tanári megoldás egy lépésben nevez át és léptet be (-NewName) - ez nálunk &quot;directory service is busy&quot; hibát adott, ezért két rész. A feladat dinamikus IP-t kér: a tanári megoldásból ez kimaradt, nálunk benne van.</p>
+<p><b>LogonWorkstations és Windows 11</b>: ha a listában csak KLIENS-SEC van, a sec_admin belépése a kliensen &quot;The security context is invalid&quot; hibát ad (a jelszó jó, BadLogonCount 0). A belépéskor a hitelesítés a DC-n át megy, ezért a DC-t is fel kell venni: <b>&#x27;KLIENS-SEC,GW-DC-01&#x27;</b>. A szkriptben a feladat szerinti érték marad, a megjegyzésben ott a működő változat.</p>
 <p><b>Jelszavak</b>: gépek belépése Password123 (BIZTONSAG\Administrator is), helyreállítási jelszó P@ssw0rd123, sec_admin: SecAdmin2026!@.</p>
 <h3>A FOLYAMAT</h3>
 <p><b>0.</b> előkészítés a gazdagépen · <b>1.</b> 1_halozat_nat.ps1 · <b>2.</b> 2_ad_biztonsag.ps1 (2 rész) · <b>3.</b> 3_dhcp_foglalas.ps1 · <b>4.</b> 4_kliens_teszt.ps1 (kliens, 3 rész) · <b>5.</b> tesztelés</p>
 <h2>0. ELŐKÉSZÍTÉS A GAZDAGÉPEN (NEM RÉSZE A FELADATNAK)</h2>
 <p>A szűz gépek visszaállítása. A gazdagépről lekerül a NAT és az átjárócím, a szerver kap egy második kártyát a Default Switch-re. (A következő visszaállításkor ez a kártya magától eltűnik.)</p>
+<p><b>FONTOS: a második kártya nélkül ne menj tovább!</b> Ha a szerveren a Get-NetIPAddress csak egy Ethernet sort mutat (169.254...), az Add-VMNetworkAdapter sor nem futott le - futtasd a gazdagépen (futó gépnél is működik), majd várj fél percet.</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">$ROOT = &#x27;C:\HyperV&#x27;; $SRV = &#x27;VIZSGA-SRV&#x27;; $KL = &#x27;VIZSGA-KLIENS&#x27;; $SW = &#x27;Vizsga&#x27;</span>
 
 <span class="h">Get-VM | Where-Object State -eq &#x27;Running&#x27; | Stop-VM -Force</span>
@@ -131,7 +133,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">$OU         = &#x27;Rendszergazdak&#x27;</span>
 <span class="s">$Felh       = &#x27;sec_admin&#x27;</span>
 <span class="s">$FelhJelszo = &#x27;SecAdmin2026!@&#x27;</span>
-<span class="s">$Gep        = &#x27;KLIENS-SEC&#x27;</span>
+<span class="s">$Gep        = &#x27;KLIENS-SEC&#x27;          </span><span class="c"># belépési próbához: &#x27;KLIENS-SEC,GW-DC-01&#x27; (a DC is kell a listába)</span>
 
 <span class="c"># Jelszó- és fiókzárolási házirend egy parancsban</span>
 <span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -MinPasswordLength $MinHossz -PasswordHistoryCount $Elozmeny `</span>
@@ -227,7 +229,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="w">foreach ($Port in 53, 88, 389) {                 </span><span class="c"># DNS, Kerberos, LDAP</span>
 <span class="w">    Test-NetConnection -ComputerName $Szerver -Port $Port | Select-Object ComputerName, RemotePort, TcpTestSucceeded</span>
 <span class="w">}</span>
-<span class="w">Test-NetConnection -ComputerName $Kulso | Select-Object ComputerName, PingSucceeded    </span><span class="c"># internet a NAT-on át</span></pre></div>
+<span class="w">Test-NetConnection -ComputerName $Kulso | Select-Object ComputerName, PingSucceeded | Format-List   </span><span class="c"># internet a NAT-on át</span></pre></div>
 <p><b>1. rész</b>: illeszd be az 1. részt. A kliens újraindul.</p>
 <p>Újraindulás után (<b>vizsga</b> / Password123, Terminal (Admin)) ellenőrzés, majd a <b>2. rész</b>:</p>
 <div class="blk W"><div class="lab"><span>KLIENS-SEC – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">hostname                                            </span><span class="c"># KLIENS-SEC</span>
@@ -236,11 +238,15 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <p>Ha mindhárom jó: a 2. rész. Ha 169.254-es címet látsz: <b>ipconfig /renew</b>.</p>
 <p>Újraindulás után a belépőképernyőn: <b>Other user</b> -&gt; <b>BIZTONSAG\Administrator</b> / Password123 -&gt; Terminal (Admin) -&gt; <b>3. rész</b>.</p>
 <p>Elvárt: mindhárom portnál <b>TcpTestSucceeded: True</b>, a 8.8.8.8-nál <b>PingSucceeded: True</b> - ez utóbbi bizonyítja, hogy a NAT működik.</p>
+<p>A <b>| Format-List</b> azért kell a ping sor végére, mert enélkül a PowerShell az előző táblázatba írná (ComputerName, RemotePort, TcpTestSucceeded oszlopok), és a PingSucceeded nem látszana.</p>
 <h2>5. TESZTELÉS</h2>
 <p><b>A szerveren</b>:</p>
 <div class="blk S"><div class="lab"><span>GW-DC-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Get-DhcpServerv4Lease -ScopeId 172.20.0.0 | Select-Object IPAddress, HostName     </span><span class="c"># KLIENS-SEC</span>
 <span class="s">Get-ADComputer -Filter * | Select-Object Name                                   </span><span class="c"># GW-DC-01, KLIENS-SEC</span></pre></div>
-<p><b>Belépési próba</b>: a kliensen jelentkezz ki, majd <b>BIZTONSAG\sec_admin</b> / SecAdmin2026!@ - be kell engednie. Ugyanez a szerveren hibát ad (&quot;nem jelentkezhet be erről a számítógépről&quot;) - ez a LogonWorkstations korlátozás.</p>
+<p><b>Belépési próba</b>: előbb a szerveren vedd fel a DC-t is a listába, majd a kliensen jelentkezz ki, és lépj be <b>BIZTONSAG\sec_admin</b> / SecAdmin2026!@ adatokkal - be kell engednie.</p>
+<div class="blk S"><div class="lab"><span>GW-DC-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Set-ADUser sec_admin -LogonWorkstations &#x27;KLIENS-SEC,GW-DC-01&#x27;</span>
+<span class="s">Get-ADUser sec_admin -Properties LogonWorkstations | Select-Object Name, LogonWorkstations</span></pre></div>
+<p>Ha csak KLIENS-SEC van a listában: <b>&quot;The security context is invalid&quot;</b>. Ellenőrzés: <b>Get-ADUser sec_admin -Properties LockedOut, BadLogonCount</b> - ha BadLogonCount 0, a jelszó jó, a lista a hiba.</p>
 <p><b>Zárolási próba</b> (ha van idő): a kliensen 3-szor rossz jelszó sec_admin-nal, majd a szerveren: <b>Get-ADUser sec_admin -Properties LockedOut | Select-Object Name, LockedOut</b> -&gt; True. Feloldás: <b>Unlock-ADAccount sec_admin</b>.</p>
 <script>
 document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
