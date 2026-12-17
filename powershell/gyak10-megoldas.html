@@ -193,11 +193,11 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="w">Get-Process | Out-File -FilePath $Kimenet</span>
 
 <span class="c"># Ellenőrzés</span>
-<span class="w">Get-ExecutionPolicy -List</span>
-<span class="w">Get-ItemProperty -Path $RegUt | Select-Object ProxyEnable, ProxyServer, ProxyOverride</span>
+<span class="w">Get-ExecutionPolicy -List | Format-List</span>
+<span class="w">Get-ItemProperty -Path $RegUt | Select-Object ProxyEnable, ProxyServer, ProxyOverride | Format-List</span>
 <span class="w">netsh winhttp show proxy</span>
-<span class="w">Get-NetFirewallProfile -Profile Public | Select-Object Name, Enabled, DefaultInboundAction</span>
-<span class="w">Get-Item $Kimenet</span></pre></div>
+<span class="w">Get-NetFirewallProfile -Profile Public | Select-Object Name, Enabled, DefaultInboundAction | Format-List</span>
+<span class="w">Get-Item $Kimenet | Select-Object FullName, Length, LastWriteTime | Format-List</span></pre></div>
 <script>
 document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
  var t=b.closest('.blk').querySelector('pre').innerText;

@@ -18,10 +18,10 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 @media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
 </style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">PowerShell tartalomjegyzék</a></div>
 <h1>TÉMAKÖRÖS ÖSSZEFOGLALÓ – BEVÁLT POWERSHELL-BLOKKOK</h1>
-<p>Vizsgán: keresd meg a témát, másold a blokkot, és csak a <b>VÁLTOZÓK</b> részt írd át a feladat szövegéből. A blokkok a 3, 6, 7, 8, 9. gyakorló feladatban kipróbálva működtek. Minden feladat után bővül.</p>
+<p>Vizsgán: keresd meg a témát, másold a blokkot, és csak a <b>VÁLTOZÓK</b> részt írd át a feladat szövegéből. A blokkok a 3, 6, 7, 8, 9, 10. gyakorló feladatban kipróbálva működtek. Minden feladat után bővül.</p>
 <div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = szerver</span><span class="w">■ zöld = kliens</span><span class="c">■ szürke = magyarázat</span></div>
 <h3>TARTALOM</h3>
-<p><b>1.</b> Munkamappa, szkriptfájl · <b>2.</b> Hálózat, gépnév · <b>3.</b> Tartomány (AD DS) · <b>4.</b> DNS · <b>5.</b> DHCP · <b>6.</b> OU, csoport, felhasználó · <b>7.</b> NTFS-jog, megosztás · <b>8.</b> GPO, házirend · <b>9.</b> FSRM · <b>10.</b> Tűzfal, RDP, WinRM · <b>11.</b> Lemez, mentés · <b>12.</b> NAT · <b>13.</b> Kliens: tartomány, meghajtó · <b>14.</b> Távoli kezelés · <b>15.</b> Ellenőrzés · <b>16.</b> Gyakori hibák</p>
+<p><b>1.</b> Munkamappa, szkriptfájl · <b>2.</b> Hálózat, gépnév · <b>3.</b> Tartomány (AD DS) · <b>4.</b> DNS · <b>5.</b> DHCP · <b>6.</b> OU, csoport, felhasználó · <b>7.</b> NTFS-jog, megosztás · <b>8.</b> GPO, házirend · <b>9.</b> FSRM · <b>10.</b> Tűzfal, RDP, WinRM · <b>11.</b> Lemez, mentés · <b>12.</b> NAT · <b>13.</b> Kliens: tartomány, meghajtó · <b>14.</b> Távoli kezelés · <b>15.</b> Ellenőrzés · <b>16.</b> Gyakori hibák · <b>17.</b> Riport, ütemezett feladat · <b>18.</b> Kliens: házirend, proxy, tűzfalprofil</p>
 <h3>SORREND VIZSGÁN (30 PERC)</h3>
 <p><b>1.</b> mappa -&gt; <b>2.</b> notepad szkript.ps1 -&gt; bemásolás, VÁLTOZÓK átírása, mentés -&gt; <b>3.</b> futtatás (.\szkript.ps1, vagy részenként az újraindulások között).</p>
 <p>Szerver: alapbeállítás + név (újraindul) -&gt; tartomány (újraindul) -&gt; minden más. Kliens: IP + név (újraindul) -&gt; tartomány (újraindul) -&gt; felhasználói rész.</p>
@@ -183,6 +183,26 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">icacls $Mappa /inheritance:r /grant &quot;Administrators:(OI)(CI)F&quot; &quot;SYSTEM:(OI)(CI)F&quot; &quot;${Teljes}:(OI)(CI)F&quot; &quot;${Olvas}:(OI)(CI)RX&quot;</span>
 <span class="c"># SMB megosztás: -FullAccess / -ChangeAccess / -ReadAccess</span>
 <span class="s">New-SmbShare -Name $Megoszt -Path $Mappa -FullAccess $Teljes -ReadAccess $Olvas</span></pre></div>
+<p><b>Get-Acl / Set-Acl</b> (Gyak10) - csak ha a feladat kifejezetten ezt kéri. Öröklődés ki KÉT lépésben (az örökölt jog csak a Set-Acl után vehető le):</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Mappa   = &#x27;C:\Projektek&#x27;</span>
+<span class="s">$Teljes  = &#x27;PROD\vezeto1&#x27;                      </span><span class="c"># FullControl</span>
+<span class="s">$Modosit = &#x27;PROD\G_ProjektTagok&#x27;               </span><span class="c"># Modify (olvasás: &#x27;ReadAndExecute&#x27;)</span>
+<span class="s">$Torol   = &#x27;BUILTIN\Users&#x27;                     </span><span class="c"># ezt a csoportot vesszük le</span>
+<span class="c"># ====================</span>
+<span class="s">$Acl = Get-Acl $Mappa</span>
+<span class="s">$Acl.SetAccessRuleProtection($true, $true)       </span><span class="c"># öröklődés ki, a meglévő jogok maradnak</span>
+<span class="s">Set-Acl -Path $Mappa -AclObject $Acl</span>
+<span class="s">$Acl = Get-Acl $Mappa                            </span><span class="c"># újraolvasás</span>
+<span class="s">$Acl.PurgeAccessRules([System.Security.Principal.NTAccount]$Torol)</span>
+<span class="s">$Szabaly1 = New-Object System.Security.AccessControl.FileSystemAccessRule($Teljes, &#x27;FullControl&#x27;, &#x27;ContainerInherit,ObjectInherit&#x27;, &#x27;None&#x27;, &#x27;Allow&#x27;)</span>
+<span class="s">$Szabaly2 = New-Object System.Security.AccessControl.FileSystemAccessRule($Modosit, &#x27;Modify&#x27;, &#x27;ContainerInherit,ObjectInherit&#x27;, &#x27;None&#x27;, &#x27;Allow&#x27;)</span>
+<span class="s">$Acl.AddAccessRule($Szabaly1)</span>
+<span class="s">$Acl.AddAccessRule($Szabaly2)</span>
+<span class="s">Set-Acl -Path $Mappa -AclObject $Acl</span>
+<span class="s">(Get-Acl $Mappa).Access | Select-Object IdentityReference, FileSystemRights, IsInherited</span></pre></div>
+<p>Elvárt: minden sorban <b>IsInherited False</b>, a törölt csoport nincs benne. A CREATOR OWNER-nél a <b>268435456</b> = teljes hozzáférés (nem hiba). Megosztás a Hitelesített felhasználóknak: <b>New-SmbShare -Name Projektek -Path $Mappa -FullAccess &#x27;Authenticated Users&#x27;</b>.</p>
+<p><b>Tesztfájlok ciklussal</b>: <b>foreach ($i in 1..10) { Get-Date | Out-File -FilePath &quot;$Mappa\adat_$i.txt&quot; }</b></p>
 <p>Csak egy jog hozzáadása (öröklés marad): <b>icacls $Mappa /grant &quot;CEGEM\G_Penzugy:(OI)(CI)M&quot;</b> · Mindenki: <b>Everyone</b> (szerver angol nyelvű).</p>
 <h2>8. GPO, HÁZIREND</h2>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
@@ -357,7 +377,52 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <p><b>&quot;The security context is invalid&quot;</b> belépéskor: a felhasználónak LogonWorkstations korlátozása van -&gt; a DC-t is vedd fel a listába (6. pont).</p>
 <p><b>Egy eredmény &quot;eltűnik&quot;</b> egy táblázatból (pl. PingSucceeded): a PowerShell az előző parancs táblázatába írta -&gt; a sor végére <b>| Format-List</b>.</p>
 <p><b>Terminal: &quot;error 0xd000003a when launching powershell.exe&quot;</b>: újraindításkor vagy rögtön belépés után jön -&gt; zárd be, várj fél percet, nyisd újra.</p>
+<p><b>&quot;The specified domain either does not exist or could not be contacted&quot;</b> (Add-Computer): ping a DC-re. Ha <b>&quot;Reply from &amp;lt;saját IP&amp;gt;: Destination host unreachable&quot;</b>, a szerver nem elérhető -&gt; gazdagépen <b>Get-VM</b>: ha a szerver <b>Off</b>, Start-VM, 2-3 perc várás.</p>
+<p><b>Több ellenőrző parancs egyben futtatva üres sorokat ad</b>: az első parancs táblázatába kerülnek -&gt; egyenként futtasd, vagy mindegyik végére <b>| Format-List</b>.</p>
 <p><b>Virtuális gépen Ctrl+Alt+Delete</b>: Ctrl+Alt+End. <b>Helyi fiók tartományi gépen</b>: .\felhasznalo.</p>
+<h2>17. RIPORT SZKRIPT ÉS ÜTEMEZETT FELADAT</h2>
+<p>Egy szkript megír egy másik szkriptet (here-string <b>@&#x27; ... &#x27;@</b>: a $ jelek szó szerint kerülnek a fájlba; a záró <b>&#x27;@</b> a sor legelején!), majd ütemezett feladat futtatja.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$SzkriptMappa = &#x27;C:\Szkriptek&#x27;</span>
+<span class="s">$Riport       = &#x27;C:\Szkriptek\napi_riport.ps1&#x27;</span>
+<span class="s">$Feladat      = &#x27;NapiRendszerRiport&#x27;</span>
+<span class="s">$Ido          = &#x27;07:00&#x27;</span>
+<span class="c"># ====================</span>
+<span class="s">New-Item -ItemType Directory -Path $SzkriptMappa -Force</span>
+<span class="s">@&#x27;</span>
+<span class="s">$Kimenet = &#x27;C:\Projektek&#x27;</span>
+<span class="s">Get-ADUser -Filter &#x27;Enabled -eq $true&#x27; | Select-Object Name, SamAccountName, UserPrincipalName |</span>
+<span class="s">    Export-Csv -Path &quot;$Kimenet\aktiv_felhasznalok.csv&quot; -NoTypeInformation -Encoding UTF8</span>
+<span class="s">Get-Service | Where-Object { $_.StartType -eq &#x27;Automatic&#x27; -and $_.Status -eq &#x27;Stopped&#x27; } |</span>
+<span class="s">    Select-Object Name, DisplayName, Status, StartType |</span>
+<span class="s">    Out-File -FilePath &quot;$Kimenet\leallt_szolgaltatasok.txt&quot; -Encoding UTF8</span>
+<span class="s">&#x27;@ | Out-File -FilePath $Riport -Encoding UTF8</span>
+
+<span class="s">$Muvelet = New-ScheduledTaskAction -Execute &#x27;PowerShell.exe&#x27; -Argument &quot;-NoProfile -ExecutionPolicy Bypass -File $Riport&quot;</span>
+<span class="s">$Inditas = New-ScheduledTaskTrigger -Daily -At $Ido</span>
+<span class="s">$Fiok    = New-ScheduledTaskPrincipal -UserId &#x27;SYSTEM&#x27; -LogonType ServiceAccount -RunLevel Highest</span>
+<span class="s">Register-ScheduledTask -TaskName $Feladat -Action $Muvelet -Trigger $Inditas -Principal $Fiok</span>
+
+<span class="s">Start-ScheduledTask -TaskName $Feladat           </span><span class="c"># próba most</span>
+<span class="s">Start-Sleep -Seconds 15</span>
+<span class="s">Get-ScheduledTask -TaskName $Feladat | Get-ScheduledTaskInfo | Select-Object TaskName, LastRunTime, LastTaskResult, NextRunTime</span></pre></div>
+<p><b>LastTaskResult 0</b> = sikeres, <b>267009</b> = még fut (várj, kérdezd le újra). Más időzítés: <b>-Weekly -DaysOfWeek Monday -At &#x27;08:00&#x27;</b> · <b>-Once -At &#x27;2026-12-20 10:00&#x27;</b> · <b>-AtStartup</b>. A tiltott fiókok (Guest, krbtgt) az Enabled szűrő miatt nincsenek a CSV-ben.</p>
+<h2>18. KLIENS: SZKRIPTHÁZIREND, PROXY, TŰZFALPROFIL, FOLYAMATLISTA</h2>
+<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="w">$Proxy   = &#x27;192.168.100.250:8080&#x27;</span>
+<span class="w">$Kivetel = &#x27;*.prod.local&#x27;</span>
+<span class="w">$Kimenet = &#x27;\\dc-prod-01\Projektek\kliens_folyamatok.txt&#x27;</span>
+<span class="c"># ====================</span>
+<span class="w">Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope LocalMachine -Force</span>
+<span class="w">$RegUt = &#x27;HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings&#x27;</span>
+<span class="w">Set-ItemProperty -Path $RegUt -Name ProxyEnable -Value 1</span>
+<span class="w">Set-ItemProperty -Path $RegUt -Name ProxyServer -Value $Proxy</span>
+<span class="w">Set-ItemProperty -Path $RegUt -Name ProxyOverride -Value &quot;$Kivetel;&lt;local&gt;&quot;</span>
+<span class="w">netsh winhttp set proxy proxy-server=&quot;$Proxy&quot; bypass-list=&quot;$Kivetel&quot;</span>
+<span class="w">Set-NetFirewallProfile -Profile Public -DefaultInboundAction Block</span>
+<span class="w">Get-Process | Out-File -FilePath $Kimenet</span></pre></div>
+<p>Registry (HKCU) = a bejelentkezett felhasználó böngészője, <b>netsh winhttp</b> = rendszerszolgáltatások. Proxy ki: <b>Set-ItemProperty -Path $RegUt -Name ProxyEnable -Value 0</b>, <b>netsh winhttp reset proxy</b>. Ellenőrzés egyenként, vagy <b>| Format-List</b>-tel: Get-ExecutionPolicy -List · netsh winhttp show proxy · Get-NetFirewallProfile -Profile Public.</p>
+<p>Tűzfalprofil teljes kikapcsolása (ha kéri): <b>Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled False</b>.</p>
 <script>
 document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
  var t=b.closest('.blk').querySelector('pre').innerText;

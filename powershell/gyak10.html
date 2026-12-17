@@ -158,6 +158,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">Get-ChildItem $Mappa</span></pre></div>
 <div class="blk S"><div class="lab"><span>DC-PROD-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">.\2_ntfs_acl.ps1</span></pre></div>
 <p>Elvárt a jogoknál: <b>IsInherited: False</b> minden sorban (öröklődés ki), <b>nincs BUILTIN\Users</b>, van <b>PROD\vezeto1 FullControl</b> és <b>PROD\G_ProjektTagok Modify, Synchronize</b>. Megosztás: <b>NT AUTHORITY\Authenticated Users Full</b>. Fájlok: adat_1.txt ... adat_10.txt.</p>
+<p>A <b>CREATOR OWNER</b> sorban a <b>268435456</b> a &quot;teljes hozzáférés&quot; számkódja (GENERIC_ALL): aki létrehoz egy fájlt, annak teljes joga van rá. Nem hiba.</p>
 <p>A mappán az <b>Administrators</b> és a <b>SYSTEM</b> teljes joga megmarad (öröklődésből átmásolva) - ez így jó, különben a rendszergazda sem férne hozzá.</p>
 <p><b>FileSystemAccessRule</b> öt adata: <b>ki</b>, <b>milyen jog</b> (FullControl, Modify, ReadAndExecute), <b>mire terjed ki</b> (ContainerInherit,ObjectInherit = almappák + fájlok), <b>továbbadás</b> (None), <b>engedély / tiltás</b> (Allow).</p>
 <div class="blk S"><div class="lab"><span>DC-PROD-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Get-Content C:\Projektek\adat_1.txt                     </span><span class="c"># az aktuális dátum és idő</span></pre></div>
@@ -258,18 +259,20 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="w">Get-Process | Out-File -FilePath $Kimenet</span>
 
 <span class="c"># Ellenőrzés</span>
-<span class="w">Get-ExecutionPolicy -List</span>
-<span class="w">Get-ItemProperty -Path $RegUt | Select-Object ProxyEnable, ProxyServer, ProxyOverride</span>
+<span class="w">Get-ExecutionPolicy -List | Format-List</span>
+<span class="w">Get-ItemProperty -Path $RegUt | Select-Object ProxyEnable, ProxyServer, ProxyOverride | Format-List</span>
 <span class="w">netsh winhttp show proxy</span>
-<span class="w">Get-NetFirewallProfile -Profile Public | Select-Object Name, Enabled, DefaultInboundAction</span>
-<span class="w">Get-Item $Kimenet</span></pre></div>
+<span class="w">Get-NetFirewallProfile -Profile Public | Select-Object Name, Enabled, DefaultInboundAction | Format-List</span>
+<span class="w">Get-Item $Kimenet | Select-Object FullName, Length, LastWriteTime | Format-List</span></pre></div>
 <p><b>1. rész</b>: illeszd be az 1. részt. A kliens újraindul.</p>
 <p>Újraindulás után (<b>vizsga</b> / Password123, Terminal (Admin)) ellenőrzés, majd a <b>2. rész</b>:</p>
 <div class="blk W"><div class="lab"><span>KLIENS-DEV-01 – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">hostname                                            </span><span class="c"># KLIENS-DEV-01</span>
 <span class="w">Get-NetIPConfiguration                              </span><span class="c"># 192.168.100.20, átjáró .254, DNS 192.168.100.1</span>
 <span class="w">Resolve-DnsName prod.local                          </span><span class="c"># 192.168.100.1</span></pre></div>
+<p>Ha az Add-Computer <b>&quot;The specified domain either does not exist or could not be contacted&quot;</b> hibát ad: a kliens nem éri el a DC-t. Sorban: <b>ping 192.168.100.1</b> - ha <b>&quot;Reply from 192.168.100.20: Destination host unreachable&quot;</b> (a kliens saját magától kapja), a szerver nem elérhető -&gt; a gazdagépen <b>Get-VM VIZSGA-SRV | Select-Object Name, State</b>: ha <b>Off</b>, <b>Start-VM VIZSGA-SRV</b>, 2-3 perc várás, majd újra ping és Resolve-DnsName, utána a 2. rész.</p>
 <p>Újraindulás után a belépőképernyőn: <b>Other user</b> -&gt; <b>PROD\Administrator</b> / Password123 -&gt; Terminal (Admin) -&gt; <b>3. rész</b>.</p>
 <p>Elvárt: LocalMachine <b>RemoteSigned</b> · ProxyEnable 1, ProxyServer 192.168.100.250:8080, ProxyOverride *.prod.local;&amp;lt;local&amp;gt; · a WinHTTP-nél ugyanez · Public: DefaultInboundAction <b>Block</b> · a kliens_folyamatok.txt megjelenik a szerver megosztásán.</p>
+<p>A <b>| Format-List</b> az ellenőrző sorok végén: több különböző parancs eredménye egyben futtatva az első táblázatába kerülne, és üres sorként &quot;eltűnne&quot;.</p>
 <p><b>Két proxy-beállítás</b>: a registry (HKCU) a bejelentkezett felhasználó böngészőjének szól, a <b>netsh winhttp</b> a rendszerszolgáltatásoknak (pl. Windows Update). A feladat bármelyiket elfogadja, a kettő együtt biztos.</p>
 <p><b>&amp;lt;local&amp;gt;</b> a kivételben: a pont nélküli (helyi) neveket se küldje a proxyra.</p>
 <h2>5. TESZTELÉS</h2>

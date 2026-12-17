@@ -43,8 +43,8 @@ Set-NetFirewallProfile -Profile Public -DefaultInboundAction Block
 Get-Process | Out-File -FilePath $Kimenet
 
 # Ellenőrzés
-Get-ExecutionPolicy -List
-Get-ItemProperty -Path $RegUt | Select-Object ProxyEnable, ProxyServer, ProxyOverride
+Get-ExecutionPolicy -List | Format-List
+Get-ItemProperty -Path $RegUt | Select-Object ProxyEnable, ProxyServer, ProxyOverride | Format-List
 netsh winhttp show proxy
-Get-NetFirewallProfile -Profile Public | Select-Object Name, Enabled, DefaultInboundAction
-Get-Item $Kimenet
+Get-NetFirewallProfile -Profile Public | Select-Object Name, Enabled, DefaultInboundAction | Format-List
+Get-Item $Kimenet | Select-Object FullName, Length, LastWriteTime | Format-List
