@@ -429,8 +429,8 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="w">Invoke-WebRequest -Uri &#x27;http://marketing.vizsga.local&#x27; -UseBasicParsing | Select-Object Content | Format-List</span>
 <span class="w">Test-NetConnection -ComputerName 8.8.8.8 | Select-Object ComputerName, PingSucceeded | Format-List</span></pre></div>
 <p><b>1. rész</b>: IP 10.200.20.100–150 (nem .120–.130), átjáró és DNS 10.200.20.1, majd <b>Resolve-DnsName vizsga.local</b>. Ha jó: <b>2. rész</b> (újraindul).</p>
-<p>Újraindulás után: <b>Other user</b> -&gt; <b>VIZSGA\kiss.attila</b> / A123456a@ -&gt; <b>sima PowerShell</b> -&gt; <b>3. rész</b>. A vmconnect <b>alap módban</b> legyen (Nézet -&gt; Bővített munkamenet KI), különben Remote Desktop jog kell.</p>
-<p>Elvárt (kiss.attila): H: (\\VIZSGA2\Homes\Sales\kiss.attila), K: (Közös) · a gpresult listájában <b>Sales_Bongeszes_tiltas</b> · a marketing oldal tartalma · PingSucceeded <b>True</b>. Az <b>Edge</b> minden oldalt tilt (ez a böngészés-tiltás).</p>
+<p>Újraindulás után: <b>Other user</b> -&gt; <b>VIZSGA\kiss.attila</b> / A123456a@ -&gt; <b>sima PowerShell</b> -&gt; <b>3. rész</b>. A vmconnect <b>alap módban</b> legyen (Nézet -&gt; Bővített munkamenet KI) - vagy bővített módhoz előbb rendszergazdaként a kliensen: <b>Add-LocalGroupMember -Group &#x27;Remote Desktop Users&#x27; -Member &#x27;VIZSGA\Domain Users&#x27;</b> (különben &quot;To sign in remotely...&quot; hiba).</p>
+<p>Elvárt (kiss.attila): H: (\\VIZSGA2\Homes\Sales\kiss.attila), K: (Közös) · a gpresult (user) listájában <b>Sales_Bongeszes_tiltas</b> · a <b>Tuzfal_be</b> számítógép-házirend, rendszergazdaként: <b>gpresult /r /scope computer | Select-String &#x27;Applied Group Policy&#x27; -Context 0,4</b> · a marketing oldal tartalma · PingSucceeded <b>True</b>. Az <b>Edge</b> minden oldalt tilt: &quot;This page is blocked - Your organization doesn&#x27;t allow you to view this site&quot; (32.png).</p>
 <p><b>Nagy Péter</b> belépésekor (VIZSGA\nagy.peter): az asztalon a <b>Számológép</b> ikon, az Edge működik.</p>
 <h2>9. TESZTELÉS</h2>
 <p><b>A szerveren</b>:</p>
