@@ -1,0 +1,284 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gyakfeladat 10 – NTFS ACL, ütemezett riport, proxy</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">PowerShell tartalomjegyzék</a></div>
+<h1>GYAKFELADAT 10 – NTFS ACL ÉS ÖRÖKLŐDÉS, ÜTEMEZETT RIPORT, PROXY</h1>
+<p>Négy szkript a <b>C:\SZK-dátum</b> munkamappába: <b>1_infra_alap.ps1</b>, <b>2_ntfs_acl.ps1</b>, <b>3_riport_es_utemezes.ps1</b> (szerver), <b>4_kliens_konfig.ps1</b> (kliens).</p>
+<p>A végén: <b>DC-PROD-01</b> = 192.168.100.1, tartomány prod.local (PROD) · Projektek OU, G_ProjektTagok csoport, vezeto1 / fejleszto1 / tesztelo1 · C:\Projektek megosztva, öröklődés nélkül, Users nélkül, vezeto1 FullControl, G_ProjektTagok Modify, 10 tesztfájl · napi riport szkript + ütemezett feladat 07:00 (SYSTEM) · <b>KLIENS-DEV-01</b> = 192.168.100.20, tartományban, RemoteSigned, proxy, Public profil bejövő tiltva, folyamatlista a megosztáson.</p>
+<h3>HOGYAN HASZNÁLD?</h3>
+<div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = DC-PROD-01</span><span class="w">■ zöld = KLIENS-DEV-01</span><span class="c">■ szürke = magyarázat</span></div>
+<p><b>Kék</b>: szerver, <b>zöld</b>: kliens - mindkettőn rendszergazdai PowerShell (Start gombon jobb klikk -&gt; Terminal (Admin)). <b>Fekete</b>: gazdagép (csak az előkészítés).</p>
+<p><b>Szkript-blokk</b> (fejlécében a fájl neve): a Jegyzettömbbe mentendő .ps1. A szkript elején a <b>VÁLTOZÓK</b> - vizsgán csak ezt igazítsd a feladathoz.</p>
+<p>Ahol újraindulás van, a szkript részekre van osztva (# ===== 1. rész ===== ...): a fájlba a teljes szkript kerül, a részeket külön, az újraindulások között illeszd be. Minden rész a saját változóival kezdődik.</p>
+<p>Sorrend minden szkriptnél: <b>mappa -&gt; notepad -&gt; bemásolás + mentés -&gt; futtatás</b>.</p>
+<h3>MEGJEGYZÉSEK A FELADATHOZ</h3>
+<p><b>Itt kifejezetten Get-Acl / Set-Acl kell</b> (a feladat kéri), ezért nem icacls. A minta: Get-Acl -&gt; módosítás a memóriában -&gt; Set-Acl.</p>
+<p><b>Öröklődés ki, majd Users ki - két lépésben</b>: a tanári megoldás egy menetben kapcsolja ki az öröklődést és veszi le a Users-t. A Users joga viszont örökölt jog, ami csak a Set-Acl UTÁN válik &quot;saját&quot; joggá - addig nem vehető le. Ezért: öröklődés ki -&gt; Set-Acl -&gt; újra Get-Acl -&gt; Users ki. A végén a Get-Acl ellenőrzés megmutatja, sikerült-e.</p>
+<p><b>Users eltávolítása pontosan</b>: a tanári <b>-like &quot;*Users&quot;</b> az <b>Authenticated Users</b>-t is elkapná. Mi név szerint vesszük le: <b>BUILTIN\Users</b>, a PurgeAccessRules a csoport minden jogát egy lépésben törli.</p>
+<p><b>Riport szkript</b>: a szkript egy másik szkriptet ír meg (here-string: <b>@&#x27; ... &#x27;@</b>). Az aposztrófos változatban a $ jelek szó szerint kerülnek a fájlba - pont ez kell. A záró <b>&#x27;@</b> a sor legelején legyen.</p>
+<p><b>Kliens</b>: két lépésben (átnevezés + újraindítás, utána belépés), mint eddig. A proxy-cím (192.168.100.250) nem létezik a laborban - a beállítás után a kliens böngészője nem éri el az internetet, ez várható.</p>
+<p><b>Jelszavak</b>: gépek belépése Password123 (PROD\Administrator is), helyreállítási jelszó P@ssw0rd123, felhasználók Prod2026! (a feladat nem ad jelszót).</p>
+<h3>A FOLYAMAT</h3>
+<p><b>0.</b> előkészítés a gazdagépen · <b>1.</b> 1_infra_alap.ps1 (3 rész) · <b>2.</b> 2_ntfs_acl.ps1 · <b>3.</b> 3_riport_es_utemezes.ps1 · <b>4.</b> 4_kliens_konfig.ps1 (kliens, 3 rész) · <b>5.</b> tesztelés</p>
+<h2>0. ELŐKÉSZÍTÉS A GAZDAGÉPEN (NEM RÉSZE A FELADATNAK)</h2>
+<p>A szűz gépek visszaállítása (a Gyak9-es második kártya ettől eltűnik), a gazdagép lesz a 192.168.100.254 átjáró.</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">$GW  = &#x27;192.168.100.254&#x27;</span>
+<span class="h">$NET = &#x27;192.168.100.0/24&#x27;</span>
+<span class="h">$ROOT = &#x27;C:\HyperV&#x27;; $SRV = &#x27;VIZSGA-SRV&#x27;; $KL = &#x27;VIZSGA-KLIENS&#x27;; $SW = &#x27;Vizsga&#x27;</span>
+
+<span class="h">Get-VM | Where-Object State -eq &#x27;Running&#x27; | Stop-VM -Force</span>
+<span class="h">Get-VMSnapshot -VMName $SRV, $KL -Name &#x27;szuz&#x27; | Restore-VMSnapshot -Confirm:$false</span>
+
+<span class="h">Get-NetNat | Remove-NetNat -Confirm:$false</span>
+<span class="h">Get-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -AddressFamily IPv4 -ErrorAction SilentlyContinue | Remove-NetIPAddress -Confirm:$false</span>
+<span class="h">New-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -IPAddress $GW -PrefixLength 24</span>
+<span class="h">New-NetNat -Name &#x27;vizsga-nat&#x27; -InternalIPInterfaceAddressPrefix $NET</span>
+
+<span class="h">Get-VMNetworkAdapter -VMName $SRV | Select-Object Name, SwitchName      </span><span class="c"># csak egy sor: Vizsga</span>
+<span class="h">Start-VM -Name $SRV, $KL</span>
+<span class="h">vmconnect.exe localhost $SRV</span>
+<span class="h">vmconnect.exe localhost $KL</span></pre></div>
+<p>A vmconnect ablakban a Ctrl+Alt+Delete helyett: <b>Ctrl+Alt+End</b>.</p>
+<h2>1. 1_INFRA_ALAP.PS1 – IP, NÉV, TARTOMÁNY, OU, CSOPORT, FELHASZNÁLÓK (HÁROM RÉSZ)</h2>
+<p><b>A szerveren</b> (Administrator / Password123), Terminal (Admin):</p>
+<div class="blk S"><div class="lab"><span>DC-PROD-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Set-TimeZone -Id &#x27;Central Europe Standard Time&#x27;</span>
+<span class="s">$mappa = &quot;C:\SZK-$(Get-Date -Format &#x27;yyyyMMdd&#x27;)&quot;</span>
+<span class="s">New-Item -ItemType Directory -Path $mappa -Force</span>
+<span class="s">Set-Location $mappa</span>
+<span class="s">notepad 1_infra_alap.ps1</span></pre></div>
+<p>A Jegyzettömb kérdésére: <b>Igen</b>. Illeszd be a teljes szkriptet, Ctrl+S, zárd be.</p>
+<div class="blk S"><div class="lab"><span>1_infra_alap.ps1 – ezt mentsd a Jegyzettömbbe</span><button type="button">Másolás</button></div><pre><span class="c"># 1_infra_alap.ps1 - DC-PROD-01: IP, név, AD DS + DNS, OU, csoport, felhasználók</span>
+<span class="c"># Három rész: az 1. és a 2. rész végén a szerver újraindul.</span>
+
+<span class="c"># ===== 1. rész: IP, DNS, időzóna, név =====</span>
+<span class="s">$Nev    = &#x27;DC-PROD-01&#x27;</span>
+<span class="s">$IP     = &#x27;192.168.100.1&#x27;</span>
+<span class="s">$Prefix = 24</span>
+<span class="s">$Atjaro = &#x27;192.168.100.254&#x27;</span>
+<span class="s">$DNS    = &#x27;127.0.0.1&#x27;</span>
+
+<span class="s">$Adapter = (Get-NetAdapter | Where-Object Status -eq &#x27;Up&#x27; | Select-Object -First 1).Name</span>
+<span class="s">New-NetIPAddress -InterfaceAlias $Adapter -IPAddress $IP -PrefixLength $Prefix -DefaultGateway $Atjaro</span>
+<span class="s">Set-DnsClientServerAddress -InterfaceAlias $Adapter -ServerAddresses $DNS</span>
+<span class="s">Set-TimeZone -Id &#x27;Central Europe Standard Time&#x27;</span>
+<span class="s">Rename-Computer -NewName $Nev -Force -Restart</span>
+
+<span class="c"># ===== 2. rész: AD DS + DNS, új tartomány (újraindulás után, Administrator) =====</span>
+<span class="s">$Domain  = &#x27;prod.local&#x27;</span>
+<span class="s">$NetBios = &#x27;PROD&#x27;</span>
+<span class="s">$Jelszo  = &#x27;P@ssw0rd123&#x27;</span>
+
+<span class="s">Install-WindowsFeature -Name AD-Domain-Services, DNS -IncludeManagementTools</span>
+<span class="s">Install-ADDSForest -DomainName $Domain -DomainNetbiosName $NetBios -InstallDns -Force `</span>
+<span class="s">    -SafeModeAdministratorPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force)</span>
+
+<span class="c"># ===== 3. rész: OU, csoport, felhasználók (újraindulás után, PROD\Administrator) =====</span>
+<span class="s">$Domain       = &#x27;prod.local&#x27;</span>
+<span class="s">$DN           = &#x27;DC=prod,DC=local&#x27;</span>
+<span class="s">$OU           = &#x27;Projektek&#x27;</span>
+<span class="s">$Csoport      = &#x27;G_ProjektTagok&#x27;</span>
+<span class="s">$Felhasznalok = &#x27;vezeto1&#x27;, &#x27;fejleszto1&#x27;, &#x27;tesztelo1&#x27;</span>
+<span class="s">$UserJelszo   = &#x27;Prod2026!&#x27;</span>
+
+<span class="s">New-ADOrganizationalUnit -Name $OU -Path $DN</span>
+<span class="s">New-ADGroup -Name $Csoport -GroupScope Global -GroupCategory Security -Path &quot;OU=$OU,$DN&quot;</span>
+<span class="s">foreach ($u in $Felhasznalok) {</span>
+<span class="s">    New-ADUser -Name $u -SamAccountName $u -UserPrincipalName &quot;$u@$Domain&quot; -Path &quot;OU=$OU,$DN&quot; `</span>
+<span class="s">        -AccountPassword (ConvertTo-SecureString $UserJelszo -AsPlainText -Force) -Enabled $true</span>
+<span class="s">    Add-ADGroupMember -Identity $Csoport -Members $u</span>
+<span class="s">}</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$OU,$DN&quot; | Select-Object Name, Enabled</span>
+<span class="s">Get-ADGroupMember $Csoport | Select-Object Name</span></pre></div>
+<p><b>1. rész</b> -&gt; újraindul -&gt; <b>2. rész</b> -&gt; újraindul (pár perc) -&gt; belépés <b>PROD\Administrator</b> / Password123 -&gt; <b>3. rész</b>.</p>
+<p>Ellenőrzés az 1. rész után: <b>hostname</b> (DC-PROD-01), <b>Get-NetIPConfiguration</b> (192.168.100.1, átjáró .254).</p>
+<p>Elvárt a 3. rész végén: vezeto1, fejleszto1, tesztelo1 - Enabled True; a csoportban mindhárom.</p>
+<h2>2. 2_NTFS_ACL.PS1 – MEGOSZTÁS, ÖRÖKLŐDÉS, JOGOK, TESZTFÁJLOK</h2>
+<div class="blk S"><div class="lab"><span>DC-PROD-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">cd C:\SZK-*</span>
+<span class="s">notepad 2_ntfs_acl.ps1</span></pre></div>
+<div class="blk S"><div class="lab"><span>2_ntfs_acl.ps1 – ezt mentsd a Jegyzettömbbe</span><button type="button">Másolás</button></div><pre><span class="c"># 2_ntfs_acl.ps1 - C:\Projektek: megosztás, öröklődés ki, Users ki, jogok, 10 tesztfájl</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Mappa     = &#x27;C:\Projektek&#x27;</span>
+<span class="s">$Megosztas = &#x27;Projektek&#x27;</span>
+<span class="s">$Teljes    = &#x27;PROD\vezeto1&#x27;          </span><span class="c"># FullControl</span>
+<span class="s">$Modosit   = &#x27;PROD\G_ProjektTagok&#x27;   </span><span class="c"># Modify</span>
+<span class="s">$Torol     = &#x27;BUILTIN\Users&#x27;         </span><span class="c"># ezt a csoportot vesszük le</span>
+<span class="c"># ====================</span>
+
+<span class="c"># Mappa + SMB megosztás (Hitelesített felhasználók: teljes hozzáférés)</span>
+<span class="s">New-Item -ItemType Directory -Path $Mappa -Force</span>
+<span class="s">New-SmbShare -Name $Megosztas -Path $Mappa -FullAccess &#x27;Authenticated Users&#x27;</span>
+
+<span class="c"># 1) Öröklődés kikapcsolása, a meglévő jogok megmaradnak (saját jogként)</span>
+<span class="s">$Acl = Get-Acl $Mappa</span>
+<span class="s">$Acl.SetAccessRuleProtection($true, $true)</span>
+<span class="s">Set-Acl -Path $Mappa -AclObject $Acl</span>
+
+<span class="c"># 2) Újraolvasás: az örökölt jogok most már saját jogok, így levehetők</span>
+<span class="s">$Acl = Get-Acl $Mappa</span>
+<span class="s">$Acl.PurgeAccessRules([System.Security.Principal.NTAccount]$Torol)     </span><span class="c"># a Users összes joga ki</span>
+
+<span class="c"># 3) Új jogok (a mappára, almappákra és fájlokra: ContainerInherit,ObjectInherit)</span>
+<span class="s">$Szabaly1 = New-Object System.Security.AccessControl.FileSystemAccessRule($Teljes, &#x27;FullControl&#x27;, &#x27;ContainerInherit,ObjectInherit&#x27;, &#x27;None&#x27;, &#x27;Allow&#x27;)</span>
+<span class="s">$Szabaly2 = New-Object System.Security.AccessControl.FileSystemAccessRule($Modosit, &#x27;Modify&#x27;, &#x27;ContainerInherit,ObjectInherit&#x27;, &#x27;None&#x27;, &#x27;Allow&#x27;)</span>
+<span class="s">$Acl.AddAccessRule($Szabaly1)</span>
+<span class="s">$Acl.AddAccessRule($Szabaly2)</span>
+<span class="s">Set-Acl -Path $Mappa -AclObject $Acl</span>
+
+<span class="c"># 10 tesztfájl, mindegyikben az aktuális dátum és idő</span>
+<span class="s">foreach ($i in 1..10) {</span>
+<span class="s">    Get-Date | Out-File -FilePath &quot;$Mappa\adat_$i.txt&quot;</span>
+<span class="s">}</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">(Get-Acl $Mappa).Access | Select-Object IdentityReference, FileSystemRights, IsInherited</span>
+<span class="s">Get-SmbShareAccess -Name $Megosztas</span>
+<span class="s">Get-ChildItem $Mappa</span></pre></div>
+<div class="blk S"><div class="lab"><span>DC-PROD-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">.\2_ntfs_acl.ps1</span></pre></div>
+<p>Elvárt a jogoknál: <b>IsInherited: False</b> minden sorban (öröklődés ki), <b>nincs BUILTIN\Users</b>, van <b>PROD\vezeto1 FullControl</b> és <b>PROD\G_ProjektTagok Modify, Synchronize</b>. Megosztás: <b>NT AUTHORITY\Authenticated Users Full</b>. Fájlok: adat_1.txt ... adat_10.txt.</p>
+<p>A mappán az <b>Administrators</b> és a <b>SYSTEM</b> teljes joga megmarad (öröklődésből átmásolva) - ez így jó, különben a rendszergazda sem férne hozzá.</p>
+<p><b>FileSystemAccessRule</b> öt adata: <b>ki</b>, <b>milyen jog</b> (FullControl, Modify, ReadAndExecute), <b>mire terjed ki</b> (ContainerInherit,ObjectInherit = almappák + fájlok), <b>továbbadás</b> (None), <b>engedély / tiltás</b> (Allow).</p>
+<div class="blk S"><div class="lab"><span>DC-PROD-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Get-Content C:\Projektek\adat_1.txt                     </span><span class="c"># az aktuális dátum és idő</span></pre></div>
+<h2>3. 3_RIPORT_ES_UTEMEZES.PS1 – NAPI RIPORT + ÜTEMEZETT FELADAT</h2>
+<div class="blk S"><div class="lab"><span>DC-PROD-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">cd C:\SZK-*</span>
+<span class="s">notepad 3_riport_es_utemezes.ps1</span></pre></div>
+<div class="blk S"><div class="lab"><span>3_riport_es_utemezes.ps1 – ezt mentsd a Jegyzettömbbe</span><button type="button">Másolás</button></div><pre><span class="c"># 3_riport_es_utemezes.ps1 - napi riport szkript + ütemezett feladat (minden nap 07:00, SYSTEM)</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$SzkriptMappa = &#x27;C:\Szkriptek&#x27;</span>
+<span class="s">$Riport       = &#x27;C:\Szkriptek\napi_riport.ps1&#x27;</span>
+<span class="s">$Feladat      = &#x27;NapiRendszerRiport&#x27;</span>
+<span class="s">$Ido          = &#x27;07:00&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">New-Item -ItemType Directory -Path $SzkriptMappa -Force</span>
+
+<span class="c"># A riport szkript megírása (a &#x27; &#x27;@ közötti szöveg kerül a fájlba; a záró &#x27;@ a sor elején legyen!)</span>
+<span class="s">@&#x27;</span>
+<span class="c"># napi_riport.ps1 - aktív AD-felhasználók + leállt automatikus szolgáltatások</span>
+<span class="s">$Kimenet = &#x27;C:\Projektek&#x27;</span>
+
+<span class="s">Get-ADUser -Filter &#x27;Enabled -eq $true&#x27; | Select-Object Name, SamAccountName, UserPrincipalName |</span>
+<span class="s">    Export-Csv -Path &quot;$Kimenet\aktiv_felhasznalok.csv&quot; -NoTypeInformation -Encoding UTF8</span>
+
+<span class="s">Get-Service | Where-Object { $_.StartType -eq &#x27;Automatic&#x27; -and $_.Status -eq &#x27;Stopped&#x27; } |</span>
+<span class="s">    Select-Object Name, DisplayName, Status, StartType |</span>
+<span class="s">    Out-File -FilePath &quot;$Kimenet\leallt_szolgaltatasok.txt&quot; -Encoding UTF8</span>
+<span class="s">&#x27;@ | Out-File -FilePath $Riport -Encoding UTF8</span>
+
+<span class="c"># Ütemezett feladat: minden nap 07:00, SYSTEM jogosultsággal</span>
+<span class="s">$Muvelet  = New-ScheduledTaskAction -Execute &#x27;PowerShell.exe&#x27; -Argument &quot;-NoProfile -ExecutionPolicy Bypass -File $Riport&quot;</span>
+<span class="s">$Inditas  = New-ScheduledTaskTrigger -Daily -At $Ido</span>
+<span class="s">$Fiok     = New-ScheduledTaskPrincipal -UserId &#x27;SYSTEM&#x27; -LogonType ServiceAccount -RunLevel Highest</span>
+<span class="s">Register-ScheduledTask -TaskName $Feladat -Action $Muvelet -Trigger $Inditas -Principal $Fiok</span>
+
+<span class="c"># Próba: azonnali futtatás, majd az eredmény</span>
+<span class="s">Start-ScheduledTask -TaskName $Feladat</span>
+<span class="s">Start-Sleep -Seconds 15</span>
+<span class="s">Get-ScheduledTask -TaskName $Feladat | Get-ScheduledTaskInfo | Select-Object TaskName, LastRunTime, LastTaskResult, NextRunTime</span>
+<span class="s">Get-ChildItem C:\Projektek\*.csv, C:\Projektek\*.txt -Exclude adat_*</span></pre></div>
+<div class="blk S"><div class="lab"><span>DC-PROD-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">.\3_riport_es_utemezes.ps1</span></pre></div>
+<p>Elvárt: <b>LastTaskResult: 0</b> (sikeres futás), <b>NextRunTime</b>: holnap 7:00 · a C:\Projektek mappában megjelenik az <b>aktiv_felhasznalok.csv</b> és a <b>leallt_szolgaltatasok.txt</b>.</p>
+<p>Ha a LastTaskResult <b>267009</b>: még fut - várj pár másodpercet, és futtasd újra a Get-ScheduledTaskInfo sort.</p>
+<div class="blk S"><div class="lab"><span>DC-PROD-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Get-Content C:\Szkriptek\napi_riport.ps1                 </span><span class="c"># a megírt riport szkript</span>
+<span class="s">Import-Csv C:\Projektek\aktiv_felhasznalok.csv            </span><span class="c"># Administrator, vezeto1, fejleszto1, tesztelo1</span>
+<span class="s">Get-Content C:\Projektek\leallt_szolgaltatasok.txt</span></pre></div>
+<p>A <b>Guest</b> és a <b>krbtgt</b> nincs a CSV-ben - ezek tiltott fiókok, a szűrő (Enabled -eq $true) kihagyja őket.</p>
+<h2>4. 4_KLIENS_KONFIG.PS1 – KLIENS: IP, NÉV, TARTOMÁNY, PROXY, TŰZFAL</h2>
+<p><b>A kliensen</b>: Ctrl+Alt+End -&gt; <b>vizsga</b> / Password123 -&gt; Start gombon jobb klikk -&gt; <b>Terminal (Admin)</b> -&gt; Igen. A parancssor <b>PS C:\Windows\system32&amp;gt;</b> legyen.</p>
+<div class="blk W"><div class="lab"><span>KLIENS-DEV-01 – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">Set-TimeZone -Id &#x27;Central Europe Standard Time&#x27;</span>
+<span class="w">$mappa = &quot;C:\SZK-$(Get-Date -Format &#x27;yyyyMMdd&#x27;)&quot;</span>
+<span class="w">New-Item -ItemType Directory -Path $mappa -Force</span>
+<span class="w">Set-Location $mappa</span>
+<span class="w">notepad 4_kliens_konfig.ps1</span></pre></div>
+<div class="blk W"><div class="lab"><span>4_kliens_konfig.ps1 – ezt mentsd a Jegyzettömbbe</span><button type="button">Másolás</button></div><pre><span class="c"># 4_kliens_konfig.ps1 - KLIENS-DEV-01: IP, név, tartomány, végrehajtási házirend, proxy, tűzfal, folyamatlista</span>
+<span class="c"># Három rész: az 1. és a 2. rész végén a kliens újraindul.</span>
+
+<span class="c"># ===== 1. rész: IP, DNS, név =====</span>
+<span class="w">$IP     = &#x27;192.168.100.20&#x27;</span>
+<span class="w">$Prefix = 24</span>
+<span class="w">$Atjaro = &#x27;192.168.100.254&#x27;</span>
+<span class="w">$DNS    = &#x27;192.168.100.1&#x27;</span>
+<span class="w">$Nev    = &#x27;KLIENS-DEV-01&#x27;</span>
+
+<span class="w">$Adapter = (Get-NetAdapter | Where-Object Status -eq &#x27;Up&#x27; | Select-Object -First 1).Name</span>
+<span class="w">New-NetIPAddress -InterfaceAlias $Adapter -IPAddress $IP -PrefixLength $Prefix -DefaultGateway $Atjaro</span>
+<span class="w">Set-DnsClientServerAddress -InterfaceAlias $Adapter -ServerAddresses $DNS</span>
+<span class="w">Set-TimeZone -Id &#x27;Central Europe Standard Time&#x27;</span>
+<span class="w">Rename-Computer -NewName $Nev -Force -Restart</span>
+
+<span class="c"># ===== 2. rész: belépés a tartományba (kérdezés nélkül) =====</span>
+<span class="w">$Domain      = &#x27;prod.local&#x27;</span>
+<span class="w">$Admin       = &#x27;PROD\Administrator&#x27;</span>
+<span class="w">$AdminJelszo = &#x27;Password123&#x27;</span>
+<span class="w">$cred = New-Object System.Management.Automation.PSCredential($Admin, (ConvertTo-SecureString $AdminJelszo -AsPlainText -Force))</span>
+<span class="w">Add-Computer -DomainName $Domain -Credential $cred -Force -Restart</span>
+
+<span class="c"># ===== 3. rész: házirend, proxy, tűzfal, folyamatlista (újraindulás után, PROD\Administrator) =====</span>
+<span class="w">$Proxy    = &#x27;192.168.100.250:8080&#x27;</span>
+<span class="w">$Kivetel  = &#x27;*.prod.local&#x27;</span>
+<span class="w">$Kimenet  = &#x27;\\dc-prod-01\Projektek\kliens_folyamatok.txt&#x27;</span>
+
+<span class="c"># Szkriptfuttatási házirend</span>
+<span class="w">Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope LocalMachine -Force</span>
+
+<span class="c"># Proxy a bejelentkezett felhasználónak (registry) + a rendszernek (WinHTTP)</span>
+<span class="w">$RegUt = &#x27;HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings&#x27;</span>
+<span class="w">Set-ItemProperty -Path $RegUt -Name ProxyEnable -Value 1</span>
+<span class="w">Set-ItemProperty -Path $RegUt -Name ProxyServer -Value $Proxy</span>
+<span class="w">Set-ItemProperty -Path $RegUt -Name ProxyOverride -Value &quot;$Kivetel;&lt;local&gt;&quot;</span>
+<span class="w">netsh winhttp set proxy proxy-server=&quot;$Proxy&quot; bypass-list=&quot;$Kivetel&quot;</span>
+
+<span class="c"># Nyilvános profil: bejövő kapcsolatok tiltása</span>
+<span class="w">Set-NetFirewallProfile -Profile Public -DefaultInboundAction Block</span>
+
+<span class="c"># Futó folyamatok listája a szerver megosztására</span>
+<span class="w">Get-Process | Out-File -FilePath $Kimenet</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="w">Get-ExecutionPolicy -List</span>
+<span class="w">Get-ItemProperty -Path $RegUt | Select-Object ProxyEnable, ProxyServer, ProxyOverride</span>
+<span class="w">netsh winhttp show proxy</span>
+<span class="w">Get-NetFirewallProfile -Profile Public | Select-Object Name, Enabled, DefaultInboundAction</span>
+<span class="w">Get-Item $Kimenet</span></pre></div>
+<p><b>1. rész</b>: illeszd be az 1. részt. A kliens újraindul.</p>
+<p>Újraindulás után (<b>vizsga</b> / Password123, Terminal (Admin)) ellenőrzés, majd a <b>2. rész</b>:</p>
+<div class="blk W"><div class="lab"><span>KLIENS-DEV-01 – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">hostname                                            </span><span class="c"># KLIENS-DEV-01</span>
+<span class="w">Get-NetIPConfiguration                              </span><span class="c"># 192.168.100.20, átjáró .254, DNS 192.168.100.1</span>
+<span class="w">Resolve-DnsName prod.local                          </span><span class="c"># 192.168.100.1</span></pre></div>
+<p>Újraindulás után a belépőképernyőn: <b>Other user</b> -&gt; <b>PROD\Administrator</b> / Password123 -&gt; Terminal (Admin) -&gt; <b>3. rész</b>.</p>
+<p>Elvárt: LocalMachine <b>RemoteSigned</b> · ProxyEnable 1, ProxyServer 192.168.100.250:8080, ProxyOverride *.prod.local;&amp;lt;local&amp;gt; · a WinHTTP-nél ugyanez · Public: DefaultInboundAction <b>Block</b> · a kliens_folyamatok.txt megjelenik a szerver megosztásán.</p>
+<p><b>Két proxy-beállítás</b>: a registry (HKCU) a bejelentkezett felhasználó böngészőjének szól, a <b>netsh winhttp</b> a rendszerszolgáltatásoknak (pl. Windows Update). A feladat bármelyiket elfogadja, a kettő együtt biztos.</p>
+<p><b>&amp;lt;local&amp;gt;</b> a kivételben: a pont nélküli (helyi) neveket se küldje a proxyra.</p>
+<h2>5. TESZTELÉS</h2>
+<p><b>A szerveren</b>:</p>
+<div class="blk S"><div class="lab"><span>DC-PROD-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Get-Content C:\Projektek\kliens_folyamatok.txt | Select-Object -First 10</span>
+<span class="s">Get-ADComputer -Filter * | Select-Object Name                      </span><span class="c"># DC-PROD-01, KLIENS-DEV-01</span>
+<span class="s">Get-ScheduledTask -TaskName NapiRendszerRiport | Select-Object TaskName, State</span></pre></div>
+<p><b>Jogok próbája</b> (ha van idő): a kliensen <b>PROD\tesztelo1</b> / Prod2026! - <b>\\dc-prod-01\Projektek</b>: fájlt létrehozni és módosítani tud (Modify), a mappa jogait nem tudja változtatni. <b>PROD\vezeto1</b>: mindent tud (FullControl).</p>
+<p>A proxy miatt a kliens böngészője nem éri el az internetet - kikapcsolás: <b>Set-ItemProperty -Path $RegUt -Name ProxyEnable -Value 0</b> és <b>netsh winhttp reset proxy</b>.</p>
+<script>
+document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.blk').querySelector('pre').innerText;
+ function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var r=document.createRange();r.selectNodeContents(b.closest('.blk').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+})});
+</script></body></html>
