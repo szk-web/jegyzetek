@@ -347,11 +347,19 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <p>Ha &quot;domain could not be contacted&quot;: <b>ping 172.16.10.1</b>, és a gazdagépen <b>Get-VM</b> - fut-e a szerver.</p>
 <p>Újraindulás után: <b>Other user</b> -&gt; <b>MODULZARO\dolgos.marton</b> / Vizsga2019 -&gt; <b>sima PowerShell</b> (nem Admin) -&gt; <b>3. rész</b>.</p>
 <p>Elvárt: <b>H:</b> (\\VIZSGA\Homes\dolgos.marton) és <b>K:</b> (\\VIZSGA\Kozos) · PingSucceeded <b>True</b> · bme.hu feloldódik. A Fájlkezelőben a K: neve <b>Közös</b>.</p>
+<p>A Get-PSDrive-nál a H: <b>&quot;Used&quot; értéke negatív</b> lehet (pl. -19.13): a kvóta miatt keveredik a lemez és a kvóta mérete - nem hiba.</p>
+<p><b>Bővített mód (vágólap)</b>: ha a vmconnect bővített módban van, a dolgozó belépése &quot;To sign in remotely, you need the right...&quot; hibát ad. Megoldás: Nézet -&gt; Bővített munkamenet ki, vagy a kliensen rendszergazdaként: <b>Add-LocalGroupMember -Group &#x27;Remote Desktop Users&#x27; -Member &#x27;MODULZARO\Uzletkotok&#x27;</b>.</p>
 <h2>7. TESZTELÉS</h2>
 <p><b>A szerveren</b>:</p>
 <div class="blk S"><div class="lab"><span>VIZSGA – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Get-ADComputer -Filter * | Select-Object Name                        </span><span class="c"># VIZSGA + a kliens</span>
 <span class="s">Get-DhcpServerv4Lease -ScopeId 172.16.10.0 | Select-Object IPAddress, HostName</span>
 <span class="s">Get-FsrmQuota | Select-Object Path, Size, Usage</span></pre></div>
+<p><b>Belépési idő parancssorból</b> (a szerveren) - a <b>net user</b> helyi idő szerint írja ki, így látszik, jó-e a bájtsor:</p>
+<div class="blk S"><div class="lab"><span>VIZSGA – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">net user dolgos.marton /domain | Select-String &#x27;Logon hours&#x27; -Context 0,6       </span><span class="c"># Monday-Friday 6:00 AM - 9:00 PM</span></pre></div>
+<p><b>A kliensen, dolgozóként</b> (sima PowerShell) - a K: címkéje és a meghajtók:</p>
+<div class="blk W"><div class="lab"><span>KLIENS – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">(New-Object -ComObject Shell.Application).NameSpace(&#x27;K:\&#x27;).Self.Name           </span><span class="c"># Közös (\\VIZSGA) (K:)</span>
+<span class="w">Get-ItemProperty &#x27;HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\MountPoints2\##VIZSGA#Kozos&#x27; | Select-Object _LabelFromReg</span>
+<span class="w">net use                                                                         </span><span class="c"># H: és K: OK állapotban</span></pre></div>
 <p><b>Kvóta próba</b> (ha van idő): a kliensen dolgos.marton-ként a H:-ra egy 300 MB-nál nagyobb fájl -&gt; &quot;nincs elég hely&quot; hiba: <b>fsutil file createnew H:\nagy.bin 400000000</b>.</p>
 <p><b>Jelszóházirend próba</b>: a szerveren <b>Set-ADAccountPassword szorgos.mariann -Reset -NewPassword (ConvertTo-SecureString &#x27;1234&#x27; -AsPlainText -Force)</b> - hiba nélkül lefut (4 számjegy elég). Utána állítsd vissza Vizsga2019-re.</p>
 <script>

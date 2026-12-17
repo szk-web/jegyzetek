@@ -18,7 +18,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 @media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
 </style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">PowerShell tartalomjegyzék</a></div>
 <h1>TÉMAKÖRÖS ÖSSZEFOGLALÓ – BEVÁLT POWERSHELL-BLOKKOK</h1>
-<p>Vizsgán: keresd meg a témát, másold a blokkot, és csak a <b>VÁLTOZÓK</b> részt írd át a feladat szövegéből. A blokkok a 3, 6, 7, 8, 9, 10. gyakorló feladatban kipróbálva működtek. Minden feladat után bővül.</p>
+<p>Vizsgán: keresd meg a témát, másold a blokkot, és csak a <b>VÁLTOZÓK</b> részt írd át a feladat szövegéből. A blokkok a 3, 4, 6, 7, 8, 9, 10. gyakorló feladatban kipróbálva működtek. Minden feladat után bővül.</p>
 <div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = szerver</span><span class="w">■ zöld = kliens</span><span class="c">■ szürke = magyarázat</span></div>
 <h3>TARTALOM</h3>
 <p><b>1.</b> Munkamappa, szkriptfájl · <b>2.</b> Hálózat, gépnév · <b>3.</b> Tartomány (AD DS) · <b>4.</b> DNS · <b>5.</b> DHCP · <b>6.</b> OU, csoport, felhasználó · <b>7.</b> NTFS-jog, megosztás · <b>8.</b> GPO, házirend · <b>9.</b> FSRM · <b>10.</b> Tűzfal, RDP, WinRM · <b>11.</b> Lemez, mentés · <b>12.</b> NAT · <b>13.</b> Kliens: tartomány, meghajtó · <b>14.</b> Távoli kezelés · <b>15.</b> Ellenőrzés · <b>16.</b> Gyakori hibák · <b>17.</b> Riport, ütemezett feladat · <b>18.</b> Kliens: házirend, proxy, tűzfalprofil</p>
@@ -79,7 +79,9 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">Install-WindowsFeature -Name AD-Domain-Services, DNS, GPMC -IncludeManagementTools</span>
 <span class="s">Install-ADDSForest -DomainName $Domain -DomainNetbiosName $NetBios -InstallDns -Force `</span>
 <span class="s">    -SafeModeAdministratorPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force)</span></pre></div>
-<p>Szerepkörök a feladat szerint: <b>DHCP</b> (DHCP-szerver), <b>GPMC</b> (csoportházirend-parancsok), <b>FS-Resource-Manager</b> (kvóta, fájlszűrés), <b>Windows-Server-Backup</b>, <b>Routing</b> (NAT). Működési szint, ha kéri: <b>-ForestMode Win2025 -DomainMode Win2025</b>.</p>
+<p>Szerepkörök a feladat szerint: <b>DHCP</b> (DHCP-szerver), <b>GPMC</b> (csoportházirend-parancsok), <b>FS-Resource-Manager</b> (kvóta, fájlszűrés), <b>Windows-Server-Backup</b>, <b>Routing</b> (NAT). Működési szint (&quot;a legmagasabb&quot;, Gyak4): <b>-ForestMode Win2025 -DomainMode Win2025</b> (Server 2022-n: WinThreshold) - ellenőrzés: <b>Get-ADForest | Select-Object ForestMode</b> -&gt; Windows2025Forest. Az adatbázis, a naplók és a SYSVOL alapból a C:-n, az eredeti helyükön maradnak (-DatabasePath stb. nélkül).</p>
+<p><b>AD lomtár</b> (Gyak4, a tartomány után): <b>Enable-ADOptionalFeature -Identity &#x27;Recycle Bin Feature&#x27; -Scope ForestOrConfigurationSet -Target $Domain -Confirm:$false</b> (végleges, nem kapcsolható vissza). Ellenőrzés: <b>Get-ADOptionalFeature -Filter &#x27;Name -like &quot;Recycle*&quot;&#x27;</b> -&gt; EnabledScopes nem üres.</p>
+<p><b>Helyi rendszergazda jelszava</b> (a tartomány ELŐTT, mert ebből lesz a tartományi Administrator jelszava): <b>Set-LocalUser -Name &#x27;Administrator&#x27; -Password (ConvertTo-SecureString &#x27;123456aA&#x27; -AsPlainText -Force)</b>.</p>
 <p>A DN (megkülönböztető név): a tartomány pontjainál szétszedve, DC= elé: cegem.local -&gt; <b>DC=cegem,DC=local</b>. Lekérdezés: <b>(Get-ADDomain).DistinguishedName</b>.</p>
 <h2>4. DNS</h2>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
@@ -118,6 +120,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">Set-DhcpServerv4OptionValue -ScopeId $Halozat -Router $Atjaro -DnsServer $DNS</span>
 <span class="s">Set-DhcpServerv4Scope -ScopeId $Halozat -State Active          </span><span class="c"># hatókör engedélyezése</span>
 <span class="s">Add-DhcpServerInDC -DnsName $DC -IPAddress $DCIP                </span><span class="c"># szerver engedélyezése (authorize) a tartományban</span></pre></div>
+<p>Egyetlen cím kizárása (Gyak4): kezdő és záró cím ugyanaz - <b>-StartRange 172.16.10.44 -EndRange 172.16.10.44</b>.</p>
 <p><b>Kizárás, foglalás, bérleti idő</b> (Gyak9), ha kéri:</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$KizarElso   = &#x27;172.16.10.120&#x27;</span>
@@ -149,6 +152,29 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">}</span></pre></div>
 <p>Al-OU: <b>-Path &quot;OU=Oktatas,$DN&quot;</b> -&gt; OU=Tanarok,OU=Oktatas,DC=... · Számozott felhasználók: <b>foreach ($i in 1..5) { $u = &quot;diak0$i&quot; ... }</b></p>
 <p>Kapcsolók: első belépéskor jelszócsere <b>-ChangePasswordAtLogon $true</b> · megjelenítendő név <b>-DisplayName &#x27;Kiss Anna&#x27;</b> · <b>-GivenName</b> / <b>-Surname</b> · jelszó nem jár le <b>-PasswordNeverExpires $true</b> · nem változtathatja <b>-CannotChangePassword $true</b> · csak adott gépre léphet be <b>-LogonWorkstations &#x27;KLIENS-SEC&#x27;</b> (Gyak9).</p>
+<p><b>Felhasználók listából, teljes névvel</b> (Gyak4) - Name/DisplayName = teljes név, SamAccountName = bejelentkezési név (ékezet nélkül):</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$OU       = &#x27;Biztosító&#x27;</span>
+<span class="s">$Csoport  = &#x27;Uzletkotok&#x27;</span>
+<span class="s">$Jelszo   = &#x27;Vizsga2019&#x27;</span>
+<span class="s">$Dolgozok = @(</span>
+<span class="s">    @{ Vezetek = &#x27;Dolgos&#x27;;  Uto = &#x27;Márton&#x27;;  Login = &#x27;dolgos.marton&#x27; }</span>
+<span class="s">    @{ Vezetek = &#x27;Szorgos&#x27;; Uto = &#x27;Mariann&#x27;; Login = &#x27;szorgos.mariann&#x27; }</span>
+<span class="s">)</span>
+<span class="c"># ====================</span>
+<span class="s">foreach ($d in $Dolgozok) {</span>
+<span class="s">    $Teljes = &quot;$($d.Vezetek) $($d.Uto)&quot;</span>
+<span class="s">    New-ADUser -Name $Teljes -DisplayName $Teljes -GivenName $d.Uto -Surname $d.Vezetek `</span>
+<span class="s">        -SamAccountName $d.Login -UserPrincipalName &quot;$($d.Login)@$Domain&quot; -Path &quot;OU=$OU,$DN&quot; `</span>
+<span class="s">        -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) `</span>
+<span class="s">        -CannotChangePassword $true -PasswordNeverExpires $true -Enabled $true</span>
+<span class="s">    Add-ADGroupMember -Identity $Csoport -Members $d.Login</span>
+<span class="s">}</span></pre></div>
+<p><b>Belépési idő (logonHours)</b> (Gyak4): 21 bájt, vasárnaptól napi 3 bájt, <b>UTC szerint</b> (magyar téli idő = UTC+1). Hétfő-péntek 6-21 (helyi): <b>224,255,15</b> naponta.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">$Ora = [byte[]](0,0,0, 224,255,15, 224,255,15, 224,255,15, 224,255,15, 224,255,15, 0,0,0)</span>
+<span class="s">Set-ADUser -Identity &#x27;dolgos.marton&#x27; -Replace @{ logonHours = $Ora }</span>
+<span class="s">net user dolgos.marton /domain | Select-String &#x27;Logon hours&#x27; -Context 0,6       </span><span class="c"># helyi idő szerint: Monday 6:00 - 21:00</span></pre></div>
+<p>Más sávhoz: egy nap 3 bájtja = 24 bit, a bájton belül a legkisebb bit a legkorábbi óra (UTC). 8-16 helyi (UTC 7-15): <b>128,255,0</b>. Nyári időben (UTC+2) egy órával korábbra kell tolni.</p>
 <p><b>LogonWorkstations - figyelem</b>: ha csak a kliens van a listában, a Windows 11 belépés &quot;The security context is invalid&quot; hibát ad. A belépés működéséhez a DC is kell: <b>-LogonWorkstations &#x27;KLIENS-SEC,GW-DC-01&#x27;</b>. Vizsgán a feladat szerinti értéket írd, a DC-t csak a kipróbáláshoz vedd fel.</p>
 <p><b>CSV-ből</b> (Gyak8):</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">$CsvUt = &#x27;C:\dolgozok.csv&#x27;</span>
@@ -202,6 +228,24 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">Set-Acl -Path $Mappa -AclObject $Acl</span>
 <span class="s">(Get-Acl $Mappa).Access | Select-Object IdentityReference, FileSystemRights, IsInherited</span></pre></div>
 <p>Elvárt: minden sorban <b>IsInherited False</b>, a törölt csoport nincs benne. A CREATOR OWNER-nél a <b>268435456</b> = teljes hozzáférés (nem hiba). Megosztás a Hitelesített felhasználóknak: <b>New-SmbShare -Name Projektek -Path $Mappa -FullAccess &#x27;Authenticated Users&#x27;</b>.</p>
+<p><b>Home mappák H: meghajtóként</b> (Gyak4) - gyökér csak rendszergazdáknak, dolgozónként saját mappa teljes joggal:</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Szerver = &#x27;VIZSGA&#x27;</span>
+<span class="s">$NetBios = &#x27;MODULZARO&#x27;</span>
+<span class="s">$OUDN    = &#x27;OU=Biztosító,DC=MODULZARO,DC=LOCAL&#x27;</span>
+<span class="s">$Gyoker  = &#x27;E:\Biztosító&#x27;</span>
+<span class="s">$Homes   = &#x27;Homes&#x27;</span>
+<span class="c"># ====================</span>
+<span class="s">New-Item -ItemType Directory -Path $Gyoker -Force</span>
+<span class="s">icacls $Gyoker /inheritance:r /grant &quot;Administrators:(OI)(CI)F&quot; &quot;SYSTEM:(OI)(CI)F&quot;</span>
+<span class="s">New-SmbShare -Name $Homes -Path $Gyoker -FullAccess &#x27;Everyone&#x27;</span>
+<span class="s">foreach ($u in (Get-ADUser -Filter * -SearchBase $OUDN)) {</span>
+<span class="s">    $Login = $u.SamAccountName</span>
+<span class="s">    New-Item -ItemType Directory -Path &quot;$Gyoker\$Login&quot; -Force</span>
+<span class="s">    icacls &quot;$Gyoker\$Login&quot; /grant &quot;${NetBios}\${Login}:(OI)(CI)F&quot;</span>
+<span class="s">    Set-ADUser -Identity $Login -HomeDirectory &quot;\\$Szerver\$Homes\$Login&quot; -HomeDrive &#x27;H:&#x27;</span>
+<span class="s">}</span></pre></div>
+<p>A PowerShell-lel beállított HomeDirectory a mappát NEM hozza létre (a grafikus felület igen) - ezért a New-Item és az icacls. A Get-PSDrive H a kvóta miatt negatív &quot;Used&quot; értéket mutathat - nem hiba.</p>
 <p><b>Tesztfájlok ciklussal</b>: <b>foreach ($i in 1..10) { Get-Date | Out-File -FilePath &quot;$Mappa\adat_$i.txt&quot; }</b></p>
 <p>Csak egy jog hozzáadása (öröklés marad): <b>icacls $Mappa /grant &quot;CEGEM\G_Penzugy:(OI)(CI)M&quot;</b> · Mindenki: <b>Everyone</b> (szerver angol nyelvű).</p>
 <h2>8. GPO, HÁZIREND</h2>
@@ -236,6 +280,10 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">New-FsrmQuota -Path $Mappa -Size $Kvota                                  </span><span class="c"># alapból kemény (Hard); puha: -SoftLimit</span>
 <span class="s">New-FsrmFileGroup -Name &#x27;Tiltott fajlok&#x27; -IncludePattern $Tiltott</span>
 <span class="s">New-FsrmFileScreen -Path $Mappa -IncludeGroup &#x27;Tiltott fajlok&#x27; -Active   </span><span class="c"># -Active = tényleg tilt</span></pre></div>
+<p><b>Kvótasablon + automatikus kvóta</b> (Gyak4: &quot;minden home könyvtár 300 MB, sablonként is mentse&quot;):</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">New-FsrmQuotaTemplate -Name &#x27;Biztosító&#x27; -Size 300MB          </span><span class="c"># alapból HARD</span>
+<span class="s">New-FsrmAutoQuota -Path &#x27;E:\Biztosító&#x27; -Template &#x27;Biztosító&#x27;  </span><span class="c"># minden almappára (a későbbiekre is)</span>
+<span class="s">Get-FsrmQuota | Select-Object Path, Size, SoftLimit           </span><span class="c"># 314572800 = 300 MB, SoftLimit False = HARD</span></pre></div>
 <h2>10. TŰZFAL, RDP, WINRM</h2>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Halozat = &#x27;192.168.50.0/24&#x27;</span>
@@ -268,6 +316,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">Add-WBFileSpec -Policy $Policy -FileSpec (New-WBFileSpec -FileSpec $Forras)</span>
 <span class="s">Add-WBBackupTarget -Policy $Policy -Target (New-WBBackupTarget -VolumePath &quot;${Betu}:&quot;)</span>
 <span class="s">Start-WBBackup -Policy $Policy</span></pre></div>
+<p>Kötetcímke utólag: <b>Set-Volume -DriveLetter E -NewFileSystemLabel &#x27;HOME&#x27;</b> · Ellenőrzés: <b>Get-Volume -DriveLetter E</b>.</p>
 <p>Gazdagépen új virtuális lemez a VM-nek: <b>New-VHD -Path &#x27;C:\HyperV\SRV\Adat.vhdx&#x27; -SizeBytes 10GB -Dynamic</b> és <b>Add-VMHardDiskDrive -VMName &#x27;SRV&#x27; -Path &#x27;C:\HyperV\SRV\Adat.vhdx&#x27;</b>.</p>
 <h2>12. NAT (ÚTVÁLASZTÁS ÉS TÁVELÉRÉS)</h2>
 <p>Két kártya: a külső (internet felé) és a belső. A kártyák nevei a Get-NetAdapter szerint.</p>
@@ -293,7 +342,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">Set-NetIPInterface -InterfaceAlias $Belso -Forwarding Enabled</span>
 <span class="s">Set-NetIPInterface -InterfaceAlias $Kulso -Forwarding Enabled</span>
 <span class="s">Get-NetNat | Select-Object Name, InternalIPInterfaceAddressPrefix, Active</span></pre></div>
-<p>Próba a kliensről: <b>Test-NetConnection 8.8.8.8</b> -&gt; PingSucceeded True.</p>
+<p>Próba a kliensről: <b>Test-NetConnection 8.8.8.8</b> -&gt; PingSucceeded True. Külső nevek feloldásához DNS-továbbító (Gyak4): <b>Add-DnsServerForwarder -IPAddress 8.8.8.8</b> -&gt; próba: <b>Resolve-DnsName bme.hu</b>.</p>
 <h2>13. KLIENS: IP, NÉV, TARTOMÁNY, MEGHAJTÓ</h2>
 <div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="c"># ===== 1. rész: IP (vagy DHCP), név =====</span>
 <span class="w">$IP     = &#x27;192.168.50.10&#x27;</span>
@@ -313,6 +362,23 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="w">Add-Computer -DomainName $Domain -Credential $cred -Force -Restart</span></pre></div>
 <p>DHCP-s kliens az 1. részben a New-NetIPAddress helyett: <b>Set-NetIPInterface -InterfaceAlias $Adapter -Dhcp Enabled</b>, <b>Set-DnsClientServerAddress -InterfaceAlias $Adapter -ResetServerAddresses</b>, <b>ipconfig /renew</b>.</p>
 <p>Ne használd az <b>Add-Computer -NewName</b>-t egy lépésben: &quot;The directory service is busy&quot; hibát ad. Előtte ellenőrizd: <b>Resolve-DnsName cegem.local</b> -&gt; a szerver IP-je.</p>
+<p><b>Meghajtó minden dolgozónak belépéskor</b> (Gyak4: K: Közös címkével) - bejelentkezési szkript a NETLOGON-ba:</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Szerver  = &#x27;VIZSGA&#x27;</span>
+<span class="s">$Megoszt  = &#x27;Kozos&#x27;                           </span><span class="c"># megosztás ékezet nélkül</span>
+<span class="s">$Betu     = &#x27;K:&#x27;</span>
+<span class="s">$Cimke    = &#x27;Közös&#x27;</span>
+<span class="s">$Szkript  = &#x27;biztosito_kozos.cmd&#x27;</span>
+<span class="s">$OUDN     = &#x27;OU=Biztosító,DC=MODULZARO,DC=LOCAL&#x27;</span>
+<span class="c"># ====================</span>
+<span class="s">$Netlogon = (Get-SmbShare -Name NETLOGON).Path</span>
+<span class="s">$Sorok = @(</span>
+<span class="s">    &quot;reg add `&quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\MountPoints2\##$Szerver#$Megoszt`&quot; /v _LabelFromReg /d `&quot;$Cimke`&quot; /f&quot;</span>
+<span class="s">    &quot;net use $Betu \\$Szerver\$Megoszt /persistent:no&quot;</span>
+<span class="s">)</span>
+<span class="s">Set-Content -Path &quot;$Netlogon\$Szkript&quot; -Value $Sorok -Encoding Oem     </span><span class="c"># Oem: a cmd így olvassa jól az ékezetet</span>
+<span class="s">foreach ($u in (Get-ADUser -Filter * -SearchBase $OUDN)) { Set-ADUser -Identity $u.SamAccountName -ScriptPath $Szkript }</span></pre></div>
+<p>Ellenőrzés a kliensen dolgozóként: <b>(New-Object -ComObject Shell.Application).NameSpace(&#x27;K:\&#x27;).Self.Name</b> -&gt; Közös (K:).</p>
 <p><b>Hálózati meghajtó</b> (a tartományi felhasználóként, SIMA PowerShellben):</p>
 <div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="w">$Betu = &#x27;P&#x27;</span>
@@ -379,6 +445,8 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <p><b>Terminal: &quot;error 0xd000003a when launching powershell.exe&quot;</b>: újraindításkor vagy rögtön belépés után jön -&gt; zárd be, várj fél percet, nyisd újra.</p>
 <p><b>&quot;The specified domain either does not exist or could not be contacted&quot;</b> (Add-Computer): ping a DC-re. Ha <b>&quot;Reply from &amp;lt;saját IP&amp;gt;: Destination host unreachable&quot;</b>, a szerver nem elérhető -&gt; gazdagépen <b>Get-VM</b>: ha a szerver <b>Off</b>, Start-VM, 2-3 perc várás.</p>
 <p><b>Több ellenőrző parancs egyben futtatva üres sorokat ad</b>: az első parancs táblázatába kerülnek -&gt; egyenként futtasd, vagy mindegyik végére <b>| Format-List</b>.</p>
+<p><b>&quot;To sign in remotely, you need the right to sign in through Remote Desktop Services&quot;</b>: a vmconnect bővített módban (RDP) van -&gt; Nézet -&gt; Bővített munkamenet kikapcsolása, vagy a kliensen: <b>Add-LocalGroupMember -Group &#x27;Remote Desktop Users&#x27; -Member &#x27;MODULZARO\Uzletkotok&#x27;</b>.</p>
+<p><b>Nincs vágólap a gazdagép és a VM között</b>: alap módban csak Vágólap -&gt; Vágólap szövegének beírása; rendes vágólap: gazdagépen <b>Set-VMHost -EnableEnhancedSessionMode $true</b>, majd Nézet -&gt; Bővített munkamenet.</p>
 <p><b>Virtuális gépen Ctrl+Alt+Delete</b>: Ctrl+Alt+End. <b>Helyi fiók tartományi gépen</b>: .\felhasznalo.</p>
 <h2>17. RIPORT SZKRIPT ÉS ÜTEMEZETT FELADAT</h2>
 <p>Egy szkript megír egy másik szkriptet (here-string <b>@&#x27; ... &#x27;@</b>: a $ jelek szó szerint kerülnek a fájlba; a záró <b>&#x27;@</b> a sor legelején!), majd ütemezett feladat futtatja.</p>
