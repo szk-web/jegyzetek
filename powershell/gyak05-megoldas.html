@@ -1,0 +1,340 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gyakfeladat 5 – megoldás</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">PowerShell tartalomjegyzék</a></div>
+<h1>GYAKFELADAT 5 – MEGOLDÁS (CSAK A SZKRIPTEK)</h1>
+<p>Modulzáró: OU-k, home mappák, kvóta, GPO-k, IIS, NAT. A szkriptek a <b>C:\SZK-dátum</b> munkamappába kerülnek.</p>
+<p>Vizsgán: csak a <b>VÁLTOZÓK</b> részt igazítsd a feladathoz. Részekre osztott szkriptnél a részeket külön, az újraindulások között illeszd be.</p>
+<p><b>Ékezetes szkriptek</b> (3, 4, 5): mentés után, futtatás előtt BOM-os átmentés: <b>$Szoveg = Get-Content .\3_felhasznalok.ps1 -Encoding UTF8 -Raw</b> · <b>Set-Content .\3_felhasznalok.ps1 -Value $Szoveg -Encoding UTF8</b>.</p>
+<p><b>Server 2025-ön</b> a Win2012R2 működési szint nem támogatott -&gt; $Szint = &#x27;WinThreshold&#x27;. A számológép parancsikont a GPMC-ben kell felvenni (User Configuration -&gt; Preferences -&gt; Windows Settings -&gt; Shortcuts).</p>
+<p>Belépések: szerver <b>Administrator</b>, a tartomány után <b>VIZSGA\Administrator</b> · kliens helyi <b>vizsga</b>, a tartomány után pl. <b>VIZSGA\kiss.attila</b>.</p>
+<div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = szerver</span><span class="w">■ zöld = kliens</span><span class="c">■ szürke = magyarázat</span></div>
+<h2>1_alap.ps1 (szerver)</h2>
+<p>Egyben futtatható, a végén újraindul. Előtte: két kártya (egy Dhcp-s, egy 169.254-es) és egy üres lemez.</p>
+<div class="blk S"><div class="lab"><span>1_alap.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 1_alap.ps1 - VIZSGA2: rendszergazda jelszó, két kártya, IP, E: Home lemez, név</span>
+<span class="c"># A végén a szerver újraindul.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Nev         = &#x27;VIZSGA2&#x27;</span>
+<span class="s">$AdminJelszo = &#x27;A123456a@&#x27;         </span><span class="c"># a feladat szerint (a laborban maradhat Password123)</span>
+<span class="s">$IP          = &#x27;10.200.20.1&#x27;</span>
+<span class="s">$Prefix      = 24</span>
+<span class="s">$Betu        = &#x27;E&#x27;</span>
+<span class="s">$Cimke       = &#x27;Home&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">Set-TimeZone -Id &#x27;Central Europe Standard Time&#x27;</span>
+
+<span class="c"># Rendszergazda jelszava</span>
+<span class="s">Set-LocalUser -Name &#x27;Administrator&#x27; -Password (ConvertTo-SecureString $AdminJelszo -AsPlainText -Force)</span>
+
+<span class="c"># Két kártya: a külső DHCP-től kap címet (Default Switch), a belsőnek még nincs címe (169.254...)</span>
+<span class="s">Get-NetIPAddress -AddressFamily IPv4 | Select-Object InterfaceAlias, IPAddress, PrefixOrigin</span>
+<span class="s">$Kulso = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object PrefixOrigin -eq &#x27;Dhcp&#x27;).InterfaceAlias</span>
+<span class="s">$Belso = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object IPAddress -like &#x27;169.254*&#x27;).InterfaceAlias</span>
+<span class="s">Rename-NetAdapter -Name $Kulso -NewName &#x27;Kulso&#x27;</span>
+<span class="s">Rename-NetAdapter -Name $Belso -NewName &#x27;Belso&#x27;</span>
+
+<span class="c"># Belső kártya: statikus IP, DNS saját maga; a külső cím ne kerüljön a DNS-be</span>
+<span class="s">New-NetIPAddress -InterfaceAlias &#x27;Belso&#x27; -IPAddress $IP -PrefixLength $Prefix</span>
+<span class="s">Set-DnsClientServerAddress -InterfaceAlias &#x27;Belso&#x27; -ServerAddresses 127.0.0.1</span>
+<span class="s">Set-DnsClient -InterfaceAlias &#x27;Kulso&#x27; -RegisterThisConnectionsAddress $false</span>
+
+<span class="c"># Új lemez: E: meghajtó, NTFS, Home kötetcímke</span>
+<span class="s">Get-Disk | Where-Object PartitionStyle -eq &#x27;RAW&#x27; | Initialize-Disk -PartitionStyle GPT -PassThru |</span>
+<span class="s">    New-Partition -DriveLetter $Betu -UseMaximumSize | Format-Volume -FileSystem NTFS -NewFileSystemLabel $Cimke -Confirm:$false</span>
+
+<span class="c"># Név + újraindítás</span>
+<span class="s">Rename-Computer -NewName $Nev -Force -Restart</span></pre></div>
+<h2>2_ad_dhcp.ps1 (szerver)</h2>
+<p><b>1. rész</b> -&gt; újraindul -&gt; belépés VIZSGA\Administrator -&gt; <b>2. rész</b>.</p>
+<div class="blk S"><div class="lab"><span>2_ad_dhcp.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 2_ad_dhcp.ps1 - VIZSGA.LOCAL (Windows 2012 R2 szint), DHCP, fájlszerver</span>
+<span class="c"># Két rész: az 1. rész végén a szerver újraindul.</span>
+
+<span class="c"># ===== 1. rész: AD DS + DNS, új tartomány =====</span>
+<span class="s">$Domain  = &#x27;VIZSGA.LOCAL&#x27;</span>
+<span class="s">$NetBios = &#x27;VIZSGA&#x27;</span>
+<span class="s">$Jelszo  = &#x27;A123456a@&#x27;             </span><span class="c"># helyreállító mód (DSRM) jelszava</span>
+<span class="s">$Szint   = &#x27;Win2012R2&#x27;             </span><span class="c"># a feladat szerint; Server 2025-ön NEM támogatott -&gt; laborban: &#x27;WinThreshold&#x27;</span>
+
+<span class="s">Install-WindowsFeature -Name AD-Domain-Services, DNS -IncludeManagementTools</span>
+<span class="c"># Az adatbázis, a naplók és a SYSVOL az alapértelmezett helyükön maradnak (C:\Windows\NTDS, C:\Windows\SYSVOL)</span>
+<span class="s">Install-ADDSForest -DomainName $Domain -DomainNetbiosName $NetBios -ForestMode $Szint -DomainMode $Szint -InstallDns -Force `</span>
+<span class="s">    -SafeModeAdministratorPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force)</span>
+
+<span class="c"># ===== 2. rész: DHCP + fájlszerver (újraindulás után, VIZSGA\Administrator) =====</span>
+<span class="s">$DC          = &#x27;vizsga2.vizsga.local&#x27;</span>
+<span class="s">$DCIP        = &#x27;10.200.20.1&#x27;</span>
+<span class="s">$Hatokor     = &#x27;Belso halozat&#x27;</span>
+<span class="s">$Halozat     = &#x27;10.200.20.0&#x27;</span>
+<span class="s">$Elso        = &#x27;10.200.20.100&#x27;</span>
+<span class="s">$Utolso      = &#x27;10.200.20.150&#x27;</span>
+<span class="s">$KizarElso   = &#x27;10.200.20.120&#x27;</span>
+<span class="s">$KizarUtolso = &#x27;10.200.20.130&#x27;</span>
+<span class="s">$Atjaro      = &#x27;10.200.20.1&#x27;       </span><span class="c"># a szerver a NAT-átjáró (7. szkript)</span>
+<span class="s">$DNS         = &#x27;10.200.20.1&#x27;</span>
+
+<span class="c"># Fájl- és tárolási szolgáltatások: fájlkiszolgáló</span>
+<span class="s">Install-WindowsFeature -Name FS-FileServer -IncludeManagementTools</span>
+
+<span class="c"># DHCP</span>
+<span class="s">Install-WindowsFeature -Name DHCP -IncludeManagementTools</span>
+<span class="s">Add-DhcpServerSecurityGroup</span>
+<span class="s">Add-DhcpServerInDC -DnsName $DC -IPAddress $DCIP</span>
+<span class="s">Add-DhcpServerv4Scope -Name $Hatokor -StartRange $Elso -EndRange $Utolso -SubnetMask 255.255.255.0 -State Active</span>
+<span class="s">Add-DhcpServerv4ExclusionRange -ScopeId $Halozat -StartRange $KizarElso -EndRange $KizarUtolso</span>
+<span class="s">Set-DhcpServerv4OptionValue -ScopeId $Halozat -Router $Atjaro -DnsServer $DNS</span>
+<span class="s">Restart-Service -Name DHCPServer</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">Get-ADForest | Select-Object Name, ForestMode | Format-List</span>
+<span class="s">Get-ADDomain | Select-Object DNSRoot, NetBIOSName, DomainMode | Format-List</span>
+<span class="s">Get-DhcpServerv4Scope | Select-Object Name, ScopeId, StartRange, EndRange, State | Format-List</span>
+<span class="s">Get-DhcpServerv4ExclusionRange -ScopeId $Halozat | Format-List</span>
+<span class="s">Get-WindowsFeature FS-FileServer | Select-Object Name, InstallState | Format-List</span></pre></div>
+<h2>3_felhasznalok.ps1 (szerver)</h2>
+<p>Egyben futtatható. Futtatás előtt BOM-os átmentés.</p>
+<div class="blk S"><div class="lab"><span>3_felhasznalok.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 3_felhasznalok.ps1 - OU-k, csoportok, dolgozók, belépési idő, jelszóházirendek</span>
+<span class="c"># Ékezetek vannak benne: futtatás előtt BOM-os átmentés (Get-Content -Encoding UTF8 -Raw | Set-Content -Encoding UTF8)!</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Domain    = &#x27;VIZSGA.LOCAL&#x27;</span>
+<span class="s">$DN        = &#x27;DC=VIZSGA,DC=LOCAL&#x27;</span>
+<span class="s">$FoOU      = &#x27;Biztosító&#x27;</span>
+<span class="s">$Osztalyok = &#x27;Sales&#x27;, &#x27;Marketing&#x27;, &#x27;HR&#x27;          </span><span class="c"># al-OU-k, a csoport neve: G_&lt;osztály&gt;</span>
+<span class="s">$Jelszo    = &#x27;A123456a@&#x27;</span>
+<span class="s">$Dolgozok  = @(</span>
+<span class="s">    @{ Vezetek = &#x27;Kiss&#x27;;   Uto = &#x27;Attila&#x27;; Login = &#x27;kiss.attila&#x27;; Osztaly = &#x27;Sales&#x27; }</span>
+<span class="s">    @{ Vezetek = &#x27;Nagy&#x27;;   Uto = &#x27;Péter&#x27;;  Login = &#x27;nagy.peter&#x27;;  Osztaly = &#x27;Marketing&#x27; }</span>
+<span class="s">    @{ Vezetek = &#x27;Kovács&#x27;; Uto = &#x27;Éva&#x27;;    Login = &#x27;kovacs.eva&#x27;;  Osztaly = &#x27;HR&#x27; }</span>
+<span class="s">)</span>
+<span class="c"># Belépési idő: hétfő-péntek 8-22 óra (magyar téli idő, UTC+1 -&gt; UTC 7-21). 21 bájt, vasárnaptól napi 3 bájt.</span>
+<span class="s">$Ora       = [byte[]](0,0,0, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 0,0,0)</span>
+<span class="s">$MinHossz  = 5                                   </span><span class="c"># tartományi jelszóhossz (csak számok is lehet)</span>
+<span class="s">$SalesPSO  = &#x27;Sales_Jelszo&#x27;                      </span><span class="c"># finomhangolt jelszóházirend a Sales-nek</span>
+<span class="s">$SalesHossz= 8</span>
+<span class="c"># ====================</span>
+
+<span class="c"># Fő OU, benne az osztályok OU-ja és G_ csoportja</span>
+<span class="s">New-ADOrganizationalUnit -Name $FoOU -Path $DN</span>
+<span class="s">foreach ($o in $Osztalyok) {</span>
+<span class="s">    New-ADOrganizationalUnit -Name $o -Path &quot;OU=$FoOU,$DN&quot;</span>
+<span class="s">    New-ADGroup -Name &quot;G_$o&quot; -GroupScope Global -GroupCategory Security -Path &quot;OU=$o,OU=$FoOU,$DN&quot;</span>
+<span class="s">}</span>
+
+<span class="c"># Dolgozók a saját osztályuk OU-jában, csoporttagság, belépési idő</span>
+<span class="s">foreach ($d in $Dolgozok) {</span>
+<span class="s">    $Teljes = &quot;$($d.Vezetek) $($d.Uto)&quot;</span>
+<span class="s">    New-ADUser -Name $Teljes -DisplayName $Teljes -GivenName $d.Uto -Surname $d.Vezetek `</span>
+<span class="s">        -SamAccountName $d.Login -UserPrincipalName &quot;$($d.Login)@$Domain&quot; -Path &quot;OU=$($d.Osztaly),OU=$FoOU,$DN&quot; `</span>
+<span class="s">        -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) `</span>
+<span class="s">        -CannotChangePassword $true -PasswordNeverExpires $true -Enabled $true</span>
+<span class="s">    Add-ADGroupMember -Identity &quot;G_$($d.Osztaly)&quot; -Members $d.Login</span>
+<span class="s">    Set-ADUser -Identity $d.Login -Replace @{ logonHours = $Ora }</span>
+<span class="s">}</span>
+
+<span class="c"># Tartományi jelszóházirend: 5 karakter, bonyolultság nélkül</span>
+<span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -MinPasswordLength $MinHossz -ComplexityEnabled $false</span>
+
+<span class="c"># Sales: finomhangolt jelszóházirend (PSO) - min. 8 karakter, bonyolultság, zárolás 5 hiba után 30 percre</span>
+<span class="s">New-ADFineGrainedPasswordPolicy -Name $SalesPSO -Precedence 10 -MinPasswordLength $SalesHossz -ComplexityEnabled $true `</span>
+<span class="s">    -LockoutThreshold 5 -LockoutDuration &#x27;00:30:00&#x27; -LockoutObservationWindow &#x27;00:30:00&#x27;</span>
+<span class="s">Add-ADFineGrainedPasswordPolicySubject -Identity $SalesPSO -Subjects &#x27;G_Sales&#x27;</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">Get-ADOrganizationalUnit -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; | Select-Object Name | Format-List</span>
+<span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; -Properties CannotChangePassword, PasswordNeverExpires, MemberOf |</span>
+<span class="s">    Select-Object Name, SamAccountName, CannotChangePassword, PasswordNeverExpires, MemberOf | Format-List</span>
+<span class="s">Get-ADDefaultDomainPasswordPolicy | Select-Object MinPasswordLength, ComplexityEnabled | Format-List</span>
+<span class="s">Get-ADUserResultantPasswordPolicy -Identity &#x27;kiss.attila&#x27; | Select-Object Name, MinPasswordLength, ComplexityEnabled | Format-List</span></pre></div>
+<h2>4_mappak_kvota.ps1 (szerver)</h2>
+<p>Egyben futtatható. Futtatás előtt BOM-os átmentés.</p>
+<div class="blk S"><div class="lab"><span>4_mappak_kvota.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 4_mappak_kvota.ps1 - E:\Biztosító\&lt;osztály&gt;\&lt;dolgozó&gt; home mappák (H:), Sales kvóta 150 MB, E:\Közös (K:)</span>
+<span class="c"># Ékezetek vannak benne: futtatás előtt BOM-os átmentés (Get-Content -Encoding UTF8 -Raw | Set-Content -Encoding UTF8)!</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Szerver      = &#x27;VIZSGA2&#x27;</span>
+<span class="s">$NetBios      = &#x27;VIZSGA&#x27;</span>
+<span class="s">$DN           = &#x27;DC=VIZSGA,DC=LOCAL&#x27;</span>
+<span class="s">$FoOU         = &#x27;Biztosító&#x27;</span>
+<span class="s">$Osztalyok    = &#x27;Sales&#x27;, &#x27;Marketing&#x27;, &#x27;HR&#x27;</span>
+<span class="s">$Gyoker       = &#x27;E:\Biztosító&#x27;      </span><span class="c"># a feladatban &quot;K:&quot; elírás - a lemez az E:</span>
+<span class="s">$HomeMegoszt  = &#x27;Homes&#x27;</span>
+<span class="s">$KvotaMappa   = &#x27;E:\Biztosító\Sales&#x27;</span>
+<span class="s">$Kvota        = &#x27;Biztosító&#x27;         </span><span class="c"># kvótasablon neve</span>
+<span class="s">$Meret        = 150MB</span>
+<span class="s">$Kozos        = &#x27;E:\Közös&#x27;</span>
+<span class="s">$KozosMegoszt = &#x27;Kozos&#x27;</span>
+<span class="s">$Betu         = &#x27;K:&#x27;</span>
+<span class="s">$Cimke        = &#x27;Közös&#x27;</span>
+<span class="s">$LogonScript  = &#x27;biztosito_kozos.cmd&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="c"># Mappaszerkezet az OU-k szerint: gyökér (csak rendszergazdák + SYSTEM), megosztás, osztálymappák</span>
+<span class="s">New-Item -ItemType Directory -Path $Gyoker -Force</span>
+<span class="s">icacls $Gyoker /inheritance:r /grant &quot;Administrators:(OI)(CI)F&quot; &quot;SYSTEM:(OI)(CI)F&quot;</span>
+<span class="s">New-SmbShare -Name $HomeMegoszt -Path $Gyoker -FullAccess &#x27;Everyone&#x27;</span>
+
+<span class="s">foreach ($o in $Osztalyok) {</span>
+<span class="s">    New-Item -ItemType Directory -Path &quot;$Gyoker\$o&quot; -Force</span>
+<span class="s">    </span><span class="c"># Az osztály dolgozói: saját home mappa teljes joggal, H: meghajtó</span>
+<span class="s">    foreach ($u in (Get-ADUser -Filter * -SearchBase &quot;OU=$o,OU=$FoOU,$DN&quot;)) {</span>
+<span class="s">        $Login = $u.SamAccountName</span>
+<span class="s">        New-Item -ItemType Directory -Path &quot;$Gyoker\$o\$Login&quot; -Force</span>
+<span class="s">        icacls &quot;$Gyoker\$o\$Login&quot; /grant &quot;${NetBios}\${Login}:(OI)(CI)F&quot;</span>
+<span class="s">        Set-ADUser -Identity $Login -HomeDirectory &quot;\\$Szerver\$HomeMegoszt\$o\$Login&quot; -HomeDrive &#x27;H:&#x27;</span>
+<span class="s">    }</span>
+<span class="s">}</span>
+
+<span class="c"># Kvóta: a Sales home mappái 150 MB, HARD (alapértelmezés), sablonként mentve</span>
+<span class="s">Install-WindowsFeature -Name FS-Resource-Manager -IncludeManagementTools</span>
+<span class="s">New-FsrmQuotaTemplate -Name $Kvota -Size $Meret</span>
+<span class="s">New-FsrmAutoQuota -Path $KvotaMappa -Template $Kvota</span>
+
+<span class="c"># Közös mappa: megosztás + bejelentkezési szkript minden dolgozónak (K: meghajtó, Közös címke)</span>
+<span class="s">New-Item -ItemType Directory -Path $Kozos -Force</span>
+<span class="s">New-SmbShare -Name $KozosMegoszt -Path $Kozos -FullAccess &#x27;Everyone&#x27;</span>
+<span class="s">$Netlogon = (Get-SmbShare -Name NETLOGON).Path</span>
+<span class="s">$Sorok = @(</span>
+<span class="s">    &quot;reg add `&quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\MountPoints2\##$Szerver#$KozosMegoszt`&quot; /v _LabelFromReg /d `&quot;$Cimke`&quot; /f&quot;</span>
+<span class="s">    &quot;net use $Betu \\$Szerver\$KozosMegoszt /persistent:no&quot;</span>
+<span class="s">)</span>
+<span class="s">Set-Content -Path &quot;$Netlogon\$LogonScript&quot; -Value $Sorok -Encoding Oem</span>
+<span class="s">foreach ($u in (Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot;)) {</span>
+<span class="s">    Set-ADUser -Identity $u.SamAccountName -ScriptPath $LogonScript</span>
+<span class="s">}</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">Get-ChildItem $Gyoker -Recurse -Directory | Select-Object FullName | Format-List</span>
+<span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; -Properties HomeDirectory, HomeDrive, ScriptPath |</span>
+<span class="s">    Select-Object SamAccountName, HomeDirectory, HomeDrive, ScriptPath | Format-List</span>
+<span class="s">Get-FsrmQuota | Select-Object Path, Size, SoftLimit | Format-List</span></pre></div>
+<h2>5_gpo.ps1 (szerver)</h2>
+<p>Egyben futtatható. Futtatás előtt BOM-os átmentés. Utána a számológép parancsikon a GPMC-ben.</p>
+<div class="blk S"><div class="lab"><span>5_gpo.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 5_gpo.ps1 - csoportházirendek: tűzfal be, Sales böngészés tiltás, Marketing számológép ikon</span>
+<span class="c"># Ékezetek vannak benne: futtatás előtt BOM-os átmentés (Get-Content -Encoding UTF8 -Raw | Set-Content -Encoding UTF8)!</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Domain       = &#x27;VIZSGA.LOCAL&#x27;</span>
+<span class="s">$DN           = &#x27;DC=VIZSGA,DC=LOCAL&#x27;</span>
+<span class="s">$SalesOU      = &#x27;OU=Sales,OU=Biztosító,DC=VIZSGA,DC=LOCAL&#x27;</span>
+<span class="s">$MarketingOU  = &#x27;OU=Marketing,OU=Biztosító,DC=VIZSGA,DC=LOCAL&#x27;</span>
+<span class="s">$TuzfalGPO    = &#x27;Tuzfal_be&#x27;</span>
+<span class="s">$BongeszGPO   = &#x27;Sales_Bongeszes_tiltas&#x27;</span>
+<span class="s">$SzamologepGPO= &#x27;Marketing_Szamologep&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="c"># 1) Tűzfal bekapcsolása az egész tartományban (számítógép-beállítás -&gt; a tartományhoz linkelve)</span>
+<span class="s">New-GPO -Name $TuzfalGPO | New-GPLink -Target $DN</span>
+<span class="s">Set-NetFirewallProfile -PolicyStore &quot;$Domain\$TuzfalGPO&quot; -Profile Domain, Private, Public -Enabled True</span>
+
+<span class="c"># 2) Sales: böngészés tiltása (Edge: minden cím tiltva) - felhasználói beállítás a Sales OU-ra</span>
+<span class="s">New-GPO -Name $BongeszGPO | New-GPLink -Target $SalesOU</span>
+<span class="s">Set-GPRegistryValue -Name $BongeszGPO -Key &#x27;HKCU\Software\Policies\Microsoft\Edge\URLBlocklist&#x27; -ValueName &#x27;1&#x27; -Type String -Value &#x27;*&#x27;</span>
+
+<span class="c"># 3) Marketing: számológép ikon az asztalon - a GPO létrehozása és linkelése (a parancsikon a GPMC-ben, lásd a jegyzetet)</span>
+<span class="s">New-GPO -Name $SzamologepGPO | New-GPLink -Target $MarketingOU</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">Get-GPInheritance -Target $SalesOU | Select-Object -ExpandProperty InheritedGpoLinks | Select-Object DisplayName, Target | Format-List</span>
+<span class="s">Get-GPInheritance -Target $MarketingOU | Select-Object -ExpandProperty GpoLinks | Select-Object DisplayName | Format-List</span>
+<span class="s">Get-NetFirewallProfile -PolicyStore &quot;$Domain\$TuzfalGPO&quot; | Select-Object Name, Enabled | Format-List</span></pre></div>
+<h2>6_iis.ps1 (szerver)</h2>
+<p>Egyben futtatható.</p>
+<div class="blk S"><div class="lab"><span>6_iis.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 6_iis.ps1 - IIS webszerver + marketing.vizsga.local weboldal (Név;Dátum)</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Oldal    = &#x27;Marketingoldal&#x27;</span>
+<span class="s">$Mappa    = &#x27;C:\inetpub\marketingoldal&#x27;</span>
+<span class="s">$Fejlec   = &#x27;marketing.vizsga.local&#x27;</span>
+<span class="s">$Zona     = &#x27;vizsga.local&#x27;</span>
+<span class="s">$Szerver  = &#x27;vizsga2.vizsga.local&#x27;</span>
+<span class="s">$Nev      = &#x27;Szili Kinga&#x27;</span>
+<span class="s">$Tartalom = &quot;$Nev;$(Get-Date -Format &#x27;yyyy.MM.dd&#x27;)&quot;</span>
+<span class="c"># ====================</span>
+
+<span class="s">Install-WindowsFeature -Name Web-Server -IncludeManagementTools</span>
+
+<span class="c"># Új weboldal saját mappával, a 80-as porton, a marketing.vizsga.local névre (host header)</span>
+<span class="s">New-Item -ItemType Directory -Path $Mappa -Force</span>
+<span class="s">Set-Content -Path &quot;$Mappa\index.html&quot; -Value $Tartalom</span>
+<span class="s">New-Website -Name $Oldal -Port 80 -HostHeader $Fejlec -PhysicalPath $Mappa</span>
+
+<span class="c"># DNS: a marketing név a szerverre mutasson</span>
+<span class="s">Add-DnsServerResourceRecordCName -ZoneName $Zona -Name &#x27;marketing&#x27; -HostNameAlias $Szerver</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">Get-Website | Select-Object Name, State, PhysicalPath | Format-List</span>
+<span class="s">Invoke-WebRequest -Uri &#x27;http://localhost&#x27; -UseBasicParsing | Select-Object StatusCode | Format-List</span>
+<span class="s">Invoke-WebRequest -Uri &quot;http://$Fejlec&quot; -UseBasicParsing | Select-Object StatusCode, Content | Format-List</span></pre></div>
+<h2>7_nat.ps1 (szerver)</h2>
+<p>Egyben futtatható (a Routing telepítése 5-15 perc).</p>
+<div class="blk S"><div class="lab"><span>7_nat.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 7_nat.ps1 - Útválasztás (Routing) + NAT: a kliens a szerveren át éri el az internetet</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$NatNev   = &#x27;BelsoNAT&#x27;</span>
+<span class="s">$Halozat  = &#x27;10.200.20.0/24&#x27;</span>
+<span class="s">$Tovabbit = &#x27;8.8.8.8&#x27;              </span><span class="c"># DNS-továbbító (külső nevek feloldásához)</span>
+<span class="c"># ====================</span>
+
+<span class="s">Install-WindowsFeature -Name Routing -IncludeManagementTools          </span><span class="c"># 5-15 perc is lehet</span>
+<span class="s">New-NetNat -Name $NatNev -InternalIPInterfaceAddressPrefix $Halozat</span>
+<span class="s">Set-NetIPInterface -InterfaceAlias &#x27;Belso&#x27; -Forwarding Enabled</span>
+<span class="s">Set-NetIPInterface -InterfaceAlias &#x27;Kulso&#x27; -Forwarding Enabled</span>
+<span class="s">Add-DnsServerForwarder -IPAddress $Tovabbit</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">Get-NetNat | Select-Object Name, InternalIPInterfaceAddressPrefix, Active | Format-List</span>
+<span class="s">Get-DnsServerForwarder | Select-Object IPAddress | Format-List</span></pre></div>
+<h2>8_kliens.ps1 (kliens)</h2>
+<p><b>1. rész</b> -&gt; <b>2. rész</b> -&gt; újraindul -&gt; belépés dolgozóként (sima PowerShell) -&gt; <b>3. rész</b>.</p>
+<div class="blk W"><div class="lab"><span>8_kliens.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 8_kliens.ps1 - kliens: DHCP, tartomány, ellenőrzés</span>
+<span class="c"># Három rész: a 2. rész végén a kliens újraindul.</span>
+
+<span class="c"># ===== 1. rész: dinamikus IP (DHCP) =====</span>
+<span class="w">$Adapter = (Get-NetAdapter | Where-Object Status -eq &#x27;Up&#x27; | Select-Object -First 1).Name</span>
+<span class="w">Set-NetIPInterface -InterfaceAlias $Adapter -Dhcp Enabled</span>
+<span class="w">Set-DnsClientServerAddress -InterfaceAlias $Adapter -ResetServerAddresses</span>
+<span class="w">Set-TimeZone -Id &#x27;Central Europe Standard Time&#x27;</span>
+<span class="w">ipconfig /renew</span>
+<span class="w">Get-NetIPConfiguration                     </span><span class="c"># 10.200.20.100-150 (nem .120-.130), átjáró és DNS 10.200.20.1</span>
+<span class="c"># Ha nem kap címet: statikus, a DHCP-tartományon kívül:</span>
+<span class="c"># New-NetIPAddress -InterfaceAlias $Adapter -IPAddress 10.200.20.200 -PrefixLength 24 -DefaultGateway 10.200.20.1</span>
+<span class="c"># Set-DnsClientServerAddress -InterfaceAlias $Adapter -ServerAddresses 10.200.20.1</span>
+
+<span class="c"># ===== 2. rész: belépés a tartományba (kérdezés nélkül) =====</span>
+<span class="w">$Domain      = &#x27;VIZSGA.LOCAL&#x27;</span>
+<span class="w">$Admin       = &#x27;VIZSGA\Administrator&#x27;</span>
+<span class="w">$AdminJelszo = &#x27;A123456a@&#x27;                 </span><span class="c"># a szerver rendszergazda-jelszava</span>
+<span class="w">$cred = New-Object System.Management.Automation.PSCredential($Admin, (ConvertTo-SecureString $AdminJelszo -AsPlainText -Force))</span>
+<span class="w">Add-Computer -DomainName $Domain -Credential $cred -Force -Restart</span>
+
+<span class="c"># ===== 3. rész: ellenőrzés dolgozóként (pl. VIZSGA\kiss.attila, sima PowerShell) =====</span>
+<span class="w">whoami</span>
+<span class="w">Get-PSDrive -Name H, K</span>
+<span class="w">gpresult /r /scope user | Select-String &#x27;Applied Group Policy&#x27; -Context 0,4</span>
+<span class="w">Invoke-WebRequest -Uri &#x27;http://marketing.vizsga.local&#x27; -UseBasicParsing | Select-Object Content | Format-List</span>
+<span class="w">Test-NetConnection -ComputerName 8.8.8.8 | Select-Object ComputerName, PingSucceeded | Format-List</span></pre></div>
+<script>
+document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.blk').querySelector('pre').innerText;
+ function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var r=document.createRange();r.selectNodeContents(b.closest('.blk').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+})});
+</script></body></html>
