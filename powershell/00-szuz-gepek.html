@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>00 – Szűz gépek a gyakorló feladatokhoz</title><style>
+<title>00 – Szűz gépek</title><style>
 :root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
 body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
 h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
@@ -16,8 +16,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 .legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
 .legend span{font:600 13px Consolas,monospace}
 @media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
-</style></head><body>
-<div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">PowerShell tartalomjegyzék</a></div>
+</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">PowerShell tartalomjegyzék</a></div>
 <h1>00 – SZŰZ GÉPEK A GYAKORLÓ FELADATOKHOZ (EGYSZER KELL ELKÉSZÍTENI)</h1>
 <p>Egy szerver és egy Windows 11 kliens, frissen telepítve, beállítás nélkül. Mindkettőről <b>szuz</b> nevű ellenőrzőpont készül: minden gyakorló feladat előtt egy paranccsal visszaállítod őket (telepítés nélkül, pár másodperc).</p>
 <p>A két gép egy <b>Vizsga</b> nevű Internal switch-en van. A gazdagép kártyája ezen a hálón feladatonként mindig azt a címet kapja, amit a feladat átjárónak ír (pl. 192.168.50.254), és NAT-tal kiengedi a gépeket az internetre.</p>
@@ -94,6 +93,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="h">Get-VMSnapshot -VMName $SRV, $KL | Select-Object VMName, Name, CreationTime</span></pre></div>
 <h2>5. HASZNÁLAT: MINDEN FELADAT ELEJÉN</h2>
 <p>Minden gyakorló feladat jegyzete ezzel a fekete blokkal kezdődik (a feladat saját értékeivel). Így néz ki:</p>
+<p><b>Mindig a feladat saját jegyzetének 0. lépését használd</b> - az alábbi csak a minta. Ahol a <b>szerver a NAT-átjáró</b> (pl. Gyak4, Gyak9), ott a 0. lépés más: a gazdagép nem kap átjárócímet, a szerver második kártyát kap a Default Switch-re (és ha kell, új lemezt).</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="c"># A feladat értékei (a feladat szövegéből: az átjáró és a hálózat)</span>
 <span class="h">$GW  = &#x27;192.168.50.254&#x27;</span>
 <span class="h">$NET = &#x27;192.168.50.0/24&#x27;</span>
