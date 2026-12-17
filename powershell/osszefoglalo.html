@@ -348,6 +348,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <p><b>&quot;...is not recognized&quot;</b> egy saját függvénynél: a <b>function</b> blokkot is be kell másolni ugyanabba az ablakba.</p>
 <p><b>&quot;Access is denied&quot;</b> a kliensen: nem rendszergazdai a PowerShell (C:\Users\... a parancssor) -&gt; Terminal (Admin).</p>
 <p><b>&quot;Cannot convert System.Object[] to System.String&quot;</b>: a paraméter csak EGY nevet fogad el -&gt; csővezeték vagy ForEach-Object (pl. Get-NetIPConfiguration, Restore-VMSnapshot -VMName).</p>
+<p><b>&quot;Cannot find path &#x27;C:\SZK-*&#x27;&quot;</b> a cd-nél: a munkamappa nem jött létre -&gt; $mappa = &quot;C:\SZK-$(Get-Date -Format &#x27;yyyyMMdd&#x27;)&quot;; New-Item -ItemType Directory -Path $mappa -Force; Set-Location $mappa - és mentsd bele a korábbi szkripteket is.</p>
 <p><b>&quot;already exists&quot;</b>: a parancs már lefutott korábban (pl. IP, OU) - újrafuttatásnál nem baj.</p>
 <p><b>&quot;The user name or password is incorrect&quot;</b> az Add-Computer-nél: a <b>tartományi rendszergazda</b> jelszava kell, nem a felhasználóé. Ellenőrzés: <b>net use \\dc-01\IPC$ /user:CEGEM\Administrator Password123</b>.</p>
 <p><b>Ékezetek elromlanak</b> a kiírásban: a Jegyzettömb kódolása -&gt; ékezet nélküli szöveg, vagy UTF-8 with BOM.</p>

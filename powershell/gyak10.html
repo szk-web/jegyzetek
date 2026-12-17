@@ -55,7 +55,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="h">vmconnect.exe localhost $KL</span></pre></div>
 <p>A vmconnect ablakban a Ctrl+Alt+Delete helyett: <b>Ctrl+Alt+End</b>.</p>
 <h2>1. 1_INFRA_ALAP.PS1 – IP, NÉV, TARTOMÁNY, OU, CSOPORT, FELHASZNÁLÓK (HÁROM RÉSZ)</h2>
-<p><b>A szerveren</b> (Administrator / Password123), Terminal (Admin):</p>
+<p><b>A szerveren</b> (Administrator / Password123), Terminal (Admin). <b>Ezt a blokkot mindig futtasd le</b> - akkor is, ha a szkript sorait utána egyenként illeszted a konzolba: ez hozza létre a munkamappát, ahová a .ps1 fájlok kerülnek.</p>
 <div class="blk S"><div class="lab"><span>DC-PROD-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Set-TimeZone -Id &#x27;Central Europe Standard Time&#x27;</span>
 <span class="s">$mappa = &quot;C:\SZK-$(Get-Date -Format &#x27;yyyyMMdd&#x27;)&quot;</span>
 <span class="s">New-Item -ItemType Directory -Path $mappa -Force</span>
@@ -112,6 +112,11 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <h2>2. 2_NTFS_ACL.PS1 – MEGOSZTÁS, ÖRÖKLŐDÉS, JOGOK, TESZTFÁJLOK</h2>
 <div class="blk S"><div class="lab"><span>DC-PROD-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">cd C:\SZK-*</span>
 <span class="s">notepad 2_ntfs_acl.ps1</span></pre></div>
+<p>Ha a cd <b>&quot;Cannot find path &#x27;C:\SZK-*&#x27;&quot;</b> hibát ad: a munkamappa nem jött létre (kimaradt az 1. lépés első blokkja). Pótlás - utána mentsd bele az 1_infra_alap.ps1-et is:</p>
+<div class="blk S"><div class="lab"><span>DC-PROD-01 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">$mappa = &quot;C:\SZK-$(Get-Date -Format &#x27;yyyyMMdd&#x27;)&quot;</span>
+<span class="s">New-Item -ItemType Directory -Path $mappa -Force</span>
+<span class="s">Set-Location $mappa</span>
+<span class="s">notepad 1_infra_alap.ps1</span></pre></div>
 <div class="blk S"><div class="lab"><span>2_ntfs_acl.ps1 – ezt mentsd a Jegyzettömbbe</span><button type="button">Másolás</button></div><pre><span class="c"># 2_ntfs_acl.ps1 - C:\Projektek: megosztás, öröklődés ki, Users ki, jogok, 10 tesztfájl</span>
 
 <span class="c"># ===== VÁLTOZÓK =====</span>
