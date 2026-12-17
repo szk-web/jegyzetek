@@ -25,7 +25,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <p><b>Kék</b>: szerver, <b>zöld</b>: kliens - mindkettőn rendszergazdai PowerShell (Start gombon jobb klikk -&gt; Terminal (Admin)). <b>Fekete</b>: gazdagép (csak az előkészítés).</p>
 <p><b>Szkript-blokk</b> (fejlécében a fájl neve): a Jegyzettömbbe mentendő .ps1. A szkript elején a <b>VÁLTOZÓK</b> - vizsgán csak ezt igazítsd a feladathoz.</p>
 <p>Ahol újraindulás van, a szkript részekre van osztva (# ===== 1. rész ===== ...): a fájlba a teljes szkript kerül, a részeket külön, az újraindulások között illeszd be. Minden rész a saját változóival kezdődik.</p>
-<p><b>ÉKEZETEK (Biztosító, Márton, Közös)</b>: a Jegyzettömb alapból BOM nélküli UTF-8-ban ment, ezt a PowerShell 5.1 rosszul olvassa, és elrontaná az OU, a mappák és a nevek ékezeteit. Ezért a <b>3_felhasznalok.ps1</b> és a <b>4_mappak_kvota.ps1</b> mentésekor: <b>Fájl -&gt; Mentés másként -&gt; Kódolás: UTF-8 with BOM</b>. Ha a sorokat közvetlenül a konzolba illeszted, ott az ékezet rendben van.</p>
+<p><b>ÉKEZETEK (Biztosító, Márton, Közös)</b>: a Jegyzettömb alapból BOM nélküli UTF-8-ban ment, ezt a PowerShell 5.1 rosszul olvassa, és elrontaná az OU, a mappák és a nevek ékezeteit. Ezért a <b>3_felhasznalok.ps1</b> és a <b>4_mappak_kvota.ps1</b> mentése után, futtatás ELŐTT a PowerShell-lel BOM-osra mentjük át (2 sor, lásd ott) - a Jegyzettömb &quot;Mentés másként&quot; kódolás-választója nem mindig érhető el. Ellenőrzés: az első 3 bájt <b>239 187 191</b>. Ha a sorokat közvetlenül a konzolba illeszted, ott az ékezet rendben van.</p>
 <h3>MEGJEGYZÉSEK A FELADATHOZ</h3>
 <p><b>VirtualBox / Windows 10</b> helyett Hyper-V és Windows 11 - a parancsok ugyanazok.</p>
 <p><b>Két kártya már az elején</b>: a feladat a második kártyát a végén kéri, de az 1. szkript egyszerre azonosítja és nevezi át mindkettőt (Kulso, Belso) - mint a Gyak9-ben. A NAT csak az 5. szkriptben jön.</p>
@@ -164,7 +164,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <div class="blk S"><div class="lab"><span>VIZSGA – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">cd C:\SZK-*</span>
 <span class="s">notepad 3_felhasznalok.ps1</span></pre></div>
 <div class="blk S"><div class="lab"><span>3_felhasznalok.ps1 – ezt mentsd a Jegyzettömbbe</span><button type="button">Másolás</button></div><pre><span class="c"># 3_felhasznalok.ps1 - Biztosító OU, Uzletkotok csoport, dolgozók, belépési idő, jelszóházirend</span>
-<span class="c"># Ékezetek vannak benne: mentés &quot;UTF-8 with BOM&quot; kódolással (vagy a sorokat a konzolba illeszd)!</span>
+<span class="c"># Ékezetek vannak benne: futtatás előtt BOM-os átmentés (Get-Content -Encoding UTF8 -Raw | Set-Content -Encoding UTF8)!</span>
 
 <span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Domain   = &#x27;MODULZARO.LOCAL&#x27;</span>
@@ -205,15 +205,23 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">    Select-Object Name, SamAccountName, CannotChangePassword, PasswordNeverExpires | Format-List</span>
 <span class="s">Get-ADGroupMember $Csoport | Select-Object Name | Format-List</span>
 <span class="s">Get-ADDefaultDomainPasswordPolicy | Select-Object MinPasswordLength, ComplexityEnabled | Format-List</span></pre></div>
-<p><b>Mentés: Fájl -&gt; Mentés másként -&gt; Kódolás: UTF-8 with BOM</b> (az ékezetek miatt). Futtatás: <b>.\3_felhasznalok.ps1</b>.</p>
+<p>Mentés (Ctrl+S), bezárás, majd <b>BOM-os átmentés és futtatás</b> (az ékezetek miatt):</p>
+<div class="blk S"><div class="lab"><span>VIZSGA – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">$Szoveg = Get-Content .\3_felhasznalok.ps1 -Encoding UTF8 -Raw</span>
+<span class="s">Set-Content .\3_felhasznalok.ps1 -Value $Szoveg -Encoding UTF8</span>
+<span class="s">Get-Content .\3_felhasznalok.ps1 -Encoding Byte -TotalCount 3       </span><span class="c"># 239 187 191 = van BOM</span>
+<span class="s">.\3_felhasznalok.ps1</span></pre></div>
 <p>Elvárt: <b>Dolgos Márton</b> (dolgos.marton) és <b>Szorgos Mariann</b> (szorgos.mariann), CannotChangePassword <b>True</b>, PasswordNeverExpires <b>True</b> · mindketten az Uzletkotok tagjai · MinPasswordLength <b>4</b>, ComplexityEnabled <b>False</b>.</p>
 <p><b>Belépési idő ellenőrzése</b> (képernyőkép is ebből): <b>dsa.msc</b> -&gt; Biztosító -&gt; Dolgos Márton -&gt; Account -&gt; <b>Logon Hours</b>: hétfő–péntek 6–21 kék. Ha egy órával el van tolva, a másik tömböt használd (lásd a Megjegyzéseket).</p>
-<p>Ha az OU neve &quot;BiztosĂ­tĂł&quot;-ként jelenik meg: rossz kódolással mentetted. Törlés: <b>Set-ADOrganizationalUnit -Identity &#x27;OU=...&#x27; -ProtectedFromAccidentalDeletion $false</b>, majd <b>Remove-ADOrganizationalUnit -Recursive</b>, és újra, BOM-os mentéssel.</p>
+<p>Ha a nevek &quot;Dolgos MÃ¡rton&quot;-ként jelennek meg: a BOM-os átmentés kimaradt. Törlés (az OU-val együtt a felhasználók és a csoport is), majd átmentés és újrafuttatás:</p>
+<div class="blk S"><div class="lab"><span>VIZSGA – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">$ou = Get-ADOrganizationalUnit -Filter &#x27;Name -like &quot;Biztos*&quot;&#x27;</span>
+<span class="s">Set-ADOrganizationalUnit -Identity $ou -ProtectedFromAccidentalDeletion $false</span>
+<span class="s">Remove-ADOrganizationalUnit -Identity $ou -Recursive -Confirm:$false</span>
+<span class="s">Get-ADOrganizationalUnit -Filter * | Select-Object Name            </span><span class="c"># csak Domain Controllers</span></pre></div>
 <h2>4. 4_MAPPAK_KVOTA.PS1 – HOME MAPPÁK (H:), KVÓTA, KÖZÖS (K:)</h2>
 <div class="blk S"><div class="lab"><span>VIZSGA – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">cd C:\SZK-*</span>
 <span class="s">notepad 4_mappak_kvota.ps1</span></pre></div>
 <div class="blk S"><div class="lab"><span>4_mappak_kvota.ps1 – ezt mentsd a Jegyzettömbbe</span><button type="button">Másolás</button></div><pre><span class="c"># 4_mappak_kvota.ps1 - E:\Biztosító home mappák (H:), 300 MB-os kvóta sablon, E:\Közös (K:)</span>
-<span class="c"># Ékezetek vannak benne: mentés &quot;UTF-8 with BOM&quot; kódolással (vagy a sorokat a konzolba illeszd)!</span>
+<span class="c"># Ékezetek vannak benne: futtatás előtt BOM-os átmentés (Get-Content -Encoding UTF8 -Raw | Set-Content -Encoding UTF8)!</span>
 
 <span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Szerver      = &#x27;VIZSGA&#x27;</span>
@@ -268,7 +276,11 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">Get-FsrmQuotaTemplate -Name $Kvota | Select-Object Name, Size, SoftLimit | Format-List</span>
 <span class="s">Get-FsrmQuota | Select-Object Path, Size, SoftLimit | Format-List</span>
 <span class="s">Get-Content &quot;$Netlogon\$LogonScript&quot;</span></pre></div>
-<p><b>Mentés: UTF-8 with BOM</b>. Futtatás: <b>.\4_mappak_kvota.ps1</b> (az FSRM telepítése 1-2 perc).</p>
+<p>Mentés (Ctrl+S), bezárás, majd <b>BOM-os átmentés és futtatás</b> (az FSRM telepítése 1-2 perc):</p>
+<div class="blk S"><div class="lab"><span>VIZSGA – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">$Szoveg = Get-Content .\4_mappak_kvota.ps1 -Encoding UTF8 -Raw</span>
+<span class="s">Set-Content .\4_mappak_kvota.ps1 -Value $Szoveg -Encoding UTF8</span>
+<span class="s">Get-Content .\4_mappak_kvota.ps1 -Encoding Byte -TotalCount 3       </span><span class="c"># 239 187 191 = van BOM</span>
+<span class="s">.\4_mappak_kvota.ps1</span></pre></div>
 <p>Elvárt: E:\Biztosító alatt <b>dolgos.marton</b> és <b>szorgos.mariann</b> mappa · HomeDirectory <b>\\VIZSGA\Homes\...</b>, HomeDrive <b>H:</b>, ScriptPath <b>biztosito_kozos.cmd</b> · sablon <b>Biztosító 314572800, SoftLimit False</b> (= 300 MB, HARD) · kvóta mindkét home mappán · a szkript két sora (reg add + net use).</p>
 <p><b>Automatikus kvóta</b> (New-FsrmAutoQuota): a sablon a gyökér minden almappájára rákerül, a később létrehozottakra is.</p>
 <p><b>A bejelentkezési szkript</b> a NETLOGON megosztásba kerül (C:\Windows\SYSVOL\sysvol\modulzaro.local\scripts), a felhasználónál csak a neve áll (ScriptPath). A <b>-Encoding Oem</b> azért kell, hogy a cmd a &quot;Közös&quot; ékezeteit jól olvassa.</p>

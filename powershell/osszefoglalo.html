@@ -371,7 +371,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <p><b>&quot;Cannot find path &#x27;C:\SZK-*&#x27;&quot;</b> a cd-nél: a munkamappa nem jött létre -&gt; $mappa = &quot;C:\SZK-$(Get-Date -Format &#x27;yyyyMMdd&#x27;)&quot;; New-Item -ItemType Directory -Path $mappa -Force; Set-Location $mappa - és mentsd bele a korábbi szkripteket is.</p>
 <p><b>&quot;already exists&quot;</b>: a parancs már lefutott korábban (pl. IP, OU) - újrafuttatásnál nem baj.</p>
 <p><b>&quot;The user name or password is incorrect&quot;</b> az Add-Computer-nél: a <b>tartományi rendszergazda</b> jelszava kell, nem a felhasználóé. Ellenőrzés: <b>net use \\dc-01\IPC$ /user:CEGEM\Administrator Password123</b>.</p>
-<p><b>Ékezetek elromlanak</b> a kiírásban: a Jegyzettömb kódolása -&gt; ékezet nélküli szöveg, vagy UTF-8 with BOM.</p>
+<p><b>Ékezetek elromlanak</b> (&quot;MÃ¡rton&quot;, &quot;BiztosĂ­tĂł&quot;): a Jegyzettömb BOM nélkül ment -&gt; futtatás előtt BOM-os átmentés: <b>$Szoveg = Get-Content .\szkript.ps1 -Encoding UTF8 -Raw; Set-Content .\szkript.ps1 -Value $Szoveg -Encoding UTF8</b> (ellenőrzés: <b>Get-Content .\szkript.ps1 -Encoding Byte -TotalCount 3</b> -&gt; 239 187 191). Vagy a sorokat közvetlenül a konzolba illeszd.</p>
 <p><b>A parancs &quot;áll&quot;</b>: a PowerShell címsorában &quot;Kijelölés&quot; -&gt; Esc.</p>
 <p><b>169.254.x.x cím</b>: nincs DHCP-válasz -&gt; ipconfig /renew, vagy statikus IP.</p>
 <p><b>&quot;The security context is invalid&quot;</b> belépéskor: a felhasználónak LogonWorkstations korlátozása van -&gt; a DC-t is vedd fel a listába (6. pont).</p>

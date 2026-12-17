@@ -20,7 +20,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <h1>GYAKFELADAT 4 – MEGOLDÁS (CSAK A SZKRIPTEK)</h1>
 <p>Modulzáró: AD, DHCP, home mappák, kvóta, belépési idő, NAT. A szkriptek a <b>C:\SZK-dátum</b> munkamappába kerülnek (<b>New-Item -ItemType Directory C:\SZK-20261217</b>, majd <b>notepad 1_alap.ps1</b> stb.).</p>
 <p>Vizsgán: csak a <b>VÁLTOZÓK</b> részt igazítsd a feladat szövegéhez. A részekre osztott szkriptek részeit külön, az újraindulások között illeszd be (a fájlba a teljes szkript kerül).</p>
-<p><b>Ékezetes szkriptek</b> (3, 4): mentés <b>Fájl -&gt; Mentés másként -&gt; Kódolás: UTF-8 with BOM</b>.</p>
+<p><b>Ékezetes szkriptek</b> (3, 4): mentés után, futtatás előtt BOM-os átmentés: <b>$Szoveg = Get-Content .\3_felhasznalok.ps1 -Encoding UTF8 -Raw</b> · <b>Set-Content .\3_felhasznalok.ps1 -Value $Szoveg -Encoding UTF8</b>.</p>
 <p>Belépések: szerver <b>Administrator</b>, a tartomány után <b>MODULZARO\Administrator</b> · kliens helyi <b>vizsga</b>, a tartomány után <b>MODULZARO\dolgos.marton</b>.</p>
 <div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = szerver</span><span class="w">■ zöld = kliens</span><span class="c">■ szürke = magyarázat</span></div>
 <h2>1_alap.ps1 (szerver)</h2>
@@ -107,9 +107,9 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">Get-DhcpServerv4Scope | Select-Object Name, ScopeId, StartRange, EndRange, State | Format-List</span>
 <span class="s">Get-DhcpServerv4ExclusionRange -ScopeId $Halozat | Format-List</span></pre></div>
 <h2>3_felhasznalok.ps1 (szerver)</h2>
-<p>Egyben futtatható. Mentés UTF-8 with BOM.</p>
+<p>Egyben futtatható. Futtatás előtt BOM-os átmentés (lásd fent).</p>
 <div class="blk S"><div class="lab"><span>3_felhasznalok.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 3_felhasznalok.ps1 - Biztosító OU, Uzletkotok csoport, dolgozók, belépési idő, jelszóházirend</span>
-<span class="c"># Ékezetek vannak benne: mentés &quot;UTF-8 with BOM&quot; kódolással (vagy a sorokat a konzolba illeszd)!</span>
+<span class="c"># Ékezetek vannak benne: futtatás előtt BOM-os átmentés (Get-Content -Encoding UTF8 -Raw | Set-Content -Encoding UTF8)!</span>
 
 <span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Domain   = &#x27;MODULZARO.LOCAL&#x27;</span>
@@ -151,9 +151,9 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">Get-ADGroupMember $Csoport | Select-Object Name | Format-List</span>
 <span class="s">Get-ADDefaultDomainPasswordPolicy | Select-Object MinPasswordLength, ComplexityEnabled | Format-List</span></pre></div>
 <h2>4_mappak_kvota.ps1 (szerver)</h2>
-<p>Egyben futtatható. Mentés UTF-8 with BOM.</p>
+<p>Egyben futtatható. Futtatás előtt BOM-os átmentés (lásd fent).</p>
 <div class="blk S"><div class="lab"><span>4_mappak_kvota.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 4_mappak_kvota.ps1 - E:\Biztosító home mappák (H:), 300 MB-os kvóta sablon, E:\Közös (K:)</span>
-<span class="c"># Ékezetek vannak benne: mentés &quot;UTF-8 with BOM&quot; kódolással (vagy a sorokat a konzolba illeszd)!</span>
+<span class="c"># Ékezetek vannak benne: futtatás előtt BOM-os átmentés (Get-Content -Encoding UTF8 -Raw | Set-Content -Encoding UTF8)!</span>
 
 <span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Szerver      = &#x27;VIZSGA&#x27;</span>

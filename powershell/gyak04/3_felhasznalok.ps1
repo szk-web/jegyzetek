@@ -1,5 +1,5 @@
 ﻿# 3_felhasznalok.ps1 - Biztosító OU, Uzletkotok csoport, dolgozók, belépési idő, jelszóházirend
-# Ékezetek vannak benne: mentés "UTF-8 with BOM" kódolással (vagy a sorokat a konzolba illeszd)!
+# Ékezetek vannak benne: futtatás előtt BOM-os átmentés (Get-Content -Encoding UTF8 -Raw | Set-Content -Encoding UTF8)!
 
 # ===== VÁLTOZÓK =====
 $Domain   = 'MODULZARO.LOCAL'
