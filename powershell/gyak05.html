@@ -223,11 +223,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">.\3_felhasznalok.ps1</span></pre></div>
 <p>Elvárt: OU-k <b>Sales, Marketing, HR</b> · a három dolgozó teljes névvel (ékezettel!), CannotChangePassword és PasswordNeverExpires <b>True</b>, MemberOf: a saját G_ csoportjuk · tartomány: MinPasswordLength <b>5</b>, Complexity <b>False</b> · kiss.attila eredő házirendje: <b>Sales_Jelszo, 8, True</b>.</p>
 <div class="blk S"><div class="lab"><span>VIZSGA2 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">net user kiss.attila /domain | Select-String &#x27;Logon hours&#x27; -Context 0,6           </span><span class="c"># Monday-Friday 8:00 - 22:00</span></pre></div>
-<p>Ha a nevek &quot;PĂ©ter&quot;-ként jelennek meg: a BOM-os átmentés kimaradt -&gt; törlés, majd újra:</p>
-<div class="blk S"><div class="lab"><span>VIZSGA2 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">$ou = Get-ADOrganizationalUnit -Filter &#x27;Name -like &quot;Biztos*&quot;&#x27; -SearchScope OneLevel</span>
-<span class="s">Get-ADOrganizationalUnit -Filter * -SearchBase $ou | Set-ADOrganizationalUnit -ProtectedFromAccidentalDeletion $false</span>
-<span class="s">Remove-ADOrganizationalUnit -Identity $ou -Recursive -Confirm:$false</span>
-<span class="s">Remove-ADFineGrainedPasswordPolicy -Identity &#x27;Sales_Jelszo&#x27; -Confirm:$false</span></pre></div>
+<p><b>Ha a nevek &quot;PĂ©ter&quot;-ként jelennek meg</b> (a BOM-os átmentés kimaradt): a javítás a jegyzet legvégén, a <b>HIBAELHÁRÍTÁS</b> részben van. <b>Jó eredmény esetén semmit ne futtass onnan!</b></p>
 <p>A <b>PSO</b> (Password Settings Object) csak felhasználóra vagy <b>globális csoportra</b> köthető, OU-ra nem. Több PSO közül a kisebb <b>Precedence</b> nyer.</p>
 <h2>4. 4_MAPPAK_KVOTA.PS1 – MAPPASZERKEZET, HOME MAPPÁK (H:), SALES KVÓTA, KÖZÖS (K:)</h2>
 <div class="blk S"><div class="lab"><span>VIZSGA2 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">cd C:\SZK-*</span>
@@ -442,6 +438,13 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">Get-DhcpServerv4Lease -ScopeId 10.200.20.0 | Select-Object IPAddress, HostName</span>
 <span class="s">Get-FsrmQuota | Select-Object Path, Size, Usage</span></pre></div>
 <p><b>Jelszó próba</b>: <b>Set-ADAccountPassword kovacs.eva -Reset -NewPassword (ConvertTo-SecureString &#x27;12345&#x27; -AsPlainText -Force)</b> -&gt; lefut (5 számjegy elég). Ugyanez <b>kiss.attila</b>-val hibát ad (a Sales PSO 8 karaktert és bonyolultságot kér). Utána állítsd vissza A123456a@-ra.</p>
+<h2>HIBAELHÁRÍTÁS – CSAK HA BAJ VAN!</h2>
+<p><b>FIGYELEM: az alábbi blokk TÖRÖL!</b> Csak akkor futtasd, ha a 3. szkript után a nevek elrontott ékezettel (&quot;PĂ©ter&quot;, &quot;BiztosĂ­tĂł&quot;) jelentek meg. Törli a Biztosító OU-t az al-OU-kkal, a felhasználókkal és a csoportokkal együtt, és a Sales PSO-t. Utána a 3. szkriptet (BOM-os átmentéssel) újra kell futtatni.</p>
+<div class="blk S"><div class="lab"><span>VIZSGA2 – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">$ou = Get-ADOrganizationalUnit -Filter &#x27;Name -like &quot;Biztos*&quot;&#x27; -SearchScope OneLevel</span>
+<span class="s">Get-ADOrganizationalUnit -Filter * -SearchBase $ou | Set-ADOrganizationalUnit -ProtectedFromAccidentalDeletion $false</span>
+<span class="s">Remove-ADOrganizationalUnit -Identity $ou -Recursive -Confirm:$false</span>
+<span class="s">Remove-ADFineGrainedPasswordPolicy -Identity &#x27;Sales_Jelszo&#x27; -Confirm:$false</span></pre></div>
+<p><b>Ha a 4. szkript &quot;Directory object not found&quot; hibát ad</b>: nincs meg a Biztosító OU (pl. a fenti törlés lefutott) -&gt; ellenőrzés: <b>Get-ADOrganizationalUnit -Filter * | Select-Object Name</b>; ha hiányzik, előbb a 3. szkript, utána újra a 4. (a megosztásoknál és a kvótánál az &quot;already exists&quot; hiba ilyenkor ártalmatlan).</p>
 <script>
 document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
  var t=b.closest('.blk').querySelector('pre').innerText;
