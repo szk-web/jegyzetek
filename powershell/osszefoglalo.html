@@ -21,7 +21,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <p>Vizsgán: keresd meg a témát, másold a blokkot, és csak a <b>VÁLTOZÓK</b> részt írd át a feladat szövegéből. A blokkok a 10 gyakorló feladatban (1–10) kipróbálva működtek. Minden feladat után bővül.</p>
 <div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = szerver</span><span class="w">■ zöld = kliens</span><span class="c">■ szürke = magyarázat</span></div>
 <h3>TARTALOM</h3>
-<p><b>1.</b> Munkamappa, szkriptfájl · <b>2.</b> Hálózat, gépnév · <b>3.</b> Tartomány (AD DS) · <b>4.</b> DNS · <b>5.</b> DHCP · <b>6.</b> OU, csoport, felhasználó · <b>7.</b> NTFS-jog, megosztás · <b>8.</b> GPO, házirend · <b>9.</b> FSRM · <b>10.</b> Tűzfal, RDP, WinRM · <b>11.</b> Lemez, mentés · <b>12.</b> NAT · <b>13.</b> Kliens: tartomány, meghajtó · <b>14.</b> Távoli kezelés · <b>15.</b> Ellenőrzés · <b>16.</b> Gyakori hibák · <b>17.</b> Riport, ütemezett feladat · <b>18.</b> Kliens: házirend, proxy, tűzfalprofil · <b>19.</b> IIS weboldal</p>
+<p><b>1.</b> Munkamappa, szkriptfájl · <b>2.</b> Hálózat, gépnév · <b>3.</b> Tartomány (AD DS) · <b>4.</b> DNS · <b>5.</b> DHCP · <b>6.</b> OU, csoport, felhasználó · <b>7.</b> NTFS-jog, megosztás · <b>8.</b> GPO, házirend · <b>9.</b> FSRM, NTFS-kvóta · <b>10.</b> Tűzfal, RDP, WinRM · <b>11.</b> Lemez, partíció, RAID, mentés · <b>12.</b> NAT · <b>13.</b> Kliens: tartomány, meghajtó · <b>14.</b> Távoli kezelés · <b>15.</b> Ellenőrzés · <b>16.</b> Gyakori hibák · <b>17.</b> Riport, ütemezett feladat · <b>18.</b> Kliens: házirend, proxy, tűzfalprofil · <b>19.</b> IIS weboldal, https, FTP</p>
 <h3>SORREND VIZSGÁN (30 PERC)</h3>
 <p><b>1.</b> mappa -&gt; <b>2.</b> notepad szkript.ps1 -&gt; bemásolás, VÁLTOZÓK átírása, mentés -&gt; <b>3.</b> futtatás (.\szkript.ps1, vagy részenként az újraindulások között).</p>
 <p>Szerver: alapbeállítás + név (újraindul) -&gt; tartomány (újraindul) -&gt; minden más. Kliens: IP + név (újraindul) -&gt; tartomány (újraindul) -&gt; felhasználói rész.</p>
@@ -317,7 +317,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <p><b>Asztali parancsikon GPO-val</b> (Gyak5: számológép) - nincs rá PowerShell-parancs: GPO létrehozás + link PowerShell-lel, a parancsikon a <b>gpmc.msc</b>-ben: GPO -&gt; Edit -&gt; <b>User Configuration -&gt; Preferences -&gt; Windows Settings -&gt; Shortcuts</b> -&gt; New -&gt; Shortcut: Update · Számológép · File System Object · Desktop · <b>C:\Windows\System32\calc.exe</b> (beírni, nem tallózni).</p>
 <p>Ellenőrzés a kliensen: <b>gpresult /r /scope user</b> (felhasználói GPO-k) · <b>gpresult /r /scope computer</b> (számítógép-GPO-k, pl. tűzfal; rendszergazdaként).</p>
 <p>Kliensen a GPO frissítése: <b>gpupdate /force</b>, majd ki- és bejelentkezés. Belépési idő korlátozása (logonHours): lásd Gyak3, 3.1 c.</p>
-<h2>9. FSRM: KVÓTA, FÁJLSZŰRÉS</h2>
+<h2>9. KVÓTA (FSRM ÉS NTFS), FÁJLSZŰRÉS</h2>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Mappa   = &#x27;C:\VallalatiAdatok\Penzugy&#x27;</span>
 <span class="s">$Kvota   = 500MB</span>
@@ -331,6 +331,19 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">New-FsrmQuotaTemplate -Name &#x27;Biztosító&#x27; -Size 300MB          </span><span class="c"># alapból HARD</span>
 <span class="s">New-FsrmAutoQuota -Path &#x27;E:\Biztosító&#x27; -Template &#x27;Biztosító&#x27;  </span><span class="c"># minden almappára (a későbbiekre is)</span>
 <span class="s">Get-FsrmQuota | Select-Object Path, Size, SoftLimit           </span><span class="c"># 314572800 = 300 MB, SoftLimit False = HARD</span></pre></div>
+<p><b>NTFS lemezkvóta felhasználónként</b> (Gyak2: "a felhasználók 7 MB-nál figyelmeztetést kapjanak, 10 MB felett ne tudjanak írni"). Az FSRM a mappa együttes méretét korlátozza, ez viszont mindenkit külön - FSRM nem kell hozzá. Csak NTFS köteten működik, a rendszergazdákra nem vonatkozik.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Kotet        = &#x27;I:&#x27;</span>
+<span class="s">$Figyelmeztet = 7MB</span>
+<span class="s">$Korlat       = 10MB</span>
+<span class="s">$Felhasznalok = &#x27;Diak1&#x27;, &#x27;Diak2&#x27;, &#x27;Tanar1&#x27;, &#x27;Tanar2&#x27;</span>
+<span class="c"># ====================</span>
+<span class="s">fsutil quota enforce $Kotet                      </span><span class="c"># bekapcsolás + kikényszerítés</span>
+<span class="s">foreach ($f in $Felhasznalok) {</span>
+<span class="s">    fsutil quota modify $Kotet $Figyelmeztet $Korlat $f</span>
+<span class="s">}</span>
+<span class="s">fsutil quota query $Kotet                        </span><span class="c"># Quota Threshold 7340032, Quota Limit 10485760</span></pre></div>
+<p><b>Kvótapróba</b> (a felhasználóként belépve, sima PowerShellben) - helyi lemezen: <b>fsutil file createnew I:\Kvotateszt\a.bin 6000000</b>, utána egy 5 MB-os -&gt; "There is not enough space on the disk". Hálózati meghajtón az fsutil "Access is denied" - ott: <b>[IO.File]::WriteAllBytes('T:\a.bin', (New-Object byte[] 5000000))</b>.</p>
 <h2>10. TŰZFAL, RDP, WINRM</h2>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Halozat = &#x27;192.168.50.0/24&#x27;</span>
@@ -347,7 +360,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="c"># PowerShell Remoting (WinRM)</span>
 <span class="s">Enable-PSRemoting -Force</span>
 <span class="s">Enable-NetFirewallRule -DisplayGroup &#x27;Windows Remote Management&#x27;</span></pre></div>
-<h2>11. LEMEZ, MENTÉS</h2>
+<h2>11. LEMEZ, PARTÍCIÓ, RAID, MENTÉS</h2>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Betu   = &#x27;E&#x27;</span>
 <span class="s">$Cimke  = &#x27;Mentes&#x27;</span>
@@ -365,6 +378,49 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">Start-WBBackup -Policy $Policy</span></pre></div>
 <p>Kötetcímke utólag: <b>Set-Volume -DriveLetter E -NewFileSystemLabel &#x27;HOME&#x27;</b> · Ellenőrzés: <b>Get-Volume -DriveLetter E</b>.</p>
 <p>Gazdagépen új virtuális lemez a VM-nek: <b>New-VHD -Path &#x27;C:\HyperV\SRV\Adat.vhdx&#x27; -SizeBytes 10GB -Dynamic</b> és <b>Add-VMHardDiskDrive -VMName &#x27;SRV&#x27; -Path &#x27;C:\HyperV\SRV\Adat.vhdx&#x27;</b>.</p>
+<p><b>Szerveren az új lemez Offline és írásvédett</b> ("The media is write protected"). Az Initialize-Disk online-ra teszi; diskpart előtt: <b>Get-Disk | Where-Object Size -eq 1GB | Set-Disk -IsOffline $false</b> és <b>... | Set-Disk -IsReadOnly $false</b>. A lemezt a <b>méretéről</b> ismerjük fel: <b>(Get-Disk | Where-Object Size -eq 20GB).Number</b>.</p>
+<p><b>MBR: elsődleges + kiterjesztett partíció, benne logikaiak</b> (Gyak2: 10 GB F:, 9 GB kiterjesztett, benne 3 / 2 / 1 GB):</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Meret = 20GB</span>
+<span class="c"># ====================</span>
+<span class="s">$Lemez = (Get-Disk | Where-Object Size -eq $Meret).Number</span>
+<span class="s">Initialize-Disk -Number $Lemez -PartitionStyle MBR</span>
+<span class="s">New-Partition -DiskNumber $Lemez -Size 10GB -DriveLetter F            </span><span class="c"># elsődleges</span>
+<span class="s">New-Partition -DiskNumber $Lemez -Size 9GB -MbrType Extended          </span><span class="c"># kiterjesztett</span>
+<span class="s">New-Partition -DiskNumber $Lemez -Size 3GB -DriveLetter G             </span><span class="c"># logikai (a kiterjesztettbe kerül)</span>
+<span class="s">New-Partition -DiskNumber $Lemez -Size 2GB -DriveLetter H</span>
+<span class="s">New-Partition -DiskNumber $Lemez -Size 1GB -DriveLetter I</span>
+<span class="s">Format-Volume -DriveLetter F -FileSystem NTFS -NewFileSystemLabel &#x27;Data&#x27; -Confirm:$false     </span><span class="c"># G, H, I ugyanígy</span>
+<span class="s">Get-Partition -DiskNumber $Lemez | Select-Object PartitionNumber, DriveLetter, Size, Type | Format-Table</span></pre></div>
+<p><b>RAID0 / RAID1 / RAID5 - tárolóhelyek (Storage Spaces)</b>, 3 egyforma lemezből (lemezenként legalább 4 GB). Simple = RAID0, Mirror = RAID1, Parity = RAID5.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Tipus = &#x27;Parity&#x27;          </span><span class="c"># Simple = RAID0, Mirror = RAID1, Parity = RAID5</span>
+<span class="s">$Nev   = &#x27;RAID5&#x27;</span>
+<span class="s">$Betu  = &#x27;R&#x27;</span>
+<span class="s">$Meret = 10GB</span>
+<span class="c"># ====================</span>
+<span class="s">$Lemezek = Get-PhysicalDisk -CanPool $true | Where-Object Size -eq $Meret</span>
+<span class="s">New-StoragePool -FriendlyName &#x27;RAIDPool&#x27; -StorageSubsystemFriendlyName &#x27;Windows Storage*&#x27; -PhysicalDisks $Lemezek</span>
+<span class="s">New-VirtualDisk -StoragePoolFriendlyName &#x27;RAIDPool&#x27; -FriendlyName $Nev -ResiliencySettingName $Tipus -UseMaximumSize -ProvisioningType Fixed</span>
+<span class="s">Get-VirtualDisk -FriendlyName $Nev | Get-Disk | Initialize-Disk -PartitionStyle GPT -PassThru |</span>
+<span class="s">    New-Partition -DriveLetter $Betu -UseMaximumSize | Format-Volume -FileSystem NTFS -NewFileSystemLabel $Nev -Confirm:$false</span>
+<span class="s">Get-VirtualDisk | Select-Object FriendlyName, OperationalStatus, HealthStatus | Format-List</span></pre></div>
+<p>Gyak2 mért méretek (3 × 10 GB): <b>RAID0 26,98 GB · RAID1 11,98 GB · RAID5 15,98 GB</b>. Egy lemez kivétele (gazdagépen: <b>Get-VMHardDiskDrive -VMName SRV | Where-Object Path -like '*Raid3.vhdx' | Remove-VMHardDiskDrive</b>) + <b>újraindítás</b> után: RAID0 -&gt; Unhealthy, a meghajtó eltűnik · RAID1 / RAID5 -&gt; Degraded / Warning, az adat elérhető. Újraindítás nélkül a frissen írt fájlok a memóriából még olvashatók - félrevezető!</p>
+<p>Takarítás: <b>Remove-VirtualDisk -FriendlyName RAID5 -Confirm:$false</b> · <b>Remove-StoragePool -FriendlyName RAIDPool -Confirm:$false</b> · <b>Get-PhysicalDisk | Where-Object Size -eq 10GB | Reset-PhysicalDisk</b>.</p>
+<p><b>Kis lemezek csíkozva (RAID0) - diskpart</b> (Gyak2: 2 × 1 GB -&gt; W:; a tárolóhely 4 GB alatt nem fogad lemezt). A lemezek dinamikusak lesznek.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Meret = 1GB</span>
+<span class="s">$Betu  = &#x27;W&#x27;</span>
+<span class="s">$Cimke = &#x27;WEB&#x27;</span>
+<span class="c"># ====================</span>
+<span class="s">Get-Disk | Where-Object Size -eq $Meret | Set-Disk -IsOffline $false</span>
+<span class="s">Get-Disk | Where-Object Size -eq $Meret | Set-Disk -IsReadOnly $false</span>
+<span class="s">Get-Disk | Where-Object Size -eq $Meret | Initialize-Disk -PartitionStyle MBR</span>
+<span class="s">$L = (Get-Disk | Where-Object Size -eq $Meret).Number</span>
+<span class="s">&quot;select disk $($L[0])&quot;, &#x27;convert dynamic&#x27;, &quot;select disk $($L[1])&quot;, &#x27;convert dynamic&#x27;,</span>
+<span class="s">&quot;create volume stripe disk=$($L[0]),$($L[1])&quot;, &quot;format fs=ntfs quick label=$Cimke&quot;, &quot;assign letter=$Betu&quot; | diskpart</span>
+<span class="s">Get-Volume -DriveLetter $Betu | Select-Object DriveLetter, FileSystemLabel, FileSystem, Size | Format-List</span></pre></div>
+<p>Tükör (RAID1) diskpart-tal: <b>create volume mirror disk=2,4</b> (ugyanígy, a stripe helyett).</p>
 <h2>12. NAT (ÚTVÁLASZTÁS ÉS TÁVELÉRÉS)</h2>
 <p>Két kártya: a külső (internet felé) és a belső. A kártyák nevei a Get-NetAdapter szerint.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
@@ -509,6 +565,10 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <p><b>A rendszergazdai PowerShellben felcsatolt meghajtó nem látszik a Fájlkezelőben</b>: a meghajtót SIMA PowerShellben kell felcsatolni (New-SmbMapping, New-PSDrive, net use).</p>
 <p><b>Nincs vágólap a gazdagép és a VM között</b>: alap módban csak Vágólap -&gt; Vágólap szövegének beírása; rendes vágólap: gazdagépen <b>Set-VMHost -EnableEnhancedSessionMode $true</b>, majd Nézet -&gt; Bővített munkamenet.</p>
 <p><b>Virtuális gépen Ctrl+Alt+Delete</b>: Ctrl+Alt+End. <b>Helyi fiók tartományi gépen</b>: .\felhasznalo.</p>
+<p><b>"The media is write protected"</b> (diskpart): az új lemez Offline / írásvédett -&gt; <b>Set-Disk -IsOffline $false</b>, <b>Set-Disk -IsReadOnly $false</b>, Initialize-Disk (11. pont).</p>
+<p><b>"Error 5: Access is denied"</b> az fsutil file createnew-nál hálózati meghajtón, pedig a jog jó (Set-Content működik): az fsutil csak helyi lemezen megy -&gt; <b>[IO.File]::WriteAllBytes('T:\a.bin', (New-Object byte[] 5000000))</b>.</p>
+<p><b>RAID-próbánál kivett lemez mellett is olvasható minden</b>: a frissen írt fájlok a memóriából jönnek -&gt; <b>Restart-Computer</b>, utána ellenőrizz.</p>
+<p><b>curl üres kimenet</b>: a <b>-s</b> a hibát is elnyeli -&gt; <b>-sS</b>, vagy utána <b>$LASTEXITCODE</b> (0 = siker).</p>
 <h2>17. RIPORT SZKRIPT ÉS ÜTEMEZETT FELADAT</h2>
 <p>Egy szkript megír egy másik szkriptet (here-string <b>@&#x27; ... &#x27;@</b>: a $ jelek szó szerint kerülnek a fájlba; a záró <b>&#x27;@</b> a sor legelején!), majd ütemezett feladat futtatja.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
@@ -552,7 +612,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="w">Get-Process | Out-File -FilePath $Kimenet</span></pre></div>
 <p>Registry (HKCU) = a bejelentkezett felhasználó böngészője, <b>netsh winhttp</b> = rendszerszolgáltatások. Proxy ki: <b>Set-ItemProperty -Path $RegUt -Name ProxyEnable -Value 0</b>, <b>netsh winhttp reset proxy</b>. Ellenőrzés egyenként, vagy <b>| Format-List</b>-tel: Get-ExecutionPolicy -List · netsh winhttp show proxy · Get-NetFirewallProfile -Profile Public.</p>
 <p>Tűzfalprofil teljes kikapcsolása (ha kéri): <b>Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled False</b>.</p>
-<h2>19. IIS WEBSZERVER, SAJÁT WEBOLDAL NÉVVEL</h2>
+<h2>19. IIS WEBSZERVER, HTTPS, FTP</h2>
 <p>Gyak5: IIS + egy weboldal a <b>marketing.vizsga.local</b> címen, tartalma &quot;Név;Dátum&quot;. A név (host header) alapján két oldal is futhat a 80-as porton; a névhez DNS-rekord kell.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Oldal    = &#x27;Marketingoldal&#x27;</span>
@@ -570,6 +630,60 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">Get-Website | Select-Object Name, State, PhysicalPath | Format-List</span>
 <span class="s">Invoke-WebRequest -Uri &quot;http://$Fejlec&quot; -UseBasicParsing | Select-Object StatusCode, Content | Format-List</span></pre></div>
 <p>Alapoldal próba: <b>Invoke-WebRequest http://localhost -UseBasicParsing</b> -&gt; StatusCode 200 (képernyőkép böngészőből: http://localhost).</p>
+<p><b>Több weboldal porttal, https önaláírt tanúsítvánnyal</b> (Gyak2: X80 http, X443 https, X800 http 800 + https 8443 - egy port csak http-t VAGY https-t tud). Ékezetes oldalszövegnél a szkriptet BOM-osan mentsd át.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Www    = &#x27;W:\WWW&#x27;</span>
+<span class="s">$IP     = &#x27;192.168.10.1&#x27;</span>
+<span class="s">$Gepnev = &#x27;szerver&#x27;</span>
+<span class="c"># ====================</span>
+<span class="s">Install-WindowsFeature -Name Web-Server, Web-FTP-Server, Web-Mgmt-Console -IncludeManagementTools</span>
+<span class="s">Stop-Website -Name &#x27;Default Web Site&#x27;</span>
+<span class="s">$Cert = New-SelfSignedCertificate -DnsName $Gepnev, $IP -CertStoreLocation &#x27;Cert:\LocalMachine\My&#x27;</span>
+<span class="s">New-Item -ItemType Directory -Path &quot;$Www\80&quot;, &quot;$Www\443&quot; -Force</span>
+<span class="s">Set-Content -Path &quot;$Www\80\index.html&quot; -Value &#x27;&lt;h1&gt;Szili Kinga&lt;/h1&gt;&#x27;</span>
+<span class="s">Set-Content -Path &quot;$Www\443\index.html&quot; -Value &#x27;&lt;h1&gt;Orarend&lt;/h1&gt;&#x27;</span>
+<span class="s">New-Website -Name &#x27;X80&#x27; -Port 80 -PhysicalPath &quot;$Www\80&quot;</span>
+<span class="s">New-Website -Name &#x27;X443&#x27; -Port 443 -Ssl -PhysicalPath &quot;$Www\443&quot;</span>
+<span class="s">(Get-WebBinding -Name &#x27;X443&#x27; -Protocol https).AddSslCertificate($Cert.Thumbprint, &#x27;My&#x27;)</span>
+<span class="s">New-WebBinding -Name &#x27;X80&#x27; -Protocol https -Port 8443          </span><span class="c"># második kötés egy meglévő oldalra</span>
+<span class="s">(Get-WebBinding -Name &#x27;X80&#x27; -Protocol https).AddSslCertificate($Cert.Thumbprint, &#x27;My&#x27;)</span>
+<span class="s">New-NetFirewallRule -DisplayName &#x27;WWW 8443&#x27; -Direction Inbound -Protocol TCP -LocalPort 8443 -Action Allow</span>
+<span class="s">Get-WebBinding | Select-Object protocol, bindingInformation | Format-Table</span></pre></div>
+<p><b>Jogok a webmappán</b>: ha öröklődést tiltasz, az IIS-nek is kell olvasás: <b>icacls W:\WWW /inheritance:r /grant $Alap 'webadminok:(OI)(CI)F' 'IIS_IUSRS:(OI)(CI)RX' 'IUSR:(OI)(CI)RX'</b> - nélküle 401/403.</p>
+<p><b>FTP: névtelen (csak egy mappába írhat) és csoportos SSL-lel</b> (Gyak2). users='?' = névtelen, roles='Csoport' = a csoport tagjai; az írást az FTP-szabály ÉS az NTFS-jog együtt engedi.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Ftp     = &#x27;W:\FTP&#x27;</span>
+<span class="s">$Csoport = &#x27;Tanarok&#x27;</span>
+<span class="c"># ====================</span>
+<span class="s">$Cert = Get-ChildItem Cert:\LocalMachine\My | Where-Object Subject -eq &#x27;CN=szerver&#x27; | Select-Object -First 1</span>
+<span class="s">Set-WebConfigurationProperty -PSPath &#x27;IIS:\&#x27; -Filter &#x27;system.ftpServer/firewallSupport&#x27; -Name &#x27;lowDataChannelPort&#x27;  -Value 50000</span>
+<span class="s">Set-WebConfigurationProperty -PSPath &#x27;IIS:\&#x27; -Filter &#x27;system.ftpServer/firewallSupport&#x27; -Name &#x27;highDataChannelPort&#x27; -Value 50100</span>
+<span class="s">New-NetFirewallRule -DisplayName &#x27;FTP + passziv&#x27; -Direction Inbound -Protocol TCP -LocalPort 21, 2100, &#x27;50000-50100&#x27; -Action Allow</span>
+<span class="c"># Névtelen, 21-es port: olvasás mindenhol, írás csak az Upload-ba (NTFS: icacls ...\Upload /grant &#x27;IUSR:(OI)(CI)M&#x27;)</span>
+<span class="s">New-WebFtpSite -Name &#x27;FTP21Anon&#x27; -Port 21 -PhysicalPath &quot;$Ftp\21Anon&quot;</span>
+<span class="s">Set-ItemProperty &#x27;IIS:\Sites\FTP21Anon&#x27; -Name ftpServer.security.authentication.anonymousAuthentication.enabled -Value $true</span>
+<span class="s">Set-ItemProperty &#x27;IIS:\Sites\FTP21Anon&#x27; -Name ftpServer.security.ssl.controlChannelPolicy -Value &#x27;SslAllow&#x27;</span>
+<span class="s">Set-ItemProperty &#x27;IIS:\Sites\FTP21Anon&#x27; -Name ftpServer.security.ssl.dataChannelPolicy -Value &#x27;SslAllow&#x27;</span>
+<span class="s">Add-WebConfiguration -Filter &#x27;/system.ftpServer/security/authorization&#x27; -PSPath &#x27;IIS:\&#x27; -Location &#x27;FTP21Anon&#x27; -Value @{accessType=&#x27;Allow&#x27;; users=&#x27;?&#x27;; permissions=&#x27;Read&#x27;}</span>
+<span class="s">Add-WebConfiguration -Filter &#x27;/system.ftpServer/security/authorization&#x27; -PSPath &#x27;IIS:\&#x27; -Location &#x27;FTP21Anon/Upload&#x27; -Value @{accessType=&#x27;Allow&#x27;; users=&#x27;?&#x27;; permissions=&#x27;Read,Write&#x27;}</span>
+<span class="c"># Csoport, 2100-as port, felhasználónév + jelszó, SSL is</span>
+<span class="s">New-WebFtpSite -Name &#x27;FTP2100Tanarok&#x27; -Port 2100 -PhysicalPath &quot;$Ftp\2100Tanarok&quot;</span>
+<span class="s">Set-ItemProperty &#x27;IIS:\Sites\FTP2100Tanarok&#x27; -Name ftpServer.security.authentication.basicAuthentication.enabled -Value $true</span>
+<span class="s">Set-ItemProperty &#x27;IIS:\Sites\FTP2100Tanarok&#x27; -Name ftpServer.security.ssl.serverCertHash -Value $Cert.Thumbprint</span>
+<span class="s">Set-ItemProperty &#x27;IIS:\Sites\FTP2100Tanarok&#x27; -Name ftpServer.security.ssl.controlChannelPolicy -Value &#x27;SslAllow&#x27;</span>
+<span class="s">Set-ItemProperty &#x27;IIS:\Sites\FTP2100Tanarok&#x27; -Name ftpServer.security.ssl.dataChannelPolicy -Value &#x27;SslAllow&#x27;</span>
+<span class="s">Add-WebConfiguration -Filter &#x27;/system.ftpServer/security/authorization&#x27; -PSPath &#x27;IIS:\&#x27; -Location &#x27;FTP2100Tanarok&#x27; -Value @{accessType=&#x27;Allow&#x27;; roles=$Csoport; permissions=&#x27;Read,Write&#x27;}</span>
+<span class="s">Restart-Service -Name ftpsvc</span></pre></div>
+<p><b>Próba curl.exe-vel</b> (Windows 11 / Server része; <b>-sS</b> = csendes, de a hibát kiírja; <b>-k</b> = önaláírt tanúsítvány elfogadása):</p>
+<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="w">$Szerver = &#x27;192.168.10.1&#x27;</span>
+<span class="w">curl.exe -sS &quot;http://$Szerver&quot;</span>
+<span class="w">curl.exe -sS -k &quot;https://$Szerver&quot;</span>
+<span class="w">Set-Content -Path &quot;$env:TEMP\feltolt.txt&quot; -Value &#x27;proba&#x27;</span>
+<span class="w">curl.exe -sS --list-only &quot;ftp://$Szerver/&quot;                                      </span><span class="c"># Download, Upload</span>
+<span class="w">curl.exe -sS -T &quot;$env:TEMP\feltolt.txt&quot; &quot;ftp://$Szerver/Upload/&quot;                </span><span class="c"># sikerül</span>
+<span class="w">curl.exe -sS -T &quot;$env:TEMP\feltolt.txt&quot; &quot;ftp://$Szerver/Download/&quot;              </span><span class="c"># (25) Failed FTP upload: 550</span>
+<span class="w">curl.exe -sS --list-only --ssl-reqd -k --user Tanar1:Password123 &quot;ftp://${Szerver}:2100/&quot;   </span><span class="c"># sikerül</span>
+<span class="w">curl.exe -sS --list-only --user Diak1:Password123 &quot;ftp://${Szerver}:2100/&quot;                  </span><span class="c"># (67) Access denied: 530</span></pre></div>
 <script>
 document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
  var t=b.closest('.blk').querySelector('pre').innerText;
