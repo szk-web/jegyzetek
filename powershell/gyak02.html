@@ -181,7 +181,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <p>Elvárt: az első sikerül (6 MB), a második <b>hibát ad</b> ("There is not enough space on the disk"), mert együtt 11 MB lenne > 10 MB. Ez a "látnom kell, hogy a rendszer nem engedi írni" bizonyítéka.</p>
 <p>Rendszergazdaként a szerveren: <b>fsutil quota query I:</b> - a felhasználónál a Quota Used közel 6 MB. (A 7 MB átlépése a rendszernaplóba figyelmeztetést ír.)</p>
 <h2>5. 3_RAID.PS1 – RAID0, RAID1, RAID5 (15–18. PONT)</h2>
-<p>A szkriptet <b>háromszor</b> futtatod: <b>Simple / RAID0</b>, majd <b>Mirror / RAID1</b>, végül <b>Parity / RAID5</b> (a VÁLTOZÓK két sorát írod át). Minden kör: létrehozás -> méret rögzítése -> egy lemez kivétele -> tapasztalat -> lemez vissza -> takarítás.</p>
+<p>A szkriptet <b>háromszor</b> futtatod (5.1 RAID0, 5.2 RAID1, 5.3 RAID5) - csak a VÁLTOZÓK két sorát írod át. Minden kör: létrehozás -> méret rögzítése -> egy lemez kivétele -> újraindítás -> tapasztalat -> lemez vissza -> takarítás.</p>
 <div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">cd C:\SZK-*</span>
 <span class="s">notepad 3_raid.ps1</span></pre></div>
 <div class="blk S"><div class="lab"><span>3_raid.ps1 – ezt mentsd a Jegyzettömbbe</span><button type="button">Másolás</button></div><pre><span class="c"># 3_raid.ps1 - RAID0 / RAID1 / RAID5 a 3 db 10 GB-os lemezen (Storage Spaces) (15-18. pont)</span>
@@ -211,21 +211,65 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="c"># Rögzítsd: a partíció mérete</span>
 <span class="s">Get-Volume -DriveLetter $Betu | Select-Object DriveLetter, FileSystemLabel, @{n=&#x27;MeretGB&#x27;; e={[math]::Round($_.Size / 1GB, 2)}} | Format-List</span>
 <span class="s">Get-ChildItem &quot;${Betu}:\Proba&quot;</span></pre></div>
-<div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">.\3_raid.ps1</span></pre></div>
-<p><b>Rögzítsd a méretet</b> (MeretGB). Várható: RAID0 ~29 GB (3 × 10, csíkozás) · RAID1 ~14 GB (kétutas tükör: a fele) · RAID5 ~19 GB (paritás: 2/3).</p>
+<h3>5.1 RAID0 (Simple)</h3>
+<p>A VÁLTOZÓK két sora: <b>$Tipus = 'Simple'</b> · <b>$Nev = 'RAID0'</b>. Mentés, majd futtatás:</p>
+<div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">notepad 3_raid.ps1</span>
+<span class="s">.\3_raid.ps1</span></pre></div>
+<p><b>Rögzítsd a méretet</b> (MeretGB). Mért érték: <b>26,98 GB</b> (3 × 10 GB, a tárolóhely saját adatai és a GiB-egység miatt nem 30).</p>
 <p><b>Egy lemez kivétele - a gazdagépen</b>, miközben a szerver fut:</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">Get-VMHardDiskDrive -VMName &#x27;VIZSGA-SRV&#x27; | Where-Object Path -like &#x27;*Raid3.vhdx&#x27; | Remove-VMHardDiskDrive</span></pre></div>
-<p><b>A szerveren</b> nézd meg:</p>
-<div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Get-ChildItem R:\Proba</span>
-<span class="s">Get-VirtualDisk | Select-Object FriendlyName, OperationalStatus, HealthStatus | Format-List</span></pre></div>
-<p><b>Tapasztalat (írd le!)</b> · <b>RAID0</b>: a kötet eltűnik / nem olvasható (Detached, Unhealthy) - a csíkozásnál minden fájl darabjai mindhárom lemezen vannak, egy lemez kiesése = minden adat elveszik. · <b>RAID1</b>: a fájlok elérhetők (Degraded, Warning) - minden adat két példányban van. · <b>RAID5</b>: a fájlok elérhetők (Degraded, Warning) - a hiányzó rész a paritásból visszaszámolható.</p>
-<p><b>Lemez vissza</b> (gazdagép), majd <b>takarítás</b> (szerver) a következő kör előtt:</p>
+<p><b>A szerveren újraindítás</b> (a gyorsítótár miatt - nélküle a frissen írt fájlok a memóriából még olvashatók), majd ellenőrzés:</p>
+<div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Restart-Computer</span></pre></div>
+<div class="blk S"><div class="lab"><span>Újraindulás után (Administrator)</span><button type="button">Másolás</button></div><pre><span class="s">Get-VirtualDisk | Select-Object FriendlyName, OperationalStatus, HealthStatus | Format-List</span>
+<span class="s">Get-ChildItem R:\Proba</span>
+<span class="s">Get-Content R:\Proba\szoveg.txt</span></pre></div>
+<p><b>Tapasztalat (írd le!)</b>: az R: <b>nem létezik</b> ("Cannot find drive"), a virtuális lemez <b>Unhealthy, No Redundancy</b> - a csíkozásnál minden fájl darabjai mindhárom lemezen vannak, egy lemez kiesése = minden adat elveszik.</p>
+<p><b>Lemez vissza</b> (gazdagép), majd <b>takarítás</b> (szerver):</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">Add-VMHardDiskDrive -VMName &#x27;VIZSGA-SRV&#x27; -Path &#x27;C:\HyperV\VIZSGA-SRV\Raid3.vhdx&#x27;</span></pre></div>
-<div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Remove-VirtualDisk -FriendlyName &#x27;RAID0&#x27; -Confirm:$false          </span><span class="c"># az aktuális név: RAID0 / RAID1 / RAID5</span>
+<div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Remove-VirtualDisk -FriendlyName &#x27;RAID0&#x27; -Confirm:$false</span>
 <span class="s">Remove-StoragePool -FriendlyName &#x27;RAIDPool&#x27; -Confirm:$false</span>
 <span class="s">Get-PhysicalDisk | Where-Object Size -eq 10GB | Reset-PhysicalDisk</span>
-<span class="s">Get-PhysicalDisk -CanPool $true | Select-Object FriendlyName, Size  </span><span class="c"># 3 lemez: indulhat a következő kör</span></pre></div>
+<span class="s">Get-PhysicalDisk -CanPool $true | Select-Object FriendlyName, Size      </span><span class="c"># 3 lemez kell</span></pre></div>
+<h3>5.2 RAID1 (Mirror)</h3>
+<p>A VÁLTOZÓK két sora: <b>$Tipus = 'Mirror'</b> · <b>$Nev = 'RAID1'</b>. Mentés, majd futtatás:</p>
+<div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">notepad 3_raid.ps1</span>
+<span class="s">.\3_raid.ps1</span></pre></div>
+<p><b>Rögzítsd a méretet</b> (MeretGB). Várható: kb. <b>13–14 GB</b> (kétutas tükör: a hely fele).</p>
+<p><b>Egy lemez kivétele - a gazdagépen</b>, miközben a szerver fut:</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">Get-VMHardDiskDrive -VMName &#x27;VIZSGA-SRV&#x27; | Where-Object Path -like &#x27;*Raid3.vhdx&#x27; | Remove-VMHardDiskDrive</span></pre></div>
+<p><b>A szerveren újraindítás</b> (a gyorsítótár miatt - nélküle a frissen írt fájlok a memóriából még olvashatók), majd ellenőrzés:</p>
+<div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Restart-Computer</span></pre></div>
+<div class="blk S"><div class="lab"><span>Újraindulás után (Administrator)</span><button type="button">Másolás</button></div><pre><span class="s">Get-VirtualDisk | Select-Object FriendlyName, OperationalStatus, HealthStatus | Format-List</span>
+<span class="s">Get-ChildItem R:\Proba</span>
+<span class="s">Get-Content R:\Proba\szoveg.txt</span></pre></div>
+<p><b>Tapasztalat (írd le!)</b>: a fájlok <b>elérhetők</b>, a virtuális lemez <b>Degraded / Warning</b> - minden adat két példányban van, egy lemez kiesését elviseli.</p>
+<p><b>Lemez vissza</b> (gazdagép), majd <b>takarítás</b> (szerver):</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">Add-VMHardDiskDrive -VMName &#x27;VIZSGA-SRV&#x27; -Path &#x27;C:\HyperV\VIZSGA-SRV\Raid3.vhdx&#x27;</span></pre></div>
+<div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Remove-VirtualDisk -FriendlyName &#x27;RAID1&#x27; -Confirm:$false</span>
+<span class="s">Remove-StoragePool -FriendlyName &#x27;RAIDPool&#x27; -Confirm:$false</span>
+<span class="s">Get-PhysicalDisk | Where-Object Size -eq 10GB | Reset-PhysicalDisk</span>
+<span class="s">Get-PhysicalDisk -CanPool $true | Select-Object FriendlyName, Size      </span><span class="c"># 3 lemez kell</span></pre></div>
+<h3>5.3 RAID5 (Parity)</h3>
+<p>A VÁLTOZÓK két sora: <b>$Tipus = 'Parity'</b> · <b>$Nev = 'RAID5'</b>. Mentés, majd futtatás:</p>
+<div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">notepad 3_raid.ps1</span>
+<span class="s">.\3_raid.ps1</span></pre></div>
+<p><b>Rögzítsd a méretet</b> (MeretGB). Várható: kb. <b>18 GB</b> (paritás: a hely 2/3-a).</p>
+<p><b>Egy lemez kivétele - a gazdagépen</b>, miközben a szerver fut:</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">Get-VMHardDiskDrive -VMName &#x27;VIZSGA-SRV&#x27; | Where-Object Path -like &#x27;*Raid3.vhdx&#x27; | Remove-VMHardDiskDrive</span></pre></div>
+<p><b>A szerveren újraindítás</b> (a gyorsítótár miatt - nélküle a frissen írt fájlok a memóriából még olvashatók), majd ellenőrzés:</p>
+<div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Restart-Computer</span></pre></div>
+<div class="blk S"><div class="lab"><span>Újraindulás után (Administrator)</span><button type="button">Másolás</button></div><pre><span class="s">Get-VirtualDisk | Select-Object FriendlyName, OperationalStatus, HealthStatus | Format-List</span>
+<span class="s">Get-ChildItem R:\Proba</span>
+<span class="s">Get-Content R:\Proba\szoveg.txt</span></pre></div>
+<p><b>Tapasztalat (írd le!)</b>: a fájlok <b>elérhetők</b>, a virtuális lemez <b>Degraded / Warning</b> - a hiányzó rész a paritásból visszaszámolható.</p>
+<p><b>Lemez vissza</b> (gazdagép), majd <b>takarítás</b> (szerver):</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">Add-VMHardDiskDrive -VMName &#x27;VIZSGA-SRV&#x27; -Path &#x27;C:\HyperV\VIZSGA-SRV\Raid3.vhdx&#x27;</span></pre></div>
+<div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Remove-VirtualDisk -FriendlyName &#x27;RAID5&#x27; -Confirm:$false</span>
+<span class="s">Remove-StoragePool -FriendlyName &#x27;RAIDPool&#x27; -Confirm:$false</span>
+<span class="s">Get-PhysicalDisk | Where-Object Size -eq 10GB | Reset-PhysicalDisk</span>
+<span class="s">Get-PhysicalDisk -CanPool $true | Select-Object FriendlyName, Size      </span><span class="c"># 3 lemez kell</span></pre></div>
 <p>Ha a Remove-StoragePool "read-only" hibát ad: <b>Set-StoragePool -FriendlyName RAIDPool -IsReadOnly $false</b>, majd újra.</p>
+<p>A harmadik kör takarítása után a 3 lemez üresen marad - a feladat többi része nem használja.</p>
 <h2>6. 4_W_RAID0.PS1 – W: MEGHAJTÓ 2 × 1 GB-BÓL (19. PONT)</h2>
 <div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">cd C:\SZK-*</span>
 <span class="s">notepad 4_W_raid0.ps1</span></pre></div>
