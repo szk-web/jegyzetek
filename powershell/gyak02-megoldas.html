@@ -245,9 +245,9 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="c"># Ellenőrzés</span>
 <span class="s">Get-Website | Select-Object Name, State, PhysicalPath | Format-Table</span>
 <span class="s">Get-WebBinding | Select-Object protocol, bindingInformation | Format-Table</span>
-<span class="s">curl.exe -s http://localhost</span>
-<span class="s">curl.exe -s -k https://localhost</span>
-<span class="s">curl.exe -s http://localhost:800</span></pre></div>
+<span class="s">curl.exe -sS http://localhost</span>
+<span class="s">curl.exe -sS -k https://localhost</span>
+<span class="s">curl.exe -sS http://localhost:800</span></pre></div>
 <h2>6_ftp.ps1 (szerver)</h2>
 <p>Egyben futtatható.</p>
 <div class="blk S"><div class="lab"><span>6_ftp.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 6_ftp.ps1 - FTP21Anon (névtelen, csak az Upload írható) és FTP2100Tanarok (csak tanárok, SSL is) (28-29. pont)</span>
@@ -285,8 +285,8 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 
 <span class="c"># Ellenőrzés</span>
 <span class="s">Get-Website | Where-Object Name -like &#x27;FTP*&#x27; | Select-Object Name, State, PhysicalPath | Format-Table</span>
-<span class="s">curl.exe -s --list-only ftp://localhost/</span>
-<span class="s">curl.exe -s --list-only --user Tanar1:Password123 ftp://localhost:2100/</span></pre></div>
+<span class="s">curl.exe -sS --list-only ftp://localhost/</span>
+<span class="s">curl.exe -sS --list-only --user Tanar1:Password123 ftp://localhost:2100/</span></pre></div>
 <h2>7_kliens.ps1 (kliens)</h2>
 <p><b>1. rész</b> Terminal (Admin) -> <b>2-3. rész</b> SIMA PowerShellben.</p>
 <div class="blk W"><div class="lab"><span>7_kliens.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 7_kliens.ps1 - kliens: IP | kvóta próba a TanarIr-en Tanar2-vel | weboldalak és FTP próbája</span>
@@ -308,17 +308,17 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 
 <span class="c"># ===== 3. rész: weboldalak (25-27.) és FTP (28-29.) próbája (SIMA PowerShell) =====</span>
 <span class="w">$Szerver = &#x27;192.168.10.1&#x27;</span>
-<span class="w">curl.exe -s &quot;http://$Szerver&quot;                           </span><span class="c"># X80: személyes adatok</span>
-<span class="w">curl.exe -s -k &quot;https://$Szerver&quot;                       </span><span class="c"># X443: órarend (-k: önaláírt tanúsítvány)</span>
-<span class="w">curl.exe -s &quot;http://${Szerver}:800&quot;                     </span><span class="c"># X800 http</span>
-<span class="w">curl.exe -s -k &quot;https://${Szerver}:8443&quot;                </span><span class="c"># X800 https</span>
+<span class="w">curl.exe -sS &quot;http://$Szerver&quot;                           </span><span class="c"># X80: személyes adatok</span>
+<span class="w">curl.exe -sS -k &quot;https://$Szerver&quot;                       </span><span class="c"># X443: órarend (-k: önaláírt tanúsítvány)</span>
+<span class="w">curl.exe -sS &quot;http://${Szerver}:800&quot;                     </span><span class="c"># X800 http</span>
+<span class="w">curl.exe -sS -k &quot;https://${Szerver}:8443&quot;                </span><span class="c"># X800 https</span>
 <span class="w">Set-Content -Path &quot;$env:TEMP\feltolt.txt&quot; -Value &#x27;proba&#x27;</span>
-<span class="w">curl.exe -s --list-only &quot;ftp://$Szerver/&quot;                                  </span><span class="c"># Download, Upload</span>
-<span class="w">curl.exe -s -T &quot;$env:TEMP\feltolt.txt&quot; &quot;ftp://$Szerver/Upload/&quot;            </span><span class="c"># sikerül</span>
-<span class="w">curl.exe -s -T &quot;$env:TEMP\feltolt.txt&quot; &quot;ftp://$Szerver/Download/&quot;          </span><span class="c"># HIBA (550): ide nem lehet</span>
-<span class="w">curl.exe -s --list-only --user Tanar1:Password123 &quot;ftp://${Szerver}:2100/&quot;                     </span><span class="c"># tanár: sikerül</span>
-<span class="w">curl.exe -s --list-only --ssl-reqd -k --user Tanar1:Password123 &quot;ftp://${Szerver}:2100/&quot;      </span><span class="c"># tanár SSL-lel: sikerül</span>
-<span class="w">curl.exe -s --list-only --user Diak1:Password123 &quot;ftp://${Szerver}:2100/&quot;                      </span><span class="c"># diák: HIBA (530)</span></pre></div>
+<span class="w">curl.exe -sS --list-only &quot;ftp://$Szerver/&quot;                                  </span><span class="c"># Download, Upload</span>
+<span class="w">curl.exe -sS -T &quot;$env:TEMP\feltolt.txt&quot; &quot;ftp://$Szerver/Upload/&quot;            </span><span class="c"># sikerül</span>
+<span class="w">curl.exe -sS -T &quot;$env:TEMP\feltolt.txt&quot; &quot;ftp://$Szerver/Download/&quot;          </span><span class="c"># HIBA (550): ide nem lehet</span>
+<span class="w">curl.exe -sS --list-only --user Tanar1:Password123 &quot;ftp://${Szerver}:2100/&quot;                     </span><span class="c"># tanár: sikerül</span>
+<span class="w">curl.exe -sS --list-only --ssl-reqd -k --user Tanar1:Password123 &quot;ftp://${Szerver}:2100/&quot;      </span><span class="c"># tanár SSL-lel: sikerül</span>
+<span class="w">curl.exe -sS --list-only --user Diak1:Password123 &quot;ftp://${Szerver}:2100/&quot;                      </span><span class="c"># diák: HIBA (530)</span></pre></div>
 <script>
 document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
  var t=b.closest('.blk').querySelector('pre').innerText;

@@ -17,14 +17,14 @@ Get-ChildItem T:\
 
 # ===== 3. rész: weboldalak (25-27.) és FTP (28-29.) próbája (SIMA PowerShell) =====
 $Szerver = '192.168.10.1'
-curl.exe -s "http://$Szerver"                           # X80: személyes adatok
-curl.exe -s -k "https://$Szerver"                       # X443: órarend (-k: önaláírt tanúsítvány)
-curl.exe -s "http://${Szerver}:800"                     # X800 http
-curl.exe -s -k "https://${Szerver}:8443"                # X800 https
+curl.exe -sS "http://$Szerver"                           # X80: személyes adatok
+curl.exe -sS -k "https://$Szerver"                       # X443: órarend (-k: önaláírt tanúsítvány)
+curl.exe -sS "http://${Szerver}:800"                     # X800 http
+curl.exe -sS -k "https://${Szerver}:8443"                # X800 https
 Set-Content -Path "$env:TEMP\feltolt.txt" -Value 'proba'
-curl.exe -s --list-only "ftp://$Szerver/"                                  # Download, Upload
-curl.exe -s -T "$env:TEMP\feltolt.txt" "ftp://$Szerver/Upload/"            # sikerül
-curl.exe -s -T "$env:TEMP\feltolt.txt" "ftp://$Szerver/Download/"          # HIBA (550): ide nem lehet
-curl.exe -s --list-only --user Tanar1:Password123 "ftp://${Szerver}:2100/"                     # tanár: sikerül
-curl.exe -s --list-only --ssl-reqd -k --user Tanar1:Password123 "ftp://${Szerver}:2100/"      # tanár SSL-lel: sikerül
-curl.exe -s --list-only --user Diak1:Password123 "ftp://${Szerver}:2100/"                      # diák: HIBA (530)
+curl.exe -sS --list-only "ftp://$Szerver/"                                  # Download, Upload
+curl.exe -sS -T "$env:TEMP\feltolt.txt" "ftp://$Szerver/Upload/"            # sikerül
+curl.exe -sS -T "$env:TEMP\feltolt.txt" "ftp://$Szerver/Download/"          # HIBA (550): ide nem lehet
+curl.exe -sS --list-only --user Tanar1:Password123 "ftp://${Szerver}:2100/"                     # tanár: sikerül
+curl.exe -sS --list-only --ssl-reqd -k --user Tanar1:Password123 "ftp://${Szerver}:2100/"      # tanár SSL-lel: sikerül
+curl.exe -sS --list-only --user Diak1:Password123 "ftp://${Szerver}:2100/"                      # diák: HIBA (530)

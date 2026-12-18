@@ -376,9 +376,9 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="c"># Ellenőrzés</span>
 <span class="s">Get-Website | Select-Object Name, State, PhysicalPath | Format-Table</span>
 <span class="s">Get-WebBinding | Select-Object protocol, bindingInformation | Format-Table</span>
-<span class="s">curl.exe -s http://localhost</span>
-<span class="s">curl.exe -s -k https://localhost</span>
-<span class="s">curl.exe -s http://localhost:800</span></pre></div>
+<span class="s">curl.exe -sS http://localhost</span>
+<span class="s">curl.exe -sS -k https://localhost</span>
+<span class="s">curl.exe -sS http://localhost:800</span></pre></div>
 <p>Mentés (Ctrl+S), bezárás, majd <b>BOM-os átmentés és futtatás</b> (a weboldalak ékezetei miatt):</p>
 <div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">$Szoveg = Get-Content .\5_web.ps1 -Encoding UTF8 -Raw</span>
 <span class="s">Set-Content .\5_web.ps1 -Value $Szoveg -Encoding UTF8</span>
@@ -424,8 +424,8 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 
 <span class="c"># Ellenőrzés</span>
 <span class="s">Get-Website | Where-Object Name -like &#x27;FTP*&#x27; | Select-Object Name, State, PhysicalPath | Format-Table</span>
-<span class="s">curl.exe -s --list-only ftp://localhost/</span>
-<span class="s">curl.exe -s --list-only --user Tanar1:Password123 ftp://localhost:2100/</span></pre></div>
+<span class="s">curl.exe -sS --list-only ftp://localhost/</span>
+<span class="s">curl.exe -sS --list-only --user Tanar1:Password123 ftp://localhost:2100/</span></pre></div>
 <div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">.\6_ftp.ps1</span></pre></div>
 <p>Elvárt: két FTP site <b>Started</b> · a névtelen listázás: <b>Download</b>, <b>Upload</b> · Tanar1 a 2100-as porton listázni tud (üres lista, hiba nélkül).</p>
 <p><b>users='?'</b> = névtelen (anonymous) felhasználók · <b>roles='Tanarok'</b> = a csoport tagjai. Az Upload írását az FTP-szabály (Read,Write) ÉS az NTFS (IUSR: M) együtt engedi.</p>
@@ -456,19 +456,20 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 
 <span class="c"># ===== 3. rész: weboldalak (25-27.) és FTP (28-29.) próbája (SIMA PowerShell) =====</span>
 <span class="w">$Szerver = &#x27;192.168.10.1&#x27;</span>
-<span class="w">curl.exe -s &quot;http://$Szerver&quot;                           </span><span class="c"># X80: személyes adatok</span>
-<span class="w">curl.exe -s -k &quot;https://$Szerver&quot;                       </span><span class="c"># X443: órarend (-k: önaláírt tanúsítvány)</span>
-<span class="w">curl.exe -s &quot;http://${Szerver}:800&quot;                     </span><span class="c"># X800 http</span>
-<span class="w">curl.exe -s -k &quot;https://${Szerver}:8443&quot;                </span><span class="c"># X800 https</span>
+<span class="w">curl.exe -sS &quot;http://$Szerver&quot;                           </span><span class="c"># X80: személyes adatok</span>
+<span class="w">curl.exe -sS -k &quot;https://$Szerver&quot;                       </span><span class="c"># X443: órarend (-k: önaláírt tanúsítvány)</span>
+<span class="w">curl.exe -sS &quot;http://${Szerver}:800&quot;                     </span><span class="c"># X800 http</span>
+<span class="w">curl.exe -sS -k &quot;https://${Szerver}:8443&quot;                </span><span class="c"># X800 https</span>
 <span class="w">Set-Content -Path &quot;$env:TEMP\feltolt.txt&quot; -Value &#x27;proba&#x27;</span>
-<span class="w">curl.exe -s --list-only &quot;ftp://$Szerver/&quot;                                  </span><span class="c"># Download, Upload</span>
-<span class="w">curl.exe -s -T &quot;$env:TEMP\feltolt.txt&quot; &quot;ftp://$Szerver/Upload/&quot;            </span><span class="c"># sikerül</span>
-<span class="w">curl.exe -s -T &quot;$env:TEMP\feltolt.txt&quot; &quot;ftp://$Szerver/Download/&quot;          </span><span class="c"># HIBA (550): ide nem lehet</span>
-<span class="w">curl.exe -s --list-only --user Tanar1:Password123 &quot;ftp://${Szerver}:2100/&quot;                     </span><span class="c"># tanár: sikerül</span>
-<span class="w">curl.exe -s --list-only --ssl-reqd -k --user Tanar1:Password123 &quot;ftp://${Szerver}:2100/&quot;      </span><span class="c"># tanár SSL-lel: sikerül</span>
-<span class="w">curl.exe -s --list-only --user Diak1:Password123 &quot;ftp://${Szerver}:2100/&quot;                      </span><span class="c"># diák: HIBA (530)</span></pre></div>
+<span class="w">curl.exe -sS --list-only &quot;ftp://$Szerver/&quot;                                  </span><span class="c"># Download, Upload</span>
+<span class="w">curl.exe -sS -T &quot;$env:TEMP\feltolt.txt&quot; &quot;ftp://$Szerver/Upload/&quot;            </span><span class="c"># sikerül</span>
+<span class="w">curl.exe -sS -T &quot;$env:TEMP\feltolt.txt&quot; &quot;ftp://$Szerver/Download/&quot;          </span><span class="c"># HIBA (550): ide nem lehet</span>
+<span class="w">curl.exe -sS --list-only --user Tanar1:Password123 &quot;ftp://${Szerver}:2100/&quot;                     </span><span class="c"># tanár: sikerül</span>
+<span class="w">curl.exe -sS --list-only --ssl-reqd -k --user Tanar1:Password123 &quot;ftp://${Szerver}:2100/&quot;      </span><span class="c"># tanár SSL-lel: sikerül</span>
+<span class="w">curl.exe -sS --list-only --user Diak1:Password123 &quot;ftp://${Szerver}:2100/&quot;                      </span><span class="c"># diák: HIBA (530)</span></pre></div>
 <p><b>1. rész</b> Terminal (Admin)-ban. A <b>2. és 3. részt</b> SIMA PowerShellben (bezárod az Admin ablakot, Start -> PowerShell).</p>
 <p><b>2. rész elvárt</b>: a T: kapcsolódik ("The command completed successfully"), az 5 MB-os fájl létrejön, a 8 MB-os <b>hibát ad</b> (kvóta: Tanar2 együtt 13 MB-ot írna). Ez a 14. pont bizonyítéka.</p>
+<p>A curl <b>-sS</b> kapcsolója: csendes, de a hibát kiírja (a 550 és 530 hiba a bizonyíték!).</p>
 <p><b>3. rész elvárt</b>: a négy weboldal HTML-je · az FTP listában Download, Upload · feltöltés az Upload-ba OK, a Download-ba <b>550</b> hiba · Tanar1 SSL-lel és anélkül is listáz · Diak1 <b>530</b> hiba (nem tanár).</p>
 <p>Böngészőben is kipróbálhatod (képernyőképnek): <b>http://192.168.10.1</b>, <b>https://192.168.10.1</b> (a tanúsítvány-figyelmeztetésnél: Speciális -> Tovább).</p>
 <script>

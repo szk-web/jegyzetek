@@ -67,6 +67,6 @@ New-NetFirewallRule -DisplayName 'WWW 800, 8443' -Direction Inbound -Protocol TC
 # Ellenőrzés
 Get-Website | Select-Object Name, State, PhysicalPath | Format-Table
 Get-WebBinding | Select-Object protocol, bindingInformation | Format-Table
-curl.exe -s http://localhost
-curl.exe -s -k https://localhost
-curl.exe -s http://localhost:800
+curl.exe -sS http://localhost
+curl.exe -sS -k https://localhost
+curl.exe -sS http://localhost:800

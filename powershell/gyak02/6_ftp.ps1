@@ -33,5 +33,5 @@ Restart-Service -Name ftpsvc
 
 # Ellenőrzés
 Get-Website | Where-Object Name -like 'FTP*' | Select-Object Name, State, PhysicalPath | Format-Table
-curl.exe -s --list-only ftp://localhost/
-curl.exe -s --list-only --user Tanar1:Password123 ftp://localhost:2100/
+curl.exe -sS --list-only ftp://localhost/
+curl.exe -sS --list-only --user Tanar1:Password123 ftp://localhost:2100/
