@@ -450,8 +450,9 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="c"># ===== 2. rész: 14. pont - TanarIr Tanar2-vel, kvóta próba (SIMA PowerShell) =====</span>
 <span class="w">$Szerver = &#x27;192.168.10.1&#x27;</span>
 <span class="w">net use T: &quot;\\$Szerver\TanarIr&quot; /user:SZERVER\Tanar2 Password123</span>
-<span class="w">fsutil file createnew T:\tanar2_5mb.bin 5000000      </span><span class="c"># sikerül (5 MB)</span>
-<span class="w">fsutil file createnew T:\tanar2_8mb.bin 8000000      </span><span class="c"># HIBA: összesen 13 MB &gt; 10 MB kvóta</span>
+<span class="c"># Hálózati meghajtón az fsutil &quot;Access is denied&quot; hibát ad, ezért .NET-tel írunk nullákkal teli fájlt</span>
+<span class="w">[IO.File]::WriteAllBytes(&#x27;T:\tanar2_5mb.bin&#x27;, (New-Object byte[] 5000000))   </span><span class="c"># sikerül (5 MB)</span>
+<span class="w">[IO.File]::WriteAllBytes(&#x27;T:\tanar2_8mb.bin&#x27;, (New-Object byte[] 8000000))   </span><span class="c"># HIBA: összesen 13 MB &gt; 10 MB kvóta</span>
 <span class="w">Get-ChildItem T:\</span>
 
 <span class="c"># ===== 3. rész: weboldalak (25-27.) és FTP (28-29.) próbája (SIMA PowerShell) =====</span>
@@ -468,8 +469,8 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="w">curl.exe -sS --list-only --ssl-reqd -k --user Tanar1:Password123 &quot;ftp://${Szerver}:2100/&quot;      </span><span class="c"># tanár SSL-lel: sikerül</span>
 <span class="w">curl.exe -sS --list-only --user Diak1:Password123 &quot;ftp://${Szerver}:2100/&quot;                      </span><span class="c"># diák: HIBA (530)</span></pre></div>
 <p><b>1. rész</b> Terminal (Admin)-ban. A <b>2. és 3. részt</b> SIMA PowerShellben (bezárod az Admin ablakot, Start -> PowerShell).</p>
+<p><b>fsutil hálózati meghajtón</b>: "Error 5: Access is denied" - az fsutil file createnew csak helyi lemezen működik (a szerveren jó volt), a megosztáson a [IO.File]::WriteAllBytes ír nagy fájlt.</p>
 <p><b>2. rész elvárt</b>: a T: kapcsolódik ("The command completed successfully"), az 5 MB-os fájl létrejön, a 8 MB-os <b>hibát ad</b> (kvóta: Tanar2 együtt 13 MB-ot írna). Ez a 14. pont bizonyítéka.</p>
-<p>A curl <b>-sS</b> kapcsolója: csendes, de a hibát kiírja (a 550 és 530 hiba a bizonyíték!).</p>
 <p><b>3. rész elvárt</b>: a négy weboldal HTML-je · az FTP listában Download, Upload · feltöltés az Upload-ba OK, a Download-ba <b>550</b> hiba · Tanar1 SSL-lel és anélkül is listáz · Diak1 <b>530</b> hiba (nem tanár).</p>
 <p>Böngészőben is kipróbálhatod (képernyőképnek): <b>http://192.168.10.1</b>, <b>https://192.168.10.1</b> (a tanúsítvány-figyelmeztetésnél: Speciális -> Tovább).</p>
 <script>

@@ -11,8 +11,9 @@ Set-NetConnectionProfile -InterfaceAlias $Adapter -NetworkCategory Private
 # ===== 2. rész: 14. pont - TanarIr Tanar2-vel, kvóta próba (SIMA PowerShell) =====
 $Szerver = '192.168.10.1'
 net use T: "\\$Szerver\TanarIr" /user:SZERVER\Tanar2 Password123
-fsutil file createnew T:\tanar2_5mb.bin 5000000      # sikerül (5 MB)
-fsutil file createnew T:\tanar2_8mb.bin 8000000      # HIBA: összesen 13 MB > 10 MB kvóta
+# Hálózati meghajtón az fsutil "Access is denied" hibát ad, ezért .NET-tel írunk nullákkal teli fájlt
+[IO.File]::WriteAllBytes('T:\tanar2_5mb.bin', (New-Object byte[] 5000000))   # sikerül (5 MB)
+[IO.File]::WriteAllBytes('T:\tanar2_8mb.bin', (New-Object byte[] 8000000))   # HIBA: összesen 13 MB > 10 MB kvóta
 Get-ChildItem T:\
 
 # ===== 3. rész: weboldalak (25-27.) és FTP (28-29.) próbája (SIMA PowerShell) =====

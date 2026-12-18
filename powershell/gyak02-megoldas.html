@@ -302,8 +302,9 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="c"># ===== 2. rész: 14. pont - TanarIr Tanar2-vel, kvóta próba (SIMA PowerShell) =====</span>
 <span class="w">$Szerver = &#x27;192.168.10.1&#x27;</span>
 <span class="w">net use T: &quot;\\$Szerver\TanarIr&quot; /user:SZERVER\Tanar2 Password123</span>
-<span class="w">fsutil file createnew T:\tanar2_5mb.bin 5000000      </span><span class="c"># sikerül (5 MB)</span>
-<span class="w">fsutil file createnew T:\tanar2_8mb.bin 8000000      </span><span class="c"># HIBA: összesen 13 MB &gt; 10 MB kvóta</span>
+<span class="c"># Hálózati meghajtón az fsutil &quot;Access is denied&quot; hibát ad, ezért .NET-tel írunk nullákkal teli fájlt</span>
+<span class="w">[IO.File]::WriteAllBytes(&#x27;T:\tanar2_5mb.bin&#x27;, (New-Object byte[] 5000000))   </span><span class="c"># sikerül (5 MB)</span>
+<span class="w">[IO.File]::WriteAllBytes(&#x27;T:\tanar2_8mb.bin&#x27;, (New-Object byte[] 8000000))   </span><span class="c"># HIBA: összesen 13 MB &gt; 10 MB kvóta</span>
 <span class="w">Get-ChildItem T:\</span>
 
 <span class="c"># ===== 3. rész: weboldalak (25-27.) és FTP (28-29.) próbája (SIMA PowerShell) =====</span>
