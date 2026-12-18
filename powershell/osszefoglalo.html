@@ -18,7 +18,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 @media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
 </style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">PowerShell tartalomjegyzék</a></div>
 <h1>TÉMAKÖRÖS ÖSSZEFOGLALÓ – BEVÁLT POWERSHELL-BLOKKOK</h1>
-<p>Vizsgán: keresd meg a témát, másold a blokkot, és csak a <b>VÁLTOZÓK</b> részt írd át a feladat szövegéből. A blokkok a 10 gyakorló feladatban (1–10) kipróbálva működtek. Minden feladat után bővül.</p>
+<p>Vizsgán: keresd meg a témát, másold a blokkot, és csak a <b>VÁLTOZÓK</b> részt írd át a feladat szövegéből. A blokkok a 10 gyakorló feladatban (1–10) kipróbálva működtek. Minden feladat után bővül. A <b>⚠ Még nem kipróbált</b> jelű blokkok valószínű vizsgatémák, a laborban még nem futottak.</p>
 <div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = szerver</span><span class="w">■ zöld = kliens</span><span class="c">■ szürke = magyarázat</span></div>
 <h3>TARTALOM</h3>
 <p><b>1.</b> Munkamappa, szkriptfájl · <b>2.</b> Hálózat, gépnév · <b>3.</b> Tartomány (AD DS) · <b>4.</b> DNS · <b>5.</b> DHCP · <b>6.</b> OU, csoport, felhasználó · <b>7.</b> NTFS-jog, megosztás · <b>8.</b> GPO, házirend · <b>9.</b> FSRM, NTFS-kvóta · <b>10.</b> Tűzfal, RDP, WinRM · <b>11.</b> Lemez, partíció, RAID, mentés · <b>12.</b> NAT · <b>13.</b> Kliens: tartomány, meghajtó · <b>14.</b> Távoli kezelés · <b>15.</b> Ellenőrzés · <b>16.</b> Gyakori hibák · <b>17.</b> Riport, ütemezett feladat · <b>18.</b> Kliens: házirend, proxy, tűzfalprofil · <b>19.</b> IIS weboldal, https, FTP</p>
@@ -106,6 +106,26 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">Add-DnsServerResourceRecordPtr -ZoneName &#x27;50.168.192.in-addr.arpa&#x27; -Name &#x27;1&#x27; -PtrDomainName $Szerver</span></pre></div>
 <p>Több CNAME egyszerre: <b>&#x27;FTP&#x27;, &#x27;WWW&#x27;, &#x27;MAIL&#x27; | ForEach-Object { Add-DnsServerResourceRecordCName -ZoneName $Domain -Name $_ -HostNameAlias $Szerver }</b></p>
 <p>DNS csak egy címen figyeljen (Gyak3): <b>$d = Get-DnsServerSetting -All; $d.ListeningIPAddress = @(&#x27;172.16.20.1&#x27;); Set-DnsServerSetting -InputObject $d</b></p>
+<p><b>⚠ Még nem kipróbált a laborban</b> - <b>MX rekord</b> (levelezőszerver), <b>másodlagos zóna</b>, <b>feltételes továbbító</b>.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Zona      = &#x27;vizsga.local&#x27;</span>
+<span class="s">$MailIP    = &#x27;192.168.10.5&#x27;</span>
+<span class="s">$Masik     = &#x27;partner.local&#x27;          </span><span class="c"># másik cég zónája</span>
+<span class="s">$MasikDNS  = &#x27;192.168.20.1&#x27;           </span><span class="c"># annak a DNS-szervere</span>
+<span class="c"># ====================</span>
+<span class="c"># MX: előbb A rekord a levelezőszervernek, utána az MX (&#x27;.&#x27; = maga a zóna, pl. @vizsga.local címekhez)</span>
+<span class="s">Add-DnsServerResourceRecordA  -ZoneName $Zona -Name &#x27;mail&#x27; -IPv4Address $MailIP</span>
+<span class="s">Add-DnsServerResourceRecordMX -ZoneName $Zona -Name &#x27;.&#x27; -MailExchange &quot;mail.$Zona&quot; -Preference 10</span>
+<span class="s">Resolve-DnsName -Name $Zona -Type MX</span>
+
+<span class="c"># Feltételes továbbító: a partner.local kérdéseit a partner DNS-éhez küldi</span>
+<span class="s">Add-DnsServerConditionalForwarderZone -Name $Masik -MasterServers $MasikDNS</span>
+
+<span class="c"># Másodlagos zóna (a MÁSIK szerveren), a forrás az elsődleges DNS:</span>
+<span class="s">Add-DnsServerSecondaryZone -Name $Zona -ZoneFile &quot;$Zona.dns&quot; -MasterServers &#x27;192.168.10.1&#x27;</span>
+<span class="c"># ...és az elsődleges szerveren engedélyezni kell a zónaátvitelt:</span>
+<span class="s">Set-DnsServerPrimaryZone -Name $Zona -SecureSecondaries TransferAnyServer</span>
+<span class="s">Get-DnsServerZone | Select-Object ZoneName, ZoneType | Format-Table</span></pre></div>
 <h2>5. DHCP</h2>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Hatokor = &#x27;Tanterem1&#x27;</span>
@@ -135,6 +155,17 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">Add-DhcpServerSecurityGroup; Restart-Service -Name DHCPServer</span>
 <span class="s">Get-DhcpServerv4ExclusionRange -ScopeId $Halozat; Get-DhcpServerv4Reservation -ScopeId $Halozat</span></pre></div>
 <p>Bérleti idő: az Add-DhcpServerv4Scope-hoz <b>-LeaseDuration &#x27;08:00:00&#x27;</b> (8 óra), azonnali aktiválás: <b>-State Active</b>. A foglalás állapota <b>InactiveReservation</b>, amíg az eszköz nem jelentkezik - ez nem hiba.</p>
+<p><b>⚠ Még nem kipróbált a laborban</b> - <b>DHCP feladatátvétel (failover)</b> két szerver között. A partnerre előbb telepítsd a DHCP-t és engedélyezd az AD-ben (Add-DhcpServerInDC) - hatókört NEM kell rajta létrehozni, a failover átmásolja.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Partner  = &#x27;dc02.vizsga.local&#x27;</span>
+<span class="s">$Hatokor  = &#x27;192.168.10.0&#x27;</span>
+<span class="s">$Titok    = &#x27;Password123&#x27;</span>
+<span class="c"># ====================</span>
+<span class="c"># Terheléselosztás 50-50% (mindkét szerver oszt)</span>
+<span class="s">Add-DhcpServerv4Failover -Name &#x27;DHCP-Failover&#x27; -PartnerServer $Partner -ScopeId $Hatokor -LoadBalancePercent 50 -SharedSecret $Titok -Force</span>
+<span class="c"># ...VAGY tartalék (hot standby): a partner csak akkor oszt, ha ez kiesik</span>
+<span class="c"># Add-DhcpServerv4Failover -Name &#x27;DHCP-Failover&#x27; -PartnerServer $Partner -ScopeId $Hatokor -ServerRole Active -ReservePercent 5 -SharedSecret $Titok -Force</span>
+<span class="s">Get-DhcpServerv4Failover | Format-List</span></pre></div>
 <h2>6. OU, CSOPORT, FELHASZNÁLÓ</h2>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Domain  = &#x27;cegem.local&#x27;</span>
@@ -223,6 +254,38 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">}</span>
 <span class="s">Add-LocalGroupMember -Group &#x27;Gazdasági&#x27; -Member &#x27;Gazd1&#x27;, &#x27;Gazd2&#x27;</span>
 <span class="s">Get-LocalGroupMember -Group &#x27;Gazdasági&#x27;</span></pre></div>
+<p><b>⚠ Még nem kipróbált a laborban</b> - <b>Fiókkezelés</b>: jelszó-visszaállítás, feloldás, letiltás, lejárat, áthelyezés, keresés.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Felh   = &#x27;kovacs.anna&#x27;</span>
+<span class="s">$Jelszo = &#x27;Password123&#x27;</span>
+<span class="s">$Lejar  = &#x27;2027-06-30&#x27;</span>
+<span class="s">$CelOU  = &#x27;OU=Archiv,DC=vizsga,DC=local&#x27;</span>
+<span class="c"># ====================</span>
+<span class="s">Set-ADAccountPassword -Identity $Felh -Reset -NewPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force)</span>
+<span class="s">Set-ADUser -Identity $Felh -ChangePasswordAtLogon $true      </span><span class="c"># első belépéskor jelszócsere</span>
+<span class="s">Unlock-ADAccount -Identity $Felh                             </span><span class="c"># zárolás feloldása</span>
+<span class="s">Disable-ADAccount -Identity $Felh                            </span><span class="c"># letiltás (vissza: Enable-ADAccount)</span>
+<span class="s">Set-ADAccountExpiration -Identity $Felh -DateTime $Lejar     </span><span class="c"># lejárat (törlés: Clear-ADAccountExpiration)</span>
+<span class="s">Get-ADUser -Identity $Felh | Move-ADObject -TargetPath $CelOU</span>
+<span class="c"># Keresések</span>
+<span class="s">Search-ADAccount -LockedOut -UsersOnly | Select-Object Name</span>
+<span class="s">Search-ADAccount -AccountDisabled -UsersOnly | Select-Object Name</span>
+<span class="s">Search-ADAccount -AccountInactive -TimeSpan 30.00:00:00 -UsersOnly | Select-Object Name, LastLogonDate</span>
+<span class="s">Get-ADUser -Identity $Felh -Properties Enabled, LockedOut, AccountExpirationDate | Format-List Name, Enabled, LockedOut, AccountExpirationDate</span></pre></div>
+<p><b>⚠ Még nem kipróbált a laborban</b> - <b>Vándorló (roaming) profil</b>: a profil a szerveren tárolódik, bármelyik gépen ugyanaz. A mappa az első <b>kijelentkezéskor</b> jön létre, <b>.V6</b> végződéssel (pl. kovacs.anna.V6).</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Mappa     = &#x27;C:\Profilok&#x27;</span>
+<span class="s">$Megosztas = &#x27;Profilok&#x27;</span>
+<span class="s">$Szerver   = &#x27;dc01&#x27;</span>
+<span class="s">$OU        = &#x27;OU=Dolgozok,DC=vizsga,DC=local&#x27;</span>
+<span class="c"># ====================</span>
+<span class="s">New-Item -ItemType Directory -Path $Mappa -Force</span>
+<span class="s">icacls $Mappa /grant &#x27;Domain Users:(OI)(CI)M&#x27;</span>
+<span class="s">New-SmbShare -Name $Megosztas -Path $Mappa -FullAccess &#x27;Domain Users&#x27;, &#x27;Administrators&#x27;</span>
+<span class="s">Get-ADUser -Filter * -SearchBase $OU | ForEach-Object {</span>
+<span class="s">    Set-ADUser -Identity $_ -ProfilePath &quot;\\$Szerver\$Megosztas\$($_.SamAccountName)&quot;</span>
+<span class="s">}</span>
+<span class="s">Get-ADUser -Filter * -SearchBase $OU -Properties ProfilePath | Select-Object SamAccountName, ProfilePath</span></pre></div>
 <h2>7. NTFS-JOG ÉS MEGOSZTÁS</h2>
 <p>Jogbetűk: „teljes” = <b>F</b> · „írni is tud / módosítás” = <b>M</b> · „csak olvas” = <b>RX</b>. <b>(OI)(CI)</b> = a benne lévő fájlok és mappák is öröklik. <b>/inheritance:r</b> = a felülről örökölt jogok (Users) törlése.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
@@ -287,6 +350,25 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">    catch { try { Get-ChildItem $m.FullName -ErrorAction Stop | Out-Null; &quot;$($m.Name): csak olvas&quot; } catch { &quot;$($m.Name): NINCS hozzaferes&quot; } }</span>
 <span class="s">}</span></pre></div>
 <p>Csak egy jog hozzáadása (öröklés marad): <b>icacls $Mappa /grant &quot;CEGEM\G_Penzugy:(OI)(CI)M&quot;</b> · Mindenki: <b>Everyone</b> (szerver angol nyelvű).</p>
+<p><b>⚠ Még nem kipróbált a laborban</b> - <b>Hozzáférés-alapú listázás</b> (a felhasználó csak azokat a mappákat látja, amikhez joga van), <b>árnyékmásolat</b> (Korábbi verziók), <b>tulajdonjog átvétele</b>.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Megosztas = &#x27;Kozos&#x27;</span>
+<span class="s">$Kotet     = &#x27;E:&#x27;</span>
+<span class="s">$Mappa     = &#x27;E:\Regi&#x27;</span>
+<span class="c"># ====================</span>
+<span class="c"># Hozzáférés-alapú listázás (új megosztásnál: New-SmbShare ... -FolderEnumerationMode AccessBased)</span>
+<span class="s">Set-SmbShare -Name $Megosztas -FolderEnumerationMode AccessBased -Force</span>
+<span class="s">Get-SmbShare -Name $Megosztas | Select-Object Name, FolderEnumerationMode</span>
+
+<span class="c"># Árnyékmásolat a köteten (Korábbi verziók fül); tárhely a kötet 10%-a, majd egy másolat azonnal</span>
+<span class="s">vssadmin add shadowstorage /for=$Kotet /on=$Kotet /maxsize=10%</span>
+<span class="s">vssadmin create shadow /for=$Kotet</span>
+<span class="s">vssadmin list shadows</span>
+<span class="c"># Ütemezés (pl. naponta 2x): a kötet Tulajdonságok -&gt; Shadow Copies -&gt; Settings -&gt; Schedule</span>
+
+<span class="c"># Tulajdonjog átvétele (pl. &quot;Access denied&quot; egy régi mappán, még rendszergazdaként is)</span>
+<span class="s">takeown /f $Mappa /r /d y</span>
+<span class="s">icacls $Mappa /setowner &#x27;Administrators&#x27; /t</span></pre></div>
 <h2>8. GPO, HÁZIREND</h2>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$GPO = &#x27;Penzugy_Policy&#x27;</span>
