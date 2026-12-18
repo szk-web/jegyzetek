@@ -1,0 +1,30 @@
+﻿# 7_kliens.ps1 - kliens: IP | kvóta próba a TanarIr-en Tanar2-vel | weboldalak és FTP próbája
+# Az 1. rész rendszergazdai, a 2. és 3. rész SIMA PowerShellben fusson.
+
+# ===== 1. rész: IP, privát hálózat (Terminal (Admin)) =====
+$IP = '192.168.10.10'
+Set-TimeZone -Id 'Central Europe Standard Time'
+$Adapter = (Get-NetAdapter | Where-Object Status -eq 'Up' | Select-Object -First 1).Name
+New-NetIPAddress -InterfaceAlias $Adapter -IPAddress $IP -PrefixLength 24
+Set-NetConnectionProfile -InterfaceAlias $Adapter -NetworkCategory Private
+
+# ===== 2. rész: 14. pont - TanarIr Tanar2-vel, kvóta próba (SIMA PowerShell) =====
+$Szerver = '192.168.10.1'
+net use T: "\\$Szerver\TanarIr" /user:SZERVER\Tanar2 Password123
+fsutil file createnew T:\tanar2_5mb.bin 5000000      # sikerül (5 MB)
+fsutil file createnew T:\tanar2_8mb.bin 8000000      # HIBA: összesen 13 MB > 10 MB kvóta
+Get-ChildItem T:\
+
+# ===== 3. rész: weboldalak (25-27.) és FTP (28-29.) próbája (SIMA PowerShell) =====
+$Szerver = '192.168.10.1'
+curl.exe -s "http://$Szerver"                           # X80: személyes adatok
+curl.exe -s -k "https://$Szerver"                       # X443: órarend (-k: önaláírt tanúsítvány)
+curl.exe -s "http://${Szerver}:800"                     # X800 http
+curl.exe -s -k "https://${Szerver}:8443"                # X800 https
+Set-Content -Path "$env:TEMP\feltolt.txt" -Value 'proba'
+curl.exe -s --list-only "ftp://$Szerver/"                                  # Download, Upload
+curl.exe -s -T "$env:TEMP\feltolt.txt" "ftp://$Szerver/Upload/"            # sikerül
+curl.exe -s -T "$env:TEMP\feltolt.txt" "ftp://$Szerver/Download/"          # HIBA (550): ide nem lehet
+curl.exe -s --list-only --user Tanar1:Password123 "ftp://${Szerver}:2100/"                     # tanár: sikerül
+curl.exe -s --list-only --ssl-reqd -k --user Tanar1:Password123 "ftp://${Szerver}:2100/"      # tanár SSL-lel: sikerül
+curl.exe -s --list-only --user Diak1:Password123 "ftp://${Szerver}:2100/"                      # diák: HIBA (530)

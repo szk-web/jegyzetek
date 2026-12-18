@@ -157,12 +157,15 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <p>Elvárt mappánként az icacls listában: <b>BUILTIN\Administrators:(OI)(CI)(F)</b>, <b>NT AUTHORITY\SYSTEM:(OI)(CI)(F)</b>, és a feladat szerinti csoportok <b>(F)</b> vagy <b>(RX)</b> joggal - <b>(I)</b> (örökölt) jelzés sehol, a <b>BUILTIN\Users</b> csak az Információknál (RX).</p>
 <p>Az icacls a végén: <b>Successfully processed 1 files; Failed processing 0 files</b>. Ha "No mapping between account names": a csoportnév elromlott (BOM nélkül futott) -> átmentés, újrafuttatás.</p>
 <h2>4. ELLENŐRZÉS FELHASZNÁLÓKKAL (6. PONT)</h2>
-<p>A feladat szerint be kell lépni különböző felhasználókkal. <b>A szerveren</b>: Ctrl+Alt+End -> <b>Switch user / Other user</b> -> pl. <b>Gazd1</b> / Password123 -> <b>sima</b> PowerShell, és futtasd:</p>
-<div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">foreach ($m in Get-ChildItem C:\Munka -Directory) {</span>
+<p>A feladat szerint be kell lépni különböző felhasználókkal - <b>a szerveren</b>. Sima felhasználóként a vmconnect alap módban fut, <b>nincs vágólap</b>, ezért a próbát előbb az <b>Administrator</b> menti el a C:\ gyökerébe (onnan mindenki futtathatja; ékezet nincs benne, BOM nem kell):</p>
+<div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">notepad C:\teszt.ps1</span></pre></div>
+<div class="blk S"><div class="lab"><span>C:\teszt.ps1 – ezt mentsd a Jegyzettömbbe</span><button type="button">Másolás</button></div><pre><span class="s">foreach ($m in Get-ChildItem C:\Munka -Directory) {</span>
 <span class="s">    $Fajl = &quot;$($m.FullName)\proba.txt&quot;</span>
 <span class="s">    try   { Set-Content $Fajl &#x27;x&#x27; -ErrorAction Stop; Remove-Item $Fajl; &quot;$($m.Name): IR&quot; }</span>
 <span class="s">    catch { try { Get-ChildItem $m.FullName -ErrorAction Stop | Out-Null; &quot;$($m.Name): csak olvas&quot; } catch { &quot;$($m.Name): NINCS hozzaferes&quot; } }</span>
 <span class="s">}</span></pre></div>
+<p>Utána kijelentkezés: <b>logoff</b> (vagy vmconnect menü: Művelet -> Ctrl+Alt+Delete) -> <b>Other user</b> -> pl. <b>Gazd1</b> / Password123 -> <b>sima</b> PowerShell, és gépeld be:</p>
+<div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">C:\teszt.ps1</span></pre></div>
 <p>Elvárt (Gazd1): Gazd: IR · IT: NINCS · Term: NINCS · Hasznos: csak olvas · Közös: csak olvas · Információk: csak olvas.</p>
 <p>Elvárt (Foni): Gazd: csak olvas · IT: NINCS · Term: IR · Hasznos: csak olvas · Közös: IR · Információk: IR.</p>
 <p>Elvárt (IT1): Gazd: NINCS · IT: IR · Term: NINCS · Hasznos: IR · Közös: IR · Információk: IR.</p>

@@ -18,7 +18,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 @media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
 </style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">PowerShell tartalomjegyzék</a></div>
 <h1>TÉMAKÖRÖS ÖSSZEFOGLALÓ – BEVÁLT POWERSHELL-BLOKKOK</h1>
-<p>Vizsgán: keresd meg a témát, másold a blokkot, és csak a <b>VÁLTOZÓK</b> részt írd át a feladat szövegéből. A blokkok a 3, 4, 5, 6, 7, 8, 9, 10. gyakorló feladatban kipróbálva működtek. Minden feladat után bővül.</p>
+<p>Vizsgán: keresd meg a témát, másold a blokkot, és csak a <b>VÁLTOZÓK</b> részt írd át a feladat szövegéből. A blokkok a 10 gyakorló feladatban (1–10) kipróbálva működtek. Minden feladat után bővül.</p>
 <div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = szerver</span><span class="w">■ zöld = kliens</span><span class="c">■ szürke = magyarázat</span></div>
 <h3>TARTALOM</h3>
 <p><b>1.</b> Munkamappa, szkriptfájl · <b>2.</b> Hálózat, gépnév · <b>3.</b> Tartomány (AD DS) · <b>4.</b> DNS · <b>5.</b> DHCP · <b>6.</b> OU, csoport, felhasználó · <b>7.</b> NTFS-jog, megosztás · <b>8.</b> GPO, házirend · <b>9.</b> FSRM · <b>10.</b> Tűzfal, RDP, WinRM · <b>11.</b> Lemez, mentés · <b>12.</b> NAT · <b>13.</b> Kliens: tartomány, meghajtó · <b>14.</b> Távoli kezelés · <b>15.</b> Ellenőrzés · <b>16.</b> Gyakori hibák · <b>17.</b> Riport, ütemezett feladat · <b>18.</b> Kliens: házirend, proxy, tűzfalprofil · <b>19.</b> IIS weboldal</p>
@@ -210,6 +210,19 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">        -Path &quot;OU=$($d.Reszleg),$DN&quot; -Enabled $true -AccountPassword (ConvertTo-SecureString $UserJelszo -AsPlainText -Force)</span>
 <span class="s">    Add-ADGroupMember -Identity &quot;G_$($d.Reszleg)&quot; -Members $d.Felhasznalonev</span>
 <span class="s">}</span></pre></div>
+<p><b>Helyi csoportok és felhasználók</b> (Gyak1 - munkacsoport, nincs tartomány):</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Csoportok    = &#x27;Gazdasági&#x27;, &#x27;IT&#x27;, &#x27;Termelés&#x27;</span>
+<span class="s">$Felhasznalok = &#x27;Gazd1&#x27;, &#x27;Gazd2&#x27;, &#x27;IT1&#x27;, &#x27;Foni&#x27;</span>
+<span class="s">$Jelszo       = &#x27;Password123&#x27;</span>
+<span class="c"># ====================</span>
+<span class="s">foreach ($cs in $Csoportok) { New-LocalGroup -Name $cs }</span>
+<span class="s">foreach ($f in $Felhasznalok) {</span>
+<span class="s">    New-LocalUser -Name $f -Password (ConvertTo-SecureString $Jelszo -AsPlainText -Force) -PasswordNeverExpires -AccountNeverExpires</span>
+<span class="s">    Add-LocalGroupMember -Group &#x27;Users&#x27; -Member $f</span>
+<span class="s">}</span>
+<span class="s">Add-LocalGroupMember -Group &#x27;Gazdasági&#x27; -Member &#x27;Gazd1&#x27;, &#x27;Gazd2&#x27;</span>
+<span class="s">Get-LocalGroupMember -Group &#x27;Gazdasági&#x27;</span></pre></div>
 <h2>7. NTFS-JOG ÉS MEGOSZTÁS</h2>
 <p>Jogbetűk: „teljes” = <b>F</b> · „írni is tud / módosítás” = <b>M</b> · „csak olvas” = <b>RX</b>. <b>(OI)(CI)</b> = a benne lévő fájlok és mappák is öröklik. <b>/inheritance:r</b> = a felülről örökölt jogok (Users) törlése.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
@@ -261,6 +274,18 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">}</span></pre></div>
 <p>A PowerShell-lel beállított HomeDirectory a mappát NEM hozza létre (a grafikus felület igen) - ezért a New-Item és az icacls. A Get-PSDrive H a kvóta miatt negatív &quot;Used&quot; értéket mutathat - nem hiba.</p>
 <p><b>Tesztfájlok ciklussal</b>: <b>foreach ($i in 1..10) { Get-Date | Out-File -FilePath &quot;$Mappa\adat_$i.txt&quot; }</b></p>
+<p><b>Több mappa, mappánként más jogok</b> (Gyak1) - a közös rész egy változóban, mappánként egy sor:</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">$Alap = &#x27;Administrators:(OI)(CI)F&#x27;, &#x27;SYSTEM:(OI)(CI)F&#x27;</span>
+<span class="s">icacls &#x27;C:\Munka\Gazd&#x27;    /inheritance:r /grant $Alap &#x27;Gazdasági:(OI)(CI)F&#x27; &#x27;Foni:(OI)(CI)RX&#x27;</span>
+<span class="s">icacls &#x27;C:\Munka\Hasznos&#x27; /inheritance:r /grant $Alap &#x27;IT:(OI)(CI)F&#x27; &#x27;Gazdasági:(OI)(CI)RX&#x27; &#x27;Termelés:(OI)(CI)RX&#x27;</span>
+<span class="s">icacls &#x27;C:\Munka\Infó&#x27;    /inheritance:r /grant $Alap &#x27;IT:(OI)(CI)F&#x27; &#x27;Users:(OI)(CI)RX&#x27;      </span><span class="c"># &quot;mindenki más&quot; = Users</span></pre></div>
+<p>"Senki más" = a rendszergazdákon és a SYSTEM-en kívül. Megosztás, ha a hálózaton ugyanaz kell, mint helyben: <b>New-SmbShare -Name 'Kozos' -Path 'C:\Munka\Közös' -FullAccess 'Everyone'</b> (a tényleges jogot az NTFS adja).</p>
+<p><b>Jogok próbája egy felhasználó nevében</b> (Gyak1): az Administrator elmenti <b>C:\teszt.ps1</b>-be, a felhasználó belépve beírja: <b>C:\teszt.ps1</b> (alap módban nincs vágólap):</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">foreach ($m in Get-ChildItem C:\Munka -Directory) {</span>
+<span class="s">    $Fajl = &quot;$($m.FullName)\proba.txt&quot;</span>
+<span class="s">    try   { Set-Content $Fajl &#x27;x&#x27; -ErrorAction Stop; Remove-Item $Fajl; &quot;$($m.Name): IR&quot; }</span>
+<span class="s">    catch { try { Get-ChildItem $m.FullName -ErrorAction Stop | Out-Null; &quot;$($m.Name): csak olvas&quot; } catch { &quot;$($m.Name): NINCS hozzaferes&quot; } }</span>
+<span class="s">}</span></pre></div>
 <p>Csak egy jog hozzáadása (öröklés marad): <b>icacls $Mappa /grant &quot;CEGEM\G_Penzugy:(OI)(CI)M&quot;</b> · Mindenki: <b>Everyone</b> (szerver angol nyelvű).</p>
 <h2>8. GPO, HÁZIREND</h2>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
@@ -401,6 +426,17 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">Set-Content -Path &quot;$Netlogon\$Szkript&quot; -Value $Sorok -Encoding Oem     </span><span class="c"># Oem: a cmd így olvassa jól az ékezetet</span>
 <span class="s">foreach ($u in (Get-ADUser -Filter * -SearchBase $OUDN)) { Set-ADUser -Identity $u.SamAccountName -ScriptPath $Szkript }</span></pre></div>
 <p>Ellenőrzés a kliensen dolgozóként: <b>(New-Object -ComObject Shell.Application).NameSpace(&#x27;K:\&#x27;).Self.Name</b> -&gt; Közös (K:).</p>
+<p><b>Munkacsoportban más felhasználó nevében, tartósan</b> (Gyak1: Foni K: és I: meghajtója) - SIMA PowerShellben; a cmdkey menti a jelszót, így újraindítás után is kapcsolódik:</p>
+<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="w">$Szerver = &#x27;192.168.10.1&#x27;</span>
+<span class="w">$Felh    = &#x27;SZERVER\Foni&#x27;</span>
+<span class="w">$Jelszo  = &#x27;Password123&#x27;</span>
+<span class="c"># ====================</span>
+<span class="w">cmdkey /add:$Szerver /user:$Felh /pass:$Jelszo</span>
+<span class="w">New-SmbMapping -LocalPath &#x27;K:&#x27; -RemotePath &quot;\\$Szerver\Kozos&quot;       -Persistent $true</span>
+<span class="w">New-SmbMapping -LocalPath &#x27;I:&#x27; -RemotePath &quot;\\$Szerver\Informaciok&quot; -Persistent $true</span>
+<span class="w">Get-SmbMapping | Select-Object LocalPath, RemotePath, Status | Format-List</span></pre></div>
+<p>Munkacsoportban a megosztás eléréséhez: a szerveren <b>Set-NetConnectionProfile -InterfaceAlias $Adapter -NetworkCategory Private</b> és <b>Enable-NetFirewallRule -DisplayGroup 'File and Printer Sharing'</b>; próba a kliensről: <b>Test-NetConnection 192.168.10.1 -Port 445</b>.</p>
 <p><b>Hálózati meghajtó</b> (a tartományi felhasználóként, SIMA PowerShellben):</p>
 <div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="w">$Betu = &#x27;P&#x27;</span>
@@ -469,6 +505,8 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <p><b>Több ellenőrző parancs egyben futtatva üres sorokat ad</b>: az első parancs táblázatába kerülnek -&gt; egyenként futtasd, vagy mindegyik végére <b>| Format-List</b>.</p>
 <p><b>&quot;To sign in remotely, you need the right to sign in through Remote Desktop Services&quot;</b>: a vmconnect bővített módban (RDP) van -&gt; Nézet -&gt; Bővített munkamenet kikapcsolása, vagy a kliensen: <b>Add-LocalGroupMember -Group &#x27;Remote Desktop Users&#x27; -Member &#x27;TARTOMANY\Domain Users&#x27;</b> (minden tartományi felhasználó).</p>
 <p><b>&quot;Directory object not found&quot;</b> egy -SearchBase / -Path OU-nál: az OU nem létezik (vagy elrontott ékezettel jött létre) -&gt; <b>Get-ADOrganizationalUnit -Filter * | Select-Object Name</b>.</p>
+<p><b>"Multiple connections to a server... are not allowed" (1219)</b>: ugyanarra a szerverre egyszerre csak egy felhasználóval -> <b>net use * /delete /y</b>, utána újra.</p>
+<p><b>A rendszergazdai PowerShellben felcsatolt meghajtó nem látszik a Fájlkezelőben</b>: a meghajtót SIMA PowerShellben kell felcsatolni (New-SmbMapping, New-PSDrive, net use).</p>
 <p><b>Nincs vágólap a gazdagép és a VM között</b>: alap módban csak Vágólap -&gt; Vágólap szövegének beírása; rendes vágólap: gazdagépen <b>Set-VMHost -EnableEnhancedSessionMode $true</b>, majd Nézet -&gt; Bővített munkamenet.</p>
 <p><b>Virtuális gépen Ctrl+Alt+Delete</b>: Ctrl+Alt+End. <b>Helyi fiók tartományi gépen</b>: .\felhasznalo.</p>
 <h2>17. RIPORT SZKRIPT ÉS ÜTEMEZETT FELADAT</h2>
