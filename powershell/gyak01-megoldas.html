@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gyakfeladat 1 – megoldás</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">PowerShell tartalomjegyzék</a></div>
+<h1>GYAKFELADAT 1 – MEGOLDÁS (CSAK A SZKRIPTEK)</h1>
+<p>Helyi csoportok, felhasználók, NTFS jogok, megosztások (munkacsoport, nincs tartomány). A szkriptek a <b>C:\SZK-dátum</b> munkamappába kerülnek.</p>
+<p>Vizsgán: csak a <b>VÁLTOZÓK</b> részt igazítsd a feladathoz. <b>Ékezetes szkriptek</b> (2, 3, 4): mentés után, futtatás előtt BOM-os átmentés: <b>$Szoveg = Get-Content .\2_felhasznalok.ps1 -Encoding UTF8 -Raw</b> · <b>Set-Content .\2_felhasznalok.ps1 -Value $Szoveg -Encoding UTF8</b>.</p>
+<p>A kliens 2. része <b>SIMA</b> (nem rendszergazdai) PowerShellben fusson, különben a Fájlkezelő nem látja a meghajtókat.</p>
+<div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = szerver</span><span class="w">■ zöld = kliens</span><span class="c">■ szürke = magyarázat</span></div>
+<h2>1_alap.ps1 (szerver)</h2>
+<p>Egyben futtatható, a végén újraindul.</p>
+<div class="blk S"><div class="lab"><span>1_alap.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 1_alap.ps1 - szerver: IP, privát hálózat, fájlmegosztás a tűzfalon, név (munkacsoport, nincs tartomány)</span>
+<span class="c"># A végén a szerver újraindul.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Nev    = &#x27;SZERVER&#x27;</span>
+<span class="s">$IP     = &#x27;192.168.10.1&#x27;</span>
+<span class="s">$Prefix = 24</span>
+<span class="c"># ====================</span>
+
+<span class="s">Set-TimeZone -Id &#x27;Central Europe Standard Time&#x27;</span>
+<span class="s">$Adapter = (Get-NetAdapter | Where-Object Status -eq &#x27;Up&#x27; | Select-Object -First 1).Name</span>
+<span class="s">New-NetIPAddress -InterfaceAlias $Adapter -IPAddress $IP -PrefixLength $Prefix</span>
+
+<span class="c"># Privát hálózat + fájl- és nyomtatómegosztás engedélyezése a tűzfalon (a kliens elérje a megosztásokat)</span>
+<span class="s">Set-NetConnectionProfile -InterfaceAlias $Adapter -NetworkCategory Private</span>
+<span class="s">Enable-NetFirewallRule -DisplayGroup &#x27;File and Printer Sharing&#x27;</span>
+
+<span class="s">Rename-Computer -NewName $Nev -Force -Restart</span></pre></div>
+<h2>2_felhasznalok.ps1 (szerver)</h2>
+<p>Egyben futtatható. Futtatás előtt BOM-os átmentés.</p>
+<div class="blk S"><div class="lab"><span>2_felhasznalok.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 2_felhasznalok.ps1 - helyi csoportok, felhasználók, csoporttagság</span>
+<span class="c"># Ékezetek vannak benne: futtatás előtt BOM-os átmentés (Get-Content -Encoding UTF8 -Raw | Set-Content -Encoding UTF8)!</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Csoportok    = &#x27;Gazdasági&#x27;, &#x27;IT&#x27;, &#x27;Termelés&#x27;</span>
+<span class="s">$Felhasznalok = &#x27;Gazd1&#x27;, &#x27;Gazd2&#x27;, &#x27;IT1&#x27;, &#x27;Term1&#x27;, &#x27;Term2&#x27;, &#x27;Term3&#x27;, &#x27;Foni&#x27;, &#x27;Admin&#x27;, &#x27;Teszt&#x27;</span>
+<span class="s">$Jelszo       = &#x27;Password123&#x27;          </span><span class="c"># a feladat nem ad meg jelszót</span>
+<span class="c"># ====================</span>
+
+<span class="c"># 1) Csoportok</span>
+<span class="s">foreach ($cs in $Csoportok) {</span>
+<span class="s">    New-LocalGroup -Name $cs</span>
+<span class="s">}</span>
+
+<span class="c"># 2) Felhasználók - mindenki &quot;sima felhasználó&quot;: a Users csoport tagja</span>
+<span class="s">foreach ($f in $Felhasznalok) {</span>
+<span class="s">    New-LocalUser -Name $f -Password (ConvertTo-SecureString $Jelszo -AsPlainText -Force) -PasswordNeverExpires -AccountNeverExpires</span>
+<span class="s">    Add-LocalGroupMember -Group &#x27;Users&#x27; -Member $f</span>
+<span class="s">}</span>
+
+<span class="c"># 3) Mindenki a saját csoportjába</span>
+<span class="s">Add-LocalGroupMember -Group &#x27;Gazdasági&#x27; -Member &#x27;Gazd1&#x27;, &#x27;Gazd2&#x27;</span>
+<span class="s">Add-LocalGroupMember -Group &#x27;IT&#x27;        -Member &#x27;IT1&#x27;</span>
+<span class="s">Add-LocalGroupMember -Group &#x27;Termelés&#x27;  -Member &#x27;Term1&#x27;, &#x27;Term2&#x27;, &#x27;Term3&#x27;</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">Get-LocalUser -Name $Felhasznalok | Select-Object Name, Enabled | Format-List</span>
+<span class="s">foreach ($cs in $Csoportok) {</span>
+<span class="s">    &quot;$cs : &quot; + ((Get-LocalGroupMember -Group $cs).Name -join &#x27;, &#x27;)</span>
+<span class="s">}</span></pre></div>
+<h2>3_mappak_jogok.ps1 (szerver)</h2>
+<p>Egyben futtatható. Futtatás előtt BOM-os átmentés.</p>
+<div class="blk S"><div class="lab"><span>3_mappak_jogok.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 3_mappak_jogok.ps1 - C:\Munka mappák és NTFS jogok (egysoros icacls mappánként)</span>
+<span class="c"># Ékezetek vannak benne: futtatás előtt BOM-os átmentés (Get-Content -Encoding UTF8 -Raw | Set-Content -Encoding UTF8)!</span>
+<span class="c"># Minden mappán: öröklés ki (/inheritance:r), rendszergazdák + SYSTEM teljes, a többi a feladat szerint.</span>
+<span class="c"># Jogok: F = teljes, RX = olvasás. (OI)(CI) = a benne lévő fájlok és mappák is öröklik.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Munka = &#x27;C:\Munka&#x27;</span>
+<span class="s">$Alap  = &#x27;Administrators:(OI)(CI)F&#x27;, &#x27;SYSTEM:(OI)(CI)F&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">New-Item -ItemType Directory -Path $Munka -Force</span>
+<span class="s">foreach ($m in &#x27;Gazd&#x27;, &#x27;IT&#x27;, &#x27;Term&#x27;, &#x27;Hasznos&#x27;, &#x27;Közös&#x27;, &#x27;Információk&#x27;) {</span>
+<span class="s">    New-Item -ItemType Directory -Path &quot;$Munka\$m&quot; -Force</span>
+<span class="s">}</span>
+
+<span class="c"># Gazd: Gazdasági teljes, Foni olvas</span>
+<span class="s">icacls &quot;$Munka\Gazd&quot; /inheritance:r /grant $Alap &#x27;Gazdasági:(OI)(CI)F&#x27; &#x27;Foni:(OI)(CI)RX&#x27;</span>
+<span class="c"># IT: csak az IT (és senki más)</span>
+<span class="s">icacls &quot;$Munka\IT&quot; /inheritance:r /grant $Alap &#x27;IT:(OI)(CI)F&#x27;</span>
+<span class="c"># Term: Termelés teljes, Foni teljes</span>
+<span class="s">icacls &quot;$Munka\Term&quot; /inheritance:r /grant $Alap &#x27;Termelés:(OI)(CI)F&#x27; &#x27;Foni:(OI)(CI)F&#x27;</span>
+<span class="c"># Hasznos: IT teljes, a többi csoport és Foni olvas</span>
+<span class="s">icacls &quot;$Munka\Hasznos&quot; /inheritance:r /grant $Alap &#x27;IT:(OI)(CI)F&#x27; &#x27;Gazdasági:(OI)(CI)RX&#x27; &#x27;Termelés:(OI)(CI)RX&#x27; &#x27;Foni:(OI)(CI)RX&#x27;</span>
+<span class="c"># Közös: IT és Foni teljes, a többi csoport olvas</span>
+<span class="s">icacls &quot;$Munka\Közös&quot; /inheritance:r /grant $Alap &#x27;IT:(OI)(CI)F&#x27; &#x27;Foni:(OI)(CI)F&#x27; &#x27;Gazdasági:(OI)(CI)RX&#x27; &#x27;Termelés:(OI)(CI)RX&#x27;</span>
+<span class="c"># Információk: IT és Foni teljes, mindenki más (Users) olvas</span>
+<span class="s">icacls &quot;$Munka\Információk&quot; /inheritance:r /grant $Alap &#x27;IT:(OI)(CI)F&#x27; &#x27;Foni:(OI)(CI)F&#x27; &#x27;Users:(OI)(CI)RX&#x27;</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">foreach ($m in Get-ChildItem $Munka -Directory) {</span>
+<span class="s">    icacls $m.FullName</span>
+<span class="s">}</span></pre></div>
+<h2>4_megosztas.ps1 (szerver)</h2>
+<p>Egyben futtatható. Futtatás előtt BOM-os átmentés.</p>
+<div class="blk S"><div class="lab"><span>4_megosztas.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 4_megosztas.ps1 - megosztások ékezet nélküli névvel (Hasznos, Kozos, Informaciok)</span>
+<span class="c"># Ékezetek vannak benne: futtatás előtt BOM-os átmentés (Get-Content -Encoding UTF8 -Raw | Set-Content -Encoding UTF8)!</span>
+<span class="c"># A megosztás mindenkinek teljes -&gt; a tényleges jogot az NTFS adja, így hálózaton ugyanaz, mint helyben.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Munka = &#x27;C:\Munka&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">New-SmbShare -Name &#x27;Hasznos&#x27;     -Path &quot;$Munka\Hasznos&quot;     -FullAccess &#x27;Everyone&#x27;</span>
+<span class="s">New-SmbShare -Name &#x27;Kozos&#x27;       -Path &quot;$Munka\Közös&quot;       -FullAccess &#x27;Everyone&#x27;</span>
+<span class="s">New-SmbShare -Name &#x27;Informaciok&#x27; -Path &quot;$Munka\Információk&quot; -FullAccess &#x27;Everyone&#x27;</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">Get-SmbShare -Name &#x27;Hasznos&#x27;, &#x27;Kozos&#x27;, &#x27;Informaciok&#x27; | Select-Object Name, Path | Format-List</span></pre></div>
+<h2>5_kliens.ps1 (kliens)</h2>
+<p><b>1. rész</b> Terminal (Admin) -> <b>2. rész</b> SIMA PowerShellben.</p>
+<div class="blk W"><div class="lab"><span>5_kliens.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 5_kliens.ps1 - kliens: IP, privát hálózat, Foni meghajtói (K: Kozos, I: Informaciok, tartósan)</span>
+<span class="c"># Két rész: az 1. rendszergazdai, a 2. SIMA (nem rendszergazdai) PowerShellben!</span>
+
+<span class="c"># ===== 1. rész: IP, privát hálózat (Terminal (Admin)) =====</span>
+<span class="w">$IP     = &#x27;192.168.10.10&#x27;</span>
+<span class="w">$Prefix = 24</span>
+
+<span class="w">Set-TimeZone -Id &#x27;Central Europe Standard Time&#x27;</span>
+<span class="w">$Adapter = (Get-NetAdapter | Where-Object Status -eq &#x27;Up&#x27; | Select-Object -First 1).Name</span>
+<span class="w">New-NetIPAddress -InterfaceAlias $Adapter -IPAddress $IP -PrefixLength $Prefix</span>
+<span class="w">Set-NetConnectionProfile -InterfaceAlias $Adapter -NetworkCategory Private</span>
+<span class="w">Test-NetConnection -ComputerName 192.168.10.1 -Port 445 | Select-Object ComputerName, TcpTestSucceeded | Format-List</span>
+
+<span class="c"># ===== 2. rész: Foni meghajtói (SIMA PowerShell - különben a Fájlkezelő nem látja) =====</span>
+<span class="w">$Szerver = &#x27;192.168.10.1&#x27;</span>
+<span class="w">$Felh    = &#x27;SZERVER\Foni&#x27;</span>
+<span class="w">$Jelszo  = &#x27;Password123&#x27;</span>
+
+<span class="c"># A jelszó elmentése, hogy a tartós meghajtók újraindítás után is kapcsolódjanak</span>
+<span class="w">cmdkey /add:$Szerver /user:$Felh /pass:$Jelszo</span>
+<span class="w">New-SmbMapping -LocalPath &#x27;K:&#x27; -RemotePath &quot;\\$Szerver\Kozos&quot;       -Persistent $true</span>
+<span class="w">New-SmbMapping -LocalPath &#x27;I:&#x27; -RemotePath &quot;\\$Szerver\Informaciok&quot; -Persistent $true</span>
+
+<span class="c"># Ellenőrzés: Foni mindkettőbe írhat</span>
+<span class="w">Get-SmbMapping | Select-Object LocalPath, RemotePath, Status | Format-List</span>
+<span class="w">Set-Content -Path &#x27;K:\proba_foni.txt&#x27; -Value &#x27;Foni ir&#x27;</span>
+<span class="w">Set-Content -Path &#x27;I:\proba_foni.txt&#x27; -Value &#x27;Foni ir&#x27;</span>
+<span class="w">Get-ChildItem K:\, I:\</span></pre></div>
+<h2>Ellenőrzés felhasználóként (szerveren, sima PowerShell)</h2>
+<div class="blk S"><div class="lab"><span>Ellenőrzés</span><button type="button">Másolás</button></div><pre><span class="s">foreach ($m in Get-ChildItem C:\Munka -Directory) {</span>
+<span class="s">    $Fajl = &quot;$($m.FullName)\proba.txt&quot;</span>
+<span class="s">    try   { Set-Content $Fajl &#x27;x&#x27; -ErrorAction Stop; Remove-Item $Fajl; &quot;$($m.Name): IR&quot; }</span>
+<span class="s">    catch { try { Get-ChildItem $m.FullName -ErrorAction Stop | Out-Null; &quot;$($m.Name): csak olvas&quot; } catch { &quot;$($m.Name): NINCS hozzaferes&quot; } }</span>
+<span class="s">}</span></pre></div>
+<script>
+document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.blk').querySelector('pre').innerText;
+ function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var r=document.createRange();r.selectNodeContents(b.closest('.blk').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+})});
+</script></body></html>
