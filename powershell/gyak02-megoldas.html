@@ -156,6 +156,11 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">$Cimke = &#x27;WEB&#x27;</span>
 <span class="c"># ====================</span>
 
+<span class="c"># Szerveren az új lemezek Offline és írásvédett állapotban jönnek - előbb online + MBR inicializálás</span>
+<span class="s">Get-Disk | Where-Object Size -eq $Meret | Set-Disk -IsOffline $false</span>
+<span class="s">Get-Disk | Where-Object Size -eq $Meret | Set-Disk -IsReadOnly $false</span>
+<span class="s">Get-Disk | Where-Object Size -eq $Meret | Initialize-Disk -PartitionStyle MBR</span>
+
 <span class="s">$L = (Get-Disk | Where-Object Size -eq $Meret).Number        </span><span class="c"># a két 1 GB-os lemez száma</span>
 <span class="s">@&quot;</span>
 <span class="s">select disk $($L[0])</span>

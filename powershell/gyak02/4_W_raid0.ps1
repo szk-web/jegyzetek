@@ -7,6 +7,11 @@ $Betu  = 'W'
 $Cimke = 'WEB'
 # ====================
 
+# Szerveren az új lemezek Offline és írásvédett állapotban jönnek - előbb online + MBR inicializálás
+Get-Disk | Where-Object Size -eq $Meret | Set-Disk -IsOffline $false
+Get-Disk | Where-Object Size -eq $Meret | Set-Disk -IsReadOnly $false
+Get-Disk | Where-Object Size -eq $Meret | Initialize-Disk -PartitionStyle MBR
+
 $L = (Get-Disk | Where-Object Size -eq $Meret).Number        # a két 1 GB-os lemez száma
 @"
 select disk $($L[0])

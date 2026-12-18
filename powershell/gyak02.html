@@ -283,6 +283,11 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">$Cimke = &#x27;WEB&#x27;</span>
 <span class="c"># ====================</span>
 
+<span class="c"># Szerveren az új lemezek Offline és írásvédett állapotban jönnek - előbb online + MBR inicializálás</span>
+<span class="s">Get-Disk | Where-Object Size -eq $Meret | Set-Disk -IsOffline $false</span>
+<span class="s">Get-Disk | Where-Object Size -eq $Meret | Set-Disk -IsReadOnly $false</span>
+<span class="s">Get-Disk | Where-Object Size -eq $Meret | Initialize-Disk -PartitionStyle MBR</span>
+
 <span class="s">$L = (Get-Disk | Where-Object Size -eq $Meret).Number        </span><span class="c"># a két 1 GB-os lemez száma</span>
 <span class="s">@&quot;</span>
 <span class="s">select disk $($L[0])</span>
@@ -297,6 +302,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="c"># Ellenőrzés</span>
 <span class="s">Get-Volume -DriveLetter $Betu | Select-Object DriveLetter, FileSystemLabel, FileSystem, Size | Format-List</span></pre></div>
 <div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">.\4_W_raid0.ps1</span></pre></div>
+<p>Ha "The media is write protected" hibát kapsz: a lemezek még Offline / írásvédettek - a szkript elején lévő három Set-Disk / Initialize-Disk sor ezt oldja meg.</p>
 <p>Elvárt: a diskpart végén "DiskPart successfully assigned the drive letter" · W:, WEB, NTFS, kb. 2 GB (a két 1 GB összege). A lemezek "dinamikus" lemezek lesznek (Lemezkezelőben: diskmgmt.msc).</p>
 <h2>7. 5_WEB.PS1 – W: MAPPÁK, WEBADMIN, IIS, X80 / X443 / X800 (20–27. PONT)</h2>
 <div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">cd C:\SZK-*</span>
