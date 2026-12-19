@@ -1,0 +1,336 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gyakfeladat 11 – Zöldkert Kft. (próbavizsga)</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+.g1 .s,.g1 .w,.g1 .h,p .g1{color:#b58900} .g2 .s,.g2 .w,.g2 .h,p .g2{color:#8b4513}
+.g3 .s,.g3 .w,.g3 .h,p .g3{color:#c2255c} .g4 .s,.g4 .w,.g4 .h,p .g4{color:#7048e8}
+p .g1,p .g2,p .g3,p .g4{font-weight:700}
+.c b{color:#b42318;font-style:normal}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">PowerShell tartalomjegyzék</a></div>
+<h1>GYAKFELADAT 11 – ZÖLDKERT KFT. (PRÓBAVIZSGA, 30 PERC)</h1>
+<p>Hat szkript a <b>C:\SZK-dátum</b> munkamappába: <b>1_alap</b>, <b>2_dns_dhcp</b>, <b>3_ad</b>, <b>4_mappak</b>, <b>5_gpo_web</b> (szerver), <b>6_kliens</b> (kliens). Mindegyik a témakörös összefoglaló blokkjaiból készült, ugyanazokkal a változónevekkel.</p>
+<p>A végén: <b>ZK-DC01</b> 172.16.5.10 · tartomány <b>zoldkert.local</b> · fordított zóna + PTR, nyomtato (A), intranet (CNAME) · DHCP Iroda (100-150, kizárás 100-105, foglalás .120) · Zoldkert OU alatt Iroda, Raktar, G_ csoportok, 4 felhasználó, a G_Raktar belépési ideje H-P 8-22 · C:\Zoldkert három mappája jogokkal és megosztással · FSRM 200 MB + mp3/mp4 tiltás · jelszóházirend 8 kar. / 60 nap · Iroda_Bongeszes GPO · Intranet webhely · <b>ZK-PC01</b> a tartományban, K: meghajtó.</p>
+<h3>HOGYAN HASZNÁLD?</h3>
+<div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = SZERVER</span><span class="w">■ zöld = kliens</span><span class="c">■ szürke = magyarázat</span></div>
+<p><b>Kék</b>: szerver, <b>zöld</b>: kliens - rendszergazdai PowerShell, kivéve ahol <b>SIMA</b> PowerShell áll. <b>Fekete</b>: gazdagép.</p>
+<p><b>Ékezet</b> a 3_ad.ps1-ben (nevek) és az 5_gpo_web.ps1-ben (weboldal) van - ezeket mentés után BOM-osra kell átmenteni (vagy a sorokat a konzolba illeszteni).</p>
+<p>A feladat jelszava <b>Zoldkert123!</b> (DSRM, felhasználók); a gépekre belépés: Password123.</p>
+<h3>A FOLYAMAT</h3>
+<p><b>0.</b> előkészítés · <b>1.</b> 1_alap (2 rész) · <b>2.</b> 2_dns_dhcp (1. rész) · <b>3.</b> 3_ad · <b>4.</b> 4_mappak · <b>5.</b> 5_gpo_web · <b>6.</b> kliens 1. rész · <b>7.</b> 2_dns_dhcp 2. rész (foglalás) · <b>8.</b> kliens 2-3. rész · <b>9.</b> ellenőrzés (önértékelő lista)</p>
+<h2>0. ELŐKÉSZÍTÉS A GAZDAGÉPEN (NEM RÉSZE A FELADATNAK)</h2>
+<p>Szűz gépek, a gazdagép a 'Vizsga' kártyán az átjáró (172.16.5.1), NAT nem kell. A kliens <b>fix MAC-címet</b> kap, így a foglaláshoz előre tudjuk (vizsgán: a kliensen <b>Get-NetAdapter</b>).</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">$SRV = &#x27;VIZSGA-SRV&#x27;; $KL = &#x27;VIZSGA-KLIENS&#x27;; $SW = &#x27;Vizsga&#x27;</span>
+
+<span class="h">Get-VM | Where-Object State -eq &#x27;Running&#x27; | Stop-VM -Force</span>
+<span class="h">Get-VMSnapshot -VMName $SRV, $KL -Name &#x27;szuz&#x27; | Restore-VMSnapshot -Confirm:$false</span>
+<span class="h">Get-NetNat | Remove-NetNat -Confirm:$false</span>
+
+<span class="c"># A gazdagép az átjáró: 172.16.5.1</span>
+<span class="h">Get-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -AddressFamily IPv4 -ErrorAction SilentlyContinue | Remove-NetIPAddress -Confirm:$false</span>
+<span class="h">New-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -IPAddress 172.16.5.1 -PrefixLength 24</span>
+
+<span class="c"># A kliens fix MAC-címe (a foglaláshoz): 00-15-5D-05-01-20</span>
+<span class="h">Set-VMNetworkAdapter -VMName $KL -StaticMacAddress &#x27;00155D050120&#x27;</span>
+
+<span class="h">Start-VM -Name $SRV</span>
+<span class="h">vmconnect.exe localhost $SRV</span></pre></div>
+<p>A klienst csak a DHCP (2. szkript) után indítjuk.</p>
+<h2>1. 1_ALAP.PS1 – IDŐZÓNA, IP, NÉV, TARTOMÁNY (1–2. PONT)</h2>
+<p><b>A szerveren</b> (Administrator / Password123), Terminal (Admin). <b>Ezt a blokkot mindig futtasd le</b> - ez hozza létre a munkamappát:</p>
+<div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">Set-TimeZone -Id &#x27;Central Europe Standard Time&#x27;</span>
+<span class="s">$mappa = &quot;C:\SZK-$(Get-Date -Format &#x27;yyyyMMdd&#x27;)&quot;</span>
+<span class="s">New-Item -ItemType Directory -Path $mappa -Force</span>
+<span class="s">Set-Location $mappa</span>
+<span class="s">notepad 1_alap.ps1</span></pre></div>
+<div class="blk S"><div class="lab"><span>1_alap.ps1 – ezt mentsd a Jegyzettömbbe</span><button type="button">Másolás</button></div><pre><span class="c"># 1_alap.ps1 - szerver: időzóna, IP, név | AD DS, tartomány (1-2. pont)</span>
+
+<span class="c"># ===== 1. rész: időzóna, IP, gépnév =====</span>
+<span class="s">$GepNev = &#x27;ZK-DC01&#x27;                             </span><span class="c"># a szerver új neve</span>
+<span class="s">$IP     = &#x27;172.16.5.10&#x27;                         </span><span class="c"># a szerver címe</span>
+<span class="s">$Prefix = 24                                    </span><span class="c"># 255.255.255.0</span>
+<span class="s">$Atjaro = &#x27;172.16.5.1&#x27;                          </span><span class="c"># átjáró (a gazdagép)</span>
+<span class="s">$DNS    = &#x27;127.0.0.1&#x27;                           </span><span class="c"># szerveren saját maga</span>
+<span class="s">Set-TimeZone -Id &#x27;Central Europe Standard Time&#x27;                                     </span><span class="c"># közép-európai idő</span>
+<span class="s">$Adapter = (Get-NetAdapter | Where-Object Status -eq &#x27;Up&#x27; | Select-Object -First 1).Name</span>
+<span class="s">New-NetIPAddress -InterfaceAlias $Adapter -IPAddress $IP -PrefixLength $Prefix -DefaultGateway $Atjaro</span>
+<span class="s">Set-DnsClientServerAddress -InterfaceAlias $Adapter -ServerAddresses $DNS</span>
+<span class="s">Rename-Computer -NewName $GepNev -Force -Restart                                    </span><span class="c"># újraindul</span>
+
+<span class="c"># ===== 2. rész: szerepkörök, tartomány =====</span>
+<span class="s">$Domain      = &#x27;zoldkert.local&#x27;</span>
+<span class="s">$NetBios     = &#x27;ZOLDKERT&#x27;</span>
+<span class="s">$DsrmJelszo  = &#x27;Zoldkert123!&#x27;                   </span><span class="c"># DSRM jelszó</span>
+<span class="s">$Szerepkorok = &#x27;AD-Domain-Services&#x27;, &#x27;DNS&#x27;, &#x27;GPMC&#x27;, &#x27;DHCP&#x27;, &#x27;FS-Resource-Manager&#x27;, &#x27;Web-Server&#x27;   </span><span class="c"># minden, ami a feladathoz kell</span>
+<span class="s">Install-WindowsFeature -Name $Szerepkorok -IncludeManagementTools</span>
+<span class="s">Install-ADDSForest -DomainName $Domain -DomainNetbiosName $NetBios -InstallDns -Force `</span>
+<span class="s">    -SafeModeAdministratorPassword (ConvertTo-SecureString $DsrmJelszo -AsPlainText -Force)</span></pre></div>
+<p><b>1. rész</b> -> újraindul -> belépés (Administrator) -> <b>2. rész</b> -> újraindul (5-10 perc) -> belépés: <b>ZOLDKERT\Administrator</b> / Password123.</p>
+<p>A szerepkörök (DHCP, FSRM, IIS) egyszerre települnek a 2. részben - így a későbbi szkriptekben nem kell telepíteni.</p>
+<h2>2. 2_DNS_DHCP.PS1 – 1. RÉSZ: DNS ÉS DHCP (3–5. PONT)</h2>
+<div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">cd C:\SZK-*</span>
+<span class="s">notepad 2_dns_dhcp.ps1</span></pre></div>
+<div class="blk S"><div class="lab"><span>2_dns_dhcp.ps1 – ezt mentsd a Jegyzettömbbe</span><button type="button">Másolás</button></div><pre><span class="c"># 2_dns_dhcp.ps1 - fordított zóna + PTR, A, CNAME | DHCP hatókör, kizárás, beállítások | foglalás (3-6. pont)</span>
+
+<span class="c"># ===== 1. rész: DNS és DHCP =====</span>
+<span class="s">$Domain     = &#x27;zoldkert.local&#x27;</span>
+<span class="s">$Szerver    = &#x27;ZK-DC01.zoldkert.local&#x27;          </span><span class="c"># a szerver teljes neve</span>
+<span class="s">$SzerverIP  = &#x27;172.16.5.10&#x27;</span>
+<span class="s">$ANev       = &#x27;nyomtato&#x27;                        </span><span class="c"># A rekord: nyomtato.zoldkert.local</span>
+<span class="s">$AIP        = &#x27;172.16.5.50&#x27;</span>
+<span class="s">$Cnamek     = &#x27;intranet&#x27;                        </span><span class="c"># CNAME -&gt; a szerver</span>
+<span class="s">$Halozat    = &#x27;172.16.5.0&#x27;                      </span><span class="c"># a hálózat címe</span>
+<span class="s">$ReverzZona = &#x27;5.16.172.in-addr.arpa&#x27;           </span><span class="c"># 172.16.5 fordítva</span>
+<span class="s">$PtrNev     = &#x27;10&#x27;                              </span><span class="c"># a szerver címének utolsó száma</span>
+<span class="s">$Hatokor    = &#x27;Iroda&#x27;</span>
+<span class="s">$Elso       = &#x27;172.16.5.100&#x27;</span>
+<span class="s">$Utolso     = &#x27;172.16.5.150&#x27;</span>
+<span class="s">$Maszk      = &#x27;255.255.255.0&#x27;</span>
+<span class="s">$Atjaro     = &#x27;172.16.5.1&#x27;</span>
+<span class="s">$DNS        = &#x27;172.16.5.10&#x27;</span>
+<span class="s">$KizarElso   = &#x27;172.16.5.100&#x27;</span>
+<span class="s">$KizarUtolso = &#x27;172.16.5.105&#x27;</span>
+
+<span class="c"># 3-4) DNS</span>
+<span class="s">Add-DnsServerPrimaryZone -NetworkID &quot;$Halozat/24&quot; -ReplicationScope Domain                   </span><span class="c"># fordított zóna</span>
+<span class="s">Add-DnsServerResourceRecordPtr -ZoneName $ReverzZona -Name $PtrNev -PtrDomainName $Szerver   </span><span class="c"># PTR: 10 -&gt; ZK-DC01</span>
+<span class="s">Add-DnsServerResourceRecordA -ZoneName $Domain -Name $ANev -IPv4Address $AIP                 </span><span class="c"># nyomtato -&gt; .50</span>
+<span class="s">foreach ($c in $Cnamek) {</span>
+<span class="s">    Add-DnsServerResourceRecordCName -ZoneName $Domain -Name $c -HostNameAlias $Szerver      </span><span class="c"># intranet -&gt; ZK-DC01</span>
+<span class="s">}</span>
+
+<span class="c"># 5) DHCP</span>
+<span class="s">Add-DhcpServerv4Scope -Name $Hatokor -StartRange $Elso -EndRange $Utolso -SubnetMask $Maszk -State Active</span>
+<span class="s">Add-DhcpServerv4ExclusionRange -ScopeId $Halozat -StartRange $KizarElso -EndRange $KizarUtolso</span>
+<span class="s">Set-DhcpServerv4OptionValue -ScopeId $Halozat -Router $Atjaro -DnsServer $DNS                </span><span class="c"># átjáró + DNS</span>
+<span class="s">Set-DhcpServerv4OptionValue -ScopeId $Halozat -DnsDomain $Domain                             </span><span class="c"># tartománynév</span>
+<span class="s">Add-DhcpServerInDC -DnsName $Szerver -IPAddress $SzerverIP                                   </span><span class="c"># engedélyezés az AD-ben</span>
+<span class="s">Add-DhcpServerSecurityGroup</span>
+<span class="s">Restart-Service -Name DHCPServer</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">Get-DnsServerResourceRecord -ZoneName $Domain | Where-Object HostName -in $ANev, $Cnamek | Select-Object HostName, RecordType, RecordData</span>
+<span class="s">Resolve-DnsName $SzerverIP</span>
+<span class="s">Get-DhcpServerv4Scope | Format-List Name, ScopeId, StartRange, EndRange, State</span>
+<span class="s">Get-DhcpServerv4OptionValue -ScopeId $Halozat | Select-Object Name, Value</span>
+<span class="s">Get-DhcpServerv4ExclusionRange -ScopeId $Halozat</span>
+
+<span class="c"># ===== 2. rész: 6) foglalás a kliensnek (MAC-cím kötőjelekkel) =====</span>
+<span class="s">$Halozat   = &#x27;172.16.5.0&#x27;</span>
+<span class="s">$FoglalIP  = &#x27;172.16.5.120&#x27;</span>
+<span class="s">$MAC       = &#x27;00-15-5D-05-01-20&#x27;                </span><span class="c"># a kliens MAC-címe (Get-NetAdapter a kliensen)</span>
+<span class="s">$FoglalNev = &#x27;ZK-PC01&#x27;</span>
+<span class="s">Add-DhcpServerv4Reservation -ScopeId $Halozat -IPAddress $FoglalIP -ClientId $MAC -Name $FoglalNev</span>
+<span class="s">Get-DhcpServerv4Reservation -ScopeId $Halozat</span></pre></div>
+<p>Most csak az <b>1. részt</b> illeszd be (a foglalás a kliens után jön, 7. lépés).</p>
+<p>Elvárt: nyomtato A, intranet CNAME · <b>Resolve-DnsName 172.16.5.10</b> -> ZK-DC01.zoldkert.local (PTR) · hatókör Iroda, Active · beállítások: 003 Router 172.16.5.1, 006 DNS 172.16.5.10, 015 DNS Domain Name zoldkert.local · kizárás 100-105.</p>
+<h2>3. 3_AD.PS1 – OU, CSOPORT, FELHASZNÁLÓK, BELÉPÉSI IDŐ (7–9. PONT)</h2>
+<div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">cd C:\SZK-*</span>
+<span class="s">notepad 3_ad.ps1</span></pre></div>
+<div class="blk S"><div class="lab"><span>3_ad.ps1 – ezt mentsd a Jegyzettömbbe</span><button type="button">Másolás</button></div><pre><span class="c"># 3_ad.ps1 - OU-k, csoportok, felhasználók, belépési idő (7-9. pont)</span>
+<span class="c"># Ékezetes nevek vannak benne: fájlból futtatás előtt BOM-os átmentés!</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Domain    = &#x27;zoldkert.local&#x27;</span>
+<span class="s">$DN        = &#x27;DC=zoldkert,DC=local&#x27;</span>
+<span class="s">$FoOU      = &#x27;Zoldkert&#x27;                         </span><span class="c"># a fő OU</span>
+<span class="s">$Osztalyok = &#x27;Iroda&#x27;, &#x27;Raktar&#x27;                  </span><span class="c"># az alatta lévő OU-k (csoport: G_Iroda, G_Raktar)</span>
+<span class="s">$Jelszo    = &#x27;Zoldkert123!&#x27;</span>
+<span class="s">$Dolgozok  = @(</span>
+<span class="s">    @{ Vezetek = &#x27;Fehér&#x27;; Uto = &#x27;Lilla&#x27;; Login = &#x27;feher.lilla&#x27;; OU = &#x27;Iroda&#x27; }</span>
+<span class="s">    @{ Vezetek = &#x27;Nagy&#x27;;  Uto = &#x27;Bence&#x27;; Login = &#x27;nagy.bence&#x27;;  OU = &#x27;Iroda&#x27; }</span>
+<span class="s">    @{ Vezetek = &#x27;Tóth&#x27;;  Uto = &#x27;Gergő&#x27;; Login = &#x27;toth.gergo&#x27;;  OU = &#x27;Raktar&#x27; }</span>
+<span class="s">    @{ Vezetek = &#x27;Kiss&#x27;;  Uto = &#x27;Réka&#x27;;  Login = &#x27;kiss.reka&#x27;;   OU = &#x27;Raktar&#x27; }</span>
+<span class="s">)</span>
+<span class="s">$IdoCsoport = &#x27;G_Raktar&#x27;                        </span><span class="c"># kinek korlátozzuk a belépési időt</span>
+<span class="s">$Ora = [byte[]](0,0,0, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 0,0,0)   </span><span class="c"># H-P 8-22 (helyi)</span>
+<span class="c"># ====================</span>
+
+<span class="c"># 7) OU-k és csoportok</span>
+<span class="s">New-ADOrganizationalUnit -Name $FoOU -Path $DN</span>
+<span class="s">foreach ($o in $Osztalyok) {</span>
+<span class="s">    New-ADOrganizationalUnit -Name $o -Path &quot;OU=$FoOU,$DN&quot;</span>
+<span class="s">    New-ADGroup -Name &quot;G_$o&quot; -GroupScope Global -GroupCategory Security -Path &quot;OU=$o,OU=$FoOU,$DN&quot;</span>
+<span class="s">}</span>
+
+<span class="c"># 8) Felhasználók: a saját OU-jukba és csoportjukba, a jelszó soha nem jár le</span>
+<span class="s">foreach ($d in $Dolgozok) {</span>
+<span class="s">    $Teljes = &quot;$($d.Vezetek) $($d.Uto)&quot;</span>
+<span class="s">    New-ADUser -Name $Teljes -DisplayName $Teljes -GivenName $d.Uto -Surname $d.Vezetek `</span>
+<span class="s">        -SamAccountName $d.Login -UserPrincipalName &quot;$($d.Login)@$Domain&quot; `</span>
+<span class="s">        -Path &quot;OU=$($d.OU),OU=$FoOU,$DN&quot; `</span>
+<span class="s">        -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) -PasswordNeverExpires $true -Enabled $true</span>
+<span class="s">    Add-ADGroupMember -Identity &quot;G_$($d.OU)&quot; -Members $d.Login</span>
+<span class="s">}</span>
+
+<span class="c"># 9) Belépési idő a G_Raktar tagjainak: hétköznap 8-22</span>
+<span class="s">foreach ($t in Get-ADGroupMember -Identity $IdoCsoport) {</span>
+<span class="s">    Set-ADUser -Identity $t -Replace @{ logonHours = $Ora }</span>
+<span class="s">}</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; | Select-Object Name, DistinguishedName</span>
+<span class="s">foreach ($o in $Osztalyok) { Get-ADGroupMember -Identity &quot;G_$o&quot; | Select-Object @{n=&#x27;Csoport&#x27;; e={&quot;G_$o&quot;}}, Name }</span>
+<span class="s">net user toth.gergo /domain | Select-String &#x27;Logon hours&#x27; -Context 0,6</span></pre></div>
+<p>Mentés, bezárás, <b>BOM-os átmentés</b> (ékezetes nevek), futtatás:</p>
+<div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">$Szoveg = Get-Content .\3_ad.ps1 -Encoding UTF8 -Raw</span>
+<span class="s">Set-Content .\3_ad.ps1 -Value $Szoveg -Encoding UTF8</span>
+<span class="s">.\3_ad.ps1</span></pre></div>
+<p>Elvárt: 4 felhasználó a jó OU-ban (Fehér Lilla, Nagy Bence: Iroda · Tóth Gergő, Kiss Réka: Raktar) · G_Iroda és G_Raktar tagjai · Tóth Gergőnél Logon hours: Monday-Friday 8:00 AM - 10:00 PM.</p>
+<h2>4. 4_MAPPAK.PS1 – MAPPÁK, JOGOK, MEGOSZTÁS, FSRM (10–12. PONT)</h2>
+<div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">cd C:\SZK-*</span>
+<span class="s">notepad 4_mappak.ps1</span></pre></div>
+<div class="blk S"><div class="lab"><span>4_mappak.ps1 – ezt mentsd a Jegyzettömbbe</span><button type="button">Másolás</button></div><pre><span class="c"># 4_mappak.ps1 - mappák, NTFS-jogok, megosztások, FSRM kvóta és fájlszűrés (10-12. pont)</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Gyoker = &#x27;C:\Zoldkert&#x27;</span>
+<span class="s">$Alap   = &#x27;Administrators:(OI)(CI)F&#x27;, &#x27;SYSTEM:(OI)(CI)F&#x27;</span>
+<span class="s">$Mappak = @(</span>
+<span class="s">    @{ Nev = &#x27;Iroda&#x27;;  Jogok = &#x27;G_Iroda:(OI)(CI)M&#x27; }</span>
+<span class="s">    @{ Nev = &#x27;Raktar&#x27;; Jogok = &#x27;G_Raktar:(OI)(CI)M&#x27;, &#x27;G_Iroda:(OI)(CI)RX&#x27; }</span>
+<span class="s">    @{ Nev = &#x27;Kozos&#x27;;  Jogok = &#x27;Domain Users:(OI)(CI)M&#x27; }</span>
+<span class="s">)</span>
+<span class="s">$MegosztJog = &#x27;Everyone&#x27;</span>
+<span class="s">$Mappa      = &#x27;C:\Zoldkert\Raktar&#x27;              </span><span class="c"># kvóta</span>
+<span class="s">$Kvota      = 200MB</span>
+<span class="s">$SzuroMappa = &#x27;C:\Zoldkert\Kozos&#x27;               </span><span class="c"># fájlszűrés</span>
+<span class="s">$Tiltott    = &#x27;*.mp3&#x27;, &#x27;*.mp4&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="c"># 10-11) Mappák, jogok, megosztások</span>
+<span class="s">foreach ($m in $Mappak) {</span>
+<span class="s">    $Ut = &quot;$Gyoker\$($m.Nev)&quot;</span>
+<span class="s">    New-Item -ItemType Directory -Path $Ut -Force</span>
+<span class="s">    icacls $Ut /inheritance:r /grant $Alap $m.Jogok</span>
+<span class="s">    New-SmbShare -Name $m.Nev -Path $Ut -FullAccess $MegosztJog</span>
+<span class="s">}</span>
+
+<span class="c"># 12) FSRM: kemény kvóta + fájlszűrés</span>
+<span class="s">New-FsrmQuota -Path $Mappa -Size $Kvota</span>
+<span class="s">New-FsrmFileGroup -Name &#x27;Tiltott fajlok&#x27; -IncludePattern $Tiltott</span>
+<span class="s">New-FsrmFileScreen -Path $SzuroMappa -IncludeGroup &#x27;Tiltott fajlok&#x27; -Active</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">foreach ($m in $Mappak) { icacls &quot;$Gyoker\$($m.Nev)&quot; }</span>
+<span class="s">Get-SmbShare | Where-Object Path -like &quot;$Gyoker*&quot; | Select-Object Name, Path</span>
+<span class="s">Get-FsrmQuota | Select-Object Path, Size, SoftLimit</span>
+<span class="s">Get-FsrmFileScreen | Select-Object Path, IncludeGroup, Active</span></pre></div>
+<div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">.\4_mappak.ps1</span></pre></div>
+<p>Elvárt: icacls: Iroda - G_Iroda (M) · Raktar - G_Raktar (M), G_Iroda (RX) · Kozos - Domain Users (M) · mindenhol Administrators és SYSTEM (F), örökölt (I) nincs · 3 megosztás · kvóta 209715200 (200 MB), SoftLimit False · fájlszűrő a Kozos-on, Active True.</p>
+<h2>5. 5_GPO_WEB.PS1 – JELSZÓHÁZIREND, GPO, IIS (13–15. PONT)</h2>
+<div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">cd C:\SZK-*</span>
+<span class="s">notepad 5_gpo_web.ps1</span></pre></div>
+<div class="blk S"><div class="lab"><span>5_gpo_web.ps1 – ezt mentsd a Jegyzettömbbe</span><button type="button">Másolás</button></div><pre><span class="c"># 5_gpo_web.ps1 - jelszóházirend, GPO Edge-tiltás, IIS intranet (13-15. pont)</span>
+<span class="c"># Ékezet van benne (a weboldal szövege): fájlból futtatás előtt BOM-os átmentés!</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Domain   = &#x27;zoldkert.local&#x27;</span>
+<span class="s">$DN       = &#x27;DC=zoldkert,DC=local&#x27;</span>
+<span class="s">$MinHossz = 8                                   </span><span class="c"># legalább 8 karakter</span>
+<span class="s">$MaxKor   = &#x27;60.00:00:00&#x27;                       </span><span class="c"># legfeljebb 60 napig érvényes</span>
+<span class="s">$GPO      = &#x27;Iroda_Bongeszes&#x27;</span>
+<span class="s">$Cel      = &quot;OU=Iroda,OU=Zoldkert,$DN&quot;          </span><span class="c"># az Iroda OU</span>
+<span class="s">$Tiltott  = &#x27;facebook.com&#x27;</span>
+<span class="s">$Oldal    = &#x27;Intranet&#x27;</span>
+<span class="s">$Alias    = &#x27;intranet&#x27;                          </span><span class="c"># intranet.zoldkert.local (a CNAME a 2. szkriptben készült)</span>
+<span class="s">$Mappa    = &#x27;C:\inetpub\intranet&#x27;</span>
+<span class="s">$Tartalom = &#x27;Zöldkert intranet – Szili Kinga&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="c"># 13) Tartományi jelszóházirend</span>
+<span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -MinPasswordLength $MinHossz -MaxPasswordAge $MaxKor</span>
+
+<span class="c"># 14) GPO az Iroda OU-ra: Edge-ben a facebook.com tiltva</span>
+<span class="s">New-GPO -Name $GPO | New-GPLink -Target $Cel</span>
+<span class="s">Set-GPRegistryValue -Name $GPO -Key &#x27;HKCU\Software\Policies\Microsoft\Edge\URLBlocklist&#x27; -ValueName &#x27;1&#x27; -Type String -Value $Tiltott</span>
+
+<span class="c"># 15) IIS: Intranet webhely név alapján</span>
+<span class="s">New-Item -ItemType Directory -Path $Mappa -Force</span>
+<span class="s">Set-Content -Path &quot;$Mappa\index.html&quot; -Value &quot;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;&quot;utf-8&quot;&quot;&gt;&lt;/head&gt;&lt;body&gt;&lt;h1&gt;$Tartalom&lt;/h1&gt;&lt;/body&gt;&lt;/html&gt;&quot; -Encoding UTF8</span>
+<span class="s">New-Website -Name $Oldal -Port 80 -HostHeader &quot;$Alias.$Domain&quot; -PhysicalPath $Mappa</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">Get-ADDefaultDomainPasswordPolicy | Select-Object MinPasswordLength, MaxPasswordAge</span>
+<span class="s">(Get-GPInheritance -Target $Cel).GpoLinks | Select-Object DisplayName, Enabled</span>
+<span class="s">Get-Website | Select-Object Name, State, PhysicalPath | Format-List</span>
+<span class="s">Invoke-WebRequest -Uri &quot;http://$Alias.$Domain&quot; -UseBasicParsing | Select-Object StatusCode</span></pre></div>
+<p>Mentés, bezárás, <b>BOM-os átmentés</b> (a weboldal ékezetei miatt), futtatás:</p>
+<div class="blk S"><div class="lab"><span>SZERVER – a szerver ablakában</span><button type="button">Másolás</button></div><pre><span class="s">$Szoveg = Get-Content .\5_gpo_web.ps1 -Encoding UTF8 -Raw</span>
+<span class="s">Set-Content .\5_gpo_web.ps1 -Value $Szoveg -Encoding UTF8</span>
+<span class="s">.\5_gpo_web.ps1</span></pre></div>
+<p>Elvárt: MinPasswordLength 8, MaxPasswordAge 60.00:00:00 · a GPO-kötések közt Iroda_Bongeszes · Intranet: Started · StatusCode 200.</p>
+<h2>6. 6_KLIENS.PS1 – 1. RÉSZ: NÉV, DHCP (16. PONT)</h2>
+<p><b>A gazdagépen</b> indítsd a klienst:</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">Start-VM -Name &#x27;VIZSGA-KLIENS&#x27;</span>
+<span class="h">vmconnect.exe localhost &#x27;VIZSGA-KLIENS&#x27;</span></pre></div>
+<p><b>A kliensen</b>: vizsga / Password123 -> Terminal (Admin):</p>
+<div class="blk W"><div class="lab"><span>KLIENS – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">Set-TimeZone -Id &#x27;Central Europe Standard Time&#x27;</span>
+<span class="w">$mappa = &quot;C:\SZK-$(Get-Date -Format &#x27;yyyyMMdd&#x27;)&quot;</span>
+<span class="w">New-Item -ItemType Directory -Path $mappa -Force</span>
+<span class="w">Set-Location $mappa</span>
+<span class="w">notepad 6_kliens.ps1</span></pre></div>
+<div class="blk W"><div class="lab"><span>6_kliens.ps1 – ezt mentsd a Jegyzettömbbe</span><button type="button">Másolás</button></div><pre><span class="c"># 6_kliens.ps1 - kliens: név, DHCP | tartomány | K: meghajtó feher.lilla-ként (16-17. pont)</span>
+
+<span class="c"># ===== 1. rész: DHCP, gépnév (Terminal Admin) =====</span>
+<span class="w">$GepNev = &#x27;ZK-PC01&#x27;</span>
+<span class="w">$Adapter = (Get-NetAdapter | Where-Object Status -eq &#x27;Up&#x27; | Select-Object -First 1).Name</span>
+<span class="w">Set-NetIPInterface -InterfaceAlias $Adapter -Dhcp Enabled                     </span><span class="c"># címet DHCP-ről kap</span>
+<span class="w">Set-DnsClientServerAddress -InterfaceAlias $Adapter -ResetServerAddresses     </span><span class="c"># DNS is DHCP-ről</span>
+<span class="w">ipconfig /renew</span>
+<span class="w">Rename-Computer -NewName $GepNev -Force -Restart</span>
+
+<span class="c"># ===== 2. rész: tartományba léptetés (Terminal Admin) =====</span>
+<span class="w">$Domain      = &#x27;zoldkert.local&#x27;</span>
+<span class="w">$Admin       = &#x27;ZOLDKERT\Administrator&#x27;</span>
+<span class="w">$AdminJelszo = &#x27;Password123&#x27;                    </span><span class="c"># a tartományi rendszergazda jelszava</span>
+<span class="w">ipconfig | Select-String &#x27;IPv4&#x27;                 </span><span class="c"># 172.16.5.120 (foglalás)</span>
+<span class="w">Resolve-DnsName $Domain                         </span><span class="c"># 172.16.5.10</span>
+<span class="w">$cred = New-Object System.Management.Automation.PSCredential($Admin, (ConvertTo-SecureString $AdminJelszo -AsPlainText -Force))</span>
+<span class="w">Add-Computer -DomainName $Domain -Credential $cred -Force -Restart</span>
+
+<span class="c"># ===== 3. rész: K: meghajtó - feher.lilla-ként belépve, SIMA PowerShell =====</span>
+<span class="w">$Betu = &#x27;K&#x27;</span>
+<span class="w">$Ut   = &#x27;\\ZK-DC01\Kozos&#x27;</span>
+<span class="w">New-PSDrive -Name $Betu -PSProvider FileSystem -Root $Ut -Persist</span>
+<span class="w">Get-PSDrive $Betu</span></pre></div>
+<p>Most csak az <b>1. részt</b> illeszd be -> újraindul. Vizsgán itt kérdeznéd le a MAC-címet: <b>Get-NetAdapter | Select-Object Name, MacAddress</b>.</p>
+<h2>7. 2_DNS_DHCP.PS1 – 2. RÉSZ: FOGLALÁS (6. PONT)</h2>
+<p><b>A szerveren</b> illeszd be a 2_dns_dhcp.ps1 <b>2. részét</b> (a $MAC a kliens címe kötőjelekkel). Elvárt: 172.16.5.120 · 00-15-5d-05-01-20 · ZK-PC01.</p>
+<p><b>A kliensen</b> új címet kér (Admin):</p>
+<div class="blk W"><div class="lab"><span>KLIENS – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">ipconfig /release</span>
+<span class="w">ipconfig /renew</span>
+<span class="w">ipconfig | Select-String &#x27;IPv4&#x27;</span></pre></div>
+<p>Elvárt: <b>172.16.5.120</b>. (A szerveren a foglalás állapota ekkortól nem InactiveReservation.)</p>
+<h2>8. 6_KLIENS.PS1 – 2–3. RÉSZ: TARTOMÁNY, K: MEGHAJTÓ (16–17. PONT)</h2>
+<p><b>2. rész</b> a kliensen, Terminal (Admin) -> újraindul.</p>
+<p><b>3. rész</b>: belépés <b>Other user</b> -> <b>ZOLDKERT\feher.lilla</b> / Zoldkert123! -> <b>SIMA</b> PowerShell -> a 3. rész sorai (vágólap nélkül: begépelve, vagy az Administrator elmenti C:\teszt.ps1-be, és feher.lilla beírja: C:\teszt.ps1).</p>
+<p>Elvárt: K: a \\ZK-DC01\Kozos-ra mutat, és újraindítás után is megvan (a Fájlkezelőben is látszik).</p>
+<h2>9. ELLENŐRZÉS – ÖNÉRTÉKELŐ LISTA</h2>
+<div class="blk W"><div class="lab"><span>KLIENS – a kliens ablakában</span><button type="button">Másolás</button></div><pre><span class="w">gpupdate /force</span>
+<span class="w">gpresult /r /scope user                     </span><span class="c"># feher.lilla-ként: Iroda_Bongeszes a listában</span>
+<span class="w">Test-ComputerSecureChannel                  </span><span class="c"># True</span>
+<span class="w">Resolve-DnsName intranet.zoldkert.local</span></pre></div>
+<p>Böngészőben (feher.lilla-ként): <b>http://intranet.zoldkert.local</b> -> „Zöldkert intranet – Szili Kinga” · <b>facebook.com</b> -> az Edge letiltja (rendszergazda letiltotta).</p>
+<p>Kiss Réka vagy Tóth Gergő hétvégén / 22 óra után nem tud belépni („Your account has time restrictions”).</p>
+<p>Pipáld ki a feladatlap önértékelő listáját: 17 pontból 15–17 vizsgakész.</p>
+<script>
+document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.blk').querySelector('pre').innerText;
+ function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var r=document.createRange();r.selectNodeContents(b.closest('.blk').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+})});
+</script></body></html>
