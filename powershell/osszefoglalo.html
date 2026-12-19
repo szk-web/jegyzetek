@@ -267,10 +267,15 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">-LogonWorkstations &#x27;KLIENS-SEC&#x27;   </span><span class="c"># csak erre a gépre léphet be (Gyak9)</span>
 <span class="c"># Több kapcsoló egymás után, szóközzel:</span>
 <span class="c">#   -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) <b>-PasswordNeverExpires $true -CannotChangePassword $true</b> -Enabled $true</span></pre></div>
-<p>Utólag, már létező felhasználónál ugyanez a <b>Set-ADUser</b> paranccsal (a kapcsoló a sor végére):</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">Set-ADUser -Identity &#x27;kiss.anna&#x27; -PasswordNeverExpires $true                 </span><span class="c"># <b>kiss.anna</b> helyére a bejelentkezési név</span>
-<span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; | Set-ADUser -PasswordNeverExpires $true   </span><span class="c"># az egész fő OU-ra egyszerre</span></pre></div>
-<p><b>LogonWorkstations - figyelem</b>: ha csak a kliens van a listában, a Windows 11 belépés "The security context is invalid" hibát ad. Vizsgán a feladat szerinti értéket írd, a DC-t csak a kipróbáláshoz vedd fel: <b>-LogonWorkstations 'KLIENS-SEC,GW-DC-01'</b>.</p>
+<p><b>Utólag, már létező felhasználónál</b> - ez <b>önálló sor</b>, nem kell sehova beírni: a fő blokk <b>UTÁN</b> futtasd (amikor a felhasználók már léteznek). Szkriptben a fő blokk <b># Ellenőrzés</b> sora ELÉ tedd. A kapcsoló a sor végére kerül.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># Egy felhasználónak:</span>
+<span class="s">Set-ADUser -Identity &#x27;kiss.anna&#x27; -PasswordNeverExpires $true                 </span><span class="c"># <b>kiss.anna</b> helyére a bejelentkezési név</span>
+<span class="c"># Az egész fő OU minden felhasználójának egyszerre:</span>
+<span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; | Set-ADUser -PasswordNeverExpires $true</span>
+<span class="c"># Egy csoport minden tagjának:</span>
+<span class="s">Get-ADGroupMember -Identity &#x27;G_HR&#x27; | Set-ADUser -PasswordNeverExpires $true  </span><span class="c"># <b>G_HR</b> helyére a csoport neve</span></pre></div>
+<p><b>LogonWorkstations - figyelem</b>: ha csak a kliens van a listában, a Windows 11 belépés "The security context is invalid" hibát ad. Vizsgán a feladat szerinti értéket írd, a DC-t csak a kipróbáláshoz vedd fel. Önálló sorként, a fő blokk UTÁN:</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">Set-ADUser -Identity &#x27;kiss.anna&#x27; -LogonWorkstations &#x27;KLIENS-SEC,GW-DC-01&#x27;    </span><span class="c"># <b>KLIENS-SEC</b> = a kliens neve, <b>GW-DC-01</b> = a DC neve</span></pre></div>
 <h3>6.3 BELÉPÉSI IDŐ – KÉSZ ÉRTÉKEK</h3>
 <p>21 bájt, vasárnaptól napi 3 bájt, <b>UTC szerint</b> (magyar téli idő = UTC+1, nyáron UTC+2: egy órával korábbra tolni). Vasárnap és szombat <b>0,0,0</b> = nem léphet be. Ezt a sort cseréld a fő blokk sárga <b>$Ora</b> sorára:</p>
 <p><b>Hogyan jön ki a szám?</b> Egy nap = 3 bájt = 24 óra (UTC). 1. bájt: 0-7 óra, 2. bájt: 8-15 óra, 3. bájt: 16-23 óra. Bájton belül az órák értéke: 1, 2, 4, 8, 16, 32, 64, 128 - az engedélyezett órák értékét össze kell adni. Példa <b>8-16 helyi = 7-15 UTC</b> (7, 8, ... 14 óra): 1. bájt: csak a 7 óra = 128 · 2. bájt: 8-14 óra = 1+2+4+8+16+32+64 = 127 · 3. bájt: semmi = 0 → <b>128,127,0</b>.</p>
