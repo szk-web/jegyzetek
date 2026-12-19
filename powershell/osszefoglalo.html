@@ -257,8 +257,8 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <p>Figyelj: az <b>$Osztalyok</b> nevei betűre egyezzenek a lista <b>OU =</b> értékeivel (Raktar ≠ Raktár). A backtick ( ` ) után a sor végén semmi nem állhat, megjegyzés sem. Ékezetes nevek: konzolba illesztve jó; fájlból futtatva előbb BOM-os átmentés.</p>
 <h3>6.2 KIEGÉSZÍTŐ KAPCSOLÓK A FELHASZNÁLÓHOZ</h3>
 <p>Ezek nem önálló sorok: a fő blokk <b>New-ADUser</b> parancsának utolsó sorába kerülnek, a <b>-Force)</b> és az <b>-Enabled $true</b> közé.</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># Keresd meg a fő blokkban ezt a sort:</span>
-<span class="c">#   <b>-AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force)</b> -Enabled $true</span>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># Keresd meg a fő blokkban ezt a sort - a kapcsoló a két félkövér rész KÖZÉ kerül, a sorból semmi nem törlődik:</span>
+<span class="c">#   <b>-AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force)</b> ← IDE → <b>-Enabled $true</b></span>
 <span class="c"># Így lesz belőle, ha pl. a jelszó soha nem járhat le:</span>
 <span class="c">#   -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) <b>-PasswordNeverExpires $true</b> -Enabled $true</span>
 <span class="s">-PasswordNeverExpires $true       </span><span class="c"># a jelszó soha nem jár le</span>
