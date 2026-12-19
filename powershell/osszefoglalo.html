@@ -256,14 +256,16 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g2"><span class="s">Get-ADUserResultantPasswordPolicy -Identity (Get-ADGroupMember -Identity $PsoCsoport)[0]   </span><span class="c"># PSO_..., MinPasswordLength</span></span></pre></div>
 <p>Figyelj: az <b>$Osztalyok</b> nevei betűre egyezzenek a lista <b>OU =</b> értékeivel (Raktar ≠ Raktár). A backtick ( ` ) után a sor végén semmi nem állhat, megjegyzés sem. Ékezetes nevek: konzolba illesztve jó; fájlból futtatva előbb BOM-os átmentés.</p>
 <h3>6.2 KIEGÉSZÍTŐ KAPCSOLÓK A FELHASZNÁLÓHOZ</h3>
-<p>Ezek nem önálló sorok: a fő blokk <b>New-ADUser</b> parancsának utolsó sorába kerülnek, a két félkövér rész KÖZÉ.</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># A fő blokk New-ADUser parancsának utolsó sora:</span>
-<span class="c">#   <b>-AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force)</b> ← IDE → <b>-Enabled $true</b></span>
+<p>Ezek nem önálló sorok: a fő blokk <b>New-ADUser</b> parancsának utolsó sorába kerülnek, a <b>-Force)</b> és az <b>-Enabled $true</b> közé.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># Keresd meg a fő blokkban ezt a sort:</span>
+<span class="c">#   <b>-AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force)</b> -Enabled $true</span>
+<span class="c"># Így lesz belőle, ha pl. a jelszó soha nem járhat le:</span>
+<span class="c">#   -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) <b>-PasswordNeverExpires $true</b> -Enabled $true</span>
 <span class="s">-PasswordNeverExpires $true       </span><span class="c"># a jelszó soha nem jár le</span>
 <span class="s">-ChangePasswordAtLogon $true      </span><span class="c"># első belépéskor jelszócsere</span>
 <span class="s">-CannotChangePassword $true       </span><span class="c"># nem változtathatja a jelszavát</span>
 <span class="s">-LogonWorkstations &#x27;KLIENS-SEC&#x27;   </span><span class="c"># csak erre a gépre léphet be (Gyak9)</span>
-<span class="c"># Kész példa (két kapcsolóval):</span>
+<span class="c"># Több kapcsoló egymás után, szóközzel:</span>
 <span class="c">#   -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) <b>-PasswordNeverExpires $true -CannotChangePassword $true</b> -Enabled $true</span></pre></div>
 <p>Utólag, már létező felhasználónál ugyanez a <b>Set-ADUser</b> paranccsal (a kapcsoló a sor végére):</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">Set-ADUser -Identity &#x27;kiss.anna&#x27; -PasswordNeverExpires $true                 </span><span class="c"># <b>kiss.anna</b> helyére a bejelentkezési név</span>
