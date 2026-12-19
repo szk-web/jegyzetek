@@ -15,6 +15,10 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 .h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
 .legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
 .legend span{font:600 13px Consolas,monospace}
+pre .g1,pre .g2,pre .g3,pre .g4{display:inline-block;min-width:100%;box-sizing:border-box}
+.g1{background:#fff1a8} .g2{background:#ffd9b0} .g3{background:#ffd3e6} .g4{background:#e4dcff}
+p .g1,p .g2,p .g3,p .g4{padding:0 6px;border-radius:4px;font-weight:600}
+.c b{color:#b42318;font-style:normal}
 @media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
 </style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">PowerShell tartalomjegyzék</a></div>
 <h1>TÉMAKÖRÖS ÖSSZEFOGLALÓ – BEVÁLT POWERSHELL-BLOKKOK</h1>
@@ -189,202 +193,167 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="c"># Add-DhcpServerv4Failover -Name &#x27;DHCP-Failover&#x27; -PartnerServer $Partner -ScopeId $Hatokor -ServerRole Active -ReservePercent 5 -SharedSecret $Titok -Force</span>
 <span class="s">Get-DhcpServerv4Failover | Format-List</span></pre></div>
 <h2>6. OU, CSOPORT, FELHASZNÁLÓ</h2>
+<p><b>Színek a blokkokban:</b> színezetlen sor = <b>alap</b>, szinte minden feladatban kell · <span class="g1">sárga</span> = 1. kiegészítés · <span class="g2">narancs</span> = 2. kiegészítés · <span class="g3">rózsaszín</span> = 3. kiegészítés. Ha egy kiegészítés nem kell, <b>töröld az összes azonos színű sort</b> (a változót, a parancsot és az ellenőrzést is) - így semmi nem marad félbe. A változónevek a témán belül mindenhol ugyanazok.</p>
+<h3>6.1 FŐ BLOKK – OU-k, csoportok, felhasználók listából (mindenki a saját OU-jába és csoportjába)</h3>
+<p>Csoportnév mindig <b>G_ + az OU neve</b>, ezért a listában elég az OU-t megadni. Egy OU esetén: <b>$Osztalyok = 'Penzugy'</b>, és mindenkinél <b>OU = 'Penzugy'</b>.</p>
+<p><span class="g1">sárga</span> = belépési idő egy csoportnak (Gyak4, Gyak5) · <span class="g2">narancs</span> = külön jelszóházirend egy csoportnak, PSO (Gyak5) · <span class="g3">rózsaszín</span> = számozott felhasználók (diak01 ... diak05).</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="s">$Domain  = &#x27;cegem.local&#x27;</span>
-<span class="s">$DN      = &#x27;DC=cegem,DC=local&#x27;</span>
-<span class="s">$OU      = &#x27;Penzugy&#x27;</span>
-<span class="s">$Csoport = &#x27;G_Penzugy&#x27;</span>
-<span class="s">$Felhasznalok = &#x27;kiss.anna&#x27;, &#x27;nagy.bela&#x27;</span>
-<span class="s">$UserJelszo   = &#x27;Ceg2026!&#x27;</span>
-<span class="c"># ====================</span>
-<span class="s">New-ADOrganizationalUnit -Name $OU -Path $DN</span>
-<span class="s">New-ADGroup -Name $Csoport -GroupScope Global -GroupCategory Security -Path &quot;OU=$OU,$DN&quot;</span>
-<span class="s">foreach ($u in $Felhasznalok) {</span>
-<span class="s">    New-ADUser -Name $u -SamAccountName $u -UserPrincipalName &quot;$u@$Domain&quot; -Path &quot;OU=$OU,$DN&quot; `</span>
-<span class="s">        -AccountPassword (ConvertTo-SecureString $UserJelszo -AsPlainText -Force) -Enabled $true</span>
-<span class="s">    Add-ADGroupMember -Identity $Csoport -Members $u</span>
-<span class="s">}</span></pre></div>
-<p><b>Al-OU + számozott felhasználók</b> - kész váz, csak a VÁLTOZÓK-at írd át (pl. Oktatas alatt Tanarok és Diakok, diak01 ... diak05):</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="s">$Domain   = &#x27;cegem.local&#x27;</span>
-<span class="s">$DN       = &#x27;DC=cegem,DC=local&#x27;</span>
-<span class="s">$FoOU     = &#x27;Oktatas&#x27;                 </span><span class="c"># a fő OU</span>
-<span class="s">$AlOUk    = &#x27;Tanarok&#x27;, &#x27;Diakok&#x27;       </span><span class="c"># az alatta lévő OU-k</span>
-<span class="s">$CelOU    = &#x27;Diakok&#x27;                  </span><span class="c"># ebbe kerülnek a számozott felhasználók</span>
-<span class="s">$Csoport  = &#x27;G_Diakok&#x27;                </span><span class="c"># ebbe a csoportba kerülnek</span>
-<span class="s">$Elotag   = &#x27;diak&#x27;                    </span><span class="c"># diak01, diak02, ...</span>
-<span class="s">$Darab    = 5                         </span><span class="c"># hány felhasználó</span>
-<span class="s">$Jelszo   = &#x27;Ceg2026!&#x27;</span>
-<span class="c"># ====================</span>
-<span class="s">New-ADOrganizationalUnit -Name $FoOU -Path $DN                                  </span><span class="c"># OU=Oktatas,DC=cegem,DC=local</span>
-<span class="s">foreach ($o in $AlOUk) {</span>
-<span class="s">    New-ADOrganizationalUnit -Name $o -Path &quot;OU=$FoOU,$DN&quot;                      </span><span class="c"># OU=Tanarok,OU=Oktatas,DC=...</span>
-<span class="s">}</span>
-<span class="s">New-ADGroup -Name $Csoport -GroupScope Global -GroupCategory Security -Path &quot;OU=$CelOU,OU=$FoOU,$DN&quot;</span>
-<span class="s">foreach ($i in 1..$Darab) {</span>
-<span class="s">    $u = &quot;$Elotag{0:D2}&quot; -f $i                                                  </span><span class="c"># 1 -&gt; diak01, 10 -&gt; diak10</span>
-<span class="s">    New-ADUser -Name $u -SamAccountName $u -UserPrincipalName &quot;$u@$Domain&quot; -Path &quot;OU=$CelOU,OU=$FoOU,$DN&quot; `</span>
-<span class="s">        -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) -Enabled $true</span>
-<span class="s">    Add-ADGroupMember -Identity $Csoport -Members $u</span>
-<span class="s">}</span>
-<span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$CelOU,OU=$FoOU,$DN&quot; | Select-Object Name, DistinguishedName      </span><span class="c"># ellenőrzés</span></pre></div>
-<p>Kiegészítő kapcsolók a New-ADUser sorához (vagy utólag: Set-ADUser -Identity kiss.anna ...):</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">-ChangePasswordAtLogon $true                  </span><span class="c"># első belépéskor jelszócsere</span>
-<span class="s">-DisplayName &#x27;Kiss Anna&#x27;                      </span><span class="c"># megjelenítendő név</span>
-<span class="s">-GivenName &#x27;Anna&#x27; -Surname &#x27;Kiss&#x27;             </span><span class="c"># utónév, vezetéknév</span>
-<span class="s">-PasswordNeverExpires $true                   </span><span class="c"># a jelszó soha nem jár le</span>
-<span class="s">-CannotChangePassword $true                   </span><span class="c"># nem változtathatja a jelszavát</span>
-<span class="s">-LogonWorkstations &#x27;KLIENS-SEC&#x27;               </span><span class="c"># csak erre a gépre léphet be (Gyak9)</span></pre></div>
-<p><b>Felhasználók listából, teljes névvel</b> (Gyak4) - Name/DisplayName = teljes név, SamAccountName = bejelentkezési név (ékezet nélkül):</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="s">$OU       = &#x27;Biztosító&#x27;</span>
-<span class="s">$Csoport  = &#x27;Uzletkotok&#x27;</span>
-<span class="s">$Jelszo   = &#x27;Vizsga2019&#x27;</span>
-<span class="s">$Dolgozok = @(</span>
-<span class="s">    @{ Vezetek = &#x27;Dolgos&#x27;;  Uto = &#x27;Márton&#x27;;  Login = &#x27;dolgos.marton&#x27; }</span>
-<span class="s">    @{ Vezetek = &#x27;Szorgos&#x27;; Uto = &#x27;Mariann&#x27;; Login = &#x27;szorgos.mariann&#x27; }</span>
-<span class="s">)</span>
-<span class="c"># ====================</span>
-<span class="s">foreach ($d in $Dolgozok) {</span>
-<span class="s">    $Teljes = &quot;$($d.Vezetek) $($d.Uto)&quot;</span>
-<span class="s">    New-ADUser -Name $Teljes -DisplayName $Teljes -GivenName $d.Uto -Surname $d.Vezetek `</span>
-<span class="s">        -SamAccountName $d.Login -UserPrincipalName &quot;$($d.Login)@$Domain&quot; -Path &quot;OU=$OU,$DN&quot; `</span>
-<span class="s">        -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) `</span>
-<span class="s">        -CannotChangePassword $true -PasswordNeverExpires $true -Enabled $true</span>
-<span class="s">    Add-ADGroupMember -Identity $Csoport -Members $d.Login</span>
-<span class="s">}</span></pre></div>
-<p><b>KÉSZ VÁZ: fő OU + al-OU-k + csoportok + felhasználók listából, mindenki a SAJÁT OU-jába és csoportjába + belépési idő egy csoportnak</b> (Próbavizsga 1). A csoport neve mindig G_ + az OU neve, ezért a listában elég az OU-t megadni. Csak a VÁLTOZÓK-at írd át:</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="s">$Domain    = &#x27;cegem.local&#x27;</span>
-<span class="s">$DN        = &#x27;DC=cegem,DC=local&#x27;</span>
-<span class="s">$FoOU      = &#x27;Ceg&#x27;                          </span><span class="c"># a fő OU</span>
-<span class="s">$Osztalyok = &#x27;Penzugy&#x27;, &#x27;HR&#x27;                </span><span class="c"># az alatta lévő OU-k (csoport: G_Penzugy, G_HR)</span>
-<span class="s">$Jelszo    = &#x27;Ceg2026!&#x27;</span>
+<span class="s">$Domain    = &#x27;cegem.local&#x27;                  </span><span class="c"># a tartomány neve</span>
+<span class="s">$DN        = &#x27;DC=cegem,DC=local&#x27;            </span><span class="c"># ugyanaz DN-formában</span>
+<span class="s">$FoOU      = &#x27;Ceg&#x27;                          </span><span class="c"># a fő OU (szervezeti egység)</span>
+<span class="s">$Osztalyok = &#x27;Penzugy&#x27;, &#x27;HR&#x27;                </span><span class="c"># az alatta lévő OU-k; csoportjuk: G_Penzugy, G_HR</span>
+<span class="s">$Jelszo    = &#x27;Ceg2026!&#x27;                     </span><span class="c"># a felhasználók jelszava</span>
 <span class="s">$Dolgozok  = @(</span>
-<span class="s">    @{ Vezetek = &#x27;Kiss&#x27;;  Uto = &#x27;Anna&#x27;; Login = &#x27;kiss.anna&#x27;;  OU = &#x27;Penzugy&#x27; }</span>
-<span class="s">    @{ Vezetek = &#x27;Nagy&#x27;;  Uto = &#x27;Béla&#x27;; Login = &#x27;nagy.bela&#x27;;  OU = &#x27;Penzugy&#x27; }</span>
-<span class="s">    @{ Vezetek = &#x27;Szabó&#x27;; Uto = &#x27;Éva&#x27;;  Login = &#x27;szabo.eva&#x27;;  OU = &#x27;HR&#x27; }</span>
+<span class="s">    @{ Vezetek = &#x27;Kiss&#x27;;  Uto = &#x27;Anna&#x27;; Login = &#x27;kiss.anna&#x27;; OU = &#x27;Penzugy&#x27; }</span>
+<span class="s">    @{ Vezetek = &#x27;Nagy&#x27;;  Uto = &#x27;Béla&#x27;; Login = &#x27;nagy.bela&#x27;; OU = &#x27;Penzugy&#x27; }</span>
+<span class="s">    @{ Vezetek = &#x27;Szabó&#x27;; Uto = &#x27;Éva&#x27;;  Login = &#x27;szabo.eva&#x27;; OU = &#x27;HR&#x27; }</span>
 <span class="s">)</span>
-<span class="s">$IdoCsoport = &#x27;G_HR&#x27;                        </span><span class="c"># kinek korlátozzuk a belépési időt (ha nem kell: töröld a 3. részt)</span>
-<span class="s">$Ora = [byte[]](0,0,0, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 0,0,0)   </span><span class="c"># H-P 8-22 helyi (6. pont: más sávok)</span>
+<span class="g1"><span class="s">$IdoCsoport = &#x27;G_HR&#x27;                     </span><span class="c"># 1. KIEG. kinek korlátozzuk a belépési időt</span></span>
+<span class="g1"><span class="s">$Ora = [byte[]](0,0,0, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 0,0,0)   </span><span class="c"># H-P 8-22 (más sávok: 6.3)</span></span>
+<span class="g2"><span class="s">$PsoCsoport = &#x27;G_Penzugy&#x27;                </span><span class="c"># 2. KIEG. kinek kell külön jelszóházirend</span></span>
+<span class="g2"><span class="s">$PsoHossz   = 8                          </span><span class="c"># 2. KIEG. minimális jelszóhossz</span></span>
+<span class="g3"><span class="s">$SzamOU     = &#x27;HR&#x27;                       </span><span class="c"># 3. KIEG. melyik OU-ba (és G_ csoportjába) kerülnek</span></span>
+<span class="g3"><span class="s">$Elotag     = &#x27;diak&#x27;                     </span><span class="c"># 3. KIEG. diak01, diak02, ...</span></span>
+<span class="g3"><span class="s">$Darab      = 5                          </span><span class="c"># 3. KIEG. hány darab</span></span>
 <span class="c"># ====================</span>
 
-<span class="c"># 1. OU-k és csoportok - ELŐBB, a felhasználók előtt</span>
+<span class="c"># OU-k és csoportok - ELŐBB, a felhasználók előtt</span>
+<span class="s">New-ADOrganizationalUnit -Name $FoOU -Path $DN                                          </span><span class="c"># fő OU</span>
+<span class="s">foreach ($o in $Osztalyok) {</span>
+<span class="s">    New-ADOrganizationalUnit -Name $o -Path &quot;OU=$FoOU,$DN&quot;                              </span><span class="c"># al-OU</span>
+<span class="s">    New-ADGroup -Name &quot;G_$o&quot; -GroupScope Global -GroupCategory Security -Path &quot;OU=$o,OU=$FoOU,$DN&quot;   </span><span class="c"># csoport az al-OU-ban</span>
+<span class="s">}</span>
+
+<span class="c"># Felhasználók a listából</span>
+<span class="s">foreach ($d in $Dolgozok) {</span>
+<span class="s">    $Teljes = &quot;$($d.Vezetek) $($d.Uto)&quot;                                                 </span><span class="c"># teljes név: Kiss Anna</span>
+<span class="s">    New-ADUser -Name $Teljes -DisplayName $Teljes -GivenName $d.Uto -Surname $d.Vezetek `</span>
+<span class="s">        -SamAccountName $d.Login -UserPrincipalName &quot;$($d.Login)@$Domain&quot; `</span>
+<span class="s">        -Path &quot;OU=$($d.OU),OU=$FoOU,$DN&quot; `</span>
+<span class="s">        -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) -Enabled $true</span>
+<span class="s">    Add-ADGroupMember -Identity &quot;G_$($d.OU)&quot; -Members $d.Login                          </span><span class="c"># a saját csoportjába</span>
+<span class="s">}</span>
+
+<span class="g3"><span class="c"># 3. KIEG. számozott felhasználók</span></span>
+<span class="g3"><span class="s">foreach ($i in 1..$Darab) {</span></span>
+<span class="g3"><span class="s">    $u = &quot;$Elotag{0:D2}&quot; -f $i                                                      </span><span class="c"># 1 -&gt; diak01</span></span>
+<span class="g3"><span class="s">    New-ADUser -Name $u -SamAccountName $u -UserPrincipalName &quot;$u@$Domain&quot; -Path &quot;OU=$SzamOU,OU=$FoOU,$DN&quot; `</span></span>
+<span class="g3"><span class="s">        -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) -Enabled $true</span></span>
+<span class="g3"><span class="s">    Add-ADGroupMember -Identity &quot;G_$SzamOU&quot; -Members $u</span></span>
+<span class="g3"><span class="s">}</span></span>
+<span class="g1"><span class="c"># 1. KIEG. belépési idő a csoport minden tagjának</span></span>
+<span class="g1"><span class="s">foreach ($t in Get-ADGroupMember -Identity $IdoCsoport) {</span></span>
+<span class="g1"><span class="s">    Set-ADUser -Identity $t -Replace @{ logonHours = $Ora }</span></span>
+<span class="g1"><span class="s">}</span></span>
+<span class="g2"><span class="c"># 2. KIEG. külön jelszóházirend (PSO) a csoportnak - OU-ra nem köthető, csak csoportra</span></span>
+<span class="g2"><span class="s">New-ADFineGrainedPasswordPolicy -Name &quot;PSO_$PsoCsoport&quot; -Precedence 10 -MinPasswordLength $PsoHossz -ComplexityEnabled $true</span></span>
+<span class="g2"><span class="s">Add-ADFineGrainedPasswordPolicySubject -Identity &quot;PSO_$PsoCsoport&quot; -Subjects $PsoCsoport</span></span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; | Select-Object Name, DistinguishedName      </span><span class="c"># ki melyik OU-ban</span>
+<span class="s">foreach ($o in $Osztalyok) { Get-ADGroupMember -Identity &quot;G_$o&quot; | Select-Object @{n=&#x27;Csoport&#x27;; e={&quot;G_$o&quot;}}, Name }</span>
+<span class="g1"><span class="s">Get-ADGroupMember -Identity $IdoCsoport | ForEach-Object { net user $_.SamAccountName /domain | Select-String &#x27;Logon hours&#x27; -Context 0,6 }</span></span>
+<span class="g2"><span class="s">Get-ADUserResultantPasswordPolicy -Identity (Get-ADGroupMember -Identity $PsoCsoport)[0]   </span><span class="c"># PSO_..., MinPasswordLength</span></span></pre></div>
+<p>Figyelj: az <b>$Osztalyok</b> nevei betűre egyezzenek a lista <b>OU =</b> értékeivel (Raktar ≠ Raktár). A backtick ( ` ) után a sor végén semmi nem állhat, megjegyzés sem. Ékezetes nevek: konzolba illesztve jó; fájlból futtatva előbb BOM-os átmentés.</p>
+<h3>6.2 KIEGÉSZÍTŐ KAPCSOLÓK A FELHASZNÁLÓHOZ</h3>
+<p>Ezek nem önálló sorok: a fő blokk <b>New-ADUser</b> parancsába írd őket, a <b>-Enabled $true</b> elé. Példa: <b>... -Force) -PasswordNeverExpires $true -Enabled $true</b>.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">-PasswordNeverExpires $true       </span><span class="c"># a jelszó soha nem jár le               → a <b>-Enabled $true</b> ELÉ</span>
+<span class="s">-ChangePasswordAtLogon $true      </span><span class="c"># első belépéskor jelszócsere            → a <b>-Enabled $true</b> ELÉ</span>
+<span class="s">-CannotChangePassword $true       </span><span class="c"># nem változtathatja a jelszavát         → a <b>-Enabled $true</b> ELÉ</span>
+<span class="s">-LogonWorkstations &#x27;KLIENS-SEC&#x27;   </span><span class="c"># csak erre a gépre léphet be (Gyak9)    → a <b>-Enabled $true</b> ELÉ</span></pre></div>
+<p>Utólag, már létező felhasználónál ugyanez a <b>Set-ADUser</b> paranccsal (a kapcsoló a sor végére):</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">Set-ADUser -Identity &#x27;kiss.anna&#x27; -PasswordNeverExpires $true                 </span><span class="c"># <b>kiss.anna</b> helyére a bejelentkezési név</span>
+<span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; | Set-ADUser -PasswordNeverExpires $true   </span><span class="c"># az egész fő OU-ra egyszerre</span></pre></div>
+<p><b>LogonWorkstations - figyelem</b>: ha csak a kliens van a listában, a Windows 11 belépés "The security context is invalid" hibát ad. Vizsgán a feladat szerinti értéket írd, a DC-t csak a kipróbáláshoz vedd fel: <b>-LogonWorkstations 'KLIENS-SEC,GW-DC-01'</b>.</p>
+<h3>6.3 BELÉPÉSI IDŐ – KÉSZ ÉRTÉKEK</h3>
+<p>21 bájt, vasárnaptól napi 3 bájt, <b>UTC szerint</b> (magyar téli idő = UTC+1, nyáron UTC+2: egy órával korábbra tolni). Vasárnap és szombat <b>0,0,0</b> = nem léphet be. Ezt a sort cseréld a fő blokk sárga <b>$Ora</b> sorára:</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">$Ora = [byte[]](0,0,0, 224,255,15, 224,255,15, 224,255,15, 224,255,15, 224,255,15, 0,0,0)   </span><span class="c"># H-P 6-21 helyi (Gyak4)</span>
+<span class="s">$Ora = [byte[]](0,0,0, 128,255,0,  128,255,0,  128,255,0,  128,255,0,  128,255,0,  0,0,0)   </span><span class="c"># H-P 8-16 helyi</span>
+<span class="s">$Ora = [byte[]](0,0,0, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 0,0,0)   </span><span class="c"># H-P 8-22 helyi (Gyak5)</span></pre></div>
+<h3>6.4 CSV-BŐL (GYAK8)</h3>
+<p>Ugyanaz, mint a fő blokk, csak a lista egy CSV-fájlból jön. A változónevek a fő blokkéi; a CSV oszlopai: Vezetek, Uto, Login, OU.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Domain = &#x27;cegem.local&#x27;</span>
+<span class="s">$DN     = &#x27;DC=cegem,DC=local&#x27;</span>
+<span class="s">$FoOU   = &#x27;Ceg&#x27;</span>
+<span class="s">$Jelszo = &#x27;Ceg2026!&#x27;</span>
+<span class="s">$CsvUt  = &#x27;C:\dolgozok.csv&#x27;</span>
+<span class="c"># ====================</span>
+<span class="c"># A CSV elkészítése (ha a feladat nem adja meg)</span>
+<span class="s">@&quot;</span>
+<span class="s">Vezetek,Uto,Login,OU</span>
+<span class="s">Kovacs,Janos,kovacs.janos,HR</span>
+<span class="s">Szabo,Eszter,szabo.eszter,IT</span>
+<span class="s">&quot;@ | Out-File -FilePath $CsvUt -Encoding UTF8</span>
+<span class="s">$Dolgozok  = Import-Csv -Path $CsvUt                                  </span><span class="c"># a lista a fájlból</span>
+<span class="s">$Osztalyok = $Dolgozok.OU | Sort-Object -Unique                       </span><span class="c"># minden OU egyszer</span>
 <span class="s">New-ADOrganizationalUnit -Name $FoOU -Path $DN</span>
 <span class="s">foreach ($o in $Osztalyok) {</span>
 <span class="s">    New-ADOrganizationalUnit -Name $o -Path &quot;OU=$FoOU,$DN&quot;</span>
 <span class="s">    New-ADGroup -Name &quot;G_$o&quot; -GroupScope Global -GroupCategory Security -Path &quot;OU=$o,OU=$FoOU,$DN&quot;</span>
 <span class="s">}</span>
-
-<span class="c"># 2. Felhasználók: a saját OU-jukba és a saját csoportjukba</span>
 <span class="s">foreach ($d in $Dolgozok) {</span>
 <span class="s">    $Teljes = &quot;$($d.Vezetek) $($d.Uto)&quot;</span>
 <span class="s">    New-ADUser -Name $Teljes -DisplayName $Teljes -GivenName $d.Uto -Surname $d.Vezetek `</span>
 <span class="s">        -SamAccountName $d.Login -UserPrincipalName &quot;$($d.Login)@$Domain&quot; `</span>
 <span class="s">        -Path &quot;OU=$($d.OU),OU=$FoOU,$DN&quot; `</span>
-<span class="s">        -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) `</span>
-<span class="s">        -PasswordNeverExpires $true -Enabled $true</span>
-<span class="s">    Add-ADGroupMember -Identity &quot;G_$($d.OU)&quot; -Members $d.Login               </span><span class="c"># Penzugy -&gt; G_Penzugy</span>
-<span class="s">}</span>
-
-<span class="c"># 3. Belépési idő egy csoport minden tagjának</span>
-<span class="s">foreach ($t in Get-ADGroupMember -Identity $IdoCsoport) {</span>
-<span class="s">    Set-ADUser -Identity $t -Replace @{ logonHours = $Ora }</span>
-<span class="s">}</span>
-
-<span class="c"># Ellenőrzés</span>
-<span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; | Select-Object Name, DistinguishedName</span>
-<span class="s">foreach ($o in $Osztalyok) { Get-ADGroupMember -Identity &quot;G_$o&quot; | Select-Object @{n=&#x27;Csoport&#x27;; e={&quot;G_$o&quot;}}, Name }</span></pre></div>
-<p>Figyelj: az <b>$Osztalyok</b> nevei betűre egyezzenek a lista <b>OU =</b> értékeivel (Raktar ≠ Raktár). A backtick ( ` ) után a sor végén semmi nem állhat, megjegyzés sem. Ékezetes nevek: konzolba illesztve jó; fájlból futtatva előbb BOM-os átmentés.</p>
-<p><b>Al-OU-k osztályonként, mindegyikben G_ csoport</b> (Gyak5) - a dolgozók listájában az osztály is szerepel (<b>Osztaly = &#x27;Sales&#x27;</b>), a felhasználó a <b>-Path &quot;OU=$($d.Osztaly),OU=$FoOU,$DN&quot;</b> helyre, a csoportja <b>&quot;G_$($d.Osztaly)&quot;</b>:</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">$FoOU      = &#x27;Biztosító&#x27;</span>
-<span class="s">$Osztalyok = &#x27;Sales&#x27;, &#x27;Marketing&#x27;, &#x27;HR&#x27;</span>
-<span class="s">New-ADOrganizationalUnit -Name $FoOU -Path $DN</span>
-<span class="s">foreach ($o in $Osztalyok) {</span>
-<span class="s">    New-ADOrganizationalUnit -Name $o -Path &quot;OU=$FoOU,$DN&quot;</span>
-<span class="s">    New-ADGroup -Name &quot;G_$o&quot; -GroupScope Global -GroupCategory Security -Path &quot;OU=$o,OU=$FoOU,$DN&quot;</span>
+<span class="s">        -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) -Enabled $true</span>
+<span class="s">    Add-ADGroupMember -Identity &quot;G_$($d.OU)&quot; -Members $d.Login</span>
 <span class="s">}</span></pre></div>
-<p><b>Belépési idő (logonHours)</b> (Gyak4): 21 bájt, vasárnaptól napi 3 bájt, <b>UTC szerint</b> (magyar téli idő = UTC+1). Hétfő-péntek 6-21 (helyi): <b>224,255,15</b> naponta.</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">$Ora = [byte[]](0,0,0, 224,255,15, 224,255,15, 224,255,15, 224,255,15, 224,255,15, 0,0,0)</span>
-<span class="s">Set-ADUser -Identity &#x27;dolgos.marton&#x27; -Replace @{ logonHours = $Ora }</span>
-<span class="s">net user dolgos.marton /domain | Select-String &#x27;Logon hours&#x27; -Context 0,6       </span><span class="c"># helyi idő szerint: Monday 6:00 - 21:00</span></pre></div>
-<p>Más sávhoz: egy nap 3 bájtja = 24 bit, a bájton belül a legkisebb bit a legkorábbi óra (UTC). Nyári időben (UTC+2) egy órával korábbra kell tolni. Kész napi értékek (hétfő-péntek, vasárnap és szombat 0,0,0):</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># 6-21 helyi (UTC 5-20):  224,255,15    (Gyak4)</span>
-<span class="c"># 8-16 helyi (UTC 7-15):  128,255,0</span>
-<span class="c"># 8-22 helyi (UTC 7-21):  128,255,31    (Gyak5)</span>
-<span class="s">$Ora = [byte[]](0,0,0, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 0,0,0)     </span><span class="c"># példa: H-P 8-22</span></pre></div>
-<p><b>Külön jelszóházirend egy csoportnak (PSO)</b> (Gyak5: &quot;a Sales jelszóházirendje min. 8, bonyolult&quot;) - OU-ra GPO-val nem lehet, a PSO csoportra köthető:</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">New-ADFineGrainedPasswordPolicy -Name &#x27;Sales_Jelszo&#x27; -Precedence 10 -MinPasswordLength 8 -ComplexityEnabled $true `</span>
-<span class="s">    -LockoutThreshold 5 -LockoutDuration &#x27;00:30:00&#x27; -LockoutObservationWindow &#x27;00:30:00&#x27;</span>
-<span class="s">Add-ADFineGrainedPasswordPolicySubject -Identity &#x27;Sales_Jelszo&#x27; -Subjects &#x27;G_Sales&#x27;</span>
-<span class="s">Get-ADUserResultantPasswordPolicy -Identity &#x27;kiss.attila&#x27;          </span><span class="c"># Sales_Jelszo, 8, True</span></pre></div>
-<p><b>LogonWorkstations - figyelem</b>: ha csak a kliens van a listában, a Windows 11 belépés "The security context is invalid" hibát ad. Vizsgán a feladat szerinti értéket írd, a DC-t csak a kipróbáláshoz vedd fel:</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">Set-ADUser -Identity &#x27;kiss.anna&#x27; -LogonWorkstations &#x27;KLIENS-SEC,GW-DC-01&#x27;     </span><span class="c"># kliens + DC: így működik a belépés</span></pre></div>
-<p><b>CSV-ből</b> (Gyak8):</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">$CsvUt = &#x27;C:\dolgozok.csv&#x27;</span>
-<span class="s">@&quot;</span>
-<span class="s">Vezeteknev,Keresztnev,Reszleg,Felhasznalonev</span>
-<span class="s">Kovacs,Janos,HR,kovacs.janos</span>
-<span class="s">Szabo,Eszter,IT,szabo.eszter</span>
-<span class="s">&quot;@ | Out-File -FilePath $CsvUt -Encoding UTF8</span>
-<span class="s">$Dolgozok  = Import-Csv -Path $CsvUt</span>
-<span class="s">$Reszlegek = $Dolgozok.Reszleg | Sort-Object -Unique          </span><span class="c"># minden részleg egyszer</span>
-<span class="s">foreach ($r in $Reszlegek) {</span>
-<span class="s">    New-ADOrganizationalUnit -Name $r -Path $DN</span>
-<span class="s">    New-ADGroup -Name &quot;G_$r&quot; -GroupScope Global -GroupCategory Security -Path &quot;OU=$r,$DN&quot;</span>
-<span class="s">}</span>
+<p>Ha a CSV-t a feladat adja más oszlopnevekkel (pl. Vezeteknev, Keresztnev, Reszleg, Felhasznalonev), a <b>$d.</b> utáni neveket írd át azokra.</p>
+<h3>6.5 HELYI CSOPORTOK ÉS FELHASZNÁLÓK (GYAK1 – MUNKACSOPORT, NINCS TARTOMÁNY)</h3>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Csoportok = &#x27;Gazdasági&#x27;, &#x27;IT&#x27;, &#x27;Termelés&#x27;</span>
+<span class="s">$Dolgozok  = @(</span>
+<span class="s">    @{ Login = &#x27;Gazd1&#x27;; Csoport = &#x27;Gazdasági&#x27; }</span>
+<span class="s">    @{ Login = &#x27;IT1&#x27;;   Csoport = &#x27;IT&#x27; }</span>
+<span class="s">)</span>
+<span class="s">$Jelszo    = &#x27;Password123&#x27;</span>
+<span class="c"># ====================</span>
+<span class="s">foreach ($cs in $Csoportok) { New-LocalGroup -Name $cs }                       </span><span class="c"># helyi csoportok</span>
 <span class="s">foreach ($d in $Dolgozok) {</span>
-<span class="s">    $Teljes = &quot;$($d.Vezeteknev) $($d.Keresztnev)&quot;</span>
-<span class="s">    New-ADUser -Name $Teljes -DisplayName $Teljes -GivenName $d.Keresztnev -Surname $d.Vezeteknev `</span>
-<span class="s">        -SamAccountName $d.Felhasznalonev -UserPrincipalName &quot;$($d.Felhasznalonev)@$Domain&quot; `</span>
-<span class="s">        -Path &quot;OU=$($d.Reszleg),$DN&quot; -Enabled $true -AccountPassword (ConvertTo-SecureString $UserJelszo -AsPlainText -Force)</span>
-<span class="s">    Add-ADGroupMember -Identity &quot;G_$($d.Reszleg)&quot; -Members $d.Felhasznalonev</span>
-<span class="s">}</span></pre></div>
-<p><b>Helyi csoportok és felhasználók</b> (Gyak1 - munkacsoport, nincs tartomány):</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="s">$Csoportok    = &#x27;Gazdasági&#x27;, &#x27;IT&#x27;, &#x27;Termelés&#x27;</span>
-<span class="s">$Felhasznalok = &#x27;Gazd1&#x27;, &#x27;Gazd2&#x27;, &#x27;IT1&#x27;, &#x27;Foni&#x27;</span>
-<span class="s">$Jelszo       = &#x27;Password123&#x27;</span>
-<span class="c"># ====================</span>
-<span class="s">foreach ($cs in $Csoportok) { New-LocalGroup -Name $cs }</span>
-<span class="s">foreach ($f in $Felhasznalok) {</span>
-<span class="s">    New-LocalUser -Name $f -Password (ConvertTo-SecureString $Jelszo -AsPlainText -Force) -PasswordNeverExpires -AccountNeverExpires</span>
-<span class="s">    Add-LocalGroupMember -Group &#x27;Users&#x27; -Member $f</span>
+<span class="s">    New-LocalUser -Name $d.Login -Password (ConvertTo-SecureString $Jelszo -AsPlainText -Force) -PasswordNeverExpires -AccountNeverExpires</span>
+<span class="s">    Add-LocalGroupMember -Group &#x27;Users&#x27; -Member $d.Login                        </span><span class="c"># beléphessen</span>
+<span class="s">    Add-LocalGroupMember -Group $d.Csoport -Member $d.Login                     </span><span class="c"># a saját csoportjába</span>
 <span class="s">}</span>
-<span class="s">Add-LocalGroupMember -Group &#x27;Gazdasági&#x27; -Member &#x27;Gazd1&#x27;, &#x27;Gazd2&#x27;</span>
-<span class="s">Get-LocalGroupMember -Group &#x27;Gazdasági&#x27;</span></pre></div>
-<p><b>⚠ Még nem kipróbált a laborban</b> - <b>Fiókkezelés</b>: jelszó-visszaállítás, feloldás, letiltás, lejárat, áthelyezés, keresés.</p>
+<span class="s">foreach ($cs in $Csoportok) { Get-LocalGroupMember -Group $cs }                 </span><span class="c"># ellenőrzés</span></pre></div>
+<h3>6.6 FIÓKKEZELÉS</h3>
+<p><b>⚠ Még nem kipróbált a laborban.</b> Jelszó-visszaállítás, feloldás, letiltás, lejárat, áthelyezés, keresés. Mindegyik sor önálló - csak azt futtasd, ami kell.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="s">$Felh   = &#x27;kovacs.anna&#x27;</span>
-<span class="s">$Jelszo = &#x27;Password123&#x27;</span>
-<span class="s">$Lejar  = &#x27;2027-06-30&#x27;</span>
-<span class="s">$CelOU  = &#x27;OU=Archiv,DC=vizsga,DC=local&#x27;</span>
+<span class="s">$DN     = &#x27;DC=cegem,DC=local&#x27;</span>
+<span class="s">$FoOU   = &#x27;Ceg&#x27;</span>
+<span class="s">$Login  = &#x27;kiss.anna&#x27;                       </span><span class="c"># kinek</span>
+<span class="s">$Jelszo = &#x27;Ceg2026!&#x27;                        </span><span class="c"># új jelszó</span>
+<span class="s">$Lejar  = &#x27;2027-06-30&#x27;                      </span><span class="c"># lejárat napja</span>
+<span class="s">$CelOU  = &#x27;HR&#x27;                              </span><span class="c"># ide helyezzük át (a fő OU alatt)</span>
 <span class="c"># ====================</span>
-<span class="s">Set-ADAccountPassword -Identity $Felh -Reset -NewPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force)</span>
-<span class="s">Set-ADUser -Identity $Felh -ChangePasswordAtLogon $true      </span><span class="c"># első belépéskor jelszócsere</span>
-<span class="s">Unlock-ADAccount -Identity $Felh                             </span><span class="c"># zárolás feloldása</span>
-<span class="s">Disable-ADAccount -Identity $Felh                            </span><span class="c"># letiltás (vissza: Enable-ADAccount)</span>
-<span class="s">Set-ADAccountExpiration -Identity $Felh -DateTime $Lejar     </span><span class="c"># lejárat (törlés: Clear-ADAccountExpiration)</span>
-<span class="s">Get-ADUser -Identity $Felh | Move-ADObject -TargetPath $CelOU</span>
+<span class="s">Set-ADAccountPassword -Identity $Login -Reset -NewPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force)   </span><span class="c"># új jelszó</span>
+<span class="s">Set-ADUser -Identity $Login -ChangePasswordAtLogon $true                     </span><span class="c"># első belépéskor jelszócsere</span>
+<span class="s">Unlock-ADAccount -Identity $Login                                            </span><span class="c"># zárolás feloldása</span>
+<span class="s">Disable-ADAccount -Identity $Login                                           </span><span class="c"># letiltás (vissza: Enable-ADAccount)</span>
+<span class="s">Set-ADAccountExpiration -Identity $Login -DateTime $Lejar                    </span><span class="c"># lejárat (törlés: Clear-ADAccountExpiration)</span>
+<span class="s">Get-ADUser -Identity $Login | Move-ADObject -TargetPath &quot;OU=$CelOU,OU=$FoOU,$DN&quot;   </span><span class="c"># áthelyezés másik OU-ba</span>
 <span class="c"># Keresések</span>
-<span class="s">Search-ADAccount -LockedOut -UsersOnly | Select-Object Name</span>
-<span class="s">Search-ADAccount -AccountDisabled -UsersOnly | Select-Object Name</span>
-<span class="s">Search-ADAccount -AccountInactive -TimeSpan 30.00:00:00 -UsersOnly | Select-Object Name, LastLogonDate</span>
-<span class="s">Get-ADUser -Identity $Felh -Properties Enabled, LockedOut, AccountExpirationDate | Format-List Name, Enabled, LockedOut, AccountExpirationDate</span></pre></div>
-<p><b>⚠ Még nem kipróbált a laborban</b> - <b>Vándorló (roaming) profil</b>: a profil a szerveren tárolódik, bármelyik gépen ugyanaz. A mappa az első <b>kijelentkezéskor</b> jön létre, <b>.V6</b> végződéssel (pl. kovacs.anna.V6).</p>
+<span class="s">Search-ADAccount -LockedOut -UsersOnly | Select-Object Name                  </span><span class="c"># zárolt fiókok</span>
+<span class="s">Search-ADAccount -AccountDisabled -UsersOnly | Select-Object Name            </span><span class="c"># letiltott fiókok</span>
+<span class="s">Search-ADAccount -AccountInactive -TimeSpan 30.00:00:00 -UsersOnly | Select-Object Name, LastLogonDate   </span><span class="c"># 30 napja nem lépett be</span>
+<span class="s">Get-ADUser -Identity $Login -Properties Enabled, LockedOut, AccountExpirationDate | Format-List Name, Enabled, LockedOut, AccountExpirationDate</span></pre></div>
+<h3>6.7 VÁNDORLÓ (ROAMING) PROFIL</h3>
+<p><b>⚠ Még nem kipróbált a laborban.</b> A profil a szerveren tárolódik, bármelyik gépen ugyanaz. A mappa az első <b>kijelentkezéskor</b> jön létre, <b>.V6</b> végződéssel (pl. kiss.anna.V6).</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$DN        = &#x27;DC=cegem,DC=local&#x27;</span>
+<span class="s">$FoOU      = &#x27;Ceg&#x27;                          </span><span class="c"># ennek az OU-nak minden felhasználója</span>
+<span class="s">$Szerver   = &#x27;dc01&#x27;</span>
 <span class="s">$Mappa     = &#x27;C:\Profilok&#x27;</span>
 <span class="s">$Megosztas = &#x27;Profilok&#x27;</span>
-<span class="s">$Szerver   = &#x27;dc01&#x27;</span>
-<span class="s">$OU        = &#x27;OU=Dolgozok,DC=vizsga,DC=local&#x27;</span>
 <span class="c"># ====================</span>
-<span class="s">New-Item -ItemType Directory -Path $Mappa -Force</span>
-<span class="s">icacls $Mappa /grant &#x27;Domain Users:(OI)(CI)M&#x27;</span>
+<span class="s">New-Item -ItemType Directory -Path $Mappa -Force                             </span><span class="c"># profilok mappája</span>
+<span class="s">icacls $Mappa /grant &#x27;Domain Users:(OI)(CI)M&#x27;                                </span><span class="c"># a felhasználók írhatnak bele</span>
 <span class="s">New-SmbShare -Name $Megosztas -Path $Mappa -FullAccess &#x27;Domain Users&#x27;, &#x27;Administrators&#x27;</span>
-<span class="s">Get-ADUser -Filter * -SearchBase $OU | ForEach-Object {</span>
-<span class="s">    Set-ADUser -Identity $_ -ProfilePath &quot;\\$Szerver\$Megosztas\$($_.SamAccountName)&quot;</span>
+<span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; | ForEach-Object {</span>
+<span class="s">    Set-ADUser -Identity $_ -ProfilePath &quot;\\$Szerver\$Megosztas\$($_.SamAccountName)&quot;   </span><span class="c"># \\dc01\Profilok\kiss.anna</span>
 <span class="s">}</span>
-<span class="s">Get-ADUser -Filter * -SearchBase $OU -Properties ProfilePath | Select-Object SamAccountName, ProfilePath</span></pre></div>
+<span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; -Properties ProfilePath | Select-Object SamAccountName, ProfilePath</span></pre></div>
 <h2>7. NTFS-JOG ÉS MEGOSZTÁS</h2>
 <p>Jogbetűk: „teljes” = <b>F</b> · „írni is tud / módosítás” = <b>M</b> · „csak olvas” = <b>RX</b>. <b>(OI)(CI)</b> = a benne lévő fájlok és mappák is öröklik. <b>/inheritance:r</b> = a felülről örökölt jogok (Users) törlése.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
