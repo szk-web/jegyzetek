@@ -15,9 +15,9 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 .h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
 .legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
 .legend span{font:600 13px Consolas,monospace}
-pre .g1,pre .g2,pre .g3,pre .g4{display:inline-block;min-width:100%;box-sizing:border-box}
-.g1{background:#fff1a8} .g2{background:#ffd9b0} .g3{background:#ffd3e6} .g4{background:#e4dcff}
-p .g1,p .g2,p .g3,p .g4{padding:0 6px;border-radius:4px;font-weight:600}
+.g1 .s,.g1 .w,.g1 .h,p .g1{color:#b58900} .g2 .s,.g2 .w,.g2 .h,p .g2{color:#d9480f}
+.g3 .s,.g3 .w,.g3 .h,p .g3{color:#c2255c} .g4 .s,.g4 .w,.g4 .h,p .g4{color:#7048e8}
+p .g1,p .g2,p .g3,p .g4{font-weight:700}
 .c b{color:#b42318;font-style:normal}
 @media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
 </style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">PowerShell tartalomjegyzék</a></div>
@@ -193,7 +193,7 @@ p .g1,p .g2,p .g3,p .g4{padding:0 6px;border-radius:4px;font-weight:600}
 <span class="c"># Add-DhcpServerv4Failover -Name &#x27;DHCP-Failover&#x27; -PartnerServer $Partner -ScopeId $Hatokor -ServerRole Active -ReservePercent 5 -SharedSecret $Titok -Force</span>
 <span class="s">Get-DhcpServerv4Failover | Format-List</span></pre></div>
 <h2>6. OU, CSOPORT, FELHASZNÁLÓ</h2>
-<p><b>Színek a blokkokban:</b> színezetlen sor = <b>alap</b>, szinte minden feladatban kell · <span class="g1">sárga</span> = 1. kiegészítés · <span class="g2">narancs</span> = 2. kiegészítés · <span class="g3">rózsaszín</span> = 3. kiegészítés. Ha egy kiegészítés nem kell, <b>töröld az összes azonos színű sort</b> (a változót, a parancsot és az ellenőrzést is) - így semmi nem marad félbe. A változónevek a témán belül mindenhol ugyanazok.</p>
+<p><b>Betűszínek a blokkokban:</b> <b style="color:#1747c7">kék</b> = <b>alap</b>, szinte minden feladatban kell · <span class="g1">sárga</span> = 1. kiegészítés · <span class="g2">narancs</span> = 2. kiegészítés · <span class="g3">rózsaszín</span> = 3. kiegészítés. Ha egy kiegészítés nem kell, <b>töröld az összes azonos színű betűs sort</b> (a változót, a parancsot és az ellenőrzést is) - így semmi nem marad félbe. A változónevek a témán belül mindenhol ugyanazok.</p>
 <h3>6.1 FŐ BLOKK – OU-k, csoportok, felhasználók listából (mindenki a saját OU-jába és csoportjába)</h3>
 <p>Csoportnév mindig <b>G_ + az OU neve</b>, ezért a listában elég az OU-t megadni. Egy OU esetén: <b>$Osztalyok = 'Penzugy'</b>, és mindenkinél <b>OU = 'Penzugy'</b>.</p>
 <p><span class="g1">sárga</span> = belépési idő egy csoportnak (Gyak4, Gyak5) · <span class="g2">narancs</span> = külön jelszóházirend egy csoportnak, PSO (Gyak5) · <span class="g3">rózsaszín</span> = számozott felhasználók (diak01 ... diak05).</p>
