@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Próbavizsga 1 – Zöldkert Kft. (30 perc)</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">PowerShell tartalomjegyzék</a></div>
+<h1>PRÓBAVIZSGA 1 – ZÖLDKERT KFT. (30 PERC)</h1>
+<p>Csak olyan feladatok vannak benne, amelyek a 10 gyakorló feladatban és a témakörös összefoglalóban (kipróbált blokkok) szerepeltek. Indíts egy időzítőt 30 percre, és dolgozz az összefoglalóból. A megoldást akkor kapod meg, ha végeztél vagy elakadtál.</p>
+<p>Gépek: <b>VIZSGA-SRV</b> (szerver) és <b>VIZSGA-KLIENS</b>, a 'szuz' ellenőrzőpontról. Belépés a gépekre: Administrator / vizsga, Password123.</p>
+<h3>KÖRNYEZET</h3>
+<p><table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Adat</th><th>Érték</th></tr><tr><td>Tartomány</td><td>zoldkert.local (NetBIOS: ZOLDKERT)</td></tr><tr><td>Szerver neve, IP</td><td>ZK-DC01 · 172.16.5.10/24 · átjáró 172.16.5.1 · DNS 127.0.0.1</td></tr><tr><td>Kliens neve</td><td>ZK-PC01 · címet DHCP-ről kap</td></tr><tr><td>Gazdagép</td><td>172.16.5.1 a 'Vizsga' kártyán (átjáró) · NAT nem kell</td></tr><tr><td>DSRM és felhasználói jelszó</td><td>Zoldkert123!</td></tr></table></p>
+<h2>A) SZERVER – ALAPOK ÉS TARTOMÁNY</h2>
+<p><b>1.</b> A szerver neve legyen <b>ZK-DC01</b>, IP-címe a táblázat szerint, időzóna: közép-európai.</p>
+<p><b>2.</b> Telepítsd az AD DS-t, és hozd létre a <b>zoldkert.local</b> tartományt (NetBIOS: ZOLDKERT, DSRM jelszó: Zoldkert123!).</p>
+<h2>B) SZERVER – DNS ÉS DHCP</h2>
+<p><b>3.</b> Hozz létre fordított keresési zónát a <b>172.16.5.0/24</b> hálózathoz, benne PTR rekordot a szervernek.</p>
+<p><b>4.</b> A rekord: <b>nyomtato</b> → 172.16.5.50. CNAME: <b>intranet</b> → ZK-DC01.zoldkert.local.</p>
+<p><b>5.</b> DHCP-hatókör <b>Iroda</b> néven: 172.16.5.100 – 172.16.5.150, maszk 255.255.255.0. Kizárás: 172.16.5.100 – 172.16.5.105. Beállítások: átjáró 172.16.5.1, DNS 172.16.5.10, tartománynév zoldkert.local. Engedélyezd a DHCP-t az AD-ben.</p>
+<p><b>6.</b> A kliens <b>foglalással</b> mindig a <b>172.16.5.120</b> címet kapja (a MAC-címét a kliens első indítása után kérdezd le).</p>
+<h2>C) SZERVER – SZERVEZETI EGYSÉGEK, CSOPORTOK, FELHASZNÁLÓK</h2>
+<p><b>7.</b> OU-szerkezet: <b>Zoldkert</b>, alatta <b>Iroda</b> és <b>Raktar</b>. Globális biztonsági csoportok: <b>G_Iroda</b> (az Iroda OU-ba), <b>G_Raktar</b> (a Raktar OU-ba).</p>
+<p><b>8.</b> Felhasználók (jelszó: Zoldkert123!, első belépéskor ne kelljen cserélni, a jelszó soha ne járjon le):</p>
+<p><table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Név</th><th>Bejelentkezési név</th><th>OU</th><th>Csoport</th></tr><tr><td>Fehér Lilla</td><td>feher.lilla</td><td>Iroda</td><td>G_Iroda</td></tr><tr><td>Nagy Bence</td><td>nagy.bence</td><td>Iroda</td><td>G_Iroda</td></tr><tr><td>Tóth Gergő</td><td>toth.gergo</td><td>Raktar</td><td>G_Raktar</td></tr><tr><td>Kiss Réka</td><td>kiss.reka</td><td>Raktar</td><td>G_Raktar</td></tr></table></p>
+<p><b>9.</b> A <b>G_Raktar</b> tagjai csak <b>hétköznap 8 és 22 óra között</b> léphessenek be.</p>
+<h2>D) SZERVER – MAPPÁK, JOGOK, KVÓTA</h2>
+<p><b>10.</b> Mappák: <b>C:\Zoldkert\Iroda</b>, <b>C:\Zoldkert\Raktar</b>, <b>C:\Zoldkert\Kozos</b>. Az öröklődést kapcsold ki, az Administrators és a SYSTEM teljes joggal maradjon. NTFS-jogok:</p>
+<p>· <b>Iroda</b>: G_Iroda módosítás · <b>Raktar</b>: G_Raktar módosítás, G_Iroda olvasás · <b>Kozos</b>: Domain Users módosítás.</p>
+<p><b>11.</b> Oszd meg mindhárom mappát a nevével (Iroda, Raktar, Kozos), a megosztási jog: Everyone – Full.</p>
+<p><b>12.</b> FSRM: a <b>Raktar</b> mappa kvótája <b>200 MB</b> (kemény). A <b>Kozos</b> mappába ne lehessen <b>.mp3</b> és <b>.mp4</b> fájlt menteni.</p>
+<h2>E) SZERVER – HÁZIREND ÉS WEB</h2>
+<p><b>13.</b> Tartományi jelszóházirend: legalább <b>8 karakter</b>, legfeljebb <b>60 napig</b> érvényes.</p>
+<p><b>14.</b> GPO <b>Iroda_Bongeszes</b> néven, az Iroda OU-ra kötve: az Edge-ben a <b>facebook.com</b> legyen tiltva.</p>
+<p><b>15.</b> Telepítsd az IIS-t. Új weboldal <b>Intranet</b> néven, a <b>intranet.zoldkert.local</b> címen (80-as port, név alapján), mappa: C:\inetpub\intranet. Tartalma: <b>Zöldkert intranet – a saját neved</b>.</p>
+<h2>F) KLIENS</h2>
+<p><b>16.</b> A kliens neve legyen <b>ZK-PC01</b>, címét DHCP-ről kapja, és lépjen be a <b>zoldkert.local</b> tartományba.</p>
+<p><b>17.</b> Lépj be a kliensre <b>feher.lilla</b>-ként: a <b>K:</b> meghajtó a <b>\\ZK-DC01\Kozos</b> megosztásra mutasson, és maradjon meg újraindítás után is.</p>
+<h2>ELLENŐRZÉS A VÉGÉN (ÖNÉRTÉKELÉS)</h2>
+<p>Pipáld ki, ami működik – minden sor 1 pont (összesen 17):</p>
+<p>☐ 1. név, IP, időzóna · ☐ 2. tartomány · ☐ 3. fordított zóna + PTR · ☐ 4. A és CNAME rekord · ☐ 5. DHCP hatókör, kizárás, beállítások · ☐ 6. foglalás (a kliens 172.16.5.120-at kap)</p>
+<p>☐ 7. OU-k, csoportok · ☐ 8. 4 felhasználó a jó OU-ban és csoportban · ☐ 9. belépési idő (net user toth.gergo /domain) · ☐ 10. NTFS-jogok (icacls) · ☐ 11. megosztások · ☐ 12. kvóta és fájlszűrés</p>
+<p>☐ 13. jelszóházirend · ☐ 14. GPO kötve, Edge tiltás (kliensen: gpresult /r /scope user) · ☐ 15. intranet oldal (http://intranet.zoldkert.local) · ☐ 16. kliens a tartományban · ☐ 17. K: meghajtó újraindítás után is</p>
+<p>Értékelés: 15–17 pont – vizsgakész · 11–14 – jó, a hiányzó témákat nézd át · 10 alatt – gyakoroljuk még.</p>
+<script>
+document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.blk').querySelector('pre').innerText;
+ function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var r=document.createRange();r.selectNodeContents(b.closest('.blk').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+})});
+</script></body></html>
