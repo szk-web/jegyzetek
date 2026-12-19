@@ -25,8 +25,8 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <p>Vizsgán: keresd meg a témát, másold a blokkot, és csak a <b>VÁLTOZÓK</b> részt írd át a feladat szövegéből. A blokkok a 10 gyakorló feladatban (1–10) kipróbálva működtek. Minden feladat után bővül. A <b>⚠ Még nem kipróbált</b> jelű blokkok valószínű vizsgatémák, a laborban még nem futottak.</p>
 <div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = szerver</span><span class="w">■ zöld = kliens</span><span class="c">■ szürke = magyarázat</span></div>
 <p><b>Betűszínek a blokkokban:</b> <b style="color:#1747c7">kék</b> = <b>alap</b> (szerver), <b style="color:#11803a">zöld</b> = kliens, fekete = gazdagép · <span class="g1">sárga</span>, <span class="g2">barna</span>, <span class="g3">rózsaszín</span>, <span style="color:#7048e8;font-weight:700">lila</span> = kiegészítések - a blokk fölött írja, melyik mire való. Ha egy kiegészítés nem kell, <b>töröld az összes azonos színű betűs sort</b> (változó, parancs, ellenőrzés). A változónevek minden témában ugyanazok ($Domain, $DN, $FoOU, $Jelszo, $Mappa, $Megosztas ...). Kiegészítő kapcsolóknál: <b>← IDE →</b> mutatja, hova kell beírni.</p>
-<h3>TARTALOM</h3>
-<p><b>1.</b> Munkamappa, szkriptfájl · <b>2.</b> Hálózat, gépnév · <b>3.</b> Tartomány (AD DS) · <b>4.</b> DNS · <b>5.</b> DHCP · <b>6.</b> OU, csoport, felhasználó · <b>7.</b> NTFS-jog, megosztás · <b>8.</b> GPO, házirend · <b>9.</b> FSRM, NTFS-kvóta · <b>10.</b> Tűzfal, RDP, WinRM · <b>11.</b> Lemez, partíció, RAID, mentés · <b>12.</b> NAT · <b>13.</b> Kliens: tartomány, meghajtó · <b>14.</b> Távoli kezelés · <b>15.</b> Ellenőrzés · <b>16.</b> Gyakori hibák · <b>17.</b> Riport, ütemezett feladat · <b>18.</b> Kliens: házirend, proxy, tűzfalprofil · <b>19.</b> IIS weboldal, https, FTP</p>
+<h3>TARTALOM (a feladatok szokásos sorrendjében)</h3>
+<p><b>1.</b> Munkamappa, szkriptfájl · <b>2.</b> Hálózat, gépnév · <b>3.</b> NAT · <b>4.</b> Tartomány (AD DS) · <b>5.</b> DNS · <b>6.</b> DHCP · <b>7.</b> OU, csoport, felhasználó · <b>8.</b> Lemez, partíció, RAID, mentés · <b>9.</b> NTFS-jog, megosztás · <b>10.</b> Kvóta (FSRM, NTFS), fájlszűrés · <b>11.</b> GPO, házirend · <b>12.</b> Tűzfal, RDP, WinRM · <b>13.</b> IIS weboldal, https, FTP · <b>14.</b> Riport, ütemezett feladat · <b>15.</b> Kliens: IP, tartomány, meghajtó · <b>16.</b> Kliens: házirend, proxy, tűzfalprofil · <b>17.</b> Távoli kezelés · <b>18.</b> Ellenőrzés · <b>19.</b> Gyakori hibák</p>
 <h3>SORREND VIZSGÁN (30 PERC)</h3>
 <p><b>1.</b> mappa -&gt; <b>2.</b> notepad szkript.ps1 -&gt; bemásolás, VÁLTOZÓK átírása, mentés -&gt; <b>3.</b> futtatás (.\szkript.ps1, vagy részenként az újraindulások között).</p>
 <p>Szerver: alapbeállítás + név (újraindul) -&gt; tartomány (újraindul) -&gt; minden más. Kliens: IP + név (újraindul) -&gt; tartomány (újraindul) -&gt; felhasználói rész.</p>
@@ -42,7 +42,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">cd C:\SZK-*                                         </span><span class="c"># újraindulás után vissza a mappába</span></pre></div>
 <p>Win11 kliensen a .ps1 futtatása alapból tiltott - a futtatás ELŐTT, ugyanabban az ablakban:</p>
 <div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="w">Set-ExecutionPolicy Bypass -Scope Process -Force    </span><span class="c"># csak erre az ablakra engedi a .ps1 futtatását</span></pre></div>
-<p>A kiírt szövegekben (Write-Output "...") ne legyen ékezet - a Jegyzettömb BOM nélkül ment, és a PowerShell 5.1 elrontja. Ékezetes szkript: lásd 16. pont (BOM-os átmentés).</p>
+<p>A kiírt szövegekben (Write-Output "...") ne legyen ékezet - a Jegyzettömb BOM nélkül ment, és a PowerShell 5.1 elrontja. Ékezetes szkript: lásd 19. pont (BOM-os átmentés).</p>
 <h2>2. HÁLÓZAT: STATIKUS IP, DNS, GÉPNÉV, IPV6</h2>
 <h3>2.1 FŐ BLOKK – IP, DNS, GÉPNÉV (szerveren és kliensen is)</h3>
 <p><span class="g1">sárga</span> = IPv6 kikapcsolása · <span class="g2">barna</span> = hálózati kártya átnevezése. A <b>Rename-Computer</b> mindig az utolsó sor, mert újraindít.</p>
@@ -81,8 +81,41 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">New-NetIPAddress -InterfaceAlias $BelsoNev -IPAddress $IP -PrefixLength $Prefix                </span><span class="c"># belső cím (átjáró nélkül)</span>
 <span class="s">Set-DnsClientServerAddress -InterfaceAlias $BelsoNev -ServerAddresses 127.0.0.1</span>
 <span class="s">Set-DnsClient -InterfaceAlias $KulsoNev -RegisterThisConnectionsAddress $false                 </span><span class="c"># a külső cím ne kerüljön a DNS-be</span></pre></div>
-<h2>3. TARTOMÁNY (AD DS + DNS) – KÉT RÉSZBEN</h2>
-<h3>3.1 FŐ BLOKK – TARTOMÁNY LÉTREHOZÁSA</h3>
+<h2>3. NAT (ÚTVÁLASZTÁS ÉS TÁVELÉRÉS)</h2>
+<h3>3.1 FŐ BLOKK – NAT A SZERVEREN (NEW-NETNAT, GYAK9)</h3>
+<p>Két kártya: a külső (internet felé) és a belső (2.2 pont). A kártyák nevei: <b>Get-NetAdapter</b>. A Routing telepítése 5-15 perc is lehet, 24%-nál sokáig áll - ez normális. <span class="g1">sárga</span> = DNS-továbbító, hogy a kliensek külső neveket is feloldjanak (Gyak4).</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Kulso   = &#x27;Kulso_HALO&#x27;                             </span><span class="c"># az internet felé néző kártya neve</span>
+<span class="s">$Belso   = &#x27;Belso_HALO&#x27;                             </span><span class="c"># a belső hálózat kártyája</span>
+<span class="s">$Halozat = &#x27;172.20.0.0/24&#x27;                          </span><span class="c"># a belső alhálózat</span>
+<span class="s">$NatNev  = &#x27;BelsoNAT&#x27;</span>
+<span class="g1"><span class="s">$Tovabbito = &#x27;8.8.8.8&#x27;                              </span><span class="c"># DNS-továbbító</span></span>
+<span class="c"># ====================</span>
+<span class="s">Install-WindowsFeature -Name Routing -IncludeManagementTools                </span><span class="c"># útválasztás szerepkör</span>
+<span class="s">New-NetNat -Name $NatNev -InternalIPInterfaceAddressPrefix $Halozat         </span><span class="c"># NAT a belső hálózatnak</span>
+<span class="s">Set-NetIPInterface -InterfaceAlias $Belso -Forwarding Enabled               </span><span class="c"># továbbítás be a két kártyán</span>
+<span class="s">Set-NetIPInterface -InterfaceAlias $Kulso -Forwarding Enabled</span>
+<span class="g1"><span class="s">Add-DnsServerForwarder -IPAddress $Tovabbito                                </span><span class="c"># külső nevek feloldása</span></span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">Get-NetNat | Select-Object Name, InternalIPInterfaceAddressPrefix, Active</span>
+<span class="g1"><span class="s">Resolve-DnsName bme.hu                                                      </span><span class="c"># külső név feloldása</span></span></pre></div>
+<p>Próba a kliensről:</p>
+<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="w">Test-NetConnection 8.8.8.8 | Select-Object ComputerName, PingSucceeded | Format-List     </span><span class="c"># PingSucceeded True</span></pre></div>
+<h3>3.2 NAT NETSH-VAL (RRAS)</h3>
+<p>Ha a feladat kifejezetten az „Útválasztás és távelérés” (RRAS) NAT-ot kéri.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Kulso = &#x27;Kulso_HALO&#x27;</span>
+<span class="s">$Belso = &#x27;Belso_HALO&#x27;</span>
+<span class="c"># ====================</span>
+<span class="s">Install-WindowsFeature -Name Routing -IncludeManagementTools</span>
+<span class="s">Install-RemoteAccess -VpnType RoutingOnly                                   </span><span class="c"># RRAS csak útválasztással</span>
+<span class="s">netsh routing ip nat install</span>
+<span class="s">netsh routing ip nat add interface name=&quot;$Kulso&quot; mode=full                  </span><span class="c"># külső: címfordítás</span>
+<span class="s">netsh routing ip nat add interface name=&quot;$Belso&quot; mode=private               </span><span class="c"># belső</span>
+<span class="s">Restart-Service -Name RemoteAccess</span></pre></div>
+<h2>4. TARTOMÁNY (AD DS + DNS) – KÉT RÉSZBEN</h2>
+<h3>4.1 FŐ BLOKK – TARTOMÁNY LÉTREHOZÁSA</h3>
 <p>Előtte a gépnév legyen kész és újraindítva (2. pont). Az Install-ADDSForest a végén újraindít. Utána belépés: <b>TARTOMANY\Administrator</b> (a helyi Administrator jelszavával). <span class="g1">sárga</span> = a helyi rendszergazda jelszavának beállítása (ebből lesz a tartományi Administrator jelszava - ezért a tartomány ELŐTT).</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Domain      = &#x27;cegem.local&#x27;                  </span><span class="c"># a tartomány neve</span>
@@ -103,7 +136,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">-ForestMode Win2025 -DomainMode Win2025          </span><span class="c"># &quot;a legmagasabb&quot; Server 2025-ön (Gyak4)</span>
 <span class="s">-ForestMode WinThreshold -DomainMode WinThreshold    </span><span class="c"># Server 2022-n; ill. &quot;Win2012R2&quot; kérésnél Server 2025-ön (Gyak5: a 2012R2 itt NEM támogatott)</span></pre></div>
 <p>Az adatbázis, a naplók és a SYSVOL alapból a C:-n maradnak (-DatabasePath stb. nélkül).</p>
-<h3>3.2 A TARTOMÁNY UTÁN (újraindulás és belépés után)</h3>
+<h3>4.2 A TARTOMÁNY UTÁN (újraindulás és belépés után)</h3>
 <p><span class="g1">sárga</span> = AD lomtár (Gyak4) - végleges, nem kapcsolható vissza.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Domain = &#x27;cegem.local&#x27;</span>
@@ -113,8 +146,8 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g1"><span class="s">Enable-ADOptionalFeature -Identity &#x27;Recycle Bin Feature&#x27; -Scope ForestOrConfigurationSet -Target $Domain -Confirm:$false      </span><span class="c"># AD lomtár be</span></span>
 <span class="g1"><span class="s">Get-ADOptionalFeature -Filter &#x27;Name -like &quot;Recycle*&quot;&#x27;         </span><span class="c"># ellenőrzés: EnabledScopes nem üres</span></span></pre></div>
 <p>A DN (megkülönböztető név): a tartomány pontjainál szétszedve, DC= elé: cegem.local -&gt; <b>DC=cegem,DC=local</b>.</p>
-<h2>4. DNS</h2>
-<h3>4.1 FŐ BLOKK – A REKORD, CNAME, FORDÍTOTT ZÓNA + PTR</h3>
+<h2>5. DNS</h2>
+<h3>5.1 FŐ BLOKK – A REKORD, CNAME, FORDÍTOTT ZÓNA + PTR</h3>
 <p><span class="g1">sárga</span> = továbbító (amit a szerver nem tud, innen kérdezi) · <span class="g2">barna</span> = új előretekintő zóna · <span class="g3">rózsaszín</span> = MX rekord (levelezőszerver) <b>⚠ még nem kipróbált</b>.</p>
 <p>Fordított zóna neve: a hálózat első 3 száma <b>fordítva</b> + .in-addr.arpa (192.168.50.0/24 -&gt; 50.168.192.in-addr.arpa); a PTR neve a cím <b>utolsó száma</b>.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
@@ -147,14 +180,14 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">foreach ($c in $Cnamek) { Resolve-DnsName &quot;$c.$Domain&quot; }   </span><span class="c"># CNAME-ek</span>
 <span class="g3"><span class="s">Resolve-DnsName -Name $Domain -Type MX</span></span></pre></div>
 <p>Ellenőrzés a fordított zónára: <b>nslookup 192.168.50.1</b> -&gt; a szerver nevét adja vissza.</p>
-<h3>4.2 DNS CSAK EGY CÍMEN FIGYELJEN (GYAK3)</h3>
+<h3>5.2 DNS CSAK EGY CÍMEN FIGYELJEN (GYAK3)</h3>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$FigyeloIP = &#x27;172.16.20.1&#x27;                       </span><span class="c"># ezen a címen figyeljen</span>
 <span class="c"># ====================</span>
 <span class="s">$d = Get-DnsServerSetting -All                   </span><span class="c"># jelenlegi beállítások</span>
 <span class="s">$d.ListeningIPAddress = @($FigyeloIP)            </span><span class="c"># csak ezen a címen</span>
 <span class="s">Set-DnsServerSetting -InputObject $d             </span><span class="c"># mentés</span></pre></div>
-<h3>4.3 FELTÉTELES TOVÁBBÍTÓ, MÁSODLAGOS ZÓNA</h3>
+<h3>5.3 FELTÉTELES TOVÁBBÍTÓ, MÁSODLAGOS ZÓNA</h3>
 <p><b>⚠ Még nem kipróbált a laborban.</b> <span class="g1">sárga</span> = másodlagos zóna (két részben: a másik szerveren + az elsődlegesen).</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Domain    = &#x27;cegem.local&#x27;</span>
@@ -168,8 +201,8 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g1"><span class="c"># Az ELSŐDLEGES szerveren: zónaátvitel engedélyezése</span></span>
 <span class="g1"><span class="s">Set-DnsServerPrimaryZone -Name $Domain -SecureSecondaries TransferAnyServer</span></span>
 <span class="s">Get-DnsServerZone | Select-Object ZoneName, ZoneType | Format-Table</span></pre></div>
-<h2>5. DHCP</h2>
-<h3>5.1 FŐ BLOKK – HATÓKÖR, BEÁLLÍTÁSOK, ENGEDÉLYEZÉS</h3>
+<h2>6. DHCP</h2>
+<h3>6.1 FŐ BLOKK – HATÓKÖR, BEÁLLÍTÁSOK, ENGEDÉLYEZÉS</h3>
 <p><span class="g1">sárga</span> = tartománynév a beállítások közt · <span class="g2">barna</span> = kizárás (egy cím: kezdő = záró) · <span class="g3">rózsaszín</span> = foglalás (fix cím egy MAC-nek) · <span style="color:#7048e8;font-weight:700">lila</span> = bérleti idő.</p>
 <p>A MAC-cím kötőjelekkel kell (<b>00-15-5D-05-01-20</b>). Lekérdezés a kliensen: <b>Get-NetAdapter</b>, vagy a gazdagépen: <b>Get-VMNetworkAdapter -VMName VIZSGA-KLIENS</b> (ott kötőjelek nélkül írja). A foglalás állapota <b>InactiveReservation</b>, amíg az eszköz nem jelentkezik - ez nem hiba.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
@@ -205,7 +238,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">Get-DhcpServerv4OptionValue -ScopeId $Halozat | Select-Object Name, Value</span>
 <span class="g2"><span class="s">Get-DhcpServerv4ExclusionRange -ScopeId $Halozat</span></span>
 <span class="g3"><span class="s">Get-DhcpServerv4Reservation -ScopeId $Halozat</span></span></pre></div>
-<h3>5.2 DHCP FELADATÁTVÉTEL (FAILOVER)</h3>
+<h3>6.2 DHCP FELADATÁTVÉTEL (FAILOVER)</h3>
 <p><b>⚠ Még nem kipróbált a laborban.</b> A partnerre előbb telepítsd a DHCP-t és engedélyezd az AD-ben (Add-DhcpServerInDC) - hatókört NEM kell rajta létrehozni, a failover átmásolja. Alap: terheléselosztás 50-50% · <span class="g1">sárga</span> helyette: tartalék (hot standby) - akkor a kék Add-DhcpServerv4Failover sort töröld.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Halozat = &#x27;172.16.10.0&#x27;                        </span><span class="c"># a hatókör (ScopeId)</span>
@@ -215,8 +248,8 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">Add-DhcpServerv4Failover -Name &#x27;DHCP-Failover&#x27; -PartnerServer $Partner -ScopeId $Halozat -LoadBalancePercent 50 -SharedSecret $Titok -Force   </span><span class="c"># mindkettő oszt</span>
 <span class="g1"><span class="s">Add-DhcpServerv4Failover -Name &#x27;DHCP-Failover&#x27; -PartnerServer $Partner -ScopeId $Halozat -ServerRole Active -ReservePercent 5 -SharedSecret $Titok -Force      </span><span class="c"># csak tartalék</span></span>
 <span class="s">Get-DhcpServerv4Failover | Format-List</span></pre></div>
-<h2>6. OU, CSOPORT, FELHASZNÁLÓ</h2>
-<h3>6.1 FŐ BLOKK – OU-k, csoportok, felhasználók listából (mindenki a saját OU-jába és csoportjába)</h3>
+<h2>7. OU, CSOPORT, FELHASZNÁLÓ</h2>
+<h3>7.1 FŐ BLOKK – OU-k, csoportok, felhasználók listából (mindenki a saját OU-jába és csoportjába)</h3>
 <p>Csoportnév mindig <b>G_ + az OU neve</b>, ezért a listában elég az OU-t megadni. Egy OU esetén: <b>$Osztalyok = 'Penzugy'</b>, és mindenkinél <b>OU = 'Penzugy'</b>.</p>
 <p><span class="g1">sárga</span> = belépési idő egy csoportnak (Gyak4, Gyak5) · <span class="g2">barna</span> = külön jelszóházirend egy csoportnak, PSO (Gyak5) · <span class="g3">rózsaszín</span> = számozott felhasználók (diak01 ... diak05).</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
@@ -231,7 +264,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">    @{ Vezetek = &#x27;Szabó&#x27;; Uto = &#x27;Éva&#x27;;  Login = &#x27;szabo.eva&#x27;; OU = &#x27;HR&#x27; }</span>
 <span class="s">)</span>
 <span class="g1"><span class="s">$IdoCsoport = &#x27;G_HR&#x27;                        </span><span class="c"># kinek korlátozzuk a belépési időt</span></span>
-<span class="g1"><span class="s">$Ora = [byte[]](0,0,0, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 0,0,0)      </span><span class="c"># H-P 8-22 (más sávok: 6.3)</span></span>
+<span class="g1"><span class="s">$Ora = [byte[]](0,0,0, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 0,0,0)      </span><span class="c"># H-P 8-22 (más sávok: 7.3)</span></span>
 <span class="g2"><span class="s">$PsoCsoport = &#x27;G_Penzugy&#x27;                   </span><span class="c"># kinek kell külön jelszóházirend</span></span>
 <span class="g2"><span class="s">$PsoHossz   = 8                             </span><span class="c"># minimális jelszóhossz</span></span>
 <span class="g3"><span class="s">$SzamOU     = &#x27;HR&#x27;                          </span><span class="c"># melyik OU-ba (és G_ csoportjába) kerülnek</span></span>
@@ -252,7 +285,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">    New-ADUser -Name $Teljes -DisplayName $Teljes -GivenName $d.Uto -Surname $d.Vezetek `</span>
 <span class="s">        -SamAccountName $d.Login -UserPrincipalName &quot;$($d.Login)@$Domain&quot; `</span>
 <span class="s">        -Path &quot;OU=$($d.OU),OU=$FoOU,$DN&quot; `</span>
-<span class="s">        -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) -Enabled $true   </span><span class="c"># 6.2 kapcsolói: a <b>-Enabled $true</b> ELÉ</span>
+<span class="s">        -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) -Enabled $true   </span><span class="c"># 7.2 kapcsolói: a <b>-Enabled $true</b> ELÉ</span>
 <span class="s">    Add-ADGroupMember -Identity &quot;G_$($d.OU)&quot; -Members $d.Login                          </span><span class="c"># a saját csoportjába</span>
 <span class="s">}</span>
 
@@ -277,7 +310,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g1"><span class="s">Get-ADGroupMember -Identity $IdoCsoport | ForEach-Object { net user $_.SamAccountName /domain | Select-String &#x27;Logon hours&#x27; -Context 0,6 }</span></span>
 <span class="g2"><span class="s">Get-ADUserResultantPasswordPolicy -Identity (Get-ADGroupMember -Identity $PsoCsoport)[0]      </span><span class="c"># PSO_..., MinPasswordLength</span></span></pre></div>
 <p>Figyelj: az <b>$Osztalyok</b> nevei betűre egyezzenek a lista <b>OU =</b> értékeivel (Raktar ≠ Raktár). A backtick ( ` ) után a sor végén semmi nem állhat, megjegyzés sem. Ékezetes nevek: konzolba illesztve jó; fájlból futtatva előbb BOM-os átmentés.</p>
-<h3>6.2 KIEGÉSZÍTŐ KAPCSOLÓK A FELHASZNÁLÓHOZ</h3>
+<h3>7.2 KIEGÉSZÍTŐ KAPCSOLÓK A FELHASZNÁLÓHOZ</h3>
 <p>Ezek nem önálló sorok: a fő blokk <b>New-ADUser</b> parancsának utolsó sorába kerülnek, a <b>-Force)</b> és az <b>-Enabled $true</b> közé.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># Keresd meg a fő blokkban ezt a sort - a kapcsoló a két félkövér rész KÖZÉ kerül, a sorból semmi nem törlődik:</span>
 <span class="c">#   <b>-AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force)</b> ← IDE → <b>-Enabled $true</b></span>
@@ -298,14 +331,14 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">Get-ADGroupMember -Identity &#x27;G_HR&#x27; | Set-ADUser -PasswordNeverExpires $true  </span><span class="c"># <b>G_HR</b> helyére a csoport neve</span></pre></div>
 <p><b>LogonWorkstations - figyelem</b>: ha csak a kliens van a listában, a Windows 11 belépés "The security context is invalid" hibát ad. Vizsgán a feladat szerinti értéket írd, a DC-t csak a kipróbáláshoz vedd fel. Önálló sorként, a fő blokk UTÁN:</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">Set-ADUser -Identity &#x27;kiss.anna&#x27; -LogonWorkstations &#x27;KLIENS-SEC,GW-DC-01&#x27;    </span><span class="c"># <b>KLIENS-SEC</b> = a kliens neve, <b>GW-DC-01</b> = a DC neve</span></pre></div>
-<h3>6.3 BELÉPÉSI IDŐ – KÉSZ ÉRTÉKEK</h3>
+<h3>7.3 BELÉPÉSI IDŐ – KÉSZ ÉRTÉKEK</h3>
 <p>21 bájt, vasárnaptól napi 3 bájt, <b>UTC szerint</b> (magyar téli idő = UTC+1, nyáron UTC+2: egy órával korábbra tolni). Vasárnap és szombat <b>0,0,0</b> = nem léphet be. Ezt a sort cseréld a fő blokk sárga <b>$Ora</b> sorára:</p>
 <p><b>Hogyan jön ki a szám?</b> Egy nap = 3 bájt = 24 óra (UTC). 1. bájt: 0-7 óra, 2. bájt: 8-15 óra, 3. bájt: 16-23 óra. Bájton belül az órák értéke: 1, 2, 4, 8, 16, 32, 64, 128 - az engedélyezett órák értékét össze kell adni. Példa <b>8-16 helyi = 7-15 UTC</b> (7, 8, ... 14 óra): 1. bájt: csak a 7 óra = 128 · 2. bájt: 8-14 óra = 1+2+4+8+16+32+64 = 127 · 3. bájt: semmi = 0 → <b>128,127,0</b>.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">$Ora = [byte[]](0,0,0, 224,255,15, 224,255,15, 224,255,15, 224,255,15, 224,255,15, 0,0,0)   </span><span class="c"># H-P 6-21 helyi (Gyak4)</span>
 <span class="s">$Ora = [byte[]](0,0,0, 128,127,0,  128,127,0,  128,127,0,  128,127,0,  128,127,0,  0,0,0)   </span><span class="c"># H-P 8-16 helyi (munkaidő)</span>
 <span class="s">$Ora = [byte[]](0,0,0, 128,255,1,  128,255,1,  128,255,1,  128,255,1,  128,255,1,  0,0,0)   </span><span class="c"># H-P 8-18 helyi</span>
 <span class="s">$Ora = [byte[]](0,0,0, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 0,0,0)   </span><span class="c"># H-P 8-22 helyi (Gyak5)</span></pre></div>
-<h3>6.4 CSV-BŐL (GYAK8)</h3>
+<h3>7.4 CSV-BŐL (GYAK8)</h3>
 <p>Ugyanaz, mint a fő blokk, csak a lista egy CSV-fájlból jön. A változónevek a fő blokkéi; a CSV oszlopai: Vezetek, Uto, Login, OU.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Domain = &#x27;cegem.local&#x27;</span>
@@ -336,7 +369,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">    Add-ADGroupMember -Identity &quot;G_$($d.OU)&quot; -Members $d.Login</span>
 <span class="s">}</span></pre></div>
 <p>Ha a CSV-t a feladat adja más oszlopnevekkel (pl. Vezeteknev, Keresztnev, Reszleg, Felhasznalonev), a <b>$d.</b> utáni neveket írd át azokra.</p>
-<h3>6.5 HELYI CSOPORTOK ÉS FELHASZNÁLÓK (GYAK1 – MUNKACSOPORT, NINCS TARTOMÁNY)</h3>
+<h3>7.5 HELYI CSOPORTOK ÉS FELHASZNÁLÓK (GYAK1 – MUNKACSOPORT, NINCS TARTOMÁNY)</h3>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Csoportok = &#x27;Gazdasági&#x27;, &#x27;IT&#x27;, &#x27;Termelés&#x27;</span>
 <span class="s">$Dolgozok  = @(</span>
@@ -352,7 +385,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">    Add-LocalGroupMember -Group $d.Csoport -Member $d.Login                     </span><span class="c"># a saját csoportjába</span>
 <span class="s">}</span>
 <span class="s">foreach ($cs in $Csoportok) { Get-LocalGroupMember -Group $cs }                 </span><span class="c"># ellenőrzés</span></pre></div>
-<h3>6.6 FIÓKKEZELÉS</h3>
+<h3>7.6 FIÓKKEZELÉS</h3>
 <p><b>⚠ Még nem kipróbált a laborban.</b> Jelszó-visszaállítás, feloldás, letiltás, lejárat, áthelyezés, keresés. Mindegyik sor önálló - csak azt futtasd, ami kell.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$DN     = &#x27;DC=cegem,DC=local&#x27;</span>
@@ -373,7 +406,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">Search-ADAccount -AccountDisabled -UsersOnly | Select-Object Name            </span><span class="c"># letiltott fiókok</span>
 <span class="s">Search-ADAccount -AccountInactive -TimeSpan 30.00:00:00 -UsersOnly | Select-Object Name, LastLogonDate   </span><span class="c"># 30 napja nem lépett be</span>
 <span class="s">Get-ADUser -Identity $Login -Properties Enabled, LockedOut, AccountExpirationDate | Format-List Name, Enabled, LockedOut, AccountExpirationDate</span></pre></div>
-<h3>6.7 VÁNDORLÓ (ROAMING) PROFIL</h3>
+<h3>7.7 VÁNDORLÓ (ROAMING) PROFIL</h3>
 <p><b>⚠ Még nem kipróbált a laborban.</b> A profil a szerveren tárolódik, bármelyik gépen ugyanaz. A mappa az első <b>kijelentkezéskor</b> jön létre, <b>.V6</b> végződéssel (pl. kiss.anna.V6).</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$DN        = &#x27;DC=cegem,DC=local&#x27;</span>
@@ -389,9 +422,95 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">    Set-ADUser -Identity $_ -ProfilePath &quot;\\$Szerver\$Megosztas\$($_.SamAccountName)&quot;   </span><span class="c"># \\dc01\Profilok\kiss.anna</span>
 <span class="s">}</span>
 <span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; -Properties ProfilePath | Select-Object SamAccountName, ProfilePath</span></pre></div>
-<h2>7. NTFS-JOG ÉS MEGOSZTÁS</h2>
+<h2>8. LEMEZ, PARTÍCIÓ, RAID, MENTÉS</h2>
+<h3>8.1 FŐ BLOKK – ÚJ LEMEZ, MENTÉS</h3>
+<p><span class="g1">sárga</span> = Windows Server Backup: mappa mentése az új meghajtóra. Új lemezt előbb a gazdagépen adj a géphez (8.2).</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Meret  = 10GB                                      </span><span class="c"># erről a méretről ismerjük fel az új lemezt</span>
+<span class="s">$Betu   = &#x27;E&#x27;                                       </span><span class="c"># meghajtóbetű</span>
+<span class="s">$Cimke  = &#x27;Mentes&#x27;                                  </span><span class="c"># kötetcímke</span>
+<span class="g1"><span class="s">$Forras = &#x27;C:\Ceg&#x27;                                  </span><span class="c"># ezt a mappát mentjük</span></span>
+<span class="c"># ====================</span>
+<span class="s">Get-Disk | Where-Object Size -eq $Meret | Initialize-Disk -PartitionStyle GPT -PassThru |</span>
+<span class="s">    New-Partition -DriveLetter $Betu -UseMaximumSize | Format-Volume -FileSystem NTFS -NewFileSystemLabel $Cimke -Confirm:$false</span>
+<span class="g1"><span class="s">Install-WindowsFeature -Name Windows-Server-Backup -IncludeManagementTools</span></span>
+<span class="g1"><span class="s">$Policy = New-WBPolicy                                                                     </span><span class="c"># mentési terv</span></span>
+<span class="g1"><span class="s">Add-WBFileSpec -Policy $Policy -FileSpec (New-WBFileSpec -FileSpec $Forras)                </span><span class="c"># mit</span></span>
+<span class="g1"><span class="s">Add-WBBackupTarget -Policy $Policy -Target (New-WBBackupTarget -VolumePath &quot;${Betu}:&quot;)     </span><span class="c"># hova</span></span>
+<span class="g1"><span class="s">Start-WBBackup -Policy $Policy                                                             </span><span class="c"># mentés most</span></span>
+<span class="s">Get-Volume -DriveLetter $Betu                       </span><span class="c"># ellenőrzés</span></pre></div>
+<p>Kötetcímke utólag (önálló sor): <b>Set-Volume -DriveLetter E -NewFileSystemLabel 'HOME'</b>.</p>
+<h3>8.2 ÚJ VIRTUÁLIS LEMEZ A VM-NEK (GAZDAGÉP)</h3>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="h">$VM    = &#x27;VIZSGA-SRV&#x27;</span>
+<span class="h">$Nev   = &#x27;Adat&#x27;                                     </span><span class="c"># a lemezfájl neve</span>
+<span class="h">$Meret = 10GB</span>
+<span class="c"># ====================</span>
+<span class="h">New-VHD -Path &quot;C:\HyperV\$VM\$Nev.vhdx&quot; -SizeBytes $Meret -Dynamic           </span><span class="c"># lemez létrehozása</span>
+<span class="h">Add-VMHardDiskDrive -VMName $VM -Path &quot;C:\HyperV\$VM\$Nev.vhdx&quot;              </span><span class="c"># hozzáadás a géphez (futás közben is)</span></pre></div>
+<h3>8.3 MBR: ELSŐDLEGES + KITERJESZTETT, BENNE LOGIKAIAK (GYAK2)</h3>
+<p>Szerveren az új lemez <b>Offline és írásvédett</b> - az Initialize-Disk online-ra teszi. Példa: 10 GB F:, 9 GB kiterjesztett, benne 3 / 2 / 1 GB.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Meret = 20GB                                       </span><span class="c"># erről a méretről ismerjük fel a lemezt</span>
+<span class="c"># ====================</span>
+<span class="s">$Lemez = (Get-Disk | Where-Object Size -eq $Meret).Number                  </span><span class="c"># a lemez száma</span>
+<span class="s">Initialize-Disk -Number $Lemez -PartitionStyle MBR</span>
+<span class="s">New-Partition -DiskNumber $Lemez -Size 10GB -DriveLetter F                 </span><span class="c"># elsődleges</span>
+<span class="s">New-Partition -DiskNumber $Lemez -Size 9GB -MbrType Extended               </span><span class="c"># kiterjesztett</span>
+<span class="s">New-Partition -DiskNumber $Lemez -Size 3GB -DriveLetter G                  </span><span class="c"># logikai (a kiterjesztettbe kerül)</span>
+<span class="s">New-Partition -DiskNumber $Lemez -Size 2GB -DriveLetter H</span>
+<span class="s">New-Partition -DiskNumber $Lemez -Size 1GB -DriveLetter I</span>
+<span class="s">Format-Volume -DriveLetter F -FileSystem NTFS -NewFileSystemLabel &#x27;Data&#x27;  -Confirm:$false</span>
+<span class="s">Format-Volume -DriveLetter G -FileSystem NTFS -NewFileSystemLabel &#x27;Data3&#x27; -Confirm:$false</span>
+<span class="s">Format-Volume -DriveLetter H -FileSystem NTFS -NewFileSystemLabel &#x27;Data2&#x27; -Confirm:$false</span>
+<span class="s">Format-Volume -DriveLetter I -FileSystem NTFS -NewFileSystemLabel &#x27;Data1&#x27; -Confirm:$false</span>
+<span class="s">Get-Partition -DiskNumber $Lemez | Select-Object PartitionNumber, DriveLetter, Size, Type | Format-Table</span></pre></div>
+<h3>8.4 RAID0 / RAID1 / RAID5 – TÁROLÓHELYEK (STORAGE SPACES, GYAK2)</h3>
+<p>3 egyforma lemezből (lemezenként legalább 4 GB). Mért méretek 3 × 10 GB-ból: <b>RAID0 26,98 GB · RAID1 11,98 GB · RAID5 15,98 GB</b>. Egy lemez kivétele + <b>újraindítás</b> után: RAID0 -&gt; Unhealthy, a meghajtó eltűnik · RAID1 / RAID5 -&gt; Degraded / Warning, az adat elérhető.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Tipus = &#x27;Parity&#x27;                                   </span><span class="c"># Simple = RAID0, Mirror = RAID1, Parity = RAID5</span>
+<span class="s">$Nev   = &#x27;RAID5&#x27;                                    </span><span class="c"># a kötet neve és címkéje</span>
+<span class="s">$Betu  = &#x27;R&#x27;</span>
+<span class="s">$Meret = 10GB                                       </span><span class="c"># a lemezek mérete</span>
+<span class="c"># ====================</span>
+<span class="s">$Lemezek = Get-PhysicalDisk -CanPool $true | Where-Object Size -eq $Meret                       </span><span class="c"># a szabad lemezek</span>
+<span class="s">New-StoragePool -FriendlyName &#x27;RAIDPool&#x27; -StorageSubsystemFriendlyName &#x27;Windows Storage*&#x27; -PhysicalDisks $Lemezek</span>
+<span class="s">New-VirtualDisk -StoragePoolFriendlyName &#x27;RAIDPool&#x27; -FriendlyName $Nev -ResiliencySettingName $Tipus -UseMaximumSize -ProvisioningType Fixed</span>
+<span class="s">Get-VirtualDisk -FriendlyName $Nev | Get-Disk | Initialize-Disk -PartitionStyle GPT -PassThru |</span>
+<span class="s">    New-Partition -DriveLetter $Betu -UseMaximumSize | Format-Volume -FileSystem NTFS -NewFileSystemLabel $Nev -Confirm:$false</span>
+<span class="s">Get-Volume -DriveLetter $Betu | Select-Object DriveLetter, FileSystemLabel, @{n=&#x27;MeretGB&#x27;; e={[math]::Round($_.Size / 1GB, 2)}}</span>
+<span class="s">Get-VirtualDisk | Select-Object FriendlyName, OperationalStatus, HealthStatus | Format-List</span></pre></div>
+<p>Egy lemez kivétele és visszatétele a gazdagépen, majd takarítás a következő RAID előtt:</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP</span><button type="button">Másolás</button></div><pre><span class="h">Get-VMHardDiskDrive -VMName &#x27;VIZSGA-SRV&#x27; | Where-Object Path -like &#x27;*Raid3.vhdx&#x27; | Remove-VMHardDiskDrive   </span><span class="c"># kivétel</span>
+<span class="h">Add-VMHardDiskDrive -VMName &#x27;VIZSGA-SRV&#x27; -Path &#x27;C:\HyperV\VIZSGA-SRV\Raid3.vhdx&#x27;                           </span><span class="c"># visszatétel</span></pre></div>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">Remove-VirtualDisk -FriendlyName &#x27;RAID5&#x27; -Confirm:$false            </span><span class="c"># <b>RAID5</b> helyére az aktuális név</span>
+<span class="s">Remove-StoragePool -FriendlyName &#x27;RAIDPool&#x27; -Confirm:$false         </span><span class="c"># készlet törlése</span>
+<span class="s">Get-PhysicalDisk | Where-Object Size -eq 10GB | Reset-PhysicalDisk  </span><span class="c"># lemezek újra szabadok</span>
+<span class="s">Get-PhysicalDisk -CanPool $true | Select-Object FriendlyName, Size  </span><span class="c"># 3 lemez kell</span></pre></div>
+<h3>8.5 KIS LEMEZEK CSÍKOZVA VAGY TÜKRÖZVE – DISKPART (GYAK2)</h3>
+<p>A tárolóhely 4 GB alatt nem fogad lemezt, ezért itt diskpart. A lemezek dinamikusak lesznek. <span class="g1">sárga</span> = tükör (RAID1) a csíkozás HELYETT - akkor a kék „create volume stripe” sort töröld.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Meret = 1GB                                        </span><span class="c"># a két lemez mérete</span>
+<span class="s">$Betu  = &#x27;W&#x27;</span>
+<span class="s">$Cimke = &#x27;WEB&#x27;</span>
+<span class="c"># ====================</span>
+<span class="s">Get-Disk | Where-Object Size -eq $Meret | Set-Disk -IsOffline $false     </span><span class="c"># online (különben &quot;write protected&quot;)</span>
+<span class="s">Get-Disk | Where-Object Size -eq $Meret | Set-Disk -IsReadOnly $false    </span><span class="c"># írásvédelem ki</span>
+<span class="s">Get-Disk | Where-Object Size -eq $Meret | Initialize-Disk -PartitionStyle MBR</span>
+<span class="s">$L = (Get-Disk | Where-Object Size -eq $Meret).Number                    </span><span class="c"># a két lemez száma</span>
+<span class="s">$Parancsok = @(</span>
+<span class="s">    &quot;select disk $($L[0])&quot;, &#x27;convert dynamic&#x27;</span>
+<span class="s">    &quot;select disk $($L[1])&quot;, &#x27;convert dynamic&#x27;</span>
+<span class="s">    &quot;create volume stripe disk=$($L[0]),$($L[1])&quot;                         </span><span class="c"># csíkozás (RAID0)</span>
+<span class="g1"><span class="s">    &quot;create volume mirror disk=$($L[0]),$($L[1])&quot;                        </span><span class="c"># tükör (RAID1)</span></span>
+<span class="s">    &quot;format fs=ntfs quick label=$Cimke&quot;</span>
+<span class="s">    &quot;assign letter=$Betu&quot;</span>
+<span class="s">)</span>
+<span class="s">$Parancsok | diskpart</span>
+<span class="s">Get-Volume -DriveLetter $Betu | Select-Object DriveLetter, FileSystemLabel, FileSystem, Size | Format-List</span></pre></div>
+<h2>9. NTFS-JOG ÉS MEGOSZTÁS</h2>
 <p>Jogbetűk: „teljes” = <b>F</b> · „írni is tud / módosítás” = <b>M</b> · „csak olvas” = <b>RX</b>. <b>(OI)(CI)</b> = a benne lévő fájlok és mappák is öröklik. <b>/inheritance:r</b> = a felülről örökölt jogok (pl. Users) törlése. „Senki más” = a rendszergazdákon és a SYSTEM-en kívül. Mindenki = <b>Everyone</b>, a tartomány minden felhasználója = <b>Domain Users</b>.</p>
-<h3>7.1 FŐ BLOKK – MAPPÁK, NTFS-JOGOK, MEGOSZTÁS (egy vagy több mappa)</h3>
+<h3>9.1 FŐ BLOKK – MAPPÁK, NTFS-JOGOK, MEGOSZTÁS (egy vagy több mappa)</h3>
 <p>Mappánként egy sor a listában: a név (ez lesz a megosztás neve is) és a jogai. Egy mappa esetén a listában egy sor marad. <span class="g1">sárga</span> = tesztfájlok a mappákba · <span class="g2">barna</span> = hozzáférés-alapú listázás (a felhasználó csak azt látja, amihez joga van) <b>⚠ még nem kipróbált</b>.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Gyoker = &#x27;C:\Ceg&#x27;                                  </span><span class="c"># ebben jönnek létre a mappák</span>
@@ -419,7 +538,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <p>Megosztási jog másképp (a New-SmbShare sorban a <b>-FullAccess $MegosztJog</b> HELYETT): <b>-ChangeAccess 'G_HR'</b> (módosítás) · <b>-ReadAccess 'G_Penzugy'</b> (olvasás) · több is írható egymás után. Rejtett megosztás: a név végén <b>$</b>, pl. <b>-Name "$($m.Nev)$"</b>.</p>
 <p>Csak egy jog hozzáadása egy meglévő mappához (az öröklés és a többi jog marad) - önálló sor:</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">icacls &#x27;C:\Ceg\HR&#x27; /grant &#x27;G_Vezetok:(OI)(CI)RX&#x27;       </span><span class="c"># <b>C:\Ceg\HR</b> és <b>G_Vezetok</b> helyére a mappa és a csoport</span></pre></div>
-<h3>7.2 JOGOK PRÓBÁJA EGY FELHASZNÁLÓ NEVÉBEN (GYAK1)</h3>
+<h3>9.2 JOGOK PRÓBÁJA EGY FELHASZNÁLÓ NEVÉBEN (GYAK1)</h3>
 <p>Az Administrator elmenti <b>C:\teszt.ps1</b>-be, a felhasználó belépve sima PowerShellben beírja: <b>C:\teszt.ps1</b> (alap módban nincs vágólap). Elvárt: IR / csak olvas / NINCS hozzaferes mappánként.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">notepad C:\teszt.ps1                                    </span><span class="c"># ebbe mentsd a lenti sorokat</span></pre></div>
 <div class="blk S"><div class="lab"><span>C:\teszt.ps1</span><button type="button">Másolás</button></div><pre><span class="s">$Gyoker = &#x27;C:\Ceg&#x27;                                      </span><span class="c"># a mappák helye</span>
@@ -428,7 +547,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">    try   { Set-Content $Fajl &#x27;x&#x27; -ErrorAction Stop; Remove-Item $Fajl; &quot;$($m.Name): IR&quot; }</span>
 <span class="s">    catch { try { Get-ChildItem $m.FullName -ErrorAction Stop | Out-Null; &quot;$($m.Name): csak olvas&quot; } catch { &quot;$($m.Name): NINCS hozzaferes&quot; } }</span>
 <span class="s">}</span></pre></div>
-<h3>7.3 HOME MAPPÁK H: MEGHAJTÓKÉNT (GYAK4)</h3>
+<h3>9.3 HOME MAPPÁK H: MEGHAJTÓKÉNT (GYAK4)</h3>
 <p>A gyökér csak a rendszergazdáké, minden felhasználónak saját mappa teljes joggal, és a fiókjában beállított H: meghajtó. A PowerShell-lel beállított HomeDirectory a mappát NEM hozza létre - ezért a New-Item és az icacls.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$NetBios   = &#x27;CEGEM&#x27;                                </span><span class="c"># a tartomány rövid neve</span>
@@ -449,8 +568,8 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">    Set-ADUser -Identity $Login -HomeDirectory &quot;\\$Szerver\$Megosztas\$Login&quot; -HomeDrive $Betu   </span><span class="c"># H: = \\DC-01\Homes\kiss.anna</span>
 <span class="s">}</span>
 <span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; -Properties HomeDirectory, HomeDrive | Select-Object SamAccountName, HomeDrive, HomeDirectory</span></pre></div>
-<p>A Get-PSDrive H a kvóta miatt negatív „Used” értéket mutathat - nem hiba. Kvóta a home mappákra: 9. pont (sablon + automatikus kvóta).</p>
-<h3>7.4 GET-ACL / SET-ACL (GYAK10)</h3>
+<p>A Get-PSDrive H a kvóta miatt negatív „Used” értéket mutathat - nem hiba. Kvóta a home mappákra: 10. pont (sablon + automatikus kvóta).</p>
+<h3>9.4 GET-ACL / SET-ACL (GYAK10)</h3>
 <p>Csak ha a feladat kifejezetten ezt kéri (egyébként az icacls egyszerűbb). Öröklődés ki KÉT lépésben (az örökölt jog csak a Set-Acl után vehető le). Elvárt: minden sorban <b>IsInherited False</b>, a törölt csoport nincs benne; a CREATOR OWNER-nél a <b>268435456</b> = teljes hozzáférés (nem hiba).</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Mappa   = &#x27;C:\Projektek&#x27;</span>
@@ -470,7 +589,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">Set-Acl -Path $Mappa -AclObject $Acl</span>
 <span class="s">(Get-Acl $Mappa).Access | Select-Object IdentityReference, FileSystemRights, IsInherited</span>
 <span class="s">New-SmbShare -Name &#x27;Projektek&#x27; -Path $Mappa -FullAccess &#x27;Authenticated Users&#x27;     </span><span class="c"># megosztás a hitelesített felhasználóknak</span></pre></div>
-<h3>7.5 ÁRNYÉKMÁSOLAT, TULAJDONJOG ÁTVÉTELE</h3>
+<h3>9.5 ÁRNYÉKMÁSOLAT, TULAJDONJOG ÁTVÉTELE</h3>
 <p><b>⚠ Még nem kipróbált a laborban.</b> <span class="g1">sárga</span> = tulajdonjog átvétele (pl. „Access denied” egy régi mappán, még rendszergazdaként is).</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Kotet = &#x27;E:&#x27;                                       </span><span class="c"># árnyékmásolat erre a kötetre</span>
@@ -482,48 +601,8 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g1"><span class="s">takeown /f $Mappa /r /d y                                           </span><span class="c"># tulajdonos: én (rendszergazda)</span></span>
 <span class="g1"><span class="s">icacls $Mappa /setowner &#x27;Administrators&#x27; /t                         </span><span class="c"># tulajdonos: Administrators csoport</span></span></pre></div>
 <p>Ütemezés (pl. naponta 2x): a kötet Tulajdonságok -&gt; Shadow Copies -&gt; Settings -&gt; Schedule.</p>
-<h2>8. GPO, HÁZIREND</h2>
-<h3>8.1 FŐ BLOKK – GPO LÉTREHOZÁSA ÉS KÖTÉSE, BEÁLLÍTÁSOK</h3>
-<p>Felhasználói beállítás (HKCU) -&gt; az OU-ra kösd, ahol a felhasználók vannak. Számítógép-beállítás (pl. tűzfal) -&gt; a tartományra vagy a gépek OU-jára. <span class="g1">sárga</span> = Edge: weboldal tiltása (Gyak5, Próbavizsga 1) · <span class="g2">barna</span> = Vezérlőpult tiltása · <span class="g3">rózsaszín</span> = tűzfal bekapcsolása GPO-ból (Gyak5 - ehhez a $Cel a tartomány legyen: <b>$Cel = $DN</b>).</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="s">$Domain = &#x27;cegem.local&#x27;</span>
-<span class="s">$DN     = &#x27;DC=cegem,DC=local&#x27;</span>
-<span class="s">$GPO    = &#x27;Penzugy_Szabalyok&#x27;                       </span><span class="c"># a GPO neve</span>
-<span class="s">$Cel    = &quot;OU=Penzugy,OU=Ceg,$DN&quot;                   </span><span class="c"># ide kötjük (OU) - tartományra: $DN</span>
-<span class="g1"><span class="s">$Tiltott = &#x27;facebook.com&#x27;                           </span><span class="c"># tiltott cím; minden cím: &#x27;*&#x27;</span></span>
-<span class="c"># ====================</span>
-<span class="s">New-GPO -Name $GPO | New-GPLink -Target $Cel                                     </span><span class="c"># létrehozás + kötés</span>
-<span class="g1"><span class="s">Set-GPRegistryValue -Name $GPO -Key &#x27;HKCU\Software\Policies\Microsoft\Edge\URLBlocklist&#x27; -ValueName &#x27;1&#x27; -Type String -Value $Tiltott      </span><span class="c"># Edge tiltólista</span></span>
-<span class="g2"><span class="s">Set-GPRegistryValue -Name $GPO -Key &#x27;HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer&#x27; -ValueName &#x27;NoControlPanel&#x27; -Type DWord -Value 1      </span><span class="c"># Vezérlőpult tiltva</span></span>
-<span class="g3"><span class="s">Set-NetFirewallProfile -PolicyStore &quot;$Domain\$GPO&quot; -Profile Domain, Private, Public -Enabled True       </span><span class="c"># tűzfal be mindhárom profilon</span></span>
-
-<span class="c"># Ellenőrzés</span>
-<span class="s">Get-GPO -Name $GPO | Select-Object DisplayName, GpoStatus</span>
-<span class="s">(Get-GPInheritance -Target $Cel).GpoLinks | Select-Object DisplayName, Enabled   </span><span class="c"># a GPO ott van a kötések közt</span></pre></div>
-<p>Több tiltott cím: minden címhez külön sor, a <b>-ValueName</b> sorszámmal nő: '1', '2', '3' ...</p>
-<h3>8.2 JELSZÓ- ÉS ZÁROLÁSI HÁZIREND (AZ EGÉSZ TARTOMÁNYRA)</h3>
-<p><span class="g1">sárga</span> = zárolás rossz jelszó után · <span class="g2">barna</span> = jelszó-előzmény (ennyi régi jelszót nem használhat újra). Egy csoportnak külön jelszóházirend: 6.1 (PSO).</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="s">$Domain   = &#x27;cegem.local&#x27;</span>
-<span class="s">$MinHossz = 8                                       </span><span class="c"># legalább ennyi karakter</span>
-<span class="s">$MaxKor   = &#x27;60.00:00:00&#x27;                           </span><span class="c"># legfeljebb ennyi ideig érvényes (nap.óó:pp:mm) - 60 nap</span>
-<span class="s">$Komplex  = $true                                   </span><span class="c"># bonyolultság: $true / $false</span>
-<span class="g1"><span class="s">$Kuszob  = 3                                        </span><span class="c"># ennyi rossz jelszó után zárol</span></span>
-<span class="g1"><span class="s">$Zarolas = &#x27;00:30:00&#x27;                               </span><span class="c"># zárolás ideje (óó:pp:mm)</span></span>
-<span class="g2"><span class="s">$Elozmeny = 5                                       </span><span class="c"># ennyi régi jelszót jegyez meg</span></span>
-<span class="c"># ====================</span>
-<span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -MinPasswordLength $MinHossz -MaxPasswordAge $MaxKor -ComplexityEnabled $Komplex</span>
-<span class="g1"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -LockoutThreshold $Kuszob -LockoutDuration $Zarolas -LockoutObservationWindow $Zarolas</span></span>
-<span class="g2"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -PasswordHistoryCount $Elozmeny</span></span>
-<span class="s">Get-ADDefaultDomainPasswordPolicy                   </span><span class="c"># ellenőrzés</span></pre></div>
-<h3>8.3 ASZTALI PARANCSIKON GPO-VAL (GYAK5)</h3>
-<p>Nincs rá PowerShell-parancs: a GPO létrehozása és kötése a 8.1 alapjával, a parancsikon a <b>gpmc.msc</b>-ben: GPO -&gt; Edit -&gt; <b>User Configuration -&gt; Preferences -&gt; Windows Settings -&gt; Shortcuts</b> -&gt; New -&gt; Shortcut: Update · Számológép · File System Object · Desktop · <b>C:\Windows\System32\calc.exe</b> (beírni, nem tallózni).</p>
-<h3>8.4 ELLENŐRZÉS A KLIENSEN</h3>
-<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="w">gpupdate /force                  </span><span class="c"># GPO-k azonnali frissítése (utána ki- és bejelentkezés)</span>
-<span class="w">gpresult /r /scope user          </span><span class="c"># a felhasználóra érvényes GPO-k</span>
-<span class="w">gpresult /r /scope computer      </span><span class="c"># a gépre érvényes GPO-k, pl. tűzfal (rendszergazdaként)</span></pre></div>
-<h2>9. KVÓTA (FSRM ÉS NTFS), FÁJLSZŰRÉS</h2>
-<h3>9.1 FŐ BLOKK – FSRM: MAPPAKVÓTA, FÁJLSZŰRÉS</h3>
+<h2>10. KVÓTA (FSRM ÉS NTFS), FÁJLSZŰRÉS</h2>
+<h3>10.1 FŐ BLOKK – FSRM: MAPPAKVÓTA, FÁJLSZŰRÉS</h3>
 <p>Az FSRM a mappa <b>együttes</b> méretét korlátozza. <span class="g1">sárga</span> = puha kvóta (csak figyelmeztet) - akkor a kék New-FsrmQuota sort töröld · <span class="g2">barna</span> = fájlszűrés (tiltott fájltípusok) · <span class="g3">rózsaszín</span> = kvótasablon + automatikus kvóta minden almappára, a később létrejövőkre is (Gyak4: home mappák).</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Mappa = &#x27;C:\Ceg\Penzugy&#x27;                           </span><span class="c"># ennek a mappának a kvótája</span>
@@ -546,7 +625,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">Get-FsrmQuota | Select-Object Path, Size, SoftLimit          </span><span class="c"># 524288000 = 500 MB, SoftLimit False = kemény</span>
 <span class="g2"><span class="s">Get-FsrmFileScreen | Select-Object Path, IncludeGroup, Active</span></span>
 <span class="g3"><span class="s">Get-FsrmAutoQuota | Select-Object Path, Template</span></span></pre></div>
-<h3>9.2 NTFS LEMEZKVÓTA FELHASZNÁLÓNKÉNT (GYAK2)</h3>
+<h3>10.2 NTFS LEMEZKVÓTA FELHASZNÁLÓNKÉNT (GYAK2)</h3>
 <p>„A felhasználók 7 MB-nál figyelmeztetést kapjanak, 10 MB felett ne tudjanak írni” - mindenkit <b>külön</b> korlátoz, FSRM nem kell hozzá. Csak NTFS köteten működik, a rendszergazdákra nem vonatkozik.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Kotet        = &#x27;I:&#x27;</span>
@@ -563,9 +642,49 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">fsutil file createnew I:\Kvotateszt\a.bin 6000000        </span><span class="c"># helyi lemezen: 6 MB - sikerül</span>
 <span class="s">fsutil file createnew I:\Kvotateszt\b.bin 5000000        </span><span class="c"># &quot;There is not enough space on the disk&quot;</span></pre></div>
 <div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="w">[IO.File]::WriteAllBytes(&#x27;T:\a.bin&#x27;, (New-Object byte[] 5000000))   </span><span class="c"># hálózati meghajtón: 5 MB-os fájl</span></pre></div>
-<h2>10. TŰZFAL, RDP, WINRM</h2>
-<h3>10.1 FŐ BLOKK – SZABÁLYOK</h3>
-<p><span class="g1">sárga</span> = ping csak a helyi hálózatból · <span class="g2">barna</span> = távoli asztal (RDP) · <span class="g3">rózsaszín</span> = PowerShell távoli elérés (WinRM). Tűzfal GPO-ból: 8.1 · teljes kikapcsolás / profil: 18. pont.</p>
+<h2>11. GPO, HÁZIREND</h2>
+<h3>11.1 FŐ BLOKK – GPO LÉTREHOZÁSA ÉS KÖTÉSE, BEÁLLÍTÁSOK</h3>
+<p>Felhasználói beállítás (HKCU) -&gt; az OU-ra kösd, ahol a felhasználók vannak. Számítógép-beállítás (pl. tűzfal) -&gt; a tartományra vagy a gépek OU-jára. <span class="g1">sárga</span> = Edge: weboldal tiltása (Gyak5, Próbavizsga 1) · <span class="g2">barna</span> = Vezérlőpult tiltása · <span class="g3">rózsaszín</span> = tűzfal bekapcsolása GPO-ból (Gyak5 - ehhez a $Cel a tartomány legyen: <b>$Cel = $DN</b>).</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Domain = &#x27;cegem.local&#x27;</span>
+<span class="s">$DN     = &#x27;DC=cegem,DC=local&#x27;</span>
+<span class="s">$GPO    = &#x27;Penzugy_Szabalyok&#x27;                       </span><span class="c"># a GPO neve</span>
+<span class="s">$Cel    = &quot;OU=Penzugy,OU=Ceg,$DN&quot;                   </span><span class="c"># ide kötjük (OU) - tartományra: $DN</span>
+<span class="g1"><span class="s">$Tiltott = &#x27;facebook.com&#x27;                           </span><span class="c"># tiltott cím; minden cím: &#x27;*&#x27;</span></span>
+<span class="c"># ====================</span>
+<span class="s">New-GPO -Name $GPO | New-GPLink -Target $Cel                                     </span><span class="c"># létrehozás + kötés</span>
+<span class="g1"><span class="s">Set-GPRegistryValue -Name $GPO -Key &#x27;HKCU\Software\Policies\Microsoft\Edge\URLBlocklist&#x27; -ValueName &#x27;1&#x27; -Type String -Value $Tiltott      </span><span class="c"># Edge tiltólista</span></span>
+<span class="g2"><span class="s">Set-GPRegistryValue -Name $GPO -Key &#x27;HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer&#x27; -ValueName &#x27;NoControlPanel&#x27; -Type DWord -Value 1      </span><span class="c"># Vezérlőpult tiltva</span></span>
+<span class="g3"><span class="s">Set-NetFirewallProfile -PolicyStore &quot;$Domain\$GPO&quot; -Profile Domain, Private, Public -Enabled True       </span><span class="c"># tűzfal be mindhárom profilon</span></span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">Get-GPO -Name $GPO | Select-Object DisplayName, GpoStatus</span>
+<span class="s">(Get-GPInheritance -Target $Cel).GpoLinks | Select-Object DisplayName, Enabled   </span><span class="c"># a GPO ott van a kötések közt</span></pre></div>
+<p>Több tiltott cím: minden címhez külön sor, a <b>-ValueName</b> sorszámmal nő: '1', '2', '3' ...</p>
+<h3>11.2 JELSZÓ- ÉS ZÁROLÁSI HÁZIREND (AZ EGÉSZ TARTOMÁNYRA)</h3>
+<p><span class="g1">sárga</span> = zárolás rossz jelszó után · <span class="g2">barna</span> = jelszó-előzmény (ennyi régi jelszót nem használhat újra). Egy csoportnak külön jelszóházirend: 7.1 (PSO).</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Domain   = &#x27;cegem.local&#x27;</span>
+<span class="s">$MinHossz = 8                                       </span><span class="c"># legalább ennyi karakter</span>
+<span class="s">$MaxKor   = &#x27;60.00:00:00&#x27;                           </span><span class="c"># legfeljebb ennyi ideig érvényes (nap.óó:pp:mm) - 60 nap</span>
+<span class="s">$Komplex  = $true                                   </span><span class="c"># bonyolultság: $true / $false</span>
+<span class="g1"><span class="s">$Kuszob  = 3                                        </span><span class="c"># ennyi rossz jelszó után zárol</span></span>
+<span class="g1"><span class="s">$Zarolas = &#x27;00:30:00&#x27;                               </span><span class="c"># zárolás ideje (óó:pp:mm)</span></span>
+<span class="g2"><span class="s">$Elozmeny = 5                                       </span><span class="c"># ennyi régi jelszót jegyez meg</span></span>
+<span class="c"># ====================</span>
+<span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -MinPasswordLength $MinHossz -MaxPasswordAge $MaxKor -ComplexityEnabled $Komplex</span>
+<span class="g1"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -LockoutThreshold $Kuszob -LockoutDuration $Zarolas -LockoutObservationWindow $Zarolas</span></span>
+<span class="g2"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -PasswordHistoryCount $Elozmeny</span></span>
+<span class="s">Get-ADDefaultDomainPasswordPolicy                   </span><span class="c"># ellenőrzés</span></pre></div>
+<h3>11.3 ASZTALI PARANCSIKON GPO-VAL (GYAK5)</h3>
+<p>Nincs rá PowerShell-parancs: a GPO létrehozása és kötése a 11.1 alapjával, a parancsikon a <b>gpmc.msc</b>-ben: GPO -&gt; Edit -&gt; <b>User Configuration -&gt; Preferences -&gt; Windows Settings -&gt; Shortcuts</b> -&gt; New -&gt; Shortcut: Update · Számológép · File System Object · Desktop · <b>C:\Windows\System32\calc.exe</b> (beírni, nem tallózni).</p>
+<h3>11.4 ELLENŐRZÉS A KLIENSEN</h3>
+<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="w">gpupdate /force                  </span><span class="c"># GPO-k azonnali frissítése (utána ki- és bejelentkezés)</span>
+<span class="w">gpresult /r /scope user          </span><span class="c"># a felhasználóra érvényes GPO-k</span>
+<span class="w">gpresult /r /scope computer      </span><span class="c"># a gépre érvényes GPO-k, pl. tűzfal (rendszergazdaként)</span></pre></div>
+<h2>12. TŰZFAL, RDP, WINRM</h2>
+<h3>12.1 FŐ BLOKK – SZABÁLYOK</h3>
+<p><span class="g1">sárga</span> = ping csak a helyi hálózatból · <span class="g2">barna</span> = távoli asztal (RDP) · <span class="g3">rózsaszín</span> = PowerShell távoli elérés (WinRM). Tűzfal GPO-ból: 11.1 · teljes kikapcsolás / profil: 16. pont.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Port = 8080                                        </span><span class="c"># bejövő TCP port</span>
 <span class="g1"><span class="s">$Halozat = &#x27;192.168.50.0/24&#x27;                        </span><span class="c"># ping csak innen</span></span>
@@ -580,294 +699,104 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="c"># Ellenőrzés</span>
 <span class="s">Get-NetFirewallRule -DisplayName &quot;Port $Port&quot; | Select-Object DisplayName, Enabled, Action</span></pre></div>
 <p>Több port egy szabályban: <b>-LocalPort 800, 8443</b> · tartomány: <b>-LocalPort '50000-50100'</b>.</p>
-<h2>11. LEMEZ, PARTÍCIÓ, RAID, MENTÉS</h2>
-<h3>11.1 FŐ BLOKK – ÚJ LEMEZ, MENTÉS</h3>
-<p><span class="g1">sárga</span> = Windows Server Backup: mappa mentése az új meghajtóra. Új lemezt előbb a gazdagépen adj a géphez (11.2).</p>
+<h2>13. IIS WEBSZERVER, HTTPS, FTP</h2>
+<h3>13.1 FŐ BLOKK – WEBOLDAL NÉV ALAPJÁN (GYAK5, PRÓBAVIZSGA 1)</h3>
+<p>A név (host header) alapján több oldal is futhat a 80-as porton; a névhez DNS-rekord kell (CNAME a szerverre). <span class="g1">sárga</span> = az alapértelmezett webhely leállítása.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="s">$Meret  = 10GB                                      </span><span class="c"># erről a méretről ismerjük fel az új lemezt</span>
-<span class="s">$Betu   = &#x27;E&#x27;                                       </span><span class="c"># meghajtóbetű</span>
-<span class="s">$Cimke  = &#x27;Mentes&#x27;                                  </span><span class="c"># kötetcímke</span>
-<span class="g1"><span class="s">$Forras = &#x27;C:\Ceg&#x27;                                  </span><span class="c"># ezt a mappát mentjük</span></span>
+<span class="s">$Domain   = &#x27;cegem.local&#x27;                           </span><span class="c"># a DNS-zóna</span>
+<span class="s">$Szerver  = &#x27;dc-01.cegem.local&#x27;                     </span><span class="c"># a szerver teljes neve</span>
+<span class="s">$Oldal    = &#x27;Intranet&#x27;                              </span><span class="c"># a webhely neve az IIS-ben</span>
+<span class="s">$Alias    = &#x27;intranet&#x27;                              </span><span class="c"># -&gt; intranet.cegem.local</span>
+<span class="s">$Mappa    = &#x27;C:\inetpub\intranet&#x27;                   </span><span class="c"># a weboldal mappája</span>
+<span class="s">$Tartalom = &quot;Szili Kinga;$(Get-Date -Format &#x27;yyyy.MM.dd&#x27;)&quot;   </span><span class="c"># az oldal szövege</span>
 <span class="c"># ====================</span>
-<span class="s">Get-Disk | Where-Object Size -eq $Meret | Initialize-Disk -PartitionStyle GPT -PassThru |</span>
-<span class="s">    New-Partition -DriveLetter $Betu -UseMaximumSize | Format-Volume -FileSystem NTFS -NewFileSystemLabel $Cimke -Confirm:$false</span>
-<span class="g1"><span class="s">Install-WindowsFeature -Name Windows-Server-Backup -IncludeManagementTools</span></span>
-<span class="g1"><span class="s">$Policy = New-WBPolicy                                                                     </span><span class="c"># mentési terv</span></span>
-<span class="g1"><span class="s">Add-WBFileSpec -Policy $Policy -FileSpec (New-WBFileSpec -FileSpec $Forras)                </span><span class="c"># mit</span></span>
-<span class="g1"><span class="s">Add-WBBackupTarget -Policy $Policy -Target (New-WBBackupTarget -VolumePath &quot;${Betu}:&quot;)     </span><span class="c"># hova</span></span>
-<span class="g1"><span class="s">Start-WBBackup -Policy $Policy                                                             </span><span class="c"># mentés most</span></span>
-<span class="s">Get-Volume -DriveLetter $Betu                       </span><span class="c"># ellenőrzés</span></pre></div>
-<p>Kötetcímke utólag (önálló sor): <b>Set-Volume -DriveLetter E -NewFileSystemLabel 'HOME'</b>.</p>
-<h3>11.2 ÚJ VIRTUÁLIS LEMEZ A VM-NEK (GAZDAGÉP)</h3>
-<div class="blk H"><div class="lab"><span>GAZDAGÉP</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="h">$VM    = &#x27;VIZSGA-SRV&#x27;</span>
-<span class="h">$Nev   = &#x27;Adat&#x27;                                     </span><span class="c"># a lemezfájl neve</span>
-<span class="h">$Meret = 10GB</span>
-<span class="c"># ====================</span>
-<span class="h">New-VHD -Path &quot;C:\HyperV\$VM\$Nev.vhdx&quot; -SizeBytes $Meret -Dynamic           </span><span class="c"># lemez létrehozása</span>
-<span class="h">Add-VMHardDiskDrive -VMName $VM -Path &quot;C:\HyperV\$VM\$Nev.vhdx&quot;              </span><span class="c"># hozzáadás a géphez (futás közben is)</span></pre></div>
-<h3>11.3 MBR: ELSŐDLEGES + KITERJESZTETT, BENNE LOGIKAIAK (GYAK2)</h3>
-<p>Szerveren az új lemez <b>Offline és írásvédett</b> - az Initialize-Disk online-ra teszi. Példa: 10 GB F:, 9 GB kiterjesztett, benne 3 / 2 / 1 GB.</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="s">$Meret = 20GB                                       </span><span class="c"># erről a méretről ismerjük fel a lemezt</span>
-<span class="c"># ====================</span>
-<span class="s">$Lemez = (Get-Disk | Where-Object Size -eq $Meret).Number                  </span><span class="c"># a lemez száma</span>
-<span class="s">Initialize-Disk -Number $Lemez -PartitionStyle MBR</span>
-<span class="s">New-Partition -DiskNumber $Lemez -Size 10GB -DriveLetter F                 </span><span class="c"># elsődleges</span>
-<span class="s">New-Partition -DiskNumber $Lemez -Size 9GB -MbrType Extended               </span><span class="c"># kiterjesztett</span>
-<span class="s">New-Partition -DiskNumber $Lemez -Size 3GB -DriveLetter G                  </span><span class="c"># logikai (a kiterjesztettbe kerül)</span>
-<span class="s">New-Partition -DiskNumber $Lemez -Size 2GB -DriveLetter H</span>
-<span class="s">New-Partition -DiskNumber $Lemez -Size 1GB -DriveLetter I</span>
-<span class="s">Format-Volume -DriveLetter F -FileSystem NTFS -NewFileSystemLabel &#x27;Data&#x27;  -Confirm:$false</span>
-<span class="s">Format-Volume -DriveLetter G -FileSystem NTFS -NewFileSystemLabel &#x27;Data3&#x27; -Confirm:$false</span>
-<span class="s">Format-Volume -DriveLetter H -FileSystem NTFS -NewFileSystemLabel &#x27;Data2&#x27; -Confirm:$false</span>
-<span class="s">Format-Volume -DriveLetter I -FileSystem NTFS -NewFileSystemLabel &#x27;Data1&#x27; -Confirm:$false</span>
-<span class="s">Get-Partition -DiskNumber $Lemez | Select-Object PartitionNumber, DriveLetter, Size, Type | Format-Table</span></pre></div>
-<h3>11.4 RAID0 / RAID1 / RAID5 – TÁROLÓHELYEK (STORAGE SPACES, GYAK2)</h3>
-<p>3 egyforma lemezből (lemezenként legalább 4 GB). Mért méretek 3 × 10 GB-ból: <b>RAID0 26,98 GB · RAID1 11,98 GB · RAID5 15,98 GB</b>. Egy lemez kivétele + <b>újraindítás</b> után: RAID0 -&gt; Unhealthy, a meghajtó eltűnik · RAID1 / RAID5 -&gt; Degraded / Warning, az adat elérhető.</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="s">$Tipus = &#x27;Parity&#x27;                                   </span><span class="c"># Simple = RAID0, Mirror = RAID1, Parity = RAID5</span>
-<span class="s">$Nev   = &#x27;RAID5&#x27;                                    </span><span class="c"># a kötet neve és címkéje</span>
-<span class="s">$Betu  = &#x27;R&#x27;</span>
-<span class="s">$Meret = 10GB                                       </span><span class="c"># a lemezek mérete</span>
-<span class="c"># ====================</span>
-<span class="s">$Lemezek = Get-PhysicalDisk -CanPool $true | Where-Object Size -eq $Meret                       </span><span class="c"># a szabad lemezek</span>
-<span class="s">New-StoragePool -FriendlyName &#x27;RAIDPool&#x27; -StorageSubsystemFriendlyName &#x27;Windows Storage*&#x27; -PhysicalDisks $Lemezek</span>
-<span class="s">New-VirtualDisk -StoragePoolFriendlyName &#x27;RAIDPool&#x27; -FriendlyName $Nev -ResiliencySettingName $Tipus -UseMaximumSize -ProvisioningType Fixed</span>
-<span class="s">Get-VirtualDisk -FriendlyName $Nev | Get-Disk | Initialize-Disk -PartitionStyle GPT -PassThru |</span>
-<span class="s">    New-Partition -DriveLetter $Betu -UseMaximumSize | Format-Volume -FileSystem NTFS -NewFileSystemLabel $Nev -Confirm:$false</span>
-<span class="s">Get-Volume -DriveLetter $Betu | Select-Object DriveLetter, FileSystemLabel, @{n=&#x27;MeretGB&#x27;; e={[math]::Round($_.Size / 1GB, 2)}}</span>
-<span class="s">Get-VirtualDisk | Select-Object FriendlyName, OperationalStatus, HealthStatus | Format-List</span></pre></div>
-<p>Egy lemez kivétele és visszatétele a gazdagépen, majd takarítás a következő RAID előtt:</p>
-<div class="blk H"><div class="lab"><span>GAZDAGÉP</span><button type="button">Másolás</button></div><pre><span class="h">Get-VMHardDiskDrive -VMName &#x27;VIZSGA-SRV&#x27; | Where-Object Path -like &#x27;*Raid3.vhdx&#x27; | Remove-VMHardDiskDrive   </span><span class="c"># kivétel</span>
-<span class="h">Add-VMHardDiskDrive -VMName &#x27;VIZSGA-SRV&#x27; -Path &#x27;C:\HyperV\VIZSGA-SRV\Raid3.vhdx&#x27;                           </span><span class="c"># visszatétel</span></pre></div>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">Remove-VirtualDisk -FriendlyName &#x27;RAID5&#x27; -Confirm:$false            </span><span class="c"># <b>RAID5</b> helyére az aktuális név</span>
-<span class="s">Remove-StoragePool -FriendlyName &#x27;RAIDPool&#x27; -Confirm:$false         </span><span class="c"># készlet törlése</span>
-<span class="s">Get-PhysicalDisk | Where-Object Size -eq 10GB | Reset-PhysicalDisk  </span><span class="c"># lemezek újra szabadok</span>
-<span class="s">Get-PhysicalDisk -CanPool $true | Select-Object FriendlyName, Size  </span><span class="c"># 3 lemez kell</span></pre></div>
-<h3>11.5 KIS LEMEZEK CSÍKOZVA VAGY TÜKRÖZVE – DISKPART (GYAK2)</h3>
-<p>A tárolóhely 4 GB alatt nem fogad lemezt, ezért itt diskpart. A lemezek dinamikusak lesznek. <span class="g1">sárga</span> = tükör (RAID1) a csíkozás HELYETT - akkor a kék „create volume stripe” sort töröld.</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="s">$Meret = 1GB                                        </span><span class="c"># a két lemez mérete</span>
-<span class="s">$Betu  = &#x27;W&#x27;</span>
-<span class="s">$Cimke = &#x27;WEB&#x27;</span>
-<span class="c"># ====================</span>
-<span class="s">Get-Disk | Where-Object Size -eq $Meret | Set-Disk -IsOffline $false     </span><span class="c"># online (különben &quot;write protected&quot;)</span>
-<span class="s">Get-Disk | Where-Object Size -eq $Meret | Set-Disk -IsReadOnly $false    </span><span class="c"># írásvédelem ki</span>
-<span class="s">Get-Disk | Where-Object Size -eq $Meret | Initialize-Disk -PartitionStyle MBR</span>
-<span class="s">$L = (Get-Disk | Where-Object Size -eq $Meret).Number                    </span><span class="c"># a két lemez száma</span>
-<span class="s">$Parancsok = @(</span>
-<span class="s">    &quot;select disk $($L[0])&quot;, &#x27;convert dynamic&#x27;</span>
-<span class="s">    &quot;select disk $($L[1])&quot;, &#x27;convert dynamic&#x27;</span>
-<span class="s">    &quot;create volume stripe disk=$($L[0]),$($L[1])&quot;                         </span><span class="c"># csíkozás (RAID0)</span>
-<span class="g1"><span class="s">    &quot;create volume mirror disk=$($L[0]),$($L[1])&quot;                        </span><span class="c"># tükör (RAID1)</span></span>
-<span class="s">    &quot;format fs=ntfs quick label=$Cimke&quot;</span>
-<span class="s">    &quot;assign letter=$Betu&quot;</span>
-<span class="s">)</span>
-<span class="s">$Parancsok | diskpart</span>
-<span class="s">Get-Volume -DriveLetter $Betu | Select-Object DriveLetter, FileSystemLabel, FileSystem, Size | Format-List</span></pre></div>
-<h2>12. NAT (ÚTVÁLASZTÁS ÉS TÁVELÉRÉS)</h2>
-<h3>12.1 FŐ BLOKK – NAT A SZERVEREN (NEW-NETNAT, GYAK9)</h3>
-<p>Két kártya: a külső (internet felé) és a belső (2.2 pont). A kártyák nevei: <b>Get-NetAdapter</b>. A Routing telepítése 5-15 perc is lehet, 24%-nál sokáig áll - ez normális. <span class="g1">sárga</span> = DNS-továbbító, hogy a kliensek külső neveket is feloldjanak (Gyak4).</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="s">$Kulso   = &#x27;Kulso_HALO&#x27;                             </span><span class="c"># az internet felé néző kártya neve</span>
-<span class="s">$Belso   = &#x27;Belso_HALO&#x27;                             </span><span class="c"># a belső hálózat kártyája</span>
-<span class="s">$Halozat = &#x27;172.20.0.0/24&#x27;                          </span><span class="c"># a belső alhálózat</span>
-<span class="s">$NatNev  = &#x27;BelsoNAT&#x27;</span>
-<span class="g1"><span class="s">$Tovabbito = &#x27;8.8.8.8&#x27;                              </span><span class="c"># DNS-továbbító</span></span>
-<span class="c"># ====================</span>
-<span class="s">Install-WindowsFeature -Name Routing -IncludeManagementTools                </span><span class="c"># útválasztás szerepkör</span>
-<span class="s">New-NetNat -Name $NatNev -InternalIPInterfaceAddressPrefix $Halozat         </span><span class="c"># NAT a belső hálózatnak</span>
-<span class="s">Set-NetIPInterface -InterfaceAlias $Belso -Forwarding Enabled               </span><span class="c"># továbbítás be a két kártyán</span>
-<span class="s">Set-NetIPInterface -InterfaceAlias $Kulso -Forwarding Enabled</span>
-<span class="g1"><span class="s">Add-DnsServerForwarder -IPAddress $Tovabbito                                </span><span class="c"># külső nevek feloldása</span></span>
+<span class="s">Install-WindowsFeature -Name Web-Server -IncludeManagementTools                        </span><span class="c"># IIS</span>
+<span class="s">New-Item -ItemType Directory -Path $Mappa -Force</span>
+<span class="s">Set-Content -Path &quot;$Mappa\index.html&quot; -Value $Tartalom                                 </span><span class="c"># az oldal</span>
+<span class="s">New-Website -Name $Oldal -Port 80 -HostHeader &quot;$Alias.$Domain&quot; -PhysicalPath $Mappa    </span><span class="c"># webhely a névre</span>
+<span class="s">Add-DnsServerResourceRecordCName -ZoneName $Domain -Name $Alias -HostNameAlias $Szerver   </span><span class="c"># DNS: intranet -&gt; szerver</span>
+<span class="g1"><span class="s">Stop-Website -Name &#x27;Default Web Site&#x27;                                                  </span><span class="c"># alapoldal le</span></span>
 
 <span class="c"># Ellenőrzés</span>
-<span class="s">Get-NetNat | Select-Object Name, InternalIPInterfaceAddressPrefix, Active</span>
-<span class="g1"><span class="s">Resolve-DnsName bme.hu                                                      </span><span class="c"># külső név feloldása</span></span></pre></div>
-<p>Próba a kliensről:</p>
-<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="w">Test-NetConnection 8.8.8.8 | Select-Object ComputerName, PingSucceeded | Format-List     </span><span class="c"># PingSucceeded True</span></pre></div>
-<h3>12.2 NAT NETSH-VAL (RRAS)</h3>
-<p>Ha a feladat kifejezetten az „Útválasztás és távelérés” (RRAS) NAT-ot kéri.</p>
+<span class="s">Get-Website | Select-Object Name, State, PhysicalPath | Format-List</span>
+<span class="s">Invoke-WebRequest -Uri &quot;http://$Alias.$Domain&quot; -UseBasicParsing | Select-Object StatusCode, Content | Format-List   </span><span class="c"># 200</span></pre></div>
+<p>Ékezetes oldalszövegnél a szkriptet BOM-osan mentsd át (19. pont), vagy a sorokat a konzolba illeszd. Képernyőkép: böngészőben <b>http://intranet.cegem.local</b>.</p>
+<h3>13.2 TÖBB WEBOLDAL PORTTAL, HTTPS ÖNALÁÍRT TANÚSÍTVÁNNYAL (GYAK2)</h3>
+<p>Egy port csak http-t VAGY https-t tud. <span class="g1">sárga</span> = második (https) kötés egy meglévő oldalra, más porton. Ha öröklődést tiltasz a webmappán, az IIS-nek is kell olvasás (IIS_IUSRS, IUSR) - nélküle 401/403.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="s">$Kulso = &#x27;Kulso_HALO&#x27;</span>
-<span class="s">$Belso = &#x27;Belso_HALO&#x27;</span>
+<span class="s">$Www    = &#x27;W:\WWW&#x27;                                  </span><span class="c"># a weboldalak gyökere</span>
+<span class="s">$IP     = &#x27;192.168.10.1&#x27;                            </span><span class="c"># a szerver címe (a tanúsítványba)</span>
+<span class="s">$GepNev = &#x27;szerver&#x27;                                 </span><span class="c"># a szerver neve (a tanúsítványba)</span>
+<span class="s">$Alap   = &#x27;Administrators:(OI)(CI)F&#x27;, &#x27;SYSTEM:(OI)(CI)F&#x27;</span>
+<span class="g1"><span class="s">$HttpsPort = 8443                                   </span><span class="c"># a második (https) kötés portja</span></span>
 <span class="c"># ====================</span>
-<span class="s">Install-WindowsFeature -Name Routing -IncludeManagementTools</span>
-<span class="s">Install-RemoteAccess -VpnType RoutingOnly                                   </span><span class="c"># RRAS csak útválasztással</span>
-<span class="s">netsh routing ip nat install</span>
-<span class="s">netsh routing ip nat add interface name=&quot;$Kulso&quot; mode=full                  </span><span class="c"># külső: címfordítás</span>
-<span class="s">netsh routing ip nat add interface name=&quot;$Belso&quot; mode=private               </span><span class="c"># belső</span>
-<span class="s">Restart-Service -Name RemoteAccess</span></pre></div>
-<h2>13. KLIENS: IP, NÉV, TARTOMÁNY, MEGHAJTÓ</h2>
-<h3>13.1 FŐ BLOKK – KLIENS TARTOMÁNYBA (3 RÉSZBEN)</h3>
-<p>Részenként illeszd be: 1. rész -&gt; újraindul -&gt; 2. rész -&gt; újraindul -&gt; 3. rész (a felhasználóként, SIMA PowerShellben). <span class="g1">sárga</span> = statikus IP (ha nem DHCP-ről kap címet) · <span class="g2">barna</span> = DHCP-s kliens (ha előtte statikus volt) · <span class="g3">rózsaszín</span> = hálózati meghajtó. Ne használd az <b>Add-Computer -NewName</b>-t egy lépésben: „The directory service is busy” hibát ad.</p>
-<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="c"># ===== 1. rész: IP vagy DHCP, gépnév (Terminal Admin) =====</span>
-<span class="w">$GepNev = &#x27;KLIENS-01&#x27;                               </span><span class="c"># a kliens új neve</span>
-<span class="g1"><span class="w">$IP     = &#x27;192.168.50.10&#x27;                           </span><span class="c"># statikus cím</span></span>
-<span class="g1"><span class="w">$Prefix = 24</span></span>
-<span class="g1"><span class="w">$Atjaro = &#x27;192.168.50.254&#x27;</span></span>
-<span class="g1"><span class="w">$DNS    = &#x27;192.168.50.1&#x27;                            </span><span class="c"># a tartományvezérlő IP-je</span></span>
-<span class="w">$Adapter = (Get-NetAdapter | Where-Object Status -eq &#x27;Up&#x27; | Select-Object -First 1).Name</span>
-<span class="g1"><span class="w">New-NetIPAddress -InterfaceAlias $Adapter -IPAddress $IP -PrefixLength $Prefix -DefaultGateway $Atjaro</span></span>
-<span class="g1"><span class="w">Set-DnsClientServerAddress -InterfaceAlias $Adapter -ServerAddresses $DNS</span></span>
-<span class="g2"><span class="w">Set-NetIPInterface -InterfaceAlias $Adapter -Dhcp Enabled                          </span><span class="c"># DHCP be</span></span>
-<span class="g2"><span class="w">Set-DnsClientServerAddress -InterfaceAlias $Adapter -ResetServerAddresses          </span><span class="c"># DNS is DHCP-ről</span></span>
-<span class="g2"><span class="w">ipconfig /renew                                                                    </span><span class="c"># cím kérése most</span></span>
-<span class="w">Rename-Computer -NewName $GepNev -Force -Restart                                   </span><span class="c"># gépnév + újraindítás</span>
+<span class="s">Install-WindowsFeature -Name Web-Server, Web-Mgmt-Console -IncludeManagementTools</span>
+<span class="s">Stop-Website -Name &#x27;Default Web Site&#x27;                                                  </span><span class="c"># a 80-as port felszabadul</span>
+<span class="s">$Cert = New-SelfSignedCertificate -DnsName $GepNev, $IP -CertStoreLocation &#x27;Cert:\LocalMachine\My&#x27;   </span><span class="c"># önaláírt tanúsítvány</span>
+<span class="s">New-Item -ItemType Directory -Path &quot;$Www\80&quot;, &quot;$Www\443&quot; -Force</span>
+<span class="s">icacls $Www /inheritance:r /grant $Alap &#x27;IIS_IUSRS:(OI)(CI)RX&#x27; &#x27;IUSR:(OI)(CI)RX&#x27;       </span><span class="c"># az IIS olvashat</span>
+<span class="s">Set-Content -Path &quot;$Www\80\index.html&quot; -Value &#x27;&lt;h1&gt;Szili Kinga&lt;/h1&gt;&#x27;</span>
+<span class="s">Set-Content -Path &quot;$Www\443\index.html&quot; -Value &#x27;&lt;h1&gt;Orarend&lt;/h1&gt;&#x27;</span>
+<span class="s">New-Website -Name &#x27;X80&#x27; -Port 80 -PhysicalPath &quot;$Www\80&quot;                               </span><span class="c"># http</span>
+<span class="s">New-Website -Name &#x27;X443&#x27; -Port 443 -Ssl -PhysicalPath &quot;$Www\443&quot;                       </span><span class="c"># https</span>
+<span class="s">(Get-WebBinding -Name &#x27;X443&#x27; -Protocol https).AddSslCertificate($Cert.Thumbprint, &#x27;My&#x27;)   </span><span class="c"># tanúsítvány a kötésre</span>
+<span class="g1"><span class="s">New-WebBinding -Name &#x27;X80&#x27; -Protocol https -Port $HttpsPort                               </span><span class="c"># https a meglévő oldalra</span></span>
+<span class="g1"><span class="s">(Get-WebBinding -Name &#x27;X80&#x27; -Protocol https).AddSslCertificate($Cert.Thumbprint, &#x27;My&#x27;)</span></span>
+<span class="g1"><span class="s">New-NetFirewallRule -DisplayName &quot;WWW $HttpsPort&quot; -Direction Inbound -Protocol TCP -LocalPort $HttpsPort -Action Allow</span></span>
 
-<span class="c"># ===== 2. rész: tartományba léptetés (Terminal Admin) =====</span>
-<span class="w">$Domain      = &#x27;cegem.local&#x27;</span>
-<span class="w">$Admin       = &#x27;CEGEM\Administrator&#x27;                </span><span class="c"># tartományi rendszergazda</span>
-<span class="w">$AdminJelszo = &#x27;Password123&#x27;                        </span><span class="c"># ...és a jelszava (nem a felhasználóé!)</span>
-<span class="w">Resolve-DnsName $Domain                             </span><span class="c"># előbb: a szerver IP-jét kell adnia</span>
-<span class="w">$cred = New-Object System.Management.Automation.PSCredential($Admin, (ConvertTo-SecureString $AdminJelszo -AsPlainText -Force))</span>
-<span class="w">Add-Computer -DomainName $Domain -Credential $cred -Force -Restart                  </span><span class="c"># belépés + újraindítás</span>
-
-<span class="g3"><span class="c"># ===== 3. rész: hálózati meghajtó (a FELHASZNÁLÓKÉNT belépve, SIMA PowerShell) =====</span></span>
-<span class="g3"><span class="w">$Betu = &#x27;K&#x27;                                         </span><span class="c"># meghajtóbetű, kettőspont nélkül</span></span>
-<span class="g3"><span class="w">$Ut   = &#x27;\\DC-01\Kozos&#x27;                             </span><span class="c"># a megosztás</span></span>
-<span class="g3"><span class="w">New-PSDrive -Name $Betu -PSProvider FileSystem -Root $Ut -Persist                   </span><span class="c"># újraindítás után is megmarad</span></span>
-<span class="g3"><span class="w">Get-PSDrive $Betu                                                                  </span><span class="c"># ellenőrzés</span></span></pre></div>
-<p>A 3. rész másik formája: <b>net use K: \\DC-01\Kozos /persistent:yes</b>. A rendszergazdai ablakban felcsatolt meghajtó NEM látszik a Fájlkezelőben - ezért SIMA PowerShell kell. Belépés után ellenőrzés: <b>whoami</b>, <b>Test-ComputerSecureChannel</b> (True).</p>
-<h3>13.2 MEGHAJTÓ MINDEN DOLGOZÓNAK BELÉPÉSKOR (GYAK4)</h3>
-<p>Bejelentkezési szkript a NETLOGON-ba, minden felhasználó fiókjába beállítva. <span class="g1">sárga</span> = a meghajtó saját címkéje (pl. „Közös” a K: neve a Fájlkezelőben).</p>
+<span class="c"># Ellenőrzés</span>
+<span class="s">Get-WebBinding | Select-Object protocol, bindingInformation | Format-Table</span>
+<span class="s">curl.exe -sS http://localhost</span>
+<span class="s">curl.exe -sS -k https://localhost                                                      </span><span class="c"># -k: önaláírt tanúsítvány</span></pre></div>
+<h3>13.3 FTP: NÉVTELEN ÉS CSOPORTOS, SSL-LEL (GYAK2)</h3>
+<p>users='?' = névtelen, roles='Csoport' = a csoport tagjai; az írást az FTP-szabály ÉS az NTFS-jog együtt engedi. A passzív portok nélkül a listázás nem működik. <span class="g1">sárga</span> = névtelen FTP (21-es port, írni csak az Upload-ba) · <span class="g2">barna</span> = csak egy csoportnak, felhasználónévvel + SSL (2100-as port). A tanúsítvány a 13.2-ben készül.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="s">$DN        = &#x27;DC=cegem,DC=local&#x27;</span>
-<span class="s">$FoOU      = &#x27;Ceg&#x27;                                  </span><span class="c"># ennek az OU-nak minden felhasználója</span>
-<span class="s">$Szerver   = &#x27;DC-01&#x27;</span>
-<span class="s">$Megosztas = &#x27;Kozos&#x27;                                </span><span class="c"># megosztás ékezet nélkül</span>
-<span class="s">$Betu      = &#x27;K:&#x27;</span>
-<span class="s">$Szkript   = &#x27;kozos.cmd&#x27;                            </span><span class="c"># a bejelentkezési szkript neve</span>
-<span class="g1"><span class="s">$Cimke  = &#x27;Közös&#x27;                                   </span><span class="c"># a meghajtó címkéje</span></span>
+<span class="s">$Ftp     = &#x27;W:\FTP&#x27;                                 </span><span class="c"># az FTP-mappák gyökere</span>
+<span class="g1"><span class="s">$AnonPort = 21</span></span>
+<span class="g2"><span class="s">$CsopPort = 2100</span></span>
+<span class="g2"><span class="s">$Csoport  = &#x27;Tanarok&#x27;                               </span><span class="c"># csak ők léphetnek be</span></span>
 <span class="c"># ====================</span>
-<span class="s">$Netlogon = (Get-SmbShare -Name NETLOGON).Path                                      </span><span class="c"># a NETLOGON mappa helye</span>
-<span class="s">$Sorok = @(</span>
-<span class="g1"><span class="s">    &quot;reg add `&quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\MountPoints2\##$Szerver#$Megosztas`&quot; /v _LabelFromReg /d `&quot;$Cimke`&quot; /f&quot;</span></span>
-<span class="s">    &quot;net use $Betu \\$Szerver\$Megosztas /persistent:no&quot;</span>
-<span class="s">)</span>
-<span class="s">Set-Content -Path &quot;$Netlogon\$Szkript&quot; -Value $Sorok -Encoding Oem                 </span><span class="c"># Oem: a cmd így olvassa jól az ékezetet</span>
-<span class="s">foreach ($u in Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot;) {</span>
-<span class="s">    Set-ADUser -Identity $u -ScriptPath $Szkript                                    </span><span class="c"># minden felhasználónak</span>
-<span class="s">}</span>
-<span class="s">Get-Content &quot;$Netlogon\$Szkript&quot;                                                    </span><span class="c"># ellenőrzés</span></pre></div>
-<p>Ellenőrzés a kliensen dolgozóként: <b>(New-Object -ComObject Shell.Application).NameSpace('K:\').Self.Name</b> -&gt; Közös (K:).</p>
-<h3>13.3 MUNKACSOPORTBAN MÁS FELHASZNÁLÓ NEVÉBEN, TARTÓSAN (GYAK1)</h3>
-<p>SIMA PowerShellben. A cmdkey menti a jelszót, így újraindítás után is kapcsolódik. A szerveren előtte (rendszergazdaként): privát hálózat + fájlmegosztás a tűzfalon.</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">$Adapter = (Get-NetAdapter | Where-Object Status -eq &#x27;Up&#x27; | Select-Object -First 1).Name</span>
-<span class="s">Set-NetConnectionProfile -InterfaceAlias $Adapter -NetworkCategory Private     </span><span class="c"># privát hálózat</span>
-<span class="s">Enable-NetFirewallRule -DisplayGroup &#x27;File and Printer Sharing&#x27;                </span><span class="c"># fájlmegosztás a tűzfalon</span></pre></div>
+<span class="s">Install-WindowsFeature -Name Web-FTP-Server -IncludeManagementTools</span>
+<span class="s">$Cert = Get-ChildItem Cert:\LocalMachine\My | Where-Object Subject -eq &#x27;CN=szerver&#x27; | Select-Object -First 1   </span><span class="c"># a 13.2 tanúsítványa</span>
+<span class="s">Set-WebConfigurationProperty -PSPath &#x27;IIS:\&#x27; -Filter &#x27;system.ftpServer/firewallSupport&#x27; -Name &#x27;lowDataChannelPort&#x27;  -Value 50000</span>
+<span class="s">Set-WebConfigurationProperty -PSPath &#x27;IIS:\&#x27; -Filter &#x27;system.ftpServer/firewallSupport&#x27; -Name &#x27;highDataChannelPort&#x27; -Value 50100</span>
+<span class="s">New-NetFirewallRule -DisplayName &#x27;FTP + passziv&#x27; -Direction Inbound -Protocol TCP -LocalPort 21, 2100, &#x27;50000-50100&#x27; -Action Allow</span>
+<span class="g1"><span class="s">New-Item -ItemType Directory -Path &quot;$Ftp\21Anon\Download&quot;, &quot;$Ftp\21Anon\Upload&quot; -Force</span></span>
+<span class="g1"><span class="s">icacls &quot;$Ftp\21Anon\Upload&quot; /grant &#x27;IUSR:(OI)(CI)M&#x27;                                                         </span><span class="c"># NTFS: a névtelen írhat</span></span>
+<span class="g1"><span class="s">New-WebFtpSite -Name &#x27;FTP21Anon&#x27; -Port $AnonPort -PhysicalPath &quot;$Ftp\21Anon&quot;</span></span>
+<span class="g1"><span class="s">Set-ItemProperty &#x27;IIS:\Sites\FTP21Anon&#x27; -Name ftpServer.security.authentication.anonymousAuthentication.enabled -Value $true</span></span>
+<span class="g1"><span class="s">Set-ItemProperty &#x27;IIS:\Sites\FTP21Anon&#x27; -Name ftpServer.security.ssl.controlChannelPolicy -Value &#x27;SslAllow&#x27;</span></span>
+<span class="g1"><span class="s">Set-ItemProperty &#x27;IIS:\Sites\FTP21Anon&#x27; -Name ftpServer.security.ssl.dataChannelPolicy -Value &#x27;SslAllow&#x27;</span></span>
+<span class="g1"><span class="s">Add-WebConfiguration -Filter &#x27;/system.ftpServer/security/authorization&#x27; -PSPath &#x27;IIS:\&#x27; -Location &#x27;FTP21Anon&#x27; -Value @{accessType=&#x27;Allow&#x27;; users=&#x27;?&#x27;; permissions=&#x27;Read&#x27;}</span></span>
+<span class="g1"><span class="s">Add-WebConfiguration -Filter &#x27;/system.ftpServer/security/authorization&#x27; -PSPath &#x27;IIS:\&#x27; -Location &#x27;FTP21Anon/Upload&#x27; -Value @{accessType=&#x27;Allow&#x27;; users=&#x27;?&#x27;; permissions=&#x27;Read,Write&#x27;}</span></span>
+<span class="g2"><span class="s">New-Item -ItemType Directory -Path &quot;$Ftp\$CsopPort$Csoport&quot; -Force</span></span>
+<span class="g2"><span class="s">icacls &quot;$Ftp\$CsopPort$Csoport&quot; /grant &quot;${Csoport}:(OI)(CI)M&quot;                                              </span><span class="c"># NTFS: a csoport írhat</span></span>
+<span class="g2"><span class="s">New-WebFtpSite -Name &quot;FTP$CsopPort$Csoport&quot; -Port $CsopPort -PhysicalPath &quot;$Ftp\$CsopPort$Csoport&quot;</span></span>
+<span class="g2"><span class="s">Set-ItemProperty &quot;IIS:\Sites\FTP$CsopPort$Csoport&quot; -Name ftpServer.security.authentication.basicAuthentication.enabled -Value $true</span></span>
+<span class="g2"><span class="s">Set-ItemProperty &quot;IIS:\Sites\FTP$CsopPort$Csoport&quot; -Name ftpServer.security.ssl.serverCertHash -Value $Cert.Thumbprint</span></span>
+<span class="g2"><span class="s">Set-ItemProperty &quot;IIS:\Sites\FTP$CsopPort$Csoport&quot; -Name ftpServer.security.ssl.controlChannelPolicy -Value &#x27;SslAllow&#x27;</span></span>
+<span class="g2"><span class="s">Set-ItemProperty &quot;IIS:\Sites\FTP$CsopPort$Csoport&quot; -Name ftpServer.security.ssl.dataChannelPolicy -Value &#x27;SslAllow&#x27;</span></span>
+<span class="g2"><span class="s">Add-WebConfiguration -Filter &#x27;/system.ftpServer/security/authorization&#x27; -PSPath &#x27;IIS:\&#x27; -Location &quot;FTP$CsopPort$Csoport&quot; -Value @{accessType=&#x27;Allow&#x27;; roles=$Csoport; permissions=&#x27;Read,Write&#x27;}</span></span>
+<span class="s">Restart-Service -Name ftpsvc</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">Get-Website | Where-Object Name -like &#x27;FTP*&#x27; | Select-Object Name, State, PhysicalPath | Format-Table</span>
+<span class="g1"><span class="s">curl.exe -sS --list-only ftp://localhost/                                      </span><span class="c"># Download, Upload</span></span></pre></div>
+<h3>13.4 PRÓBA A KLIENSRŐL CURL.EXE-VEL</h3>
+<p><b>-sS</b> = csendes, de a hibát kiírja · <b>-k</b> = önaláírt tanúsítvány elfogadása · <b>-T</b> = feltöltés. A 550 és 530 hiba itt a jó eredmény (bizonyíték, hogy tilt).</p>
 <div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="w">$Szerver = &#x27;192.168.10.1&#x27;</span>
-<span class="w">$Login   = &#x27;SZERVER\Foni&#x27;                           </span><span class="c"># kinek a nevében</span>
-<span class="w">$Jelszo  = &#x27;Password123&#x27;</span>
-<span class="w">$Meghajtok = @(</span>
-<span class="w">    @{ Betu = &#x27;K:&#x27;; Megosztas = &#x27;Kozos&#x27; }</span>
-<span class="w">    @{ Betu = &#x27;I:&#x27;; Megosztas = &#x27;Informaciok&#x27; }</span>
-<span class="w">)</span>
 <span class="c"># ====================</span>
-<span class="w">Test-NetConnection $Szerver -Port 445 | Select-Object TcpTestSucceeded          </span><span class="c"># True kell</span>
-<span class="w">cmdkey /add:$Szerver /user:$Login /pass:$Jelszo                                 </span><span class="c"># jelszó mentése</span>
-<span class="w">foreach ($m in $Meghajtok) {</span>
-<span class="w">    New-SmbMapping -LocalPath $m.Betu -RemotePath &quot;\\$Szerver\$($m.Megosztas)&quot; -Persistent $true</span>
-<span class="w">}</span>
-<span class="w">Get-SmbMapping | Select-Object LocalPath, RemotePath, Status | Format-List</span></pre></div>
-<h2>14. TÁVOLI KEZELÉS, ÁLLAPOTFIGYELÉS</h2>
-<h3>14.1 FŐ BLOKK – PARANCSOK A SZERVEREN A KLIENSRŐL (WINRM)</h3>
-<p>A szerveren legyen bekapcsolva a WinRM (10.1). <span class="g1">sárga</span> = interaktív munkamenet (kilépés: Exit-PSSession).</p>
-<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="w">$Szerver = &#x27;DC-01&#x27;</span>
-<span class="c"># ====================</span>
-<span class="w">Test-WSMan $Szerver                                  </span><span class="c"># elérhető-e a WinRM</span>
-<span class="w">Invoke-Command -ComputerName $Szerver -ScriptBlock {</span>
-<span class="w">    Get-PSDrive C | Select-Object Name, @{n=&#x27;SzabadGB&#x27;; e={[math]::Round($_.Free / 1GB, 2)}}             </span><span class="c"># szabad hely</span>
-<span class="w">    Get-EventLog -LogName System -Newest 10 | Select-Object TimeGenerated, EntryType, Source, Message     </span><span class="c"># utolsó 10 esemény</span>
-<span class="w">}</span>
-<span class="g1"><span class="w">Enter-PSSession $Szerver                             </span><span class="c"># interaktív</span></span></pre></div>
-<h3>14.2 ÁLLAPOTFIGYELŐ FÜGGVÉNY (SZERVEREN)</h3>
-<p>A function blokkot és a hívását ugyanabba az ablakba másold.</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">function Get-SzerverAllapot {</span>
-<span class="s">    $Cpu    = (Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average   </span><span class="c"># CPU %</span>
-<span class="s">    $Szabad = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024)           </span><span class="c"># szabad memória MB</span>
-<span class="s">    Write-Output &quot;CPU terheles: $Cpu %&quot;</span>
-<span class="s">    Write-Output &quot;Szabad memoria: $Szabad MB&quot;</span>
-<span class="s">    Get-Service -Name ADWS, DNS, NTDS | Select-Object Name, Status                                       </span><span class="c"># fontos szolgáltatások</span>
-<span class="s">}</span>
-<span class="s">Get-SzerverAllapot                                   </span><span class="c"># futtatás</span></pre></div>
-<h2>15. ELLENŐRZÉS (GYORS)</h2>
-<p>Egyenként futtasd, vagy a sorok végére <b>| Format-List</b> (különben üres sorok lesznek).</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="s">$Domain  = &#x27;cegem.local&#x27;</span>
-<span class="s">$DN      = &#x27;DC=cegem,DC=local&#x27;</span>
-<span class="s">$FoOU    = &#x27;Ceg&#x27;</span>
-<span class="s">$Halozat = &#x27;172.16.10.0&#x27;                            </span><span class="c"># DHCP hatókör</span>
-<span class="s">$Mappa   = &#x27;C:\Ceg\Penzugy&#x27;</span>
-<span class="c"># ====================</span>
-<span class="s">hostname; Get-NetIPConfiguration                                         </span><span class="c"># név, IP</span>
-<span class="s">Get-ADDomain | Select-Object DNSRoot, NetBIOSName, DomainMode             </span><span class="c"># tartomány</span>
-<span class="s">Get-ADOrganizationalUnit -Filter * | Select-Object Name                   </span><span class="c"># OU-k</span>
-<span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; | Select-Object Name, Enabled, DistinguishedName</span>
-<span class="s">foreach ($g in Get-ADGroup -Filter &#x27;Name -like &quot;G_*&quot;&#x27;) { Get-ADGroupMember $g | Select-Object @{n=&#x27;Csoport&#x27;; e={$g.Name}}, Name }   </span><span class="c"># csoporttagok</span>
-<span class="s">Get-ADComputer -Filter * | Select-Object Name                             </span><span class="c"># gépek a tartományban</span>
-<span class="s">Get-DnsServerResourceRecord -ZoneName $Domain | Select-Object HostName, RecordType</span>
-<span class="s">Get-DhcpServerv4Scope; Get-DhcpServerv4Lease -ScopeId $Halozat; Get-DhcpServerInDC</span>
-<span class="s">Get-SmbShare | Select-Object Name, Path; icacls $Mappa</span>
-<span class="s">Get-FsrmQuota | Select-Object Path, Size, SoftLimit; Get-FsrmFileScreen</span>
-<span class="s">Get-GPO -All | Select-Object DisplayName</span></pre></div>
-<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="w">whoami; hostname; Test-ComputerSecureChannel                             </span><span class="c"># True = jó a tartományi kapcsolat</span>
-<span class="w">Get-PSDrive -PSProvider FileSystem                                       </span><span class="c"># meghajtók</span></pre></div>
-<p><b>Portteszt több portra</b> (Gyak9) - a ping külön, Format-List-tel, különben nem látszik:</p>
-<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="w">$Szerver = &#x27;DC-01&#x27;</span>
-<span class="w">$Portok  = 53, 88, 389                              </span><span class="c"># DNS, Kerberos, LDAP</span>
-<span class="c"># ====================</span>
-<span class="w">foreach ($Port in $Portok) {</span>
-<span class="w">    Test-NetConnection -ComputerName $Szerver -Port $Port | Select-Object ComputerName, RemotePort, TcpTestSucceeded</span>
-<span class="w">}</span>
-<span class="w">Test-NetConnection -ComputerName 8.8.8.8 | Select-Object ComputerName, PingSucceeded | Format-List</span></pre></div>
-<h2>16. GYAKORI HIBÁK ÉS MEGOLDÁSUK</h2>
-<p><b>&quot;...is not recognized&quot;</b> egy saját függvénynél: a <b>function</b> blokkot is be kell másolni ugyanabba az ablakba.</p>
-<p><b>&quot;Access is denied&quot;</b> a kliensen: nem rendszergazdai a PowerShell (C:\Users\... a parancssor) -&gt; Terminal (Admin).</p>
-<p><b>&quot;Cannot convert System.Object[] to System.String&quot;</b>: a paraméter csak EGY nevet fogad el -&gt; csővezeték vagy ForEach-Object (pl. Get-NetIPConfiguration, Restore-VMSnapshot -VMName).</p>
-<p><b>"Cannot find path 'C:\SZK-*'"</b> a cd-nél: a munkamappa nem jött létre - és mentsd bele a korábbi szkripteket is:</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">$mappa = &quot;C:\SZK-$(Get-Date -Format &#x27;yyyyMMdd&#x27;)&quot;</span>
-<span class="s">New-Item -ItemType Directory -Path $mappa -Force</span>
-<span class="s">Set-Location $mappa</span></pre></div>
-<p><b>&quot;already exists&quot;</b>: a parancs már lefutott korábban (pl. IP, OU) - újrafuttatásnál nem baj.</p>
-<p><b>"The user name or password is incorrect"</b> az Add-Computer-nél: a <b>tartományi rendszergazda</b> jelszava kell, nem a felhasználóé. Ellenőrzés:</p>
-<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="w">net use \\dc-01\IPC$ /user:CEGEM\Administrator Password123     </span><span class="c"># &quot;completed successfully&quot; = jó a jelszó</span></pre></div>
-<p><b>Ékezetek elromlanak</b> ("MÃ¡rton", "BiztosĂ­tĂł"): a Jegyzettömb BOM nélkül ment. Futtatás előtt BOM-os átmentés (vagy a sorokat közvetlenül a konzolba illeszd):</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">$Szoveg = Get-Content .\szkript.ps1 -Encoding UTF8 -Raw</span>
-<span class="s">Set-Content .\szkript.ps1 -Value $Szoveg -Encoding UTF8</span>
-<span class="s">Get-Content .\szkript.ps1 -Encoding Byte -TotalCount 3     </span><span class="c"># ellenőrzés: 239 187 191</span></pre></div>
-<p><b>A parancs &quot;áll&quot;</b>: a PowerShell címsorában &quot;Kijelölés&quot; -&gt; Esc.</p>
-<p><b>169.254.x.x cím</b>: nincs DHCP-válasz -&gt; ipconfig /renew, vagy statikus IP.</p>
-<p><b>&quot;The security context is invalid&quot;</b> belépéskor: a felhasználónak LogonWorkstations korlátozása van -&gt; a DC-t is vedd fel a listába (6. pont).</p>
-<p><b>Egy eredmény &quot;eltűnik&quot;</b> egy táblázatból (pl. PingSucceeded): a PowerShell az előző parancs táblázatába írta -&gt; a sor végére <b>| Format-List</b>.</p>
-<p><b>Terminal: &quot;error 0xd000003a when launching powershell.exe&quot;</b>: újraindításkor vagy rögtön belépés után jön -&gt; zárd be, várj fél percet, nyisd újra.</p>
-<p><b>"The specified domain either does not exist or could not be contacted"</b> (Add-Computer): ping a DC-re. Ha <b>"Reply from &amp;lt;saját IP&amp;gt;: Destination host unreachable"</b>, a szerver nem elérhető:</p>
-<div class="blk H"><div class="lab"><span>GAZDAGÉP</span><button type="button">Másolás</button></div><pre><span class="h">Get-VM                          </span><span class="c"># ha a szerver Off:</span>
-<span class="h">Start-VM -Name &#x27;VIZSGA-SRV&#x27;     </span><span class="c"># utána 2-3 perc várás</span></pre></div>
-<p><b>Több ellenőrző parancs egyben futtatva üres sorokat ad</b>: az első parancs táblázatába kerülnek -&gt; egyenként futtasd, vagy mindegyik végére <b>| Format-List</b>.</p>
-<p><b>"To sign in remotely, you need the right to sign in through Remote Desktop Services"</b>: a vmconnect bővített módban (RDP) van -&gt; Nézet -&gt; Bővített munkamenet kikapcsolása, vagy a kliensen:</p>
-<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="w">Add-LocalGroupMember -Group &#x27;Remote Desktop Users&#x27; -Member &#x27;TARTOMANY\Domain Users&#x27;     </span><span class="c"># minden tartományi felhasználó</span></pre></div>
-<p><b>"Directory object not found"</b> egy -SearchBase / -Path OU-nál: az OU nem létezik (vagy elrontott ékezettel jött létre):</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">Get-ADOrganizationalUnit -Filter * | Select-Object Name     </span><span class="c"># a meglévő OU-k</span></pre></div>
-<p><b>"Multiple connections to a server... are not allowed" (1219)</b>: ugyanarra a szerverre egyszerre csak egy felhasználóval:</p>
-<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="w">net use * /delete /y     </span><span class="c"># minden kapcsolat bontása, utána újra</span></pre></div>
-<p><b>A rendszergazdai PowerShellben felcsatolt meghajtó nem látszik a Fájlkezelőben</b>: a meghajtót SIMA PowerShellben kell felcsatolni (New-SmbMapping, New-PSDrive, net use).</p>
-<p><b>Nincs vágólap a gazdagép és a VM között</b>: alap módban csak Vágólap -&gt; Vágólap szövegének beírása; rendes vágólap (utána Nézet -&gt; Bővített munkamenet):</p>
-<div class="blk H"><div class="lab"><span>GAZDAGÉP</span><button type="button">Másolás</button></div><pre><span class="h">Set-VMHost -EnableEnhancedSessionMode $true</span></pre></div>
-<p><b>Virtuális gépen Ctrl+Alt+Delete</b>: Ctrl+Alt+End. <b>Helyi fiók tartományi gépen</b>: .\felhasznalo.</p>
-<p><b>"The media is write protected"</b> (diskpart): az új lemez Offline / írásvédett (11. pont):</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">Get-Disk | Where-Object Size -eq 1GB | Set-Disk -IsOffline $false</span>
-<span class="s">Get-Disk | Where-Object Size -eq 1GB | Set-Disk -IsReadOnly $false</span></pre></div>
-<p><b>"Error 5: Access is denied"</b> az fsutil file createnew-nál hálózati meghajtón, pedig a jog jó (Set-Content működik) - az fsutil csak helyi lemezen megy:</p>
-<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="w">[IO.File]::WriteAllBytes(&#x27;T:\a.bin&#x27;, (New-Object byte[] 5000000))     </span><span class="c"># 5 MB-os fájl hálózati meghajtóra</span></pre></div>
-<p><b>RAID-próbánál kivett lemez mellett is olvasható minden</b>: a frissen írt fájlok a memóriából jönnek -&gt; <b>Restart-Computer</b>, utána ellenőrizz.</p>
-<p><b>curl üres kimenet</b>: a <b>-s</b> a hibát is elnyeli -&gt; <b>-sS</b>, vagy utána <b>$LASTEXITCODE</b> (0 = siker).</p>
-<h2>17. RIPORT SZKRIPT ÉS ÜTEMEZETT FELADAT</h2>
-<h3>17.1 FŐ BLOKK – RIPORT SZKRIPT + NAPI ÜTEMEZÉS</h3>
+<span class="w">curl.exe -sS &quot;http://$Szerver&quot;                                                  </span><span class="c"># weboldal</span>
+<span class="w">curl.exe -sS -k &quot;https://$Szerver&quot;                                              </span><span class="c"># https</span>
+<span class="w">Set-Content -Path &quot;$env:TEMP\feltolt.txt&quot; -Value &#x27;proba&#x27;                        </span><span class="c"># próbafájl</span>
+<span class="w">curl.exe -sS --list-only &quot;ftp://$Szerver/&quot;                                      </span><span class="c"># Download, Upload</span>
+<span class="w">curl.exe -sS -T &quot;$env:TEMP\feltolt.txt&quot; &quot;ftp://$Szerver/Upload/&quot;                </span><span class="c"># sikerül</span>
+<span class="w">curl.exe -sS -T &quot;$env:TEMP\feltolt.txt&quot; &quot;ftp://$Szerver/Download/&quot;              </span><span class="c"># (25) Failed FTP upload: 550</span>
+<span class="w">curl.exe -sS --list-only --ssl-reqd -k --user Tanar1:Password123 &quot;ftp://${Szerver}:2100/&quot;   </span><span class="c"># sikerül</span>
+<span class="w">curl.exe -sS --list-only --user Diak1:Password123 &quot;ftp://${Szerver}:2100/&quot;                  </span><span class="c"># (67) Access denied: 530</span></pre></div>
+<h2>14. RIPORT SZKRIPT ÉS ÜTEMEZETT FELADAT</h2>
+<h3>14.1 FŐ BLOKK – RIPORT SZKRIPT + NAPI ÜTEMEZÉS</h3>
 <p>Egy szkript megír egy másik szkriptet (here-string <b>@' ... '@</b>: a $ jelek szó szerint kerülnek a fájlba; a záró <b>'@</b> a sor LEGELEJÉN!), majd ütemezett feladat futtatja. <b>LastTaskResult 0</b> = sikeres, <b>267009</b> = még fut (várj, kérdezd le újra). A tiltott fiókok (Guest, krbtgt) az Enabled szűrő miatt nincsenek a CSV-ben.</p>
 <p>A riportba: <span class="g1">sárga</span> = aktív felhasználók CSV-be · <span class="g2">barna</span> = leállt automatikus szolgáltatások · <span class="g3">rózsaszín</span> = szabad hely a lemezeken.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
@@ -903,8 +832,81 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">-Once -At &#x27;2026-12-20 10:00&#x27;               </span><span class="c"># egyszer, adott időpontban</span>
 <span class="s">-AtStartup                                 </span><span class="c"># gép indulásakor</span>
 <span class="s">-AtLogOn                                   </span><span class="c"># bejelentkezéskor</span></pre></div>
-<h2>18. KLIENS: SZKRIPTHÁZIREND, PROXY, TŰZFALPROFIL, FOLYAMATLISTA</h2>
-<h3>18.1 FŐ BLOKK</h3>
+<h2>15. KLIENS: IP, NÉV, TARTOMÁNY, MEGHAJTÓ</h2>
+<h3>15.1 FŐ BLOKK – KLIENS TARTOMÁNYBA (3 RÉSZBEN)</h3>
+<p>Részenként illeszd be: 1. rész -&gt; újraindul -&gt; 2. rész -&gt; újraindul -&gt; 3. rész (a felhasználóként, SIMA PowerShellben). <span class="g1">sárga</span> = statikus IP (ha nem DHCP-ről kap címet) · <span class="g2">barna</span> = DHCP-s kliens (ha előtte statikus volt) · <span class="g3">rózsaszín</span> = hálózati meghajtó. Ne használd az <b>Add-Computer -NewName</b>-t egy lépésben: „The directory service is busy” hibát ad.</p>
+<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="c"># ===== 1. rész: IP vagy DHCP, gépnév (Terminal Admin) =====</span>
+<span class="w">$GepNev = &#x27;KLIENS-01&#x27;                               </span><span class="c"># a kliens új neve</span>
+<span class="g1"><span class="w">$IP     = &#x27;192.168.50.10&#x27;                           </span><span class="c"># statikus cím</span></span>
+<span class="g1"><span class="w">$Prefix = 24</span></span>
+<span class="g1"><span class="w">$Atjaro = &#x27;192.168.50.254&#x27;</span></span>
+<span class="g1"><span class="w">$DNS    = &#x27;192.168.50.1&#x27;                            </span><span class="c"># a tartományvezérlő IP-je</span></span>
+<span class="w">$Adapter = (Get-NetAdapter | Where-Object Status -eq &#x27;Up&#x27; | Select-Object -First 1).Name</span>
+<span class="g1"><span class="w">New-NetIPAddress -InterfaceAlias $Adapter -IPAddress $IP -PrefixLength $Prefix -DefaultGateway $Atjaro</span></span>
+<span class="g1"><span class="w">Set-DnsClientServerAddress -InterfaceAlias $Adapter -ServerAddresses $DNS</span></span>
+<span class="g2"><span class="w">Set-NetIPInterface -InterfaceAlias $Adapter -Dhcp Enabled                          </span><span class="c"># DHCP be</span></span>
+<span class="g2"><span class="w">Set-DnsClientServerAddress -InterfaceAlias $Adapter -ResetServerAddresses          </span><span class="c"># DNS is DHCP-ről</span></span>
+<span class="g2"><span class="w">ipconfig /renew                                                                    </span><span class="c"># cím kérése most</span></span>
+<span class="w">Rename-Computer -NewName $GepNev -Force -Restart                                   </span><span class="c"># gépnév + újraindítás</span>
+
+<span class="c"># ===== 2. rész: tartományba léptetés (Terminal Admin) =====</span>
+<span class="w">$Domain      = &#x27;cegem.local&#x27;</span>
+<span class="w">$Admin       = &#x27;CEGEM\Administrator&#x27;                </span><span class="c"># tartományi rendszergazda</span>
+<span class="w">$AdminJelszo = &#x27;Password123&#x27;                        </span><span class="c"># ...és a jelszava (nem a felhasználóé!)</span>
+<span class="w">Resolve-DnsName $Domain                             </span><span class="c"># előbb: a szerver IP-jét kell adnia</span>
+<span class="w">$cred = New-Object System.Management.Automation.PSCredential($Admin, (ConvertTo-SecureString $AdminJelszo -AsPlainText -Force))</span>
+<span class="w">Add-Computer -DomainName $Domain -Credential $cred -Force -Restart                  </span><span class="c"># belépés + újraindítás</span>
+
+<span class="g3"><span class="c"># ===== 3. rész: hálózati meghajtó (a FELHASZNÁLÓKÉNT belépve, SIMA PowerShell) =====</span></span>
+<span class="g3"><span class="w">$Betu = &#x27;K&#x27;                                         </span><span class="c"># meghajtóbetű, kettőspont nélkül</span></span>
+<span class="g3"><span class="w">$Ut   = &#x27;\\DC-01\Kozos&#x27;                             </span><span class="c"># a megosztás</span></span>
+<span class="g3"><span class="w">New-PSDrive -Name $Betu -PSProvider FileSystem -Root $Ut -Persist                   </span><span class="c"># újraindítás után is megmarad</span></span>
+<span class="g3"><span class="w">Get-PSDrive $Betu                                                                  </span><span class="c"># ellenőrzés</span></span></pre></div>
+<p>A 3. rész másik formája: <b>net use K: \\DC-01\Kozos /persistent:yes</b>. A rendszergazdai ablakban felcsatolt meghajtó NEM látszik a Fájlkezelőben - ezért SIMA PowerShell kell. Belépés után ellenőrzés: <b>whoami</b>, <b>Test-ComputerSecureChannel</b> (True).</p>
+<h3>15.2 MEGHAJTÓ MINDEN DOLGOZÓNAK BELÉPÉSKOR (GYAK4)</h3>
+<p>Bejelentkezési szkript a NETLOGON-ba, minden felhasználó fiókjába beállítva. <span class="g1">sárga</span> = a meghajtó saját címkéje (pl. „Közös” a K: neve a Fájlkezelőben).</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$DN        = &#x27;DC=cegem,DC=local&#x27;</span>
+<span class="s">$FoOU      = &#x27;Ceg&#x27;                                  </span><span class="c"># ennek az OU-nak minden felhasználója</span>
+<span class="s">$Szerver   = &#x27;DC-01&#x27;</span>
+<span class="s">$Megosztas = &#x27;Kozos&#x27;                                </span><span class="c"># megosztás ékezet nélkül</span>
+<span class="s">$Betu      = &#x27;K:&#x27;</span>
+<span class="s">$Szkript   = &#x27;kozos.cmd&#x27;                            </span><span class="c"># a bejelentkezési szkript neve</span>
+<span class="g1"><span class="s">$Cimke  = &#x27;Közös&#x27;                                   </span><span class="c"># a meghajtó címkéje</span></span>
+<span class="c"># ====================</span>
+<span class="s">$Netlogon = (Get-SmbShare -Name NETLOGON).Path                                      </span><span class="c"># a NETLOGON mappa helye</span>
+<span class="s">$Sorok = @(</span>
+<span class="g1"><span class="s">    &quot;reg add `&quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\MountPoints2\##$Szerver#$Megosztas`&quot; /v _LabelFromReg /d `&quot;$Cimke`&quot; /f&quot;</span></span>
+<span class="s">    &quot;net use $Betu \\$Szerver\$Megosztas /persistent:no&quot;</span>
+<span class="s">)</span>
+<span class="s">Set-Content -Path &quot;$Netlogon\$Szkript&quot; -Value $Sorok -Encoding Oem                 </span><span class="c"># Oem: a cmd így olvassa jól az ékezetet</span>
+<span class="s">foreach ($u in Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot;) {</span>
+<span class="s">    Set-ADUser -Identity $u -ScriptPath $Szkript                                    </span><span class="c"># minden felhasználónak</span>
+<span class="s">}</span>
+<span class="s">Get-Content &quot;$Netlogon\$Szkript&quot;                                                    </span><span class="c"># ellenőrzés</span></pre></div>
+<p>Ellenőrzés a kliensen dolgozóként: <b>(New-Object -ComObject Shell.Application).NameSpace('K:\').Self.Name</b> -&gt; Közös (K:).</p>
+<h3>15.3 MUNKACSOPORTBAN MÁS FELHASZNÁLÓ NEVÉBEN, TARTÓSAN (GYAK1)</h3>
+<p>SIMA PowerShellben. A cmdkey menti a jelszót, így újraindítás után is kapcsolódik. A szerveren előtte (rendszergazdaként): privát hálózat + fájlmegosztás a tűzfalon.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">$Adapter = (Get-NetAdapter | Where-Object Status -eq &#x27;Up&#x27; | Select-Object -First 1).Name</span>
+<span class="s">Set-NetConnectionProfile -InterfaceAlias $Adapter -NetworkCategory Private     </span><span class="c"># privát hálózat</span>
+<span class="s">Enable-NetFirewallRule -DisplayGroup &#x27;File and Printer Sharing&#x27;                </span><span class="c"># fájlmegosztás a tűzfalon</span></pre></div>
+<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="w">$Szerver = &#x27;192.168.10.1&#x27;</span>
+<span class="w">$Login   = &#x27;SZERVER\Foni&#x27;                           </span><span class="c"># kinek a nevében</span>
+<span class="w">$Jelszo  = &#x27;Password123&#x27;</span>
+<span class="w">$Meghajtok = @(</span>
+<span class="w">    @{ Betu = &#x27;K:&#x27;; Megosztas = &#x27;Kozos&#x27; }</span>
+<span class="w">    @{ Betu = &#x27;I:&#x27;; Megosztas = &#x27;Informaciok&#x27; }</span>
+<span class="w">)</span>
+<span class="c"># ====================</span>
+<span class="w">Test-NetConnection $Szerver -Port 445 | Select-Object TcpTestSucceeded          </span><span class="c"># True kell</span>
+<span class="w">cmdkey /add:$Szerver /user:$Login /pass:$Jelszo                                 </span><span class="c"># jelszó mentése</span>
+<span class="w">foreach ($m in $Meghajtok) {</span>
+<span class="w">    New-SmbMapping -LocalPath $m.Betu -RemotePath &quot;\\$Szerver\$($m.Megosztas)&quot; -Persistent $true</span>
+<span class="w">}</span>
+<span class="w">Get-SmbMapping | Select-Object LocalPath, RemotePath, Status | Format-List</span></pre></div>
+<h2>16. KLIENS: SZKRIPTHÁZIREND, PROXY, TŰZFALPROFIL, FOLYAMATLISTA</h2>
+<h3>16.1 FŐ BLOKK</h3>
 <p><span class="g1">sárga</span> = proxy (HKCU = a bejelentkezett felhasználó böngészője, netsh winhttp = rendszerszolgáltatások) · <span class="g2">barna</span> = tűzfal: nyilvános profilon minden bejövő tiltva · <span class="g3">rózsaszín</span> = folyamatlista fájlba (megosztásra).</p>
 <div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="w">$Szabaly = &#x27;RemoteSigned&#x27;                           </span><span class="c"># szkriptházirend</span>
@@ -929,102 +931,100 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="w">Set-ItemProperty -Path &#x27;HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings&#x27; -Name ProxyEnable -Value 0   </span><span class="c"># proxy ki (felhasználó)</span>
 <span class="w">netsh winhttp reset proxy                                                     </span><span class="c"># proxy ki (rendszer)</span>
 <span class="w">Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled False          </span><span class="c"># tűzfal teljesen ki (csak ha kéri!)</span></pre></div>
-<h2>19. IIS WEBSZERVER, HTTPS, FTP</h2>
-<h3>19.1 FŐ BLOKK – WEBOLDAL NÉV ALAPJÁN (GYAK5, PRÓBAVIZSGA 1)</h3>
-<p>A név (host header) alapján több oldal is futhat a 80-as porton; a névhez DNS-rekord kell (CNAME a szerverre). <span class="g1">sárga</span> = az alapértelmezett webhely leállítása.</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="s">$Domain   = &#x27;cegem.local&#x27;                           </span><span class="c"># a DNS-zóna</span>
-<span class="s">$Szerver  = &#x27;dc-01.cegem.local&#x27;                     </span><span class="c"># a szerver teljes neve</span>
-<span class="s">$Oldal    = &#x27;Intranet&#x27;                              </span><span class="c"># a webhely neve az IIS-ben</span>
-<span class="s">$Alias    = &#x27;intranet&#x27;                              </span><span class="c"># -&gt; intranet.cegem.local</span>
-<span class="s">$Mappa    = &#x27;C:\inetpub\intranet&#x27;                   </span><span class="c"># a weboldal mappája</span>
-<span class="s">$Tartalom = &quot;Szili Kinga;$(Get-Date -Format &#x27;yyyy.MM.dd&#x27;)&quot;   </span><span class="c"># az oldal szövege</span>
-<span class="c"># ====================</span>
-<span class="s">Install-WindowsFeature -Name Web-Server -IncludeManagementTools                        </span><span class="c"># IIS</span>
-<span class="s">New-Item -ItemType Directory -Path $Mappa -Force</span>
-<span class="s">Set-Content -Path &quot;$Mappa\index.html&quot; -Value $Tartalom                                 </span><span class="c"># az oldal</span>
-<span class="s">New-Website -Name $Oldal -Port 80 -HostHeader &quot;$Alias.$Domain&quot; -PhysicalPath $Mappa    </span><span class="c"># webhely a névre</span>
-<span class="s">Add-DnsServerResourceRecordCName -ZoneName $Domain -Name $Alias -HostNameAlias $Szerver   </span><span class="c"># DNS: intranet -&gt; szerver</span>
-<span class="g1"><span class="s">Stop-Website -Name &#x27;Default Web Site&#x27;                                                  </span><span class="c"># alapoldal le</span></span>
-
-<span class="c"># Ellenőrzés</span>
-<span class="s">Get-Website | Select-Object Name, State, PhysicalPath | Format-List</span>
-<span class="s">Invoke-WebRequest -Uri &quot;http://$Alias.$Domain&quot; -UseBasicParsing | Select-Object StatusCode, Content | Format-List   </span><span class="c"># 200</span></pre></div>
-<p>Ékezetes oldalszövegnél a szkriptet BOM-osan mentsd át (16. pont), vagy a sorokat a konzolba illeszd. Képernyőkép: böngészőben <b>http://intranet.cegem.local</b>.</p>
-<h3>19.2 TÖBB WEBOLDAL PORTTAL, HTTPS ÖNALÁÍRT TANÚSÍTVÁNNYAL (GYAK2)</h3>
-<p>Egy port csak http-t VAGY https-t tud. <span class="g1">sárga</span> = második (https) kötés egy meglévő oldalra, más porton. Ha öröklődést tiltasz a webmappán, az IIS-nek is kell olvasás (IIS_IUSRS, IUSR) - nélküle 401/403.</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="s">$Www    = &#x27;W:\WWW&#x27;                                  </span><span class="c"># a weboldalak gyökere</span>
-<span class="s">$IP     = &#x27;192.168.10.1&#x27;                            </span><span class="c"># a szerver címe (a tanúsítványba)</span>
-<span class="s">$GepNev = &#x27;szerver&#x27;                                 </span><span class="c"># a szerver neve (a tanúsítványba)</span>
-<span class="s">$Alap   = &#x27;Administrators:(OI)(CI)F&#x27;, &#x27;SYSTEM:(OI)(CI)F&#x27;</span>
-<span class="g1"><span class="s">$HttpsPort = 8443                                   </span><span class="c"># a második (https) kötés portja</span></span>
-<span class="c"># ====================</span>
-<span class="s">Install-WindowsFeature -Name Web-Server, Web-Mgmt-Console -IncludeManagementTools</span>
-<span class="s">Stop-Website -Name &#x27;Default Web Site&#x27;                                                  </span><span class="c"># a 80-as port felszabadul</span>
-<span class="s">$Cert = New-SelfSignedCertificate -DnsName $GepNev, $IP -CertStoreLocation &#x27;Cert:\LocalMachine\My&#x27;   </span><span class="c"># önaláírt tanúsítvány</span>
-<span class="s">New-Item -ItemType Directory -Path &quot;$Www\80&quot;, &quot;$Www\443&quot; -Force</span>
-<span class="s">icacls $Www /inheritance:r /grant $Alap &#x27;IIS_IUSRS:(OI)(CI)RX&#x27; &#x27;IUSR:(OI)(CI)RX&#x27;       </span><span class="c"># az IIS olvashat</span>
-<span class="s">Set-Content -Path &quot;$Www\80\index.html&quot; -Value &#x27;&lt;h1&gt;Szili Kinga&lt;/h1&gt;&#x27;</span>
-<span class="s">Set-Content -Path &quot;$Www\443\index.html&quot; -Value &#x27;&lt;h1&gt;Orarend&lt;/h1&gt;&#x27;</span>
-<span class="s">New-Website -Name &#x27;X80&#x27; -Port 80 -PhysicalPath &quot;$Www\80&quot;                               </span><span class="c"># http</span>
-<span class="s">New-Website -Name &#x27;X443&#x27; -Port 443 -Ssl -PhysicalPath &quot;$Www\443&quot;                       </span><span class="c"># https</span>
-<span class="s">(Get-WebBinding -Name &#x27;X443&#x27; -Protocol https).AddSslCertificate($Cert.Thumbprint, &#x27;My&#x27;)   </span><span class="c"># tanúsítvány a kötésre</span>
-<span class="g1"><span class="s">New-WebBinding -Name &#x27;X80&#x27; -Protocol https -Port $HttpsPort                               </span><span class="c"># https a meglévő oldalra</span></span>
-<span class="g1"><span class="s">(Get-WebBinding -Name &#x27;X80&#x27; -Protocol https).AddSslCertificate($Cert.Thumbprint, &#x27;My&#x27;)</span></span>
-<span class="g1"><span class="s">New-NetFirewallRule -DisplayName &quot;WWW $HttpsPort&quot; -Direction Inbound -Protocol TCP -LocalPort $HttpsPort -Action Allow</span></span>
-
-<span class="c"># Ellenőrzés</span>
-<span class="s">Get-WebBinding | Select-Object protocol, bindingInformation | Format-Table</span>
-<span class="s">curl.exe -sS http://localhost</span>
-<span class="s">curl.exe -sS -k https://localhost                                                      </span><span class="c"># -k: önaláírt tanúsítvány</span></pre></div>
-<h3>19.3 FTP: NÉVTELEN ÉS CSOPORTOS, SSL-LEL (GYAK2)</h3>
-<p>users='?' = névtelen, roles='Csoport' = a csoport tagjai; az írást az FTP-szabály ÉS az NTFS-jog együtt engedi. A passzív portok nélkül a listázás nem működik. <span class="g1">sárga</span> = névtelen FTP (21-es port, írni csak az Upload-ba) · <span class="g2">barna</span> = csak egy csoportnak, felhasználónévvel + SSL (2100-as port). A tanúsítvány a 19.2-ben készül.</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="s">$Ftp     = &#x27;W:\FTP&#x27;                                 </span><span class="c"># az FTP-mappák gyökere</span>
-<span class="g1"><span class="s">$AnonPort = 21</span></span>
-<span class="g2"><span class="s">$CsopPort = 2100</span></span>
-<span class="g2"><span class="s">$Csoport  = &#x27;Tanarok&#x27;                               </span><span class="c"># csak ők léphetnek be</span></span>
-<span class="c"># ====================</span>
-<span class="s">Install-WindowsFeature -Name Web-FTP-Server -IncludeManagementTools</span>
-<span class="s">$Cert = Get-ChildItem Cert:\LocalMachine\My | Where-Object Subject -eq &#x27;CN=szerver&#x27; | Select-Object -First 1   </span><span class="c"># a 19.2 tanúsítványa</span>
-<span class="s">Set-WebConfigurationProperty -PSPath &#x27;IIS:\&#x27; -Filter &#x27;system.ftpServer/firewallSupport&#x27; -Name &#x27;lowDataChannelPort&#x27;  -Value 50000</span>
-<span class="s">Set-WebConfigurationProperty -PSPath &#x27;IIS:\&#x27; -Filter &#x27;system.ftpServer/firewallSupport&#x27; -Name &#x27;highDataChannelPort&#x27; -Value 50100</span>
-<span class="s">New-NetFirewallRule -DisplayName &#x27;FTP + passziv&#x27; -Direction Inbound -Protocol TCP -LocalPort 21, 2100, &#x27;50000-50100&#x27; -Action Allow</span>
-<span class="g1"><span class="s">New-Item -ItemType Directory -Path &quot;$Ftp\21Anon\Download&quot;, &quot;$Ftp\21Anon\Upload&quot; -Force</span></span>
-<span class="g1"><span class="s">icacls &quot;$Ftp\21Anon\Upload&quot; /grant &#x27;IUSR:(OI)(CI)M&#x27;                                                         </span><span class="c"># NTFS: a névtelen írhat</span></span>
-<span class="g1"><span class="s">New-WebFtpSite -Name &#x27;FTP21Anon&#x27; -Port $AnonPort -PhysicalPath &quot;$Ftp\21Anon&quot;</span></span>
-<span class="g1"><span class="s">Set-ItemProperty &#x27;IIS:\Sites\FTP21Anon&#x27; -Name ftpServer.security.authentication.anonymousAuthentication.enabled -Value $true</span></span>
-<span class="g1"><span class="s">Set-ItemProperty &#x27;IIS:\Sites\FTP21Anon&#x27; -Name ftpServer.security.ssl.controlChannelPolicy -Value &#x27;SslAllow&#x27;</span></span>
-<span class="g1"><span class="s">Set-ItemProperty &#x27;IIS:\Sites\FTP21Anon&#x27; -Name ftpServer.security.ssl.dataChannelPolicy -Value &#x27;SslAllow&#x27;</span></span>
-<span class="g1"><span class="s">Add-WebConfiguration -Filter &#x27;/system.ftpServer/security/authorization&#x27; -PSPath &#x27;IIS:\&#x27; -Location &#x27;FTP21Anon&#x27; -Value @{accessType=&#x27;Allow&#x27;; users=&#x27;?&#x27;; permissions=&#x27;Read&#x27;}</span></span>
-<span class="g1"><span class="s">Add-WebConfiguration -Filter &#x27;/system.ftpServer/security/authorization&#x27; -PSPath &#x27;IIS:\&#x27; -Location &#x27;FTP21Anon/Upload&#x27; -Value @{accessType=&#x27;Allow&#x27;; users=&#x27;?&#x27;; permissions=&#x27;Read,Write&#x27;}</span></span>
-<span class="g2"><span class="s">New-Item -ItemType Directory -Path &quot;$Ftp\$CsopPort$Csoport&quot; -Force</span></span>
-<span class="g2"><span class="s">icacls &quot;$Ftp\$CsopPort$Csoport&quot; /grant &quot;${Csoport}:(OI)(CI)M&quot;                                              </span><span class="c"># NTFS: a csoport írhat</span></span>
-<span class="g2"><span class="s">New-WebFtpSite -Name &quot;FTP$CsopPort$Csoport&quot; -Port $CsopPort -PhysicalPath &quot;$Ftp\$CsopPort$Csoport&quot;</span></span>
-<span class="g2"><span class="s">Set-ItemProperty &quot;IIS:\Sites\FTP$CsopPort$Csoport&quot; -Name ftpServer.security.authentication.basicAuthentication.enabled -Value $true</span></span>
-<span class="g2"><span class="s">Set-ItemProperty &quot;IIS:\Sites\FTP$CsopPort$Csoport&quot; -Name ftpServer.security.ssl.serverCertHash -Value $Cert.Thumbprint</span></span>
-<span class="g2"><span class="s">Set-ItemProperty &quot;IIS:\Sites\FTP$CsopPort$Csoport&quot; -Name ftpServer.security.ssl.controlChannelPolicy -Value &#x27;SslAllow&#x27;</span></span>
-<span class="g2"><span class="s">Set-ItemProperty &quot;IIS:\Sites\FTP$CsopPort$Csoport&quot; -Name ftpServer.security.ssl.dataChannelPolicy -Value &#x27;SslAllow&#x27;</span></span>
-<span class="g2"><span class="s">Add-WebConfiguration -Filter &#x27;/system.ftpServer/security/authorization&#x27; -PSPath &#x27;IIS:\&#x27; -Location &quot;FTP$CsopPort$Csoport&quot; -Value @{accessType=&#x27;Allow&#x27;; roles=$Csoport; permissions=&#x27;Read,Write&#x27;}</span></span>
-<span class="s">Restart-Service -Name ftpsvc</span>
-
-<span class="c"># Ellenőrzés</span>
-<span class="s">Get-Website | Where-Object Name -like &#x27;FTP*&#x27; | Select-Object Name, State, PhysicalPath | Format-Table</span>
-<span class="g1"><span class="s">curl.exe -sS --list-only ftp://localhost/                                      </span><span class="c"># Download, Upload</span></span></pre></div>
-<h3>19.4 PRÓBA A KLIENSRŐL CURL.EXE-VEL</h3>
-<p><b>-sS</b> = csendes, de a hibát kiírja · <b>-k</b> = önaláírt tanúsítvány elfogadása · <b>-T</b> = feltöltés. A 550 és 530 hiba itt a jó eredmény (bizonyíték, hogy tilt).</p>
+<h2>17. TÁVOLI KEZELÉS, ÁLLAPOTFIGYELÉS</h2>
+<h3>17.1 FŐ BLOKK – PARANCSOK A SZERVEREN A KLIENSRŐL (WINRM)</h3>
+<p>A szerveren legyen bekapcsolva a WinRM (12.1). <span class="g1">sárga</span> = interaktív munkamenet (kilépés: Exit-PSSession).</p>
 <div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="w">$Szerver = &#x27;192.168.10.1&#x27;</span>
+<span class="w">$Szerver = &#x27;DC-01&#x27;</span>
 <span class="c"># ====================</span>
-<span class="w">curl.exe -sS &quot;http://$Szerver&quot;                                                  </span><span class="c"># weboldal</span>
-<span class="w">curl.exe -sS -k &quot;https://$Szerver&quot;                                              </span><span class="c"># https</span>
-<span class="w">Set-Content -Path &quot;$env:TEMP\feltolt.txt&quot; -Value &#x27;proba&#x27;                        </span><span class="c"># próbafájl</span>
-<span class="w">curl.exe -sS --list-only &quot;ftp://$Szerver/&quot;                                      </span><span class="c"># Download, Upload</span>
-<span class="w">curl.exe -sS -T &quot;$env:TEMP\feltolt.txt&quot; &quot;ftp://$Szerver/Upload/&quot;                </span><span class="c"># sikerül</span>
-<span class="w">curl.exe -sS -T &quot;$env:TEMP\feltolt.txt&quot; &quot;ftp://$Szerver/Download/&quot;              </span><span class="c"># (25) Failed FTP upload: 550</span>
-<span class="w">curl.exe -sS --list-only --ssl-reqd -k --user Tanar1:Password123 &quot;ftp://${Szerver}:2100/&quot;   </span><span class="c"># sikerül</span>
-<span class="w">curl.exe -sS --list-only --user Diak1:Password123 &quot;ftp://${Szerver}:2100/&quot;                  </span><span class="c"># (67) Access denied: 530</span></pre></div>
+<span class="w">Test-WSMan $Szerver                                  </span><span class="c"># elérhető-e a WinRM</span>
+<span class="w">Invoke-Command -ComputerName $Szerver -ScriptBlock {</span>
+<span class="w">    Get-PSDrive C | Select-Object Name, @{n=&#x27;SzabadGB&#x27;; e={[math]::Round($_.Free / 1GB, 2)}}             </span><span class="c"># szabad hely</span>
+<span class="w">    Get-EventLog -LogName System -Newest 10 | Select-Object TimeGenerated, EntryType, Source, Message     </span><span class="c"># utolsó 10 esemény</span>
+<span class="w">}</span>
+<span class="g1"><span class="w">Enter-PSSession $Szerver                             </span><span class="c"># interaktív</span></span></pre></div>
+<h3>17.2 ÁLLAPOTFIGYELŐ FÜGGVÉNY (SZERVEREN)</h3>
+<p>A function blokkot és a hívását ugyanabba az ablakba másold.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">function Get-SzerverAllapot {</span>
+<span class="s">    $Cpu    = (Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average   </span><span class="c"># CPU %</span>
+<span class="s">    $Szabad = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024)           </span><span class="c"># szabad memória MB</span>
+<span class="s">    Write-Output &quot;CPU terheles: $Cpu %&quot;</span>
+<span class="s">    Write-Output &quot;Szabad memoria: $Szabad MB&quot;</span>
+<span class="s">    Get-Service -Name ADWS, DNS, NTDS | Select-Object Name, Status                                       </span><span class="c"># fontos szolgáltatások</span>
+<span class="s">}</span>
+<span class="s">Get-SzerverAllapot                                   </span><span class="c"># futtatás</span></pre></div>
+<h2>18. ELLENŐRZÉS (GYORS)</h2>
+<p>Egyenként futtasd, vagy a sorok végére <b>| Format-List</b> (különben üres sorok lesznek).</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Domain  = &#x27;cegem.local&#x27;</span>
+<span class="s">$DN      = &#x27;DC=cegem,DC=local&#x27;</span>
+<span class="s">$FoOU    = &#x27;Ceg&#x27;</span>
+<span class="s">$Halozat = &#x27;172.16.10.0&#x27;                            </span><span class="c"># DHCP hatókör</span>
+<span class="s">$Mappa   = &#x27;C:\Ceg\Penzugy&#x27;</span>
+<span class="c"># ====================</span>
+<span class="s">hostname; Get-NetIPConfiguration                                         </span><span class="c"># név, IP</span>
+<span class="s">Get-ADDomain | Select-Object DNSRoot, NetBIOSName, DomainMode             </span><span class="c"># tartomány</span>
+<span class="s">Get-ADOrganizationalUnit -Filter * | Select-Object Name                   </span><span class="c"># OU-k</span>
+<span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; | Select-Object Name, Enabled, DistinguishedName</span>
+<span class="s">foreach ($g in Get-ADGroup -Filter &#x27;Name -like &quot;G_*&quot;&#x27;) { Get-ADGroupMember $g | Select-Object @{n=&#x27;Csoport&#x27;; e={$g.Name}}, Name }   </span><span class="c"># csoporttagok</span>
+<span class="s">Get-ADComputer -Filter * | Select-Object Name                             </span><span class="c"># gépek a tartományban</span>
+<span class="s">Get-DnsServerResourceRecord -ZoneName $Domain | Select-Object HostName, RecordType</span>
+<span class="s">Get-DhcpServerv4Scope; Get-DhcpServerv4Lease -ScopeId $Halozat; Get-DhcpServerInDC</span>
+<span class="s">Get-SmbShare | Select-Object Name, Path; icacls $Mappa</span>
+<span class="s">Get-FsrmQuota | Select-Object Path, Size, SoftLimit; Get-FsrmFileScreen</span>
+<span class="s">Get-GPO -All | Select-Object DisplayName</span></pre></div>
+<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="w">whoami; hostname; Test-ComputerSecureChannel                             </span><span class="c"># True = jó a tartományi kapcsolat</span>
+<span class="w">Get-PSDrive -PSProvider FileSystem                                       </span><span class="c"># meghajtók</span></pre></div>
+<p><b>Portteszt több portra</b> (Gyak9) - a ping külön, Format-List-tel, különben nem látszik:</p>
+<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="w">$Szerver = &#x27;DC-01&#x27;</span>
+<span class="w">$Portok  = 53, 88, 389                              </span><span class="c"># DNS, Kerberos, LDAP</span>
+<span class="c"># ====================</span>
+<span class="w">foreach ($Port in $Portok) {</span>
+<span class="w">    Test-NetConnection -ComputerName $Szerver -Port $Port | Select-Object ComputerName, RemotePort, TcpTestSucceeded</span>
+<span class="w">}</span>
+<span class="w">Test-NetConnection -ComputerName 8.8.8.8 | Select-Object ComputerName, PingSucceeded | Format-List</span></pre></div>
+<h2>19. GYAKORI HIBÁK ÉS MEGOLDÁSUK</h2>
+<p><b>&quot;...is not recognized&quot;</b> egy saját függvénynél: a <b>function</b> blokkot is be kell másolni ugyanabba az ablakba.</p>
+<p><b>&quot;Access is denied&quot;</b> a kliensen: nem rendszergazdai a PowerShell (C:\Users\... a parancssor) -&gt; Terminal (Admin).</p>
+<p><b>&quot;Cannot convert System.Object[] to System.String&quot;</b>: a paraméter csak EGY nevet fogad el -&gt; csővezeték vagy ForEach-Object (pl. Get-NetIPConfiguration, Restore-VMSnapshot -VMName).</p>
+<p><b>"Cannot find path 'C:\SZK-*'"</b> a cd-nél: a munkamappa nem jött létre - és mentsd bele a korábbi szkripteket is:</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">$mappa = &quot;C:\SZK-$(Get-Date -Format &#x27;yyyyMMdd&#x27;)&quot;</span>
+<span class="s">New-Item -ItemType Directory -Path $mappa -Force</span>
+<span class="s">Set-Location $mappa</span></pre></div>
+<p><b>&quot;already exists&quot;</b>: a parancs már lefutott korábban (pl. IP, OU) - újrafuttatásnál nem baj.</p>
+<p><b>"The user name or password is incorrect"</b> az Add-Computer-nél: a <b>tartományi rendszergazda</b> jelszava kell, nem a felhasználóé. Ellenőrzés:</p>
+<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="w">net use \\dc-01\IPC$ /user:CEGEM\Administrator Password123     </span><span class="c"># &quot;completed successfully&quot; = jó a jelszó</span></pre></div>
+<p><b>Ékezetek elromlanak</b> ("MÃ¡rton", "BiztosĂ­tĂł"): a Jegyzettömb BOM nélkül ment. Futtatás előtt BOM-os átmentés (vagy a sorokat közvetlenül a konzolba illeszd):</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">$Szoveg = Get-Content .\szkript.ps1 -Encoding UTF8 -Raw</span>
+<span class="s">Set-Content .\szkript.ps1 -Value $Szoveg -Encoding UTF8</span>
+<span class="s">Get-Content .\szkript.ps1 -Encoding Byte -TotalCount 3     </span><span class="c"># ellenőrzés: 239 187 191</span></pre></div>
+<p><b>A parancs &quot;áll&quot;</b>: a PowerShell címsorában &quot;Kijelölés&quot; -&gt; Esc.</p>
+<p><b>169.254.x.x cím</b>: nincs DHCP-válasz -&gt; ipconfig /renew, vagy statikus IP.</p>
+<p><b>&quot;The security context is invalid&quot;</b> belépéskor: a felhasználónak LogonWorkstations korlátozása van -&gt; a DC-t is vedd fel a listába (7. pont).</p>
+<p><b>Egy eredmény &quot;eltűnik&quot;</b> egy táblázatból (pl. PingSucceeded): a PowerShell az előző parancs táblázatába írta -&gt; a sor végére <b>| Format-List</b>.</p>
+<p><b>Terminal: &quot;error 0xd000003a when launching powershell.exe&quot;</b>: újraindításkor vagy rögtön belépés után jön -&gt; zárd be, várj fél percet, nyisd újra.</p>
+<p><b>"The specified domain either does not exist or could not be contacted"</b> (Add-Computer): ping a DC-re. Ha <b>"Reply from &amp;lt;saját IP&amp;gt;: Destination host unreachable"</b>, a szerver nem elérhető:</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP</span><button type="button">Másolás</button></div><pre><span class="h">Get-VM                          </span><span class="c"># ha a szerver Off:</span>
+<span class="h">Start-VM -Name &#x27;VIZSGA-SRV&#x27;     </span><span class="c"># utána 2-3 perc várás</span></pre></div>
+<p><b>Több ellenőrző parancs egyben futtatva üres sorokat ad</b>: az első parancs táblázatába kerülnek -&gt; egyenként futtasd, vagy mindegyik végére <b>| Format-List</b>.</p>
+<p><b>"To sign in remotely, you need the right to sign in through Remote Desktop Services"</b>: a vmconnect bővített módban (RDP) van -&gt; Nézet -&gt; Bővített munkamenet kikapcsolása, vagy a kliensen:</p>
+<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="w">Add-LocalGroupMember -Group &#x27;Remote Desktop Users&#x27; -Member &#x27;TARTOMANY\Domain Users&#x27;     </span><span class="c"># minden tartományi felhasználó</span></pre></div>
+<p><b>"Directory object not found"</b> egy -SearchBase / -Path OU-nál: az OU nem létezik (vagy elrontott ékezettel jött létre):</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">Get-ADOrganizationalUnit -Filter * | Select-Object Name     </span><span class="c"># a meglévő OU-k</span></pre></div>
+<p><b>"Multiple connections to a server... are not allowed" (1219)</b>: ugyanarra a szerverre egyszerre csak egy felhasználóval:</p>
+<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="w">net use * /delete /y     </span><span class="c"># minden kapcsolat bontása, utána újra</span></pre></div>
+<p><b>A rendszergazdai PowerShellben felcsatolt meghajtó nem látszik a Fájlkezelőben</b>: a meghajtót SIMA PowerShellben kell felcsatolni (New-SmbMapping, New-PSDrive, net use).</p>
+<p><b>Nincs vágólap a gazdagép és a VM között</b>: alap módban csak Vágólap -&gt; Vágólap szövegének beírása; rendes vágólap (utána Nézet -&gt; Bővített munkamenet):</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP</span><button type="button">Másolás</button></div><pre><span class="h">Set-VMHost -EnableEnhancedSessionMode $true</span></pre></div>
+<p><b>Virtuális gépen Ctrl+Alt+Delete</b>: Ctrl+Alt+End. <b>Helyi fiók tartományi gépen</b>: .\felhasznalo.</p>
+<p><b>"The media is write protected"</b> (diskpart): az új lemez Offline / írásvédett (8. pont):</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">Get-Disk | Where-Object Size -eq 1GB | Set-Disk -IsOffline $false</span>
+<span class="s">Get-Disk | Where-Object Size -eq 1GB | Set-Disk -IsReadOnly $false</span></pre></div>
+<p><b>"Error 5: Access is denied"</b> az fsutil file createnew-nál hálózati meghajtón, pedig a jog jó (Set-Content működik) - az fsutil csak helyi lemezen megy:</p>
+<div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="w">[IO.File]::WriteAllBytes(&#x27;T:\a.bin&#x27;, (New-Object byte[] 5000000))     </span><span class="c"># 5 MB-os fájl hálózati meghajtóra</span></pre></div>
+<p><b>RAID-próbánál kivett lemez mellett is olvasható minden</b>: a frissen írt fájlok a memóriából jönnek -&gt; <b>Restart-Computer</b>, utána ellenőrizz.</p>
+<p><b>curl üres kimenet</b>: a <b>-s</b> a hibát is elnyeli -&gt; <b>-sS</b>, vagy utána <b>$LASTEXITCODE</b> (0 = siker).</p>
 <script>
 document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
  var t=b.closest('.blk').querySelector('pre').innerText;
