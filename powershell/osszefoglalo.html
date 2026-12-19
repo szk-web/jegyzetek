@@ -208,13 +208,13 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">    @{ Vezetek = &#x27;Nagy&#x27;;  Uto = &#x27;Béla&#x27;; Login = &#x27;nagy.bela&#x27;; OU = &#x27;Penzugy&#x27; }</span>
 <span class="s">    @{ Vezetek = &#x27;Szabó&#x27;; Uto = &#x27;Éva&#x27;;  Login = &#x27;szabo.eva&#x27;; OU = &#x27;HR&#x27; }</span>
 <span class="s">)</span>
-<span class="g1"><span class="s">$IdoCsoport = &#x27;G_HR&#x27;                     </span><span class="c"># 1. KIEG. kinek korlátozzuk a belépési időt</span></span>
+<span class="g1"><span class="s">$IdoCsoport = &#x27;G_HR&#x27;                     </span><span class="c"># kinek korlátozzuk a belépési időt</span></span>
 <span class="g1"><span class="s">$Ora = [byte[]](0,0,0, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 0,0,0)   </span><span class="c"># H-P 8-22 (más sávok: 6.3)</span></span>
-<span class="g2"><span class="s">$PsoCsoport = &#x27;G_Penzugy&#x27;                </span><span class="c"># 2. KIEG. kinek kell külön jelszóházirend</span></span>
-<span class="g2"><span class="s">$PsoHossz   = 8                          </span><span class="c"># 2. KIEG. minimális jelszóhossz</span></span>
-<span class="g3"><span class="s">$SzamOU     = &#x27;HR&#x27;                       </span><span class="c"># 3. KIEG. melyik OU-ba (és G_ csoportjába) kerülnek</span></span>
-<span class="g3"><span class="s">$Elotag     = &#x27;diak&#x27;                     </span><span class="c"># 3. KIEG. diak01, diak02, ...</span></span>
-<span class="g3"><span class="s">$Darab      = 5                          </span><span class="c"># 3. KIEG. hány darab</span></span>
+<span class="g2"><span class="s">$PsoCsoport = &#x27;G_Penzugy&#x27;                </span><span class="c"># kinek kell külön jelszóházirend</span></span>
+<span class="g2"><span class="s">$PsoHossz   = 8                          </span><span class="c"># minimális jelszóhossz</span></span>
+<span class="g3"><span class="s">$SzamOU     = &#x27;HR&#x27;                       </span><span class="c"># melyik OU-ba (és G_ csoportjába) kerülnek</span></span>
+<span class="g3"><span class="s">$Elotag     = &#x27;diak&#x27;                     </span><span class="c"># diak01, diak02, ...</span></span>
+<span class="g3"><span class="s">$Darab      = 5                          </span><span class="c"># hány darab</span></span>
 <span class="c"># ====================</span>
 
 <span class="c"># OU-k és csoportok - ELŐBB, a felhasználók előtt</span>
@@ -234,18 +234,18 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">    Add-ADGroupMember -Identity &quot;G_$($d.OU)&quot; -Members $d.Login                          </span><span class="c"># a saját csoportjába</span>
 <span class="s">}</span>
 
-<span class="g3"><span class="c"># 3. KIEG. számozott felhasználók</span></span>
+<span class="g3"><span class="c"># számozott felhasználók</span></span>
 <span class="g3"><span class="s">foreach ($i in 1..$Darab) {</span></span>
 <span class="g3"><span class="s">    $u = &quot;$Elotag{0:D2}&quot; -f $i                                                      </span><span class="c"># 1 -&gt; diak01</span></span>
 <span class="g3"><span class="s">    New-ADUser -Name $u -SamAccountName $u -UserPrincipalName &quot;$u@$Domain&quot; -Path &quot;OU=$SzamOU,OU=$FoOU,$DN&quot; `</span></span>
 <span class="g3"><span class="s">        -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) -Enabled $true</span></span>
 <span class="g3"><span class="s">    Add-ADGroupMember -Identity &quot;G_$SzamOU&quot; -Members $u</span></span>
 <span class="g3"><span class="s">}</span></span>
-<span class="g1"><span class="c"># 1. KIEG. belépési idő a csoport minden tagjának</span></span>
+<span class="g1"><span class="c"># belépési idő a csoport minden tagjának</span></span>
 <span class="g1"><span class="s">foreach ($t in Get-ADGroupMember -Identity $IdoCsoport) {</span></span>
 <span class="g1"><span class="s">    Set-ADUser -Identity $t -Replace @{ logonHours = $Ora }</span></span>
 <span class="g1"><span class="s">}</span></span>
-<span class="g2"><span class="c"># 2. KIEG. külön jelszóházirend (PSO) a csoportnak - OU-ra nem köthető, csak csoportra</span></span>
+<span class="g2"><span class="c"># külön jelszóházirend (PSO) a csoportnak - OU-ra nem köthető, csak csoportra</span></span>
 <span class="g2"><span class="s">New-ADFineGrainedPasswordPolicy -Name &quot;PSO_$PsoCsoport&quot; -Precedence 10 -MinPasswordLength $PsoHossz -ComplexityEnabled $true</span></span>
 <span class="g2"><span class="s">Add-ADFineGrainedPasswordPolicySubject -Identity &quot;PSO_$PsoCsoport&quot; -Subjects $PsoCsoport</span></span>
 
