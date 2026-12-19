@@ -15,7 +15,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 .h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
 .legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
 .legend span{font:600 13px Consolas,monospace}
-.g1 .s,.g1 .w,.g1 .h,p .g1{color:#b58900} .g2 .s,.g2 .w,.g2 .h,p .g2{color:#d9480f}
+.g1 .s,.g1 .w,.g1 .h,p .g1{color:#b58900} .g2 .s,.g2 .w,.g2 .h,p .g2{color:#8b4513}
 .g3 .s,.g3 .w,.g3 .h,p .g3{color:#c2255c} .g4 .s,.g4 .w,.g4 .h,p .g4{color:#7048e8}
 p .g1,p .g2,p .g3,p .g4{font-weight:700}
 .c b{color:#b42318;font-style:normal}
@@ -193,10 +193,10 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="c"># Add-DhcpServerv4Failover -Name &#x27;DHCP-Failover&#x27; -PartnerServer $Partner -ScopeId $Hatokor -ServerRole Active -ReservePercent 5 -SharedSecret $Titok -Force</span>
 <span class="s">Get-DhcpServerv4Failover | Format-List</span></pre></div>
 <h2>6. OU, CSOPORT, FELHASZNÁLÓ</h2>
-<p><b>Betűszínek a blokkokban:</b> <b style="color:#1747c7">kék</b> = <b>alap</b>, szinte minden feladatban kell · <span class="g1">sárga</span> = 1. kiegészítés · <span class="g2">narancs</span> = 2. kiegészítés · <span class="g3">rózsaszín</span> = 3. kiegészítés. Ha egy kiegészítés nem kell, <b>töröld az összes azonos színű betűs sort</b> (a változót, a parancsot és az ellenőrzést is) - így semmi nem marad félbe. A változónevek a témán belül mindenhol ugyanazok.</p>
+<p><b>Betűszínek a blokkokban:</b> <b style="color:#1747c7">kék</b> = <b>alap</b>, szinte minden feladatban kell · <span class="g1">sárga</span> = 1. kiegészítés · <span class="g2">barna</span> = 2. kiegészítés · <span class="g3">rózsaszín</span> = 3. kiegészítés. Ha egy kiegészítés nem kell, <b>töröld az összes azonos színű betűs sort</b> (a változót, a parancsot és az ellenőrzést is) - így semmi nem marad félbe. A változónevek a témán belül mindenhol ugyanazok.</p>
 <h3>6.1 FŐ BLOKK – OU-k, csoportok, felhasználók listából (mindenki a saját OU-jába és csoportjába)</h3>
 <p>Csoportnév mindig <b>G_ + az OU neve</b>, ezért a listában elég az OU-t megadni. Egy OU esetén: <b>$Osztalyok = 'Penzugy'</b>, és mindenkinél <b>OU = 'Penzugy'</b>.</p>
-<p><span class="g1">sárga</span> = belépési idő egy csoportnak (Gyak4, Gyak5) · <span class="g2">narancs</span> = külön jelszóházirend egy csoportnak, PSO (Gyak5) · <span class="g3">rózsaszín</span> = számozott felhasználók (diak01 ... diak05).</p>
+<p><span class="g1">sárga</span> = belépési idő egy csoportnak (Gyak4, Gyak5) · <span class="g2">barna</span> = külön jelszóházirend egy csoportnak, PSO (Gyak5) · <span class="g3">rózsaszín</span> = számozott felhasználók (diak01 ... diak05).</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Domain    = &#x27;cegem.local&#x27;                  </span><span class="c"># a tartomány neve</span>
 <span class="s">$DN        = &#x27;DC=cegem,DC=local&#x27;            </span><span class="c"># ugyanaz DN-formában</span>
@@ -230,7 +230,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">    New-ADUser -Name $Teljes -DisplayName $Teljes -GivenName $d.Uto -Surname $d.Vezetek `</span>
 <span class="s">        -SamAccountName $d.Login -UserPrincipalName &quot;$($d.Login)@$Domain&quot; `</span>
 <span class="s">        -Path &quot;OU=$($d.OU),OU=$FoOU,$DN&quot; `</span>
-<span class="s">        -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) -Enabled $true</span>
+<span class="s">        -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) -Enabled $true   </span><span class="c"># 6.2 kapcsolói: a <b>-Enabled $true</b> ELÉ</span>
 <span class="s">    Add-ADGroupMember -Identity &quot;G_$($d.OU)&quot; -Members $d.Login                          </span><span class="c"># a saját csoportjába</span>
 <span class="s">}</span>
 
@@ -256,11 +256,15 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g2"><span class="s">Get-ADUserResultantPasswordPolicy -Identity (Get-ADGroupMember -Identity $PsoCsoport)[0]   </span><span class="c"># PSO_..., MinPasswordLength</span></span></pre></div>
 <p>Figyelj: az <b>$Osztalyok</b> nevei betűre egyezzenek a lista <b>OU =</b> értékeivel (Raktar ≠ Raktár). A backtick ( ` ) után a sor végén semmi nem állhat, megjegyzés sem. Ékezetes nevek: konzolba illesztve jó; fájlból futtatva előbb BOM-os átmentés.</p>
 <h3>6.2 KIEGÉSZÍTŐ KAPCSOLÓK A FELHASZNÁLÓHOZ</h3>
-<p>Ezek nem önálló sorok: a fő blokk <b>New-ADUser</b> parancsába írd őket, a <b>-Enabled $true</b> elé. Példa: <b>... -Force) -PasswordNeverExpires $true -Enabled $true</b>.</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">-PasswordNeverExpires $true       </span><span class="c"># a jelszó soha nem jár le               → a <b>-Enabled $true</b> ELÉ</span>
-<span class="s">-ChangePasswordAtLogon $true      </span><span class="c"># első belépéskor jelszócsere            → a <b>-Enabled $true</b> ELÉ</span>
-<span class="s">-CannotChangePassword $true       </span><span class="c"># nem változtathatja a jelszavát         → a <b>-Enabled $true</b> ELÉ</span>
-<span class="s">-LogonWorkstations &#x27;KLIENS-SEC&#x27;   </span><span class="c"># csak erre a gépre léphet be (Gyak9)    → a <b>-Enabled $true</b> ELÉ</span></pre></div>
+<p>Ezek nem önálló sorok: a fő blokk <b>New-ADUser</b> parancsának utolsó sorába kerülnek, a két félkövér rész KÖZÉ.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># A fő blokk New-ADUser parancsának utolsó sora:</span>
+<span class="c">#   <b>-AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force)</b> ← IDE → <b>-Enabled $true</b></span>
+<span class="s">-PasswordNeverExpires $true       </span><span class="c"># a jelszó soha nem jár le</span>
+<span class="s">-ChangePasswordAtLogon $true      </span><span class="c"># első belépéskor jelszócsere</span>
+<span class="s">-CannotChangePassword $true       </span><span class="c"># nem változtathatja a jelszavát</span>
+<span class="s">-LogonWorkstations &#x27;KLIENS-SEC&#x27;   </span><span class="c"># csak erre a gépre léphet be (Gyak9)</span>
+<span class="c"># Kész példa (két kapcsolóval):</span>
+<span class="c">#   -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) <b>-PasswordNeverExpires $true -CannotChangePassword $true</b> -Enabled $true</span></pre></div>
 <p>Utólag, már létező felhasználónál ugyanez a <b>Set-ADUser</b> paranccsal (a kapcsoló a sor végére):</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">Set-ADUser -Identity &#x27;kiss.anna&#x27; -PasswordNeverExpires $true                 </span><span class="c"># <b>kiss.anna</b> helyére a bejelentkezési név</span>
 <span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; | Set-ADUser -PasswordNeverExpires $true   </span><span class="c"># az egész fő OU-ra egyszerre</span></pre></div>
