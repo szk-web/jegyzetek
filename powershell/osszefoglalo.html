@@ -253,6 +253,49 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 <span class="s">        -CannotChangePassword $true -PasswordNeverExpires $true -Enabled $true</span>
 <span class="s">    Add-ADGroupMember -Identity $Csoport -Members $d.Login</span>
 <span class="s">}</span></pre></div>
+<p><b>KÉSZ VÁZ: fő OU + al-OU-k + csoportok + felhasználók listából, mindenki a SAJÁT OU-jába és csoportjába + belépési idő egy csoportnak</b> (Próbavizsga 1). A csoport neve mindig G_ + az OU neve, ezért a listában elég az OU-t megadni. Csak a VÁLTOZÓK-at írd át:</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Domain    = &#x27;cegem.local&#x27;</span>
+<span class="s">$DN        = &#x27;DC=cegem,DC=local&#x27;</span>
+<span class="s">$FoOU      = &#x27;Ceg&#x27;                          </span><span class="c"># a fő OU</span>
+<span class="s">$Osztalyok = &#x27;Penzugy&#x27;, &#x27;HR&#x27;                </span><span class="c"># az alatta lévő OU-k (csoport: G_Penzugy, G_HR)</span>
+<span class="s">$Jelszo    = &#x27;Ceg2026!&#x27;</span>
+<span class="s">$Dolgozok  = @(</span>
+<span class="s">    @{ Vezetek = &#x27;Kiss&#x27;;  Uto = &#x27;Anna&#x27;; Login = &#x27;kiss.anna&#x27;;  OU = &#x27;Penzugy&#x27; }</span>
+<span class="s">    @{ Vezetek = &#x27;Nagy&#x27;;  Uto = &#x27;Béla&#x27;; Login = &#x27;nagy.bela&#x27;;  OU = &#x27;Penzugy&#x27; }</span>
+<span class="s">    @{ Vezetek = &#x27;Szabó&#x27;; Uto = &#x27;Éva&#x27;;  Login = &#x27;szabo.eva&#x27;;  OU = &#x27;HR&#x27; }</span>
+<span class="s">)</span>
+<span class="s">$IdoCsoport = &#x27;G_HR&#x27;                        </span><span class="c"># kinek korlátozzuk a belépési időt (ha nem kell: töröld a 3. részt)</span>
+<span class="s">$Ora = [byte[]](0,0,0, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 0,0,0)   </span><span class="c"># H-P 8-22 helyi (6. pont: más sávok)</span>
+<span class="c"># ====================</span>
+
+<span class="c"># 1. OU-k és csoportok - ELŐBB, a felhasználók előtt</span>
+<span class="s">New-ADOrganizationalUnit -Name $FoOU -Path $DN</span>
+<span class="s">foreach ($o in $Osztalyok) {</span>
+<span class="s">    New-ADOrganizationalUnit -Name $o -Path &quot;OU=$FoOU,$DN&quot;</span>
+<span class="s">    New-ADGroup -Name &quot;G_$o&quot; -GroupScope Global -GroupCategory Security -Path &quot;OU=$o,OU=$FoOU,$DN&quot;</span>
+<span class="s">}</span>
+
+<span class="c"># 2. Felhasználók: a saját OU-jukba és a saját csoportjukba</span>
+<span class="s">foreach ($d in $Dolgozok) {</span>
+<span class="s">    $Teljes = &quot;$($d.Vezetek) $($d.Uto)&quot;</span>
+<span class="s">    New-ADUser -Name $Teljes -DisplayName $Teljes -GivenName $d.Uto -Surname $d.Vezetek `</span>
+<span class="s">        -SamAccountName $d.Login -UserPrincipalName &quot;$($d.Login)@$Domain&quot; `</span>
+<span class="s">        -Path &quot;OU=$($d.OU),OU=$FoOU,$DN&quot; `</span>
+<span class="s">        -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) `</span>
+<span class="s">        -PasswordNeverExpires $true -Enabled $true</span>
+<span class="s">    Add-ADGroupMember -Identity &quot;G_$($d.OU)&quot; -Members $d.Login               </span><span class="c"># Penzugy -&gt; G_Penzugy</span>
+<span class="s">}</span>
+
+<span class="c"># 3. Belépési idő egy csoport minden tagjának</span>
+<span class="s">foreach ($t in Get-ADGroupMember -Identity $IdoCsoport) {</span>
+<span class="s">    Set-ADUser -Identity $t -Replace @{ logonHours = $Ora }</span>
+<span class="s">}</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; | Select-Object Name, DistinguishedName</span>
+<span class="s">foreach ($o in $Osztalyok) { Get-ADGroupMember -Identity &quot;G_$o&quot; | Select-Object @{n=&#x27;Csoport&#x27;; e={&quot;G_$o&quot;}}, Name }</span></pre></div>
+<p>Figyelj: az <b>$Osztalyok</b> nevei betűre egyezzenek a lista <b>OU =</b> értékeivel (Raktar ≠ Raktár). A backtick ( ` ) után a sor végén semmi nem állhat, megjegyzés sem. Ékezetes nevek: konzolba illesztve jó; fájlból futtatva előbb BOM-os átmentés.</p>
 <p><b>Al-OU-k osztályonként, mindegyikben G_ csoport</b> (Gyak5) - a dolgozók listájában az osztály is szerepel (<b>Osztaly = &#x27;Sales&#x27;</b>), a felhasználó a <b>-Path &quot;OU=$($d.Osztaly),OU=$FoOU,$DN&quot;</b> helyre, a csoportja <b>&quot;G_$($d.Osztaly)&quot;</b>:</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">$FoOU      = &#x27;Biztosító&#x27;</span>
 <span class="s">$Osztalyok = &#x27;Sales&#x27;, &#x27;Marketing&#x27;, &#x27;HR&#x27;</span>
