@@ -267,8 +267,10 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <p><b>LogonWorkstations - figyelem</b>: ha csak a kliens van a listában, a Windows 11 belépés "The security context is invalid" hibát ad. Vizsgán a feladat szerinti értéket írd, a DC-t csak a kipróbáláshoz vedd fel: <b>-LogonWorkstations 'KLIENS-SEC,GW-DC-01'</b>.</p>
 <h3>6.3 BELÉPÉSI IDŐ – KÉSZ ÉRTÉKEK</h3>
 <p>21 bájt, vasárnaptól napi 3 bájt, <b>UTC szerint</b> (magyar téli idő = UTC+1, nyáron UTC+2: egy órával korábbra tolni). Vasárnap és szombat <b>0,0,0</b> = nem léphet be. Ezt a sort cseréld a fő blokk sárga <b>$Ora</b> sorára:</p>
+<p><b>Hogyan jön ki a szám?</b> Egy nap = 3 bájt = 24 óra (UTC). 1. bájt: 0-7 óra, 2. bájt: 8-15 óra, 3. bájt: 16-23 óra. Bájton belül az órák értéke: 1, 2, 4, 8, 16, 32, 64, 128 - az engedélyezett órák értékét össze kell adni. Példa <b>8-16 helyi = 7-15 UTC</b> (7, 8, ... 14 óra): 1. bájt: csak a 7 óra = 128 · 2. bájt: 8-14 óra = 1+2+4+8+16+32+64 = 127 · 3. bájt: semmi = 0 → <b>128,127,0</b>.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">$Ora = [byte[]](0,0,0, 224,255,15, 224,255,15, 224,255,15, 224,255,15, 224,255,15, 0,0,0)   </span><span class="c"># H-P 6-21 helyi (Gyak4)</span>
-<span class="s">$Ora = [byte[]](0,0,0, 128,255,0,  128,255,0,  128,255,0,  128,255,0,  128,255,0,  0,0,0)   </span><span class="c"># H-P 8-16 helyi</span>
+<span class="s">$Ora = [byte[]](0,0,0, 128,127,0,  128,127,0,  128,127,0,  128,127,0,  128,127,0,  0,0,0)   </span><span class="c"># H-P 8-16 helyi (munkaidő)</span>
+<span class="s">$Ora = [byte[]](0,0,0, 128,255,1,  128,255,1,  128,255,1,  128,255,1,  128,255,1,  0,0,0)   </span><span class="c"># H-P 8-18 helyi</span>
 <span class="s">$Ora = [byte[]](0,0,0, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 0,0,0)   </span><span class="c"># H-P 8-22 helyi (Gyak5)</span></pre></div>
 <h3>6.4 CSV-BŐL (GYAK8)</h3>
 <p>Ugyanaz, mint a fő blokk, csak a lista egy CSV-fájlból jön. A változónevek a fő blokkéi; a CSV oszlopai: Vezetek, Uto, Login, OU.</p>
