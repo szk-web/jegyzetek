@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gyakfeladat 12 – feladatlap (Kéknyíl Logisztika Kft.)</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+.g1 .s,.g1 .w,.g1 .h,p .g1{color:#b58900} .g2 .s,.g2 .w,.g2 .h,p .g2{color:#8b4513}
+.g3 .s,.g3 .w,.g3 .h,p .g3{color:#c2255c} .g4 .s,.g4 .w,.g4 .h,p .g4{color:#7048e8}
+p .g1,p .g2,p .g3,p .g4{font-weight:700}
+.c b{color:#b42318;font-style:normal}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">PowerShell tartalomjegyzék</a></div>
+<h1>GYAKFELADAT 12 – KÉKNYÍL LOGISZTIKA KFT. (PRÓBAVIZSGA, 30 PERC) – FELADATLAP</h1>
+<p>Csak olyan feladatok vannak benne, amelyek a gyakorló feladatokban és a témakörös összefoglalóban (kipróbált blokkok) szerepeltek. A Gyak11-hez képest új elemek: <b>két kártyás szerver + NAT</b>, <b>felhasználók CSV-ből</b>, <b>külön jelszóházirend egy csoportnak</b>, <b>home mappák automatikus kvótával</b>, <b>tűzfal GPO-ból</b>, <b>ütemezett riport</b>.</p>
+<p>Gépek: <b>VIZSGA-SRV</b> (szerver) és <b>VIZSGA-KLIENS</b>, a 'szuz' ellenőrzőpontról. Belépés a gépekre: Administrator / vizsga, Password123.</p>
+<h3>KÖRNYEZET</h3>
+<p><table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Adat</th><th>Érték</th></tr><tr><td>Tartomány</td><td>keknyil.local (NetBIOS: KEKNYIL)</td></tr><tr><td>Szerver neve</td><td>KN-DC01 · két hálózati kártya</td></tr><tr><td>Külső kártya</td><td>neve: <b>KULSO</b> · a 'Default Switch'-re kötve, címét DHCP-ről kapja (internet)</td></tr><tr><td>Belső kártya</td><td>neve: <b>BELSO</b> · 10.10.0.1/24 · átjáró nincs · DNS 127.0.0.1</td></tr><tr><td>Kliens neve</td><td>KN-PC01 · címet DHCP-ről kap, a belső hálózaton</td></tr><tr><td>Plusz lemez a szerveren</td><td>20 GB</td></tr><tr><td>DSRM és felhasználói jelszó</td><td>Keknyil2026!</td></tr></table></p>
+<p>Előkészítés a gazdagépen (nem része a feladatnak): szűz gépek, a szerverbe egy második kártya a 'Default Switch'-re és egy 20 GB-os lemez - ugyanúgy, mint a Gyak5 0. lépésében. A gazdagépen NAT és IP nem kell (a szerver lesz a NAT).</p>
+<h2>A) SZERVER – HÁLÓZAT, TARTOMÁNY, NAT</h2>
+<p><b>1.</b> Időzóna: közép-európai. A két kártyát nevezd át <b>KULSO</b> és <b>BELSO</b> névre (a címük alapján azonosítsd őket), a BELSO címe 10.10.0.1/24. A szerver neve <b>KN-DC01</b>.</p>
+<p><b>2.</b> Telepítsd az AD DS-t, és hozd létre a <b>keknyil.local</b> tartományt (NetBIOS: KEKNYIL, DSRM: Keknyil2026!).</p>
+<p><b>3.</b> A szerver legyen <b>NAT</b> a belső hálózatnak (10.10.0.0/24), hogy a kliens elérje az internetet. A DNS-szerver továbbítója: <b>8.8.8.8</b>.</p>
+<h2>B) SZERVER – DHCP ÉS LEMEZ</h2>
+<p><b>4.</b> DHCP-hatókör <b>Belso</b> néven: 10.10.0.50 – 10.10.0.99, maszk 255.255.255.0. Beállítások: átjáró 10.10.0.1, DNS 10.10.0.1, tartománynév keknyil.local. Engedélyezd a DHCP-t az AD-ben.</p>
+<p><b>5.</b> A 20 GB-os lemezt inicializáld, <b>E:</b> meghajtó, NTFS, címke: <b>HOME</b>.</p>
+<h2>C) SZERVER – FELHASZNÁLÓK CSV-BŐL, JELSZÓHÁZIREND</h2>
+<p><b>6.</b> OU-szerkezet: <b>Keknyil</b>, alatta <b>Iroda</b> és <b>Szallitas</b>. Mindkét OU-ban egy globális biztonsági csoport: <b>G_Iroda</b>, <b>G_Szallitas</b>.</p>
+<p><b>7.</b> Hozd létre a <b>C:\dolgozok.csv</b> fájlt az alábbi tartalommal, és a felhasználókat ebből készítsd el: mindenki a saját osztálya OU-jába és csoportjába, jelszó: Keknyil2026!, a teljes név legyen a megjelenített név.</p>
+<div class="blk S"><div class="lab"><span>C:\dolgozok.csv tartalma</span><button type="button">Másolás</button></div><pre><span class="s">Vezeteknev,Keresztnev,Felhasznalonev,Osztaly</span>
+<span class="s">Varga,Zsófia,varga.zsofia,Iroda</span>
+<span class="s">Molnár,Péter,molnar.peter,Iroda</span>
+<span class="s">Balogh,Ádám,balogh.adam,Szallitas</span>
+<span class="s">Farkas,Nóra,farkas.nora,Szallitas</span>
+<span class="s">Lakatos,Dániel,lakatos.daniel,Szallitas</span></pre></div>
+<p><b>8.</b> Tartományi jelszóházirend: legalább <b>8 karakter</b>, bonyolult jelszó, <b>3 rossz próbálkozás után 30 percre zároljon</b>.</p>
+<p><b>9.</b> A <b>G_Iroda</b> tagjaira külön, szigorúbb jelszóházirend vonatkozzon: legalább <b>12 karakter</b>.</p>
+<h2>D) SZERVER – HOME MAPPÁK ÉS KÖZÖS MAPPA</h2>
+<p><b>10.</b> Minden felhasználónak legyen saját home mappája az <b>E:\Homes</b> alatt, amely bejelentkezéskor <b>H:</b> meghajtóként jelenik meg. A felhasználó a saját mappáját teljesen kezelheti, másét nem látja.</p>
+<p><b>11.</b> Minden home mappa (a később létrejövők is) legfeljebb <b>100 MB</b> lehet (sablonnal, automatikusan).</p>
+<p><b>12.</b> Közös mappa: <b>C:\Keknyil\Kozos</b>, megosztva <b>Kozos</b> néven. NTFS: a tartomány minden felhasználója módosíthat, az öröklődés legyen kikapcsolva.</p>
+<h2>E) SZERVER – GPO ÉS ÜTEMEZETT RIPORT</h2>
+<p><b>13.</b> GPO <b>Tuzfal_Be</b> néven, a tartományra kötve: a Windows tűzfal mindhárom profilon legyen bekapcsolva.</p>
+<p><b>14.</b> GPO <b>Szallitas_Korlat</b> néven, a Szallitas OU-ra kötve: a Vezérlőpult legyen letiltva.</p>
+<p><b>15.</b> Ütemezett feladat <b>NapiRiport</b> néven, minden nap <b>18:00</b>-kor: az aktív felhasználók listája (név, bejelentkezési név) kerüljön a <b>C:\Riportok\aktiv_felhasznalok.csv</b> fájlba. Futtasd le egyszer kézzel is.</p>
+<h2>F) KLIENS</h2>
+<p><b>16.</b> A kliens neve legyen <b>KN-PC01</b>, címét DHCP-ről kapja, és lépjen be a <b>keknyil.local</b> tartományba.</p>
+<p><b>17.</b> Lépj be <b>balogh.adam</b>-ként: a <b>H:</b> meghajtó megjelenik, a Vezérlőpult nem nyílik meg, és a kliens eléri az internetet (ping 8.8.8.8).</p>
+<h2>ELLENŐRZÉS A VÉGÉN (ÖNÉRTÉKELÉS)</h2>
+<p>Pipáld ki, ami működik – minden sor 1 pont (összesen 17):</p>
+<p>☐ 1. kártyanevek, BELSO IP, név, időzóna · ☐ 2. tartomány · ☐ 3. NAT + továbbító (a szerveren Resolve-DnsName bme.hu) · ☐ 4. DHCP hatókör, beállítások, engedélyezés · ☐ 5. E: HOME</p>
+<p>☐ 6. OU-k, csoportok · ☐ 7. 5 felhasználó a CSV-ből, jó OU-ban és csoportban · ☐ 8. jelszó- és zárolási házirend · ☐ 9. PSO a G_Iroda-ra (Get-ADUserResultantPasswordPolicy varga.zsofia)</p>
+<p>☐ 10. home mappák + H: a fiókokban · ☐ 11. automatikus kvóta (Get-FsrmAutoQuota) · ☐ 12. Kozos mappa, jog, megosztás</p>
+<p>☐ 13. tűzfal GPO a tartományon · ☐ 14. Vezérlőpult tiltás a Szallitas OU-n · ☐ 15. ütemezett feladat, a CSV elkészült · ☐ 16. kliens a tartományban · ☐ 17. balogh.adam: H:, Vezérlőpult tiltva, ping 8.8.8.8</p>
+<p>Értékelés: 15–17 pont – vizsgakész · 11–14 – jó, a hiányzó témákat nézd át · 10 alatt – gyakoroljuk még.</p>
+<p><b>Segítség, hol keresd az összefoglalóban:</b> 2.2 két kártya · 3.1 NAT · 4 tartomány · 5.1 továbbító · 6.1 DHCP · 7.1 OU + PSO · 7.4 CSV · 8.1 új lemez · 9.3 home mappák · 9.1 közös mappa · 10.1 automatikus kvóta · 11.1 GPO · 11.2 jelszóházirend · 14.1 riport · 15.1 kliens.</p>
+<script>
+document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.blk').querySelector('pre').innerText;
+ function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var r=document.createRange();r.selectNodeContents(b.closest('.blk').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+})});
+</script></body></html>
