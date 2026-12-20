@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gyakfeladat 13 – feladatlap (Aranykalász Pékség Kft.)</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+.g1 .s,.g1 .w,.g1 .h,p .g1{color:#b58900} .g2 .s,.g2 .w,.g2 .h,p .g2{color:#8b4513}
+.g3 .s,.g3 .w,.g3 .h,p .g3{color:#c2255c} .g4 .s,.g4 .w,.g4 .h,p .g4{color:#7048e8}
+p .g1,p .g2,p .g3,p .g4{font-weight:700}
+.c b{color:#b42318;font-style:normal}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">PowerShell tartalomjegyzék</a></div>
+<h1>GYAKFELADAT 13 – ARANYKALÁSZ PÉKSÉG KFT. (PRÓBAVIZSGA, 30 PERC) – FELADATLAP</h1>
+<p>Csak olyan feladatok vannak benne, amelyek a gyakorló feladatokban és a témakörös összefoglalóban szerepeltek. A Gyak11-12-höz képest új párosítások: <b>IPv6 kikapcsolása</b>, <b>számozott felhasználók</b>, <b>belépési idő 8-16</b>, <b>puha kvóta</b>, <b>K: meghajtó bejelentkezési szkripttel</b>, <b>ping csak a helyi hálózatból</b>, <b>két tiltott weboldal</b>.</p>
+<p>Gépek: <b>VIZSGA-SRV</b> (szerver) és <b>VIZSGA-KLIENS</b>, a 'szuz' ellenőrzőpontról. Belépés a gépekre: Administrator / vizsga, Password123.</p>
+<h3>KÖRNYEZET</h3>
+<p><table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Adat</th><th>Érték</th></tr><tr><td>Tartomány</td><td>aranykalasz.local (NetBIOS: ARANYKALASZ)</td></tr><tr><td>Szerver neve, címe</td><td>AK-DC01 · 192.168.30.10/24 · átjáró 192.168.30.1 · egy kártya</td></tr><tr><td>Kliens neve</td><td>AK-PC01 · címét DHCP-ről kapja (foglalással)</td></tr><tr><td>DSRM és felhasználói jelszó</td><td>Aranykalasz1!</td></tr></table></p>
+<p>Előkészítés a gazdagépen (nem része a feladatnak): szűz gépek, a gazdagép a 'Vizsga' kártyán 192.168.30.1 és NAT a 192.168.30.0/24-nek (internet), a kliens fix MAC-címe 00-15-5D-05-01-20 - ugyanúgy, mint a Gyak11 0. lépésében, csak más címmel.</p>
+<h2>A) SZERVER – HÁLÓZAT, TARTOMÁNY</h2>
+<p><b>1.</b> Időzóna: közép-európai. IP 192.168.30.10/24, átjáró 192.168.30.1, DNS 127.0.0.1. Az <b>IPv6</b> legyen kikapcsolva a kártyán. A szerver neve <b>AK-DC01</b>.</p>
+<p><b>2.</b> Hozd létre az <b>aranykalasz.local</b> tartományt (NetBIOS: ARANYKALASZ, DSRM: Aranykalasz1!), a legmagasabb működési szinten.</p>
+<h2>B) SZERVER – DNS ÉS DHCP</h2>
+<p><b>3.</b> DNS: fordított keresési zóna a 192.168.30.0/24-hez, benne a szerver PTR rekordja. A rekord: <b>kassza</b> -&gt; 192.168.30.40. CNAME: <b>intranet</b> -&gt; AK-DC01.</p>
+<p><b>4.</b> DHCP-hatókör <b>Uzlet</b> néven: 192.168.30.100 – 192.168.30.150, maszk 255.255.255.0, a <b>100-109</b> címek kizárva. Beállítások: átjáró 192.168.30.1, DNS 192.168.30.10, tartománynév aranykalasz.local. Engedélyezd a DHCP-t az AD-ben.</p>
+<p><b>5.</b> A kliens mindig a <b>192.168.30.130</b> címet kapja (foglalás a MAC-címére).</p>
+<h2>C) SZERVER – FELHASZNÁLÓK, BELÉPÉSI IDŐ, JELSZÓHÁZIREND</h2>
+<p><b>6.</b> OU-szerkezet: <b>Aranykalasz</b>, alatta <b>Pekseg</b> és <b>Bolt</b>. Mindkét OU-ban egy globális biztonsági csoport: <b>G_Pekseg</b>, <b>G_Bolt</b>.</p>
+<p><b>7.</b> Felhasználók (jelszó: Aranykalasz1!, mindenki a saját OU-jába és csoportjába): a Pekseg-be <b>Kovács Gábor</b> (kovacs.gabor) és <b>Szűcs Hanna</b> (szucs.hanna); a Bolt-ba három számozott eladó: <b>elado01, elado02, elado03</b>.</p>
+<p><b>8.</b> A <b>G_Bolt</b> tagjai csak <b>hétfőtől péntekig 8 és 16 óra között</b> jelentkezhessenek be.</p>
+<p><b>9.</b> Tartományi jelszóházirend: legalább <b>10 karakter</b>, a jelszó legfeljebb <b>90 napig</b> érvényes.</p>
+<h2>D) SZERVER – MAPPÁK, KVÓTA, MEGHAJTÓ</h2>
+<p><b>10.</b> Mappák a <b>C:\Aranykalasz</b> alatt, mindegyik megosztva a saját nevén, az öröklődés kikapcsolva (a rendszergazdák és a SYSTEM teljes joggal):</p>
+<p><table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Mappa</th><th>NTFS-jog</th></tr><tr><td>Pekseg</td><td>G_Pekseg: módosítás</td></tr><tr><td>Bolt</td><td>G_Bolt: módosítás · G_Pekseg: olvasás</td></tr><tr><td>Kozos</td><td>Domain Users: módosítás</td></tr></table></p>
+<p><b>11.</b> A <b>Bolt</b> mappa mérete legfeljebb <b>300 MB</b> legyen, de ez csak <b>figyelmeztessen</b>, ne tiltson (puha kvóta).</p>
+<p><b>12.</b> A <b>Kozos</b> mappába ne lehessen <b>.exe</b> és <b>.mp4</b> fájlt menteni.</p>
+<p><b>13.</b> Minden dolgozónak (az Aranykalasz OU összes felhasználójának) bejelentkezéskor jelenjen meg a <b>K:</b> meghajtó, ami a <b>\\AK-DC01\Kozos</b> megosztásra mutat.</p>
+<h2>E) SZERVER – GPO ÉS TŰZFAL</h2>
+<p><b>14.</b> GPO <b>Bolt_Bongeszes</b> néven, a Bolt OU-ra kötve: az Edge tiltsa a <b>facebook.com</b> és a <b>youtube.com</b> oldalt.</p>
+<p><b>15.</b> A szerver a pingre csak a <b>192.168.30.0/24</b> hálózatból válaszoljon (tűzfalszabály).</p>
+<h2>F) KLIENS</h2>
+<p><b>16.</b> A kliens neve legyen <b>AK-PC01</b>, címét DHCP-ről kapja (192.168.30.130), és lépjen be az <b>aranykalasz.local</b> tartományba.</p>
+<p><b>17.</b> Ellenőrzés: <b>kovacs.gabor</b>-ként a K: meghajtó megjelenik, és a <b>ping AK-DC01</b> válaszol. <b>elado01</b>-ként munkaidőben a facebook.com tiltva van; munkaidőn kívül (hétvégén, 16 óra után) be sem tud lépni.</p>
+<h2>ELLENŐRZÉS A VÉGÉN (ÖNÉRTÉKELÉS)</h2>
+<p>Pipáld ki, ami működik – minden sor 1 pont (összesen 17):</p>
+<p>☐ 1. IP, átjáró, IPv6 ki, név, időzóna · ☐ 2. tartomány, működési szint (Get-ADForest) · ☐ 3. PTR, kassza (A), intranet (CNAME) · ☐ 4. hatókör, kizárás, beállítások, engedélyezés · ☐ 5. foglalás .130</p>
+<p>☐ 6. OU-k, csoportok · ☐ 7. 5 felhasználó jó OU-ban és csoportban · ☐ 8. belépési idő a G_Bolt tagjainál · ☐ 9. jelszóházirend 10 kar. / 90 nap</p>
+<p>☐ 10. három mappa, jogok, megosztás · ☐ 11. puha kvóta a Bolt-on · ☐ 12. fájlszűrő a Kozos-on · ☐ 13. K: a bejelentkezési szkriptből</p>
+<p>☐ 14. Bolt_Bongeszes GPO a Bolt OU-n · ☐ 15. ping-szabály · ☐ 16. kliens .130-as címmel a tartományban · ☐ 17. kovacs.gabor: K:, ping · elado01: facebook tiltva / munkaidőn kívül nem léphet be</p>
+<p>Értékelés: 15–17 pont – vizsgakész · 11–14 – jó, a hiányzó témákat nézd át · 10 alatt – gyakoroljuk még.</p>
+<p><b>Javasolt szkriptek:</b> 1_alap (2 rész) · 2_dns_dhcp (2 rész: a foglalás a kliens első indítása után) · 3_ad · 4_mappak · 5_gpo_tuzfal · 6_kliens (3 rész).</p>
+<p><b>Segítség, hol keresd az összefoglalóban:</b> 2.1 IP + IPv6 ki (sárga) · 4.1 tartomány, működési szint · 5.1 DNS · 6.1 DHCP (kizárás, foglalás) · 7.1 OU, felhasználók, számozott (rózsaszín), belépési idő (sárga), tartományi házirend (lila) · 7.3 belépési idő értékei · 9.1/A mappák · 10.1/A puha kvóta · 10.1/B fájlszűrés · 15.2 meghajtó belépéskor · 11.1/C Edge-tiltás · 12.1 ping (sárga) · 15.1 kliens.</p>
+<script>
+document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.blk').querySelector('pre').innerText;
+ function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var r=document.createRange();r.selectNodeContents(b.closest('.blk').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+})});
+</script></body></html>
