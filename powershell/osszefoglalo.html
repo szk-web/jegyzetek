@@ -198,7 +198,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <h2>6. DHCP</h2>
 <h3>6.1 FŐ BLOKK – HATÓKÖR, BEÁLLÍTÁSOK, ENGEDÉLYEZÉS</h3>
 <p><span class="g1">sárga</span> = tartománynév a beállítások közt · <span class="g2">barna</span> = kizárás (egy cím: kezdő = záró) · <span class="g3">rózsaszín</span> = foglalás (fix cím egy MAC-nek) · <span style="color:#7048e8;font-weight:700">lila</span> = bérleti idő.</p>
-<p>A MAC-cím kötőjelekkel kell (<b>00-15-5D-05-01-20</b>). Lekérdezés a kliensen: <b>Get-NetAdapter</b>, vagy a gazdagépen: <b>Get-VMNetworkAdapter -VMName VIZSGA-KLIENS</b> (ott kötőjelek nélkül írja). A foglalás állapota <b>InactiveReservation</b>, amíg az eszköz nem jelentkezik - ez nem hiba.</p>
+<p>A MAC-cím kötőjelekkel kell (<b>00-15-5D-05-01-20</b>). Lekérdezés a kliensen: <b>Get-NetAdapter</b>, vagy a gazdagépen: <b>Get-VMNetworkAdapter -VMName VIZSGA-KLIENS</b> (ott kötőjelek nélkül írja). <b>Belépés nélkül, a szerverről</b>: indítsd el a klienst (a bejelentkező képernyőnél már címet kér a DHCP-től), majd a szerveren <b>Get-DhcpServerv4Lease -ScopeId $Halozat | Select-Object IPAddress, ClientId, HostName</b> - a <b>ClientId</b> a MAC, eleve kötőjelekkel. A foglalás után a kliens újraindításkor kapja meg az új címet. A foglalás állapota <b>InactiveReservation</b>, amíg az eszköz nem jelentkezik - ez nem hiba.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Hatokor   = &#x27;Tanterem1&#x27;                        </span><span class="c"># a hatókör neve</span>
 <span class="s">$Halozat   = &#x27;172.16.10.0&#x27;                      </span><span class="c"># a hálózat címe (ScopeId)</span>
