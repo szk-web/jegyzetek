@@ -44,44 +44,40 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="w">Set-ExecutionPolicy Bypass -Scope Process -Force    </span><span class="c"># csak erre az ablakra engedi a .ps1 futtatását</span></pre></div>
 <p>A kiírt szövegekben (Write-Output "...") ne legyen ékezet - a Jegyzettömb BOM nélkül ment, és a PowerShell 5.1 elrontja. Ékezetes szkript: lásd 19. pont (BOM-os átmentés).</p>
 <h2>2. HÁLÓZAT: STATIKUS IP, DNS, GÉPNÉV, IPV6</h2>
-<h3>2.1 FŐ BLOKK – IP, DNS, GÉPNÉV (EGY VAGY KÉT KÁRTYA)</h3>
-<p>A <b>Rename-Computer</b> mindig az utolsó sor, mert újraindít. <span class="g1">sárga</span> = átjáró (egy kártyánál kell; két kártyánál a belső kártyán NEM) · <span class="g2">barna</span> = IPv6 kikapcsolása · <span class="g3">rózsaszín</span> = <b>két kártyás szerver</b> (Gyak4, 5, 9): a kártyák azonosítása a címük alapján és átnevezése - a külső DHCP-től kap címet, a belsőnek még nincs (169.254...) · <span style="color:#7048e8;font-weight:700">lila</span> = egy kártya átnevezése.</p>
+<h3>2.1 FŐ BLOKK – IP, DNS, GÉPNÉV (szerveren és kliensen is, egy vagy két kártya)</h3>
+<p><span class="g1">sárga</span> = IPv6 kikapcsolása · <span class="g2">barna</span> = hálózati kártya átnevezése · <span class="g3">rózsaszín</span> = <b>két kártyás szerver</b> (Gyak4, 5, 9): a kártyák azonosítása a címük alapján (a külső DHCP-től kap címet, a belsőnek még nincs: 169.254...), átnevezésük, és az IP a belsőre kerül. A <b>Rename-Computer</b> mindig az utolsó sor, mert újraindít.</p>
 <p>Két kártyánál a második kártyát előbb a gazdagépen add a géphez:</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP</span><button type="button">Másolás</button></div><pre><span class="h">Add-VMNetworkAdapter -VMName &#x27;VIZSGA-SRV&#x27; -SwitchName &#x27;Default Switch&#x27;     </span><span class="c"># 2. kártya, futó gépnél is működik</span></pre></div>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$GepNev = &#x27;DC-01&#x27;                               </span><span class="c"># a gép új neve</span>
-<span class="s">$IP     = &#x27;192.168.50.1&#x27;                        </span><span class="c"># a (belső) kártya IP-címe</span>
+<span class="s">$IP     = &#x27;192.168.50.1&#x27;                        </span><span class="c"># a gép (két kártyánál: a belső kártya) IP-címe</span>
 <span class="s">$Prefix = 24                                    </span><span class="c"># maszk: 255.255.255.0 = 24</span>
+<span class="s">$Atjaro = &#x27;192.168.50.254&#x27;                      </span><span class="c"># alapértelmezett átjáró</span>
 <span class="s">$DNS    = &#x27;127.0.0.1&#x27;                           </span><span class="c"># szerveren saját maga, kliensen a szerver IP-je</span>
-<span class="g1"><span class="s">$Atjaro = &#x27;192.168.50.254&#x27;                      </span><span class="c"># alapértelmezett átjáró</span></span>
-<span class="g3"><span class="s">$KulsoNev = &#x27;KULSO&#x27;                             </span><span class="c"># az internet felőli kártya új neve</span></span>
-<span class="g3"><span class="s">$BelsoNev = &#x27;BELSO&#x27;                             </span><span class="c"># a belső hálózat kártyájának új neve</span></span>
-<span class="g4"><span class="s">$AdapterNev = &#x27;Belso&#x27;                           </span><span class="c"># az egyetlen kártya új neve</span></span>
+<span class="g2"><span class="s">$AdapterNev = &#x27;Belso&#x27;                           </span><span class="c"># a kártya új neve</span></span>
+<span class="g3"><span class="s">$KulsoNev = &#x27;Kulso_HALO&#x27;                        </span><span class="c"># az internet felőli kártya neve</span></span>
+<span class="g3"><span class="s">$BelsoNev = &#x27;Belso_HALO&#x27;                        </span><span class="c"># a belső hálózat kártyájának neve</span></span>
 <span class="c"># ====================</span>
 <span class="s">$Adapter = (Get-NetAdapter | Where-Object Status -eq &#x27;Up&#x27; | Select-Object -First 1).Name    </span><span class="c"># az élő kártya neve</span>
-<span class="g3"><span class="s">Get-NetIPAddress -AddressFamily IPv4 | Select-Object InterfaceAlias, IPAddress, PrefixOrigin       </span><span class="c"># előbb nézd meg!</span></span>
+<span class="g2"><span class="s">Rename-NetAdapter -Name $Adapter -NewName $AdapterNev                        </span><span class="c"># kártya átnevezése</span></span>
+<span class="g2"><span class="s">$Adapter = $AdapterNev                                                        </span><span class="c"># innen az új névvel dolgozunk</span></span>
+<span class="g3"><span class="s">Get-NetIPAddress -AddressFamily IPv4 | Select-Object InterfaceAlias, IPAddress, PrefixOrigin      </span><span class="c"># előbb nézd meg!</span></span>
 <span class="g3"><span class="s">$Kulso = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object PrefixOrigin -eq &#x27;Dhcp&#x27;).InterfaceAlias         </span><span class="c"># amelyik DHCP-s</span></span>
 <span class="g3"><span class="s">$Belso = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object IPAddress -like &#x27;169.254*&#x27;).InterfaceAlias      </span><span class="c"># amelyiknek nincs címe</span></span>
-<span class="g3"><span class="s">Rename-NetAdapter -Name $Kulso -NewName $KulsoNev                            </span><span class="c"># külső átnevezése</span></span>
-<span class="g3"><span class="s">Rename-NetAdapter -Name $Belso -NewName $BelsoNev                            </span><span class="c"># belső átnevezése</span></span>
-<span class="g3"><span class="s">$Adapter = $BelsoNev                                                         </span><span class="c"># az IP a belső kártyára kerül</span></span>
-<span class="g4"><span class="s">Rename-NetAdapter -Name $Adapter -NewName $AdapterNev                        </span><span class="c"># az egyetlen kártya átnevezése</span></span>
-<span class="g4"><span class="s">$Adapter = $AdapterNev                                                       </span><span class="c"># innen az új névvel dolgozunk</span></span>
-<span class="s">New-NetIPAddress -InterfaceAlias $Adapter -IPAddress $IP -PrefixLength $Prefix                 </span><span class="c"># IP-cím</span>
-<span class="g1"><span class="s">New-NetRoute -InterfaceAlias $Adapter -DestinationPrefix &#x27;0.0.0.0/0&#x27; -NextHop $Atjaro          </span><span class="c"># átjáró</span></span>
-<span class="s">Set-DnsClientServerAddress -InterfaceAlias $Adapter -ServerAddresses $DNS                      </span><span class="c"># DNS-szerver</span>
-<span class="g2"><span class="s">Disable-NetAdapterBinding -Name $Adapter -ComponentID ms_tcpip6                                 </span><span class="c"># IPv6 ki</span></span>
-<span class="g3"><span class="s">Set-DnsClient -InterfaceAlias $KulsoNev -RegisterThisConnectionsAddress $false                 </span><span class="c"># a külső cím ne kerüljön a DNS-be</span></span>
-<span class="s">Get-NetIPConfiguration | Format-List InterfaceAlias, IPv4Address, IPv4DefaultGateway, DNSServer   </span><span class="c"># ellenőrzés</span>
-<span class="s">Rename-Computer -NewName $GepNev -Force -Restart                                               </span><span class="c"># gépnév + újraindítás (utolsó!)</span></pre></div>
-<p>Az átjárót egy sorban is megadhatod (ahogy a régebbi jegyzetekben): a New-NetIPAddress sor végére <b>-DefaultGateway $Atjaro</b> - akkor a sárga New-NetRoute sor nem kell.</p>
-<h3>2.2 HA MÁR VAN IP A KÁRTYÁN („ALREADY EXISTS”)</h3>
-<p>Önálló sorok, a fő blokk New-NetIPAddress sora ELÉ (vagy előtte külön lefuttatva):</p>
+<span class="g3"><span class="s">Rename-NetAdapter -Name $Kulso -NewName $KulsoNev</span></span>
+<span class="g3"><span class="s">Rename-NetAdapter -Name $Belso -NewName $BelsoNev</span></span>
+<span class="g3"><span class="s">$Adapter = $BelsoNev                                                          </span><span class="c"># az IP a belső kártyára kerül</span></span>
+<span class="s">New-NetIPAddress -InterfaceAlias $Adapter -IPAddress $IP -PrefixLength $Prefix -DefaultGateway $Atjaro   </span><span class="c"># IP + átjáró - két kártyánál a <b>-DefaultGateway $Atjaro</b> részt töröld</span>
+<span class="s">Set-DnsClientServerAddress -InterfaceAlias $Adapter -ServerAddresses $DNS                               </span><span class="c"># DNS-szerver</span>
+<span class="g3"><span class="s">Set-DnsClient -InterfaceAlias $KulsoNev -RegisterThisConnectionsAddress $false                          </span><span class="c"># a külső cím ne kerüljön a DNS-be</span></span>
+<span class="g1"><span class="s">Disable-NetAdapterBinding -Name $Adapter -ComponentID ms_tcpip6                                          </span><span class="c"># IPv6 ki</span></span>
+<span class="s">Rename-Computer -NewName $GepNev -Force -Restart                                                         </span><span class="c"># gépnév + újraindítás (utolsó!)</span></pre></div>
+<p>Ha a kártyán már van IP ("already exists"), a New-NetIPAddress ELÉ:</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">Remove-NetIPAddress -InterfaceAlias $Adapter -AddressFamily IPv4 -Confirm:$false     </span><span class="c"># régi IP-cím törlése</span>
 <span class="s">Remove-NetRoute -InterfaceAlias $Adapter -AddressFamily IPv4 -Confirm:$false         </span><span class="c"># régi átjáró törlése</span></pre></div>
 <h2>3. NAT (ÚTVÁLASZTÁS ÉS TÁVELÉRÉS)</h2>
 <h3>3.1 FŐ BLOKK – NAT A SZERVEREN (NEW-NETNAT, GYAK9)</h3>
-<p>Két kártya: a külső (internet felé) és a belső (2.1, rózsaszín). A kártyák nevei: <b>Get-NetAdapter</b>. A Routing telepítése 5-15 perc is lehet, 24%-nál sokáig áll - ez normális. <span class="g1">sárga</span> = DNS-továbbító, hogy a kliensek külső neveket is feloldjanak (Gyak4).</p>
+<p>Két kártya: a külső (internet felé) és a belső (2.1 rózsaszín sorai). A kártyák nevei: <b>Get-NetAdapter</b>. A Routing telepítése 5-15 perc is lehet, 24%-nál sokáig áll - ez normális. <span class="g1">sárga</span> = DNS-továbbító, hogy a kliensek külső neveket is feloldjanak (Gyak4).</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Kulso   = &#x27;Kulso_HALO&#x27;                             </span><span class="c"># az internet felé néző kártya neve</span>
 <span class="s">$Belso   = &#x27;Belso_HALO&#x27;                             </span><span class="c"># a belső hálózat kártyája</span>
