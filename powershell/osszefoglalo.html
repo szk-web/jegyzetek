@@ -547,8 +547,9 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">Get-Volume -DriveLetter $Betu | Select-Object DriveLetter, FileSystemLabel, FileSystem, Size | Format-List</span></pre></div>
 <h2>9. NTFS-JOG ÉS MEGOSZTÁS</h2>
 <p>Jogbetűk: „teljes” = <b>F</b> · „írni is tud / módosítás” = <b>M</b> · „csak olvas” = <b>RX</b>. <b>(OI)(CI)</b> = a benne lévő fájlok és mappák is öröklik. <b>/inheritance:r</b> = a felülről örökölt jogok (pl. Users) törlése. „Senki más” = a rendszergazdákon és a SYSTEM-en kívül. Mindenki = <b>Everyone</b>, a tartomány minden felhasználója = <b>Domain Users</b>.</p>
-<h3>9.1 FŐ BLOKK – MAPPÁK, NTFS-JOGOK, MEGOSZTÁS (egy vagy több mappa)</h3>
-<p>Mappánként egy sor a listában: a név (ez lesz a megosztás neve is) és a jogai. Egy mappa esetén a listában egy sor marad. <span class="g1">sárga</span> = tesztfájlok a mappákba · <span class="g2">barna</span> = hozzáférés-alapú listázás (a felhasználó csak azt látja, amihez joga van) <b>⚠ még nem kipróbált</b>.</p>
+<h3>9.1 FŐ BLOKK – MAPPÁK, NTFS-JOGOK, MEGOSZTÁS + HOME MAPPÁK</h3>
+<p>Mappánként egy sor a listában: a név (ez lesz a megosztás neve is) és a jogai. Egy mappa esetén a listában egy sor marad. <span class="g1">sárga</span> = tesztfájlok a mappákba · <span class="g2">barna</span> = hozzáférés-alapú listázás (a felhasználó csak azt látja, amihez joga van) <b>⚠ még nem kipróbált</b> · <span class="g3">rózsaszín</span> = <b>home mappák H: meghajtóként</b> (Gyak4, Gyak12): a gyökér csak a rendszergazdáké, mindenkinek saját mappa teljes joggal, és a fiókjában beállított H: - a HomeDirectory a mappát NEM hozza létre, ezért a New-Item és az icacls · <span style="color:#7048e8;font-weight:700">lila</span> = csak egy jog hozzáadása egy meglévő mappához (az öröklés és a többi jog marad).</p>
+<p>Ha csak home mappák kellenek (közös mappa nem), a $Mappak listát hagyd üresen: <b>$Mappak = @()</b>.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Gyoker = &#x27;C:\Ceg&#x27;                                  </span><span class="c"># ebben jönnek létre a mappák</span>
 <span class="s">$Alap   = &#x27;Administrators:(OI)(CI)F&#x27;, &#x27;SYSTEM:(OI)(CI)F&#x27;   </span><span class="c"># mindig kell: rendszergazdák + SYSTEM teljes</span>
@@ -558,23 +559,44 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">    @{ Nev = &#x27;Kozos&#x27;;   Jogok = &#x27;Domain Users:(OI)(CI)M&#x27; }                         </span><span class="c"># mindenki írhat</span>
 <span class="s">)</span>
 <span class="s">$MegosztJog = &#x27;Everyone&#x27;                            </span><span class="c"># megosztási jog (Full) - a tényleges jogot az NTFS adja</span>
-<span class="g1"><span class="s">$Darab = 10                                         </span><span class="c"># ennyi tesztfájl mappánként</span></span>
+<span class="g1"><span class="s">$Darab = 10                                            </span><span class="c"># ennyi tesztfájl mappánként</span></span>
+<span class="g3"><span class="s">$NetBios       = &#x27;CEGEM&#x27;                               </span><span class="c"># a tartomány rövid neve</span></span>
+<span class="g3"><span class="s">$DN            = &#x27;DC=cegem,DC=local&#x27;</span></span>
+<span class="g3"><span class="s">$FoOU          = &#x27;Ceg&#x27;                                 </span><span class="c"># ennek az OU-nak minden felhasználója kap home mappát</span></span>
+<span class="g3"><span class="s">$Szerver       = &#x27;DC-01&#x27;                               </span><span class="c"># a szerver neve</span></span>
+<span class="g3"><span class="s">$HomeGyoker    = &#x27;E:\Homes&#x27;                            </span><span class="c"># a home mappák helye</span></span>
+<span class="g3"><span class="s">$HomeMegosztas = &#x27;Homes&#x27;                               </span><span class="c"># ...és megosztása</span></span>
+<span class="g3"><span class="s">$Betu          = &#x27;H:&#x27;                                  </span><span class="c"># a meghajtó betűje</span></span>
+<span class="g4"><span class="s">$PluszMappa = &#x27;C:\Ceg\HR&#x27;                              </span><span class="c"># meglévő mappa...</span></span>
+<span class="g4"><span class="s">$PluszJog   = &#x27;G_Vezetok:(OI)(CI)RX&#x27;                   </span><span class="c"># ...plusz jog</span></span>
 <span class="c"># ====================</span>
 <span class="s">foreach ($m in $Mappak) {</span>
 <span class="s">    $Ut = &quot;$Gyoker\$($m.Nev)&quot;                                         </span><span class="c"># C:\Ceg\Penzugy</span>
 <span class="s">    New-Item -ItemType Directory -Path $Ut -Force                     </span><span class="c"># mappa</span>
 <span class="s">    icacls $Ut /inheritance:r /grant $Alap $m.Jogok                   </span><span class="c"># öröklés ki + alap + a mappa jogai</span>
 <span class="s">    New-SmbShare -Name $m.Nev -Path $Ut -FullAccess $MegosztJog       </span><span class="c"># megosztás a mappa nevével</span>
-<span class="g1"><span class="s">    foreach ($i in 1..$Darab) { Get-Date | Out-File -FilePath &quot;$Ut\adat_$i.txt&quot; }      </span><span class="c"># adat_1.txt ... adat_10.txt</span></span>
-<span class="g2"><span class="s">    Set-SmbShare -Name $m.Nev -FolderEnumerationMode AccessBased -Force                </span><span class="c"># hozzáférés-alapú listázás</span></span>
+<span class="g1"><span class="s">    foreach ($i in 1..$Darab) { Get-Date | Out-File -FilePath &quot;$Ut\adat_$i.txt&quot; }         </span><span class="c"># adat_1.txt ... adat_10.txt</span></span>
+<span class="g2"><span class="s">    Set-SmbShare -Name $m.Nev -FolderEnumerationMode AccessBased -Force                   </span><span class="c"># hozzáférés-alapú listázás</span></span>
 <span class="s">}</span>
+<span class="g3"><span class="c"># Home mappák</span></span>
+<span class="g3"><span class="s">New-Item -ItemType Directory -Path $HomeGyoker -Force</span></span>
+<span class="g3"><span class="s">icacls $HomeGyoker /inheritance:r /grant $Alap                                              </span><span class="c"># gyökér: csak rendszergazdák</span></span>
+<span class="g3"><span class="s">New-SmbShare -Name $HomeMegosztas -Path $HomeGyoker -FullAccess &#x27;Everyone&#x27;</span></span>
+<span class="g3"><span class="s">foreach ($u in Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot;) {</span></span>
+<span class="g3"><span class="s">    $Login = $u.SamAccountName</span></span>
+<span class="g3"><span class="s">    New-Item -ItemType Directory -Path &quot;$HomeGyoker\$Login&quot; -Force                         </span><span class="c"># saját mappa</span></span>
+<span class="g3"><span class="s">    icacls &quot;$HomeGyoker\$Login&quot; /grant &quot;$NetBios\${Login}:(OI)(CI)F&quot;                       </span><span class="c"># saját mappa: teljes jog</span></span>
+<span class="g3"><span class="s">    Set-ADUser -Identity $Login -HomeDirectory &quot;\\$Szerver\$HomeMegosztas\$Login&quot; -HomeDrive $Betu      </span><span class="c"># H: = \\DC-01\Homes\kiss.anna</span></span>
+<span class="g3"><span class="s">}</span></span>
+<span class="g4"><span class="s">icacls $PluszMappa /grant $PluszJog                                                         </span><span class="c"># egy jog hozzáadása</span></span>
 
 <span class="c"># Ellenőrzés</span>
 <span class="s">foreach ($m in $Mappak) { icacls &quot;$Gyoker\$($m.Nev)&quot; }                </span><span class="c"># NTFS-jogok, (I) = örökölt: ne legyen</span>
-<span class="s">Get-SmbShare | Where-Object Path -like &quot;$Gyoker*&quot; | Select-Object Name, Path, FolderEnumerationMode</span></pre></div>
+<span class="s">Get-SmbShare | Where-Object Path -like &quot;?:\*&quot; | Select-Object Name, Path, FolderEnumerationMode</span>
+<span class="g3"><span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; -Properties HomeDirectory, HomeDrive | Select-Object SamAccountName, HomeDrive, HomeDirectory</span></span>
+<span class="g3"><span class="s">Get-ChildItem $HomeGyoker                                             </span><span class="c"># mindenkinek van mappája</span></span></pre></div>
 <p>Megosztási jog másképp (a New-SmbShare sorban a <b>-FullAccess $MegosztJog</b> HELYETT): <b>-ChangeAccess 'G_HR'</b> (módosítás) · <b>-ReadAccess 'G_Penzugy'</b> (olvasás) · több is írható egymás után. Rejtett megosztás: a név végén <b>$</b>, pl. <b>-Name "$($m.Nev)$"</b>.</p>
-<p>Csak egy jog hozzáadása egy meglévő mappához (az öröklés és a többi jog marad) - önálló sor:</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">icacls &#x27;C:\Ceg\HR&#x27; /grant &#x27;G_Vezetok:(OI)(CI)RX&#x27;       </span><span class="c"># <b>C:\Ceg\HR</b> és <b>G_Vezetok</b> helyére a mappa és a csoport</span></pre></div>
+<p>Home mappák: a Get-PSDrive H a kvóta miatt negatív „Used” értéket mutathat - nem hiba. Kvóta a home mappákra: 10.1 (sablon + automatikus kvóta, rózsaszín).</p>
 <h3>9.2 JOGOK PRÓBÁJA EGY FELHASZNÁLÓ NEVÉBEN (GYAK1)</h3>
 <p>Az Administrator elmenti <b>C:\teszt.ps1</b>-be, a felhasználó belépve sima PowerShellben beírja: <b>C:\teszt.ps1</b> (alap módban nincs vágólap). Elvárt: IR / csak olvas / NINCS hozzaferes mappánként.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">notepad C:\teszt.ps1                                    </span><span class="c"># ebbe mentsd a lenti sorokat</span></pre></div>
@@ -584,29 +606,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">    try   { Set-Content $Fajl &#x27;x&#x27; -ErrorAction Stop; Remove-Item $Fajl; &quot;$($m.Name): IR&quot; }</span>
 <span class="s">    catch { try { Get-ChildItem $m.FullName -ErrorAction Stop | Out-Null; &quot;$($m.Name): csak olvas&quot; } catch { &quot;$($m.Name): NINCS hozzaferes&quot; } }</span>
 <span class="s">}</span></pre></div>
-<h3>9.3 HOME MAPPÁK H: MEGHAJTÓKÉNT (GYAK4)</h3>
-<p>A gyökér csak a rendszergazdáké, minden felhasználónak saját mappa teljes joggal, és a fiókjában beállított H: meghajtó. A PowerShell-lel beállított HomeDirectory a mappát NEM hozza létre - ezért a New-Item és az icacls.</p>
-<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="s">$NetBios   = &#x27;CEGEM&#x27;                                </span><span class="c"># a tartomány rövid neve</span>
-<span class="s">$DN        = &#x27;DC=cegem,DC=local&#x27;</span>
-<span class="s">$FoOU      = &#x27;Ceg&#x27;                                  </span><span class="c"># ennek az OU-nak minden felhasználója</span>
-<span class="s">$Szerver   = &#x27;DC-01&#x27;                                </span><span class="c"># a szerver neve</span>
-<span class="s">$Gyoker    = &#x27;E:\Homes&#x27;                             </span><span class="c"># a home mappák helye</span>
-<span class="s">$Megosztas = &#x27;Homes&#x27;</span>
-<span class="s">$Betu      = &#x27;H:&#x27;</span>
-<span class="c"># ====================</span>
-<span class="s">New-Item -ItemType Directory -Path $Gyoker -Force</span>
-<span class="s">icacls $Gyoker /inheritance:r /grant &#x27;Administrators:(OI)(CI)F&#x27; &#x27;SYSTEM:(OI)(CI)F&#x27;    </span><span class="c"># gyökér: csak rendszergazdák</span>
-<span class="s">New-SmbShare -Name $Megosztas -Path $Gyoker -FullAccess &#x27;Everyone&#x27;</span>
-<span class="s">foreach ($u in Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot;) {</span>
-<span class="s">    $Login = $u.SamAccountName</span>
-<span class="s">    New-Item -ItemType Directory -Path &quot;$Gyoker\$Login&quot; -Force                        </span><span class="c"># saját mappa</span>
-<span class="s">    icacls &quot;$Gyoker\$Login&quot; /grant &quot;$NetBios\${Login}:(OI)(CI)F&quot;                      </span><span class="c"># saját mappa: teljes jog</span>
-<span class="s">    Set-ADUser -Identity $Login -HomeDirectory &quot;\\$Szerver\$Megosztas\$Login&quot; -HomeDrive $Betu   </span><span class="c"># H: = \\DC-01\Homes\kiss.anna</span>
-<span class="s">}</span>
-<span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; -Properties HomeDirectory, HomeDrive | Select-Object SamAccountName, HomeDrive, HomeDirectory</span></pre></div>
-<p>A Get-PSDrive H a kvóta miatt negatív „Used” értéket mutathat - nem hiba. Kvóta a home mappákra: 10. pont (sablon + automatikus kvóta).</p>
-<h3>9.4 GET-ACL / SET-ACL (GYAK10)</h3>
+<h3>9.3 GET-ACL / SET-ACL (GYAK10)</h3>
 <p>Csak ha a feladat kifejezetten ezt kéri (egyébként az icacls egyszerűbb). Öröklődés ki KÉT lépésben (az örökölt jog csak a Set-Acl után vehető le). Elvárt: minden sorban <b>IsInherited False</b>, a törölt csoport nincs benne; a CREATOR OWNER-nél a <b>268435456</b> = teljes hozzáférés (nem hiba).</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Mappa   = &#x27;C:\Projektek&#x27;</span>
@@ -626,7 +626,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">Set-Acl -Path $Mappa -AclObject $Acl</span>
 <span class="s">(Get-Acl $Mappa).Access | Select-Object IdentityReference, FileSystemRights, IsInherited</span>
 <span class="s">New-SmbShare -Name &#x27;Projektek&#x27; -Path $Mappa -FullAccess &#x27;Authenticated Users&#x27;     </span><span class="c"># megosztás a hitelesített felhasználóknak</span></pre></div>
-<h3>9.5 ÁRNYÉKMÁSOLAT, TULAJDONJOG ÁTVÉTELE</h3>
+<h3>9.4 ÁRNYÉKMÁSOLAT, TULAJDONJOG ÁTVÉTELE</h3>
 <p><b>⚠ Még nem kipróbált a laborban.</b> <span class="g1">sárga</span> = tulajdonjog átvétele (pl. „Access denied” egy régi mappán, még rendszergazdaként is).</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Kotet = &#x27;E:&#x27;                                       </span><span class="c"># árnyékmásolat erre a kötetre</span>
