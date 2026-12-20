@@ -575,7 +575,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">Get-SmbShare | Where-Object Path -like &quot;$Gyoker*&quot; | Select-Object Name, Path</span></pre></div>
 <p>Megosztási jog másképp (a New-SmbShare sorban a <b>-FullAccess $MegosztJog</b> HELYETT): <b>-ChangeAccess 'G_HR'</b> (módosítás) · <b>-ReadAccess 'G_Penzugy'</b> (olvasás) · több is írható egymás után. Rejtett megosztás: a név végén <b>$</b>, pl. <b>-Name "$($m.Nev)$"</b>.</p>
 <h3>9.1/B HOME MAPPÁK H: MEGHAJTÓKÉNT (GYAK4, GYAK12)</h3>
-<p>A gyökér csak a rendszergazdáké, mindenkinek saját mappa teljes joggal, és a fiókjában beállított H: meghajtó. „Másét nem látja”: ezt a gyökér jogai adják, külön sor nem kell. A HomeDirectory a mappát NEM hozza létre - ezért a New-Item és az icacls. Kvóta a home mappákra: <b>10.1/C</b> (sablon + automatikus kvóta).</p>
+<p>Csak akkor kell, ha a feladat <b>saját (home) mappát</b> kér mindenkinek. Ha egy <b>közös</b> mappa jelenjen meg mindenkinél meghajtóként -&gt; az <b>15.2</b>, nem ez. A gyökér csak a rendszergazdáké, mindenkinek saját mappa teljes joggal, és a fiókjában beállított H: meghajtó. „Másét nem látja”: ezt a gyökér jogai adják, külön sor nem kell. A HomeDirectory a mappát NEM hozza létre - ezért a New-Item és az icacls. Kvóta a home mappákra: <b>10.1/C</b> (sablon + automatikus kvóta).</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Alap          = &#x27;Administrators:(OI)(CI)F&#x27;, &#x27;SYSTEM:(OI)(CI)F&#x27;   </span><span class="c"># rendszergazdák + SYSTEM teljes</span>
 <span class="s">$NetBios       = &#x27;CEGEM&#x27;                            </span><span class="c"># a tartomány rövid neve</span>
@@ -955,7 +955,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g3"><span class="w">Get-PSDrive $Betu                                                                  </span><span class="c"># ellenőrzés</span></span></pre></div>
 <p>A 3. rész másik formája: <b>net use K: \\DC-01\Kozos /persistent:yes</b>. A rendszergazdai ablakban felcsatolt meghajtó NEM látszik a Fájlkezelőben - ezért SIMA PowerShell kell. Belépés után ellenőrzés: <b>whoami</b>, <b>Test-ComputerSecureChannel</b> (True).</p>
 <h3>15.2 MEGHAJTÓ MINDEN DOLGOZÓNAK BELÉPÉSKOR (GYAK4)</h3>
-<p>Bejelentkezési szkript a NETLOGON-ba, minden felhasználó fiókjába beállítva. <span class="g1">sárga</span> = a meghajtó saját címkéje (pl. „Közös” a K: neve a Fájlkezelőben).</p>
+<p><b>A SZERVEREN fut</b> (NETLOGON, Set-ADUser) - nem a kliens szkriptjébe való! Ez kell, ha a feladat azt kéri: „minden dolgozónak bejelentkezéskor jelenjen meg a K: (közös mappa)”. A <b>$Megosztas</b> csak a megosztás NEVE (pl. 'Kozos'), nem a teljes \\szerver\... út. Bejelentkezési szkript a NETLOGON-ba, minden felhasználó fiókjába beállítva. <span class="g1">sárga</span> = a meghajtó saját címkéje (pl. „Közös” a K: neve a Fájlkezelőben).</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$DN        = &#x27;DC=cegem,DC=local&#x27;</span>
 <span class="s">$FoOU      = &#x27;Ceg&#x27;                                  </span><span class="c"># ennek az OU-nak minden felhasználója</span>
@@ -1076,6 +1076,8 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="w">}</span>
 <span class="w">Test-NetConnection -ComputerName 8.8.8.8 | Select-Object ComputerName, PingSucceeded | Format-List</span></pre></div>
 <h2>19. GYAKORI HIBÁK ÉS MEGOLDÁSUK</h2>
+<p><b>Szóköz az aposztrófon belül</b>: <b>' 192.168.30.130'</b>, <b>'C:\Ceg '</b>, <b>' GPO_Neve '</b> - a szóköz a név része lesz, és a parancs hibát ad vagy rossz nevet hoz létre. Az aposztróf után és előtt közvetlenül jöjjön a szöveg.</p>
+<p><b>Sorrend</b>: amire a parancs hivatkozik, annak már léteznie kell - szerepkör (DHCP, FSRM) az 1_alap 2. részében, csoport a mappajogok előtt, mappa a kvóta / fájlszűrő előtt.</p>
 <p><b>&quot;...is not recognized&quot;</b> egy saját függvénynél: a <b>function</b> blokkot is be kell másolni ugyanabba az ablakba.</p>
 <p><b>&quot;Access is denied&quot;</b> a kliensen: nem rendszergazdai a PowerShell (C:\Users\... a parancssor) -&gt; Terminal (Admin).</p>
 <p><b>&quot;Cannot convert System.Object[] to System.String&quot;</b>: a paraméter csak EGY nevet fogad el -&gt; csővezeték vagy ForEach-Object (pl. Get-NetIPConfiguration, Restore-VMSnapshot -VMName).</p>
