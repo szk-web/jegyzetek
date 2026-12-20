@@ -705,24 +705,40 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">fsutil file createnew I:\Kvotateszt\b.bin 5000000        </span><span class="c"># &quot;There is not enough space on the disk&quot;</span></pre></div>
 <div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="w">[IO.File]::WriteAllBytes(&#x27;T:\a.bin&#x27;, (New-Object byte[] 5000000))   </span><span class="c"># hálózati meghajtón: 5 MB-os fájl</span></pre></div>
 <h2>11. GPO, HÁZIREND</h2>
-<h3>11.1 FŐ BLOKK – GPO LÉTREHOZÁSA ÉS KÖTÉSE, BEÁLLÍTÁSOK</h3>
-<p>Felhasználói beállítás (HKCU) -&gt; az OU-ra kösd, ahol a felhasználók vannak. Számítógép-beállítás (pl. tűzfal) -&gt; a tartományra vagy a gépek OU-jára. <span class="g1">sárga</span> = Edge: weboldal tiltása (Gyak5, Próbavizsga 1) · <span class="g2">barna</span> = Vezérlőpult tiltása · <span class="g3">rózsaszín</span> = tűzfal bekapcsolása GPO-ból (Gyak5 - ehhez a $Cel a tartomány legyen: <b>$Cel = $DN</b>).</p>
+<h3>11.1 GPO – KÜLÖN MÁSOLHATÓ BLOKKOK</h3>
+<p>Minden blokk egy teljes GPO: létrehozás + kötés + beállítás + ellenőrzés. Ha a feladat több GPO-t kér, a blokkokat egymás után másold be - mindegyik a saját $GPO és $Cel változójával. Felhasználói beállítás (HKCU) -&gt; az OU-ra kösd, ahol a felhasználók vannak. Számítógép-beállítás (pl. tűzfal) -&gt; a tartományra.</p>
+<h3>11.1/A TŰZFAL BEKAPCSOLÁSA GPO-BÓL (GYAK5, GYAK12)</h3>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Domain = &#x27;cegem.local&#x27;</span>
 <span class="s">$DN     = &#x27;DC=cegem,DC=local&#x27;</span>
-<span class="s">$GPO    = &#x27;Penzugy_Szabalyok&#x27;                       </span><span class="c"># a GPO neve</span>
-<span class="s">$Cel    = &quot;OU=Penzugy,OU=Ceg,$DN&quot;                   </span><span class="c"># ide kötjük (OU) - tartományra: $DN</span>
-<span class="g1"><span class="s">$Tiltott = &#x27;facebook.com&#x27;                           </span><span class="c"># tiltott cím; minden cím: &#x27;*&#x27;</span></span>
+<span class="s">$GPO    = &#x27;Tuzfal_Be&#x27;                               </span><span class="c"># a GPO neve</span>
+<span class="s">$Cel    = $DN                                       </span><span class="c"># a tartományra kötjük</span>
 <span class="c"># ====================</span>
-<span class="s">New-GPO -Name $GPO | New-GPLink -Target $Cel                                     </span><span class="c"># létrehozás + kötés</span>
-<span class="g1"><span class="s">Set-GPRegistryValue -Name $GPO -Key &#x27;HKCU\Software\Policies\Microsoft\Edge\URLBlocklist&#x27; -ValueName &#x27;1&#x27; -Type String -Value $Tiltott      </span><span class="c"># Edge tiltólista</span></span>
-<span class="g2"><span class="s">Set-GPRegistryValue -Name $GPO -Key &#x27;HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer&#x27; -ValueName &#x27;NoControlPanel&#x27; -Type DWord -Value 1      </span><span class="c"># Vezérlőpult tiltva</span></span>
-<span class="g3"><span class="s">Set-NetFirewallProfile -PolicyStore &quot;$Domain\$GPO&quot; -Profile Domain, Private, Public -Enabled True       </span><span class="c"># tűzfal be mindhárom profilon</span></span>
-
-<span class="c"># Ellenőrzés</span>
-<span class="s">Get-GPO -Name $GPO | Select-Object DisplayName, GpoStatus</span>
-<span class="s">(Get-GPInheritance -Target $Cel).GpoLinks | Select-Object DisplayName, Enabled   </span><span class="c"># a GPO ott van a kötések közt</span></pre></div>
-<p>Több tiltott cím: minden címhez külön sor, a <b>-ValueName</b> sorszámmal nő: '1', '2', '3' ...</p>
+<span class="s">New-GPO -Name $GPO | New-GPLink -Target $Cel                                                   </span><span class="c"># létrehozás + kötés</span>
+<span class="s">Set-NetFirewallProfile -PolicyStore &quot;$Domain\$GPO&quot; -Profile Domain, Private, Public -Enabled True   </span><span class="c"># tűzfal be mindhárom profilon</span>
+<span class="s">(Get-GPInheritance -Target $Cel).GpoLinks | Select-Object DisplayName, Enabled                  </span><span class="c"># ellenőrzés: a GPO a kötések közt</span></pre></div>
+<p>Ellenőrzés a kliensen (rendszergazdaként, gpupdate után): <b>gpresult /r /scope computer</b>.</p>
+<h3>11.1/B VEZÉRLŐPULT TILTÁSA (GYAK12)</h3>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$DN  = &#x27;DC=cegem,DC=local&#x27;</span>
+<span class="s">$GPO = &#x27;Penzugy_Korlat&#x27;                             </span><span class="c"># a GPO neve</span>
+<span class="s">$Cel = &quot;OU=Penzugy,OU=Ceg,$DN&quot;                      </span><span class="c"># az OU, ahol a felhasználók vannak</span>
+<span class="c"># ====================</span>
+<span class="s">New-GPO -Name $GPO | New-GPLink -Target $Cel                                                   </span><span class="c"># létrehozás + kötés</span>
+<span class="s">Set-GPRegistryValue -Name $GPO -Key &#x27;HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer&#x27; -ValueName &#x27;NoControlPanel&#x27; -Type DWord -Value 1   </span><span class="c"># Vezérlőpult tiltva</span>
+<span class="s">(Get-GPInheritance -Target $Cel).GpoLinks | Select-Object DisplayName, Enabled                  </span><span class="c"># ellenőrzés</span></pre></div>
+<h3>11.1/C EDGE: WEBOLDAL TILTÁSA (GYAK5, GYAK11)</h3>
+<p>Több tiltott cím: minden címhez külön Set-GPRegistryValue sor, a <b>-ValueName</b> sorszámmal nő: '1', '2', '3' ... Minden cím tiltása: <b>$Tiltott = '*'</b>.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$DN      = &#x27;DC=cegem,DC=local&#x27;</span>
+<span class="s">$GPO     = &#x27;Penzugy_Bongeszes&#x27;                      </span><span class="c"># a GPO neve</span>
+<span class="s">$Cel     = &quot;OU=Penzugy,OU=Ceg,$DN&quot;                  </span><span class="c"># az OU, ahol a felhasználók vannak</span>
+<span class="s">$Tiltott = &#x27;facebook.com&#x27;                           </span><span class="c"># tiltott cím</span>
+<span class="c"># ====================</span>
+<span class="s">New-GPO -Name $GPO | New-GPLink -Target $Cel                                                   </span><span class="c"># létrehozás + kötés</span>
+<span class="s">Set-GPRegistryValue -Name $GPO -Key &#x27;HKCU\Software\Policies\Microsoft\Edge\URLBlocklist&#x27; -ValueName &#x27;1&#x27; -Type String -Value $Tiltott   </span><span class="c"># Edge tiltólista</span>
+<span class="s">(Get-GPInheritance -Target $Cel).GpoLinks | Select-Object DisplayName, Enabled                  </span><span class="c"># ellenőrzés</span></pre></div>
+<p>Ha egy GPO-ba kell több beállítás (pl. Vezérlőpult tiltás ÉS Edge-tiltás ugyanabban): az első blokk után a második blokkból csak a <b>Set-GPRegistryValue</b> sort másold be - a New-GPO sort ne, mert az „already exists” hibát ad.</p>
 <h3>11.2 JELSZÓ- ÉS ZÁROLÁSI HÁZIREND (AZ EGÉSZ TARTOMÁNYRA)</h3>
 <p><span class="g1">sárga</span> = zárolás rossz jelszó után · <span class="g2">barna</span> = jelszó-előzmény (ennyi régi jelszót nem használhat újra). Egy csoportnak külön jelszóházirend: 7.1 (PSO).</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
@@ -739,14 +755,14 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g2"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -PasswordHistoryCount $Elozmeny</span></span>
 <span class="s">Get-ADDefaultDomainPasswordPolicy                   </span><span class="c"># ellenőrzés</span></pre></div>
 <h3>11.3 ASZTALI PARANCSIKON GPO-VAL (GYAK5)</h3>
-<p>Nincs rá PowerShell-parancs: a GPO létrehozása és kötése a 11.1 alapjával, a parancsikon a <b>gpmc.msc</b>-ben: GPO -&gt; Edit -&gt; <b>User Configuration -&gt; Preferences -&gt; Windows Settings -&gt; Shortcuts</b> -&gt; New -&gt; Shortcut: Update · Számológép · File System Object · Desktop · <b>C:\Windows\System32\calc.exe</b> (beírni, nem tallózni).</p>
+<p>Nincs rá PowerShell-parancs: a GPO létrehozása és kötése a 11.1/B első sorával, a parancsikon a <b>gpmc.msc</b>-ben: GPO -&gt; Edit -&gt; <b>User Configuration -&gt; Preferences -&gt; Windows Settings -&gt; Shortcuts</b> -&gt; New -&gt; Shortcut: Update · Számológép · File System Object · Desktop · <b>C:\Windows\System32\calc.exe</b> (beírni, nem tallózni).</p>
 <h3>11.4 ELLENŐRZÉS A KLIENSEN</h3>
 <div class="blk W"><div class="lab"><span>KLIENS</span><button type="button">Másolás</button></div><pre><span class="w">gpupdate /force                  </span><span class="c"># GPO-k azonnali frissítése (utána ki- és bejelentkezés)</span>
 <span class="w">gpresult /r /scope user          </span><span class="c"># a felhasználóra érvényes GPO-k</span>
 <span class="w">gpresult /r /scope computer      </span><span class="c"># a gépre érvényes GPO-k, pl. tűzfal (rendszergazdaként)</span></pre></div>
 <h2>12. TŰZFAL, RDP, WINRM</h2>
 <h3>12.1 FŐ BLOKK – SZABÁLYOK</h3>
-<p><span class="g1">sárga</span> = ping csak a helyi hálózatból · <span class="g2">barna</span> = távoli asztal (RDP) · <span class="g3">rózsaszín</span> = PowerShell távoli elérés (WinRM). Tűzfal GPO-ból: 11.1 · teljes kikapcsolás / profil: 16. pont.</p>
+<p><span class="g1">sárga</span> = ping csak a helyi hálózatból · <span class="g2">barna</span> = távoli asztal (RDP) · <span class="g3">rózsaszín</span> = PowerShell távoli elérés (WinRM). Tűzfal GPO-ból: 11.1/A · teljes kikapcsolás / profil: 16. pont.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Port = 8080                                        </span><span class="c"># bejövő TCP port</span>
 <span class="g1"><span class="s">$Halozat = &#x27;192.168.50.0/24&#x27;                        </span><span class="c"># ping csak innen</span></span>
