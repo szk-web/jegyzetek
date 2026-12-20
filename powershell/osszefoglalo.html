@@ -245,7 +245,8 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <h2>7. OU, CSOPORT, FELHASZNÁLÓ</h2>
 <h3>7.1 FŐ BLOKK – OU-k, csoportok, felhasználók listából (mindenki a saját OU-jába és csoportjába)</h3>
 <p>Csoportnév mindig <b>G_ + az OU neve</b>, ezért a listában elég az OU-t megadni. Egy OU esetén: <b>$Osztalyok = 'Penzugy'</b>, és mindenkinél <b>OU = 'Penzugy'</b>.</p>
-<p><span class="g1">sárga</span> = belépési idő egy csoportnak (Gyak4, Gyak5) · <span class="g2">barna</span> = külön jelszóházirend egy csoportnak, PSO (Gyak5) · <span class="g3">rózsaszín</span> = számozott felhasználók (diak01 ... diak05).</p>
+<p><span class="g1">sárga</span> = belépési idő egy csoportnak (Gyak4, Gyak5) · <span class="g2">barna</span> = külön jelszóházirend egy csoportnak, PSO (Gyak5) · <span class="g3">rózsaszín</span> = számozott felhasználók (diak01 ... diak05) · <span style="color:#7048e8;font-weight:700">lila</span> = <b>tartományi (általános) jelszó- és zárolási házirend</b> - mindenkire vonatkozik.</p>
+<p><b>Általános + külön jelszóházirend együtt</b>: a lila sorok beállítják mindenkinek (pl. 8 karakter), a barna PSO a csoport tagjainak <b>felülírja</b> (pl. 12 karakter). Ha mindkettő kell, mindkét színt megtartod.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Domain    = &#x27;cegem.local&#x27;                  </span><span class="c"># a tartomány neve</span>
 <span class="s">$DN        = &#x27;DC=cegem,DC=local&#x27;            </span><span class="c"># ugyanaz DN-formában</span>
@@ -264,6 +265,11 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g3"><span class="s">$SzamOU     = &#x27;HR&#x27;                          </span><span class="c"># melyik OU-ba (és G_ csoportjába) kerülnek</span></span>
 <span class="g3"><span class="s">$Elotag     = &#x27;diak&#x27;                        </span><span class="c"># diak01, diak02, ...</span></span>
 <span class="g3"><span class="s">$Darab      = 5                             </span><span class="c"># hány darab</span></span>
+<span class="g4"><span class="s">$MinHossz = 8                                   </span><span class="c"># mindenkinek: legalább ennyi karakter</span></span>
+<span class="g4"><span class="s">$MaxKor   = &#x27;60.00:00:00&#x27;                       </span><span class="c"># legfeljebb ennyi napig érvényes (60 nap)</span></span>
+<span class="g4"><span class="s">$Komplex  = $true                               </span><span class="c"># bonyolult jelszó</span></span>
+<span class="g4"><span class="s">$Kuszob   = 3                                   </span><span class="c"># ennyi rossz jelszó után zárol</span></span>
+<span class="g4"><span class="s">$Zarolas  = &#x27;00:30:00&#x27;                          </span><span class="c"># ennyi időre (óó:pp:mm)</span></span>
 <span class="c"># ====================</span>
 
 <span class="c"># OU-k és csoportok - ELŐBB, a felhasználók előtt</span>
@@ -297,12 +303,16 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g2"><span class="c"># külön jelszóházirend (PSO) a csoportnak - OU-ra nem köthető, csak csoportra</span></span>
 <span class="g2"><span class="s">New-ADFineGrainedPasswordPolicy -Name &quot;PSO_$PsoCsoport&quot; -Precedence 10 -MinPasswordLength $PsoHossz -ComplexityEnabled $true</span></span>
 <span class="g2"><span class="s">Add-ADFineGrainedPasswordPolicySubject -Identity &quot;PSO_$PsoCsoport&quot; -Subjects $PsoCsoport</span></span>
+<span class="g4"><span class="c"># tartományi (általános) jelszó- és zárolási házirend - mindenkire</span></span>
+<span class="g4"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -MinPasswordLength $MinHossz -MaxPasswordAge $MaxKor -ComplexityEnabled $Komplex</span></span>
+<span class="g4"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -LockoutThreshold $Kuszob -LockoutDuration $Zarolas -LockoutObservationWindow $Zarolas</span></span>
 
 <span class="c"># Ellenőrzés</span>
 <span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; | Select-Object Name, DistinguishedName      </span><span class="c"># ki melyik OU-ban</span>
 <span class="s">foreach ($o in $Osztalyok) { Get-ADGroupMember -Identity &quot;G_$o&quot; | Select-Object @{n=&#x27;Csoport&#x27;; e={&quot;G_$o&quot;}}, Name }</span>
 <span class="g1"><span class="s">Get-ADGroupMember -Identity $IdoCsoport | ForEach-Object { net user $_.SamAccountName /domain | Select-String &#x27;Logon hours&#x27; -Context 0,6 }</span></span>
-<span class="g2"><span class="s">Get-ADUserResultantPasswordPolicy -Identity (Get-ADGroupMember -Identity $PsoCsoport)[0]      </span><span class="c"># PSO_..., MinPasswordLength</span></span></pre></div>
+<span class="g2"><span class="s">Get-ADUserResultantPasswordPolicy -Identity (Get-ADGroupMember -Identity $PsoCsoport)[0]      </span><span class="c"># PSO_..., MinPasswordLength</span></span>
+<span class="g4"><span class="s">Get-ADDefaultDomainPasswordPolicy | Select-Object MinPasswordLength, MaxPasswordAge, ComplexityEnabled, LockoutThreshold, LockoutDuration</span></span></pre></div>
 <p>Figyelj: az <b>$Osztalyok</b> nevei betűre egyezzenek a lista <b>OU =</b> értékeivel (Raktar ≠ Raktár). A backtick ( ` ) után a sor végén semmi nem állhat, megjegyzés sem. Ékezetes nevek: konzolba illesztve jó; fájlból futtatva előbb BOM-os átmentés.</p>
 <h3>7.2 KIEGÉSZÍTŐ KAPCSOLÓK A FELHASZNÁLÓHOZ</h3>
 <p>Ezek nem önálló sorok: a fő blokk <b>New-ADUser</b> parancsának utolsó sorába kerülnek, a <b>-Force)</b> és az <b>-Enabled $true</b> közé.</p>
@@ -332,37 +342,70 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">$Ora = [byte[]](0,0,0, 128,127,0,  128,127,0,  128,127,0,  128,127,0,  128,127,0,  0,0,0)   </span><span class="c"># H-P 8-16 helyi (munkaidő)</span>
 <span class="s">$Ora = [byte[]](0,0,0, 128,255,1,  128,255,1,  128,255,1,  128,255,1,  128,255,1,  0,0,0)   </span><span class="c"># H-P 8-18 helyi</span>
 <span class="s">$Ora = [byte[]](0,0,0, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 0,0,0)   </span><span class="c"># H-P 8-22 helyi (Gyak5)</span></pre></div>
-<h3>7.4 CSV-BŐL (GYAK8)</h3>
-<p>Ugyanaz, mint a fő blokk, csak a lista egy CSV-fájlból jön. A változónevek a fő blokkéi; a CSV oszlopai: Vezetek, Uto, Login, OU.</p>
+<h3>7.4 FŐ BLOKK CSV-BŐL (GYAK8, GYAK12)</h3>
+<p>Ugyanaz, mint a 7.1, csak a felhasználók egy CSV-fájlból jönnek, és az OU-kat is a CSV-ből szedi ki (minden osztály egyszer). Csoportnév: <b>G_ + az osztály neve</b>. <span class="g1">sárga</span> = belépési idő egy csoportnak · <span class="g2">barna</span> = külön jelszóházirend egy csoportnak (PSO) - felülírja a tartományit · <span style="color:#7048e8;font-weight:700">lila</span> = tartományi (általános) jelszó- és zárolási házirend · <span class="g3">rózsaszín</span> = a CSV létrehozása (ha a feladat csak a tartalmát adja meg, a fájlt nem).</p>
+<p><b>Oszlopnevek</b>: a minta CSV oszlopai Vezeteknev, Keresztnev, Felhasznalonev, Osztaly. Ha a feladat CSV-jében mások, a ciklusban a <b>$d.</b> utáni neveket írd át (a megjegyzésben pirossal).</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="s">$Domain = &#x27;cegem.local&#x27;</span>
-<span class="s">$DN     = &#x27;DC=cegem,DC=local&#x27;</span>
-<span class="s">$FoOU   = &#x27;Ceg&#x27;</span>
-<span class="s">$Jelszo = &#x27;Ceg2026!&#x27;</span>
-<span class="s">$CsvUt  = &#x27;C:\dolgozok.csv&#x27;</span>
+<span class="s">$Domain = &#x27;cegem.local&#x27;                          </span><span class="c"># a tartomány neve</span>
+<span class="s">$DN     = &#x27;DC=cegem,DC=local&#x27;                    </span><span class="c"># ugyanaz DN-formában</span>
+<span class="s">$FoOU   = &#x27;Ceg&#x27;                                  </span><span class="c"># a fő OU</span>
+<span class="s">$Jelszo = &#x27;Ceg2026!&#x27;                             </span><span class="c"># a felhasználók jelszava</span>
+<span class="s">$CsvUt  = &#x27;C:\dolgozok.csv&#x27;                      </span><span class="c"># a CSV helye</span>
+<span class="g1"><span class="s">$IdoCsoport = &#x27;G_HR&#x27;                          </span><span class="c"># kinek korlátozzuk a belépési időt</span></span>
+<span class="g1"><span class="s">$Ora = [byte[]](0,0,0, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 0,0,0)      </span><span class="c"># H-P 8-22 (más sávok: 7.3)</span></span>
+<span class="g2"><span class="s">$PsoCsoport = &#x27;G_Penzugy&#x27;                     </span><span class="c"># kinek kell külön (szigorúbb) jelszóházirend</span></span>
+<span class="g2"><span class="s">$PsoHossz   = 12                              </span><span class="c"># nekik legalább ennyi karakter</span></span>
+<span class="g4"><span class="s">$MinHossz = 8                                 </span><span class="c"># mindenkinek: legalább ennyi karakter</span></span>
+<span class="g4"><span class="s">$MaxKor   = &#x27;60.00:00:00&#x27;                     </span><span class="c"># legfeljebb ennyi napig érvényes (60 nap)</span></span>
+<span class="g4"><span class="s">$Komplex  = $true                             </span><span class="c"># bonyolult jelszó</span></span>
+<span class="g4"><span class="s">$Kuszob   = 3                                 </span><span class="c"># ennyi rossz jelszó után zárol</span></span>
+<span class="g4"><span class="s">$Zarolas  = &#x27;00:30:00&#x27;                        </span><span class="c"># ennyi időre (óó:pp:mm)</span></span>
 <span class="c"># ====================</span>
-<span class="c"># A CSV elkészítése (ha a feladat nem adja meg)</span>
-<span class="s">@&quot;</span>
-<span class="s">Vezetek,Uto,Login,OU</span>
-<span class="s">Kovacs,Janos,kovacs.janos,HR</span>
-<span class="s">Szabo,Eszter,szabo.eszter,IT</span>
-<span class="s">&quot;@ | Out-File -FilePath $CsvUt -Encoding UTF8</span>
-<span class="s">$Dolgozok  = Import-Csv -Path $CsvUt                                  </span><span class="c"># a lista a fájlból</span>
-<span class="s">$Osztalyok = $Dolgozok.OU | Sort-Object -Unique                       </span><span class="c"># minden OU egyszer</span>
-<span class="s">New-ADOrganizationalUnit -Name $FoOU -Path $DN</span>
+<span class="g3"><span class="c"># A CSV elkészítése (a tartalom a feladatból; a záró &quot;@ a sor LEGELEJÉN legyen!)</span></span>
+<span class="g3"><span class="s">@&quot;</span></span>
+<span class="g3"><span class="s">Vezeteknev,Keresztnev,Felhasznalonev,Osztaly</span></span>
+<span class="g3"><span class="s">Kiss,Anna,kiss.anna,Penzugy</span></span>
+<span class="g3"><span class="s">Nagy,Béla,nagy.bela,Penzugy</span></span>
+<span class="g3"><span class="s">Szabó,Éva,szabo.eva,HR</span></span>
+<span class="g3"><span class="s">&quot;@ | Out-File -FilePath $CsvUt -Encoding UTF8</span></span>
+<span class="s">$Dolgozok  = Import-Csv -Path $CsvUt -Encoding UTF8                                       </span><span class="c"># a lista a fájlból</span>
+<span class="s">$Osztalyok = $Dolgozok.Osztaly | Sort-Object -Unique                                       </span><span class="c"># minden osztály egyszer (<b>Osztaly</b> = oszlopnév)</span>
+
+<span class="c"># OU-k és csoportok - ELŐBB, a felhasználók előtt</span>
+<span class="s">New-ADOrganizationalUnit -Name $FoOU -Path $DN                                             </span><span class="c"># fő OU</span>
 <span class="s">foreach ($o in $Osztalyok) {</span>
-<span class="s">    New-ADOrganizationalUnit -Name $o -Path &quot;OU=$FoOU,$DN&quot;</span>
-<span class="s">    New-ADGroup -Name &quot;G_$o&quot; -GroupScope Global -GroupCategory Security -Path &quot;OU=$o,OU=$FoOU,$DN&quot;</span>
+<span class="s">    New-ADOrganizationalUnit -Name $o -Path &quot;OU=$FoOU,$DN&quot;                                 </span><span class="c"># al-OU</span>
+<span class="s">    New-ADGroup -Name &quot;G_$o&quot; -GroupScope Global -GroupCategory Security -Path &quot;OU=$o,OU=$FoOU,$DN&quot;   </span><span class="c"># csoport az al-OU-ban</span>
 <span class="s">}</span>
+
+<span class="c"># Felhasználók a CSV-ből</span>
 <span class="s">foreach ($d in $Dolgozok) {</span>
-<span class="s">    $Teljes = &quot;$($d.Vezetek) $($d.Uto)&quot;</span>
-<span class="s">    New-ADUser -Name $Teljes -DisplayName $Teljes -GivenName $d.Uto -Surname $d.Vezetek `</span>
-<span class="s">        -SamAccountName $d.Login -UserPrincipalName &quot;$($d.Login)@$Domain&quot; `</span>
-<span class="s">        -Path &quot;OU=$($d.OU),OU=$FoOU,$DN&quot; `</span>
-<span class="s">        -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) -Enabled $true</span>
-<span class="s">    Add-ADGroupMember -Identity &quot;G_$($d.OU)&quot; -Members $d.Login</span>
-<span class="s">}</span></pre></div>
-<p>Ha a CSV-t a feladat adja más oszlopnevekkel (pl. Vezeteknev, Keresztnev, Reszleg, Felhasznalonev), a <b>$d.</b> utáni neveket írd át azokra.</p>
+<span class="s">    $Teljes = &quot;$($d.Vezeteknev) $($d.Keresztnev)&quot;                                          </span><span class="c"># <b>Vezeteknev</b>, <b>Keresztnev</b> = oszlopnevek</span>
+<span class="s">    New-ADUser -Name $Teljes -DisplayName $Teljes -GivenName $d.Keresztnev -Surname $d.Vezeteknev `</span>
+<span class="s">        -SamAccountName $d.Felhasznalonev -UserPrincipalName &quot;$($d.Felhasznalonev)@$Domain&quot; `</span>
+<span class="s">        -Path &quot;OU=$($d.Osztaly),OU=$FoOU,$DN&quot; `</span>
+<span class="s">        -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) -Enabled $true   </span><span class="c"># 7.2 kapcsolói: a <b>-Enabled $true</b> ELÉ</span>
+<span class="s">    Add-ADGroupMember -Identity &quot;G_$($d.Osztaly)&quot; -Members $d.Felhasznalonev               </span><span class="c"># <b>Osztaly</b>, <b>Felhasznalonev</b> = oszlopnevek</span>
+<span class="s">}</span>
+
+<span class="g1"><span class="c"># belépési idő a csoport minden tagjának</span></span>
+<span class="g1"><span class="s">foreach ($t in Get-ADGroupMember -Identity $IdoCsoport) {</span></span>
+<span class="g1"><span class="s">    Set-ADUser -Identity $t -Replace @{ logonHours = $Ora }</span></span>
+<span class="g1"><span class="s">}</span></span>
+<span class="g2"><span class="c"># külön jelszóházirend (PSO) a csoportnak - felülírja a tartományit; OU-ra nem köthető, csak csoportra</span></span>
+<span class="g2"><span class="s">New-ADFineGrainedPasswordPolicy -Name &quot;PSO_$PsoCsoport&quot; -Precedence 10 -MinPasswordLength $PsoHossz -ComplexityEnabled $true</span></span>
+<span class="g2"><span class="s">Add-ADFineGrainedPasswordPolicySubject -Identity &quot;PSO_$PsoCsoport&quot; -Subjects $PsoCsoport</span></span>
+<span class="g4"><span class="c"># tartományi (általános) jelszó- és zárolási házirend - mindenkire</span></span>
+<span class="g4"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -MinPasswordLength $MinHossz -MaxPasswordAge $MaxKor -ComplexityEnabled $Komplex</span></span>
+<span class="g4"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -LockoutThreshold $Kuszob -LockoutDuration $Zarolas -LockoutObservationWindow $Zarolas</span></span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; | Select-Object Name, DistinguishedName          </span><span class="c"># ki melyik OU-ban</span>
+<span class="s">foreach ($o in $Osztalyok) { Get-ADGroupMember -Identity &quot;G_$o&quot; | Select-Object @{n=&#x27;Csoport&#x27;; e={&quot;G_$o&quot;}}, Name }</span>
+<span class="g1"><span class="s">Get-ADGroupMember -Identity $IdoCsoport | ForEach-Object { net user $_.SamAccountName /domain | Select-String &#x27;Logon hours&#x27; -Context 0,6 }</span></span>
+<span class="g2"><span class="s">Get-ADUserResultantPasswordPolicy -Identity (Get-ADGroupMember -Identity $PsoCsoport)[0]     </span><span class="c"># PSO_..., MinPasswordLength 12</span></span>
+<span class="g4"><span class="s">Get-ADDefaultDomainPasswordPolicy | Select-Object MinPasswordLength, MaxPasswordAge, ComplexityEnabled, LockoutThreshold, LockoutDuration</span></span></pre></div>
+<p>Ékezetes nevek a CSV-ben: a szkriptet fájlból futtatva előbb BOM-os átmentés (19. pont). A CSV-t az Out-File -Encoding UTF8 jól írja, az Import-Csv -Encoding UTF8 jól olvassa.</p>
 <h3>7.5 HELYI CSOPORTOK ÉS FELHASZNÁLÓK (GYAK1 – MUNKACSOPORT, NINCS TARTOMÁNY)</h3>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Csoportok = &#x27;Gazdasági&#x27;, &#x27;IT&#x27;, &#x27;Termelés&#x27;</span>
