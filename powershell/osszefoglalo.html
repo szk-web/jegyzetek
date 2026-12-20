@@ -30,6 +30,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <h3>SORREND VIZSGÁN (30 PERC)</h3>
 <p><b>1.</b> mappa -&gt; <b>2.</b> notepad szkript.ps1 -&gt; bemásolás, VÁLTOZÓK átírása, mentés -&gt; <b>3.</b> futtatás (.\szkript.ps1, vagy részenként az újraindulások között).</p>
 <p>Szerver: alapbeállítás + név (újraindul) -&gt; tartomány (újraindul) -&gt; minden más. Kliens: IP + név (újraindul) -&gt; tartomány (újraindul) -&gt; felhasználói rész.</p>
+<p><b>Ellenőrzés</b>: a blokkok alján a <b>===== ELLENŐRZÉS =====</b> sor alatti sorok mindig csak ahhoz a blokkhoz tartoznak. Ha a blokkot használod, a hozzá tartozó ellenőrző sorokat a szkript <b>VÉGÉRE</b> gyűjtsd (több blokk esetén mindegyikét). Ha egy blokkot nem használsz (pl. nincs home mappa), az ellenőrzését se másold be - a hozzá tartozó változók nélkül hibát ad.</p>
 <h2>1. MUNKAMAPPA, SZKRIPTFÁJL, IDŐZÓNA</h2>
 <p>Rendszergazdai PowerShell: Start gombon jobb klikk -&gt; <b>Terminal (Admin)</b>. Kliensen a parancssor <b>PS C:\Windows\system32&amp;gt;</b> legyen (nem C:\Users\...). <b>Ezt a blokkot mindig futtasd le</b> - ez hozza létre a munkamappát.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="s">Set-TimeZone -Id &#x27;Central Europe Standard Time&#x27;     </span><span class="c"># előbb, hogy a dátum (mappa neve) jó legyen</span>
@@ -91,7 +92,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">Set-NetIPInterface -InterfaceAlias $Kulso -Forwarding Enabled</span>
 <span class="g1"><span class="s">Add-DnsServerForwarder -IPAddress $Tovabbito                                </span><span class="c"># külső nevek feloldása</span></span>
 
-<span class="c"># Ellenőrzés</span>
+<span class="c"># ===== <b>ELLENŐRZÉS</b> - ezek a sorok a szkript VÉGÉRE kerülnek (csak ha a fenti blokkot is használod) =====</span>
 <span class="s">Get-NetNat | Select-Object Name, InternalIPInterfaceAddressPrefix, Active</span>
 <span class="g1"><span class="s">Resolve-DnsName bme.hu                                                      </span><span class="c"># külső név feloldása</span></span></pre></div>
 <p>Próba a kliensről:</p>
@@ -168,7 +169,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g3"><span class="s">Add-DnsServerResourceRecordA  -ZoneName $Domain -Name &#x27;mail&#x27; -IPv4Address $MailIP             </span><span class="c"># mail.cegem.local</span></span>
 <span class="g3"><span class="s">Add-DnsServerResourceRecordMX -ZoneName $Domain -Name &#x27;.&#x27; -MailExchange &quot;mail.$Domain&quot; -Preference 10      </span><span class="c"># &#x27;.&#x27; = maga a zóna</span></span>
 
-<span class="c"># Ellenőrzés</span>
+<span class="c"># ===== <b>ELLENŐRZÉS</b> - ezek a sorok a szkript VÉGÉRE kerülnek (csak ha a fenti blokkot is használod) =====</span>
 <span class="s">Get-DnsServerResourceRecord -ZoneName $Domain | Select-Object HostName, RecordType, RecordData | Format-Table</span>
 <span class="s">Resolve-DnsName &quot;$ANev.$Domain&quot;                  </span><span class="c"># A rekord</span>
 <span class="s">foreach ($c in $Cnamek) { Resolve-DnsName &quot;$c.$Domain&quot; }   </span><span class="c"># CNAME-ek</span>
@@ -227,7 +228,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">Add-DhcpServerSecurityGroup                                                                               </span><span class="c"># DHCP-csoportok</span>
 <span class="s">Restart-Service -Name DHCPServer</span>
 
-<span class="c"># Ellenőrzés</span>
+<span class="c"># ===== <b>ELLENŐRZÉS</b> - ezek a sorok a szkript VÉGÉRE kerülnek (csak ha a fenti blokkot is használod) =====</span>
 <span class="s">Get-DhcpServerv4Scope | Format-List Name, ScopeId, StartRange, EndRange, State, LeaseDuration</span>
 <span class="s">Get-DhcpServerv4OptionValue -ScopeId $Halozat | Select-Object Name, Value</span>
 <span class="g2"><span class="s">Get-DhcpServerv4ExclusionRange -ScopeId $Halozat</span></span>
@@ -309,7 +310,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g4"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -ComplexityEnabled $Komplex         </span><span class="c"># csak a $Komplex-hez: ha az nem kell, ezt a sort töröld</span></span>
 <span class="g4"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -LockoutThreshold $Kuszob -LockoutDuration $Zarolas -LockoutObservationWindow $Zarolas   </span><span class="c"># a $Kuszob és a $Zarolas sora: zárolás nélkül ezt a sort töröld</span></span>
 
-<span class="c"># Ellenőrzés</span>
+<span class="c"># ===== <b>ELLENŐRZÉS</b> - ezek a sorok a szkript VÉGÉRE kerülnek (csak ha a fenti blokkot is használod) =====</span>
 <span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; | Select-Object Name, DistinguishedName      </span><span class="c"># ki melyik OU-ban</span>
 <span class="s">foreach ($o in $Osztalyok) { Get-ADGroupMember -Identity &quot;G_$o&quot; | Select-Object @{n=&#x27;Csoport&#x27;; e={&quot;G_$o&quot;}}, Name }</span>
 <span class="g1"><span class="s">Get-ADGroupMember -Identity $IdoCsoport | ForEach-Object { net user $_.SamAccountName /domain | Select-String &#x27;Logon hours&#x27; -Context 0,6 }</span></span>
@@ -403,7 +404,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g4"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -ComplexityEnabled $Komplex         </span><span class="c"># csak a $Komplex-hez: ha az nem kell, ezt a sort töröld</span></span>
 <span class="g4"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -LockoutThreshold $Kuszob -LockoutDuration $Zarolas -LockoutObservationWindow $Zarolas   </span><span class="c"># a $Kuszob és a $Zarolas sora: zárolás nélkül ezt a sort töröld</span></span>
 
-<span class="c"># Ellenőrzés</span>
+<span class="c"># ===== <b>ELLENŐRZÉS</b> - ezek a sorok a szkript VÉGÉRE kerülnek (csak ha a fenti blokkot is használod) =====</span>
 <span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; | Select-Object Name, DistinguishedName          </span><span class="c"># ki melyik OU-ban</span>
 <span class="s">foreach ($o in $Osztalyok) { Get-ADGroupMember -Identity &quot;G_$o&quot; | Select-Object @{n=&#x27;Csoport&#x27;; e={&quot;G_$o&quot;}}, Name }</span>
 <span class="g1"><span class="s">Get-ADGroupMember -Identity $IdoCsoport | ForEach-Object { net user $_.SamAccountName /domain | Select-String &#x27;Logon hours&#x27; -Context 0,6 }</span></span>
@@ -574,7 +575,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">    icacls $Ut /inheritance:r /grant $Alap $m.Jogok                   </span><span class="c"># öröklés ki + alap + a mappa jogai (a foreach része - NEM kell külön sorban megismételni)</span>
 <span class="s">    New-SmbShare -Name $m.Nev -Path $Ut -FullAccess $MegosztJog       </span><span class="c"># megosztás a mappa nevével</span>
 <span class="s">}                                                                     </span><span class="c"># a ciklus vége</span>
-<span class="c"># Ellenőrzés</span>
+<span class="c"># ===== <b>ELLENŐRZÉS</b> - ezek a sorok a szkript VÉGÉRE kerülnek (csak ha a fenti blokkot is használod) =====</span>
 <span class="s">foreach ($m in $Mappak) { icacls &quot;$Gyoker\$($m.Nev)&quot; }                </span><span class="c"># NTFS-jogok, (I) = örökölt: ne legyen</span>
 <span class="s">Get-SmbShare | Where-Object Path -like &quot;$Gyoker*&quot; | Select-Object Name, Path</span></pre></div>
 <p>Megosztási jog másképp (a New-SmbShare sorban a <b>-FullAccess $MegosztJog</b> HELYETT): <b>-ChangeAccess 'G_HR'</b> (módosítás) · <b>-ReadAccess 'G_Penzugy'</b> (olvasás) · több is írható egymás után. Rejtett megosztás: a név végén <b>$</b>, pl. <b>-Name "$($m.Nev)$"</b>.</p>
@@ -599,7 +600,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">    icacls &quot;$HomeGyoker\$Login&quot; /grant &quot;$NetBios\${Login}:(OI)(CI)F&quot;                      </span><span class="c"># saját mappa: teljes jog</span>
 <span class="s">    Set-ADUser -Identity $Login -HomeDirectory &quot;\\$Szerver\$HomeMegosztas\$Login&quot; -HomeDrive $Betu   </span><span class="c"># H: = \\DC-01\Homes\kiss.anna</span>
 <span class="s">}</span>
-<span class="c"># Ellenőrzés</span>
+<span class="c"># ===== <b>ELLENŐRZÉS</b> - ezek a sorok a szkript VÉGÉRE kerülnek (csak ha a fenti blokkot is használod) =====</span>
 <span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; -Properties HomeDirectory, HomeDrive | Select-Object SamAccountName, HomeDrive, HomeDirectory</span>
 <span class="s">Get-ChildItem $HomeGyoker                                                                 </span><span class="c"># mindenkinek van mappája</span></pre></div>
 <p>A kliensen a Get-PSDrive H a kvóta miatt negatív „Used” értéket mutathat - nem hiba.</p>
@@ -701,7 +702,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">New-FsrmQuotaTemplate -Name $Sablon -Size $SablonMeret                            </span><span class="c"># sablon (alapból kemény)</span>
 <span class="s">New-FsrmAutoQuota -Path $HomeGyoker -Template $Sablon                             </span><span class="c"># automatikus kvóta az almappákra</span>
 
-<span class="c"># Ellenőrzés</span>
+<span class="c"># ===== <b>ELLENŐRZÉS</b> - ezek a sorok a szkript VÉGÉRE kerülnek (csak ha a fenti blokkot is használod) =====</span>
 <span class="s">Get-FsrmAutoQuota | Select-Object Path, Template                                  </span><span class="c"># E:\Homes, Home300</span>
 <span class="s">Get-FsrmQuota | Select-Object Path, Size                                          </span><span class="c"># minden home mappa külön: 314572800 = 300 MB</span></pre></div>
 <h3>10.2 NTFS LEMEZKVÓTA FELHASZNÁLÓNKÉNT (GYAK2)</h3>
@@ -793,7 +794,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g3"><span class="s">Enable-PSRemoting -Force                                                                                              </span><span class="c"># WinRM be</span></span>
 <span class="g3"><span class="s">Enable-NetFirewallRule -DisplayGroup &#x27;Windows Remote Management&#x27;</span></span>
 
-<span class="c"># Ellenőrzés</span>
+<span class="c"># ===== <b>ELLENŐRZÉS</b> - ezek a sorok a szkript VÉGÉRE kerülnek (csak ha a fenti blokkot is használod) =====</span>
 <span class="s">Get-NetFirewallRule -DisplayName &quot;Port $Port&quot; | Select-Object DisplayName, Enabled, Action</span></pre></div>
 <p>Több port egy szabályban: <b>-LocalPort 800, 8443</b> · tartomány: <b>-LocalPort '50000-50100'</b>.</p>
 <h2>13. IIS WEBSZERVER, HTTPS, FTP</h2>
@@ -814,7 +815,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">Add-DnsServerResourceRecordCName -ZoneName $Domain -Name $Alias -HostNameAlias $Szerver   </span><span class="c"># DNS: intranet -&gt; szerver</span>
 <span class="g1"><span class="s">Stop-Website -Name &#x27;Default Web Site&#x27;                                                  </span><span class="c"># alapoldal le</span></span>
 
-<span class="c"># Ellenőrzés</span>
+<span class="c"># ===== <b>ELLENŐRZÉS</b> - ezek a sorok a szkript VÉGÉRE kerülnek (csak ha a fenti blokkot is használod) =====</span>
 <span class="s">Get-Website | Select-Object Name, State, PhysicalPath | Format-List</span>
 <span class="s">Invoke-WebRequest -Uri &quot;http://$Alias.$Domain&quot; -UseBasicParsing | Select-Object StatusCode, Content | Format-List   </span><span class="c"># 200</span></pre></div>
 <p>Ékezetes oldalszövegnél a szkriptet BOM-osan mentsd át (19. pont), vagy a sorokat a konzolba illeszd. Képernyőkép: böngészőben <b>http://intranet.cegem.local</b>.</p>
@@ -841,7 +842,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g1"><span class="s">(Get-WebBinding -Name &#x27;X80&#x27; -Protocol https).AddSslCertificate($Cert.Thumbprint, &#x27;My&#x27;)</span></span>
 <span class="g1"><span class="s">New-NetFirewallRule -DisplayName &quot;WWW $HttpsPort&quot; -Direction Inbound -Protocol TCP -LocalPort $HttpsPort -Action Allow</span></span>
 
-<span class="c"># Ellenőrzés</span>
+<span class="c"># ===== <b>ELLENŐRZÉS</b> - ezek a sorok a szkript VÉGÉRE kerülnek (csak ha a fenti blokkot is használod) =====</span>
 <span class="s">Get-WebBinding | Select-Object protocol, bindingInformation | Format-Table</span>
 <span class="s">curl.exe -sS http://localhost</span>
 <span class="s">curl.exe -sS -k https://localhost                                                      </span><span class="c"># -k: önaláírt tanúsítvány</span></pre></div>
@@ -876,7 +877,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g2"><span class="s">Add-WebConfiguration -Filter &#x27;/system.ftpServer/security/authorization&#x27; -PSPath &#x27;IIS:\&#x27; -Location &quot;FTP$CsopPort$Csoport&quot; -Value @{accessType=&#x27;Allow&#x27;; roles=$Csoport; permissions=&#x27;Read,Write&#x27;}</span></span>
 <span class="s">Restart-Service -Name ftpsvc</span>
 
-<span class="c"># Ellenőrzés</span>
+<span class="c"># ===== <b>ELLENŐRZÉS</b> - ezek a sorok a szkript VÉGÉRE kerülnek (csak ha a fenti blokkot is használod) =====</span>
 <span class="s">Get-Website | Where-Object Name -like &#x27;FTP*&#x27; | Select-Object Name, State, PhysicalPath | Format-Table</span>
 <span class="g1"><span class="s">curl.exe -sS --list-only ftp://localhost/                                      </span><span class="c"># Download, Upload</span></span></pre></div>
 <h3>13.4 PRÓBA A KLIENSRŐL CURL.EXE-VEL</h3>
@@ -1020,7 +1021,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g2"><span class="w">Set-NetFirewallProfile -Profile Public -DefaultInboundAction Block                       </span><span class="c"># nyilvános: bejövő tiltva</span></span>
 <span class="g3"><span class="w">Get-Process | Out-File -FilePath $Kimenet                                                </span><span class="c"># folyamatlista</span></span>
 
-<span class="c"># Ellenőrzés (egyenként)</span>
+<span class="c"># ===== <b>ELLENŐRZÉS (egyenként)</b> - ezek a sorok a szkript VÉGÉRE kerülnek (csak ha a fenti blokkot is használod) =====</span>
 <span class="w">Get-ExecutionPolicy -List</span>
 <span class="g1"><span class="w">netsh winhttp show proxy</span></span>
 <span class="g2"><span class="w">Get-NetFirewallProfile -Profile Public | Select-Object Name, Enabled, DefaultInboundAction</span></span></pre></div>
