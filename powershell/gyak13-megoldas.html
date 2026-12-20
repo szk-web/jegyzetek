@@ -1,0 +1,275 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gyakfeladat 13 – megoldás</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+.g1 .s,.g1 .w,.g1 .h,p .g1{color:#b58900} .g2 .s,.g2 .w,.g2 .h,p .g2{color:#8b4513}
+.g3 .s,.g3 .w,.g3 .h,p .g3{color:#c2255c} .g4 .s,.g4 .w,.g4 .h,p .g4{color:#7048e8}
+p .g1,p .g2,p .g3,p .g4{font-weight:700}
+.c b{color:#b42318;font-style:normal}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">PowerShell tartalomjegyzék</a></div>
+<h1>GYAKFELADAT 13 – MEGOLDÁS (CSAK A SZKRIPTEK)</h1>
+<p>Aranykalász Pékség Kft. próbavizsga (IPv6 ki, tartomány, DNS, DHCP kizárás + foglalás, számozott felhasználók, belépési idő, jelszóházirend, mappák, puha kvóta, fájlszűrés, K: bejelentkezési szkripttel, Edge-tiltás GPO, ping-szabály, kliens). A szkriptek a <b>C:\SZK-dátum</b> munkamappába kerülnek.</p>
+<p>Csak a <b>VÁLTOZÓK</b> részt igazítsd. A <b>3_ad</b> ékezetes: mentés után BOM-os átmentés. A gazdagépen előtte: 192.168.30.1 + NAT, a kliensnek fix MAC (lásd a teljes jegyzet 0. lépését).</p>
+<div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = szerver</span><span class="w">■ zöld = kliens</span><span class="c">■ szürke = magyarázat</span></div>
+<h2>1_alap.ps1 (szerver)</h2>
+<p><b>1. rész</b> -> újraindul -> <b>2. rész</b> -> újraindul. Előtte a konzolban: időzóna + munkamappa.</p>
+<div class="blk S"><div class="lab"><span>1_alap.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 1_alap.ps1 - szerver: IP, IPv6 ki, név | szerepkörök, tartomány (1-2. pont)</span>
+
+<span class="c"># ===== 1. rész: IP, DNS, IPv6, gépnév =====</span>
+<span class="s">$GepNev = &#x27;AK-DC01&#x27;                                  </span><span class="c"># a szerver új neve</span>
+<span class="s">$IP     = &#x27;192.168.30.10&#x27;                            </span><span class="c"># a szerver címe</span>
+<span class="s">$Prefix = 24                                         </span><span class="c"># 255.255.255.0</span>
+<span class="s">$Atjaro = &#x27;192.168.30.1&#x27;                             </span><span class="c"># átjáró (a gazdagép)</span>
+<span class="s">$DNS    = &#x27;127.0.0.1&#x27;                                </span><span class="c"># szerveren saját maga</span>
+<span class="s">$Adapter = (Get-NetAdapter | Where-Object Status -eq &#x27;Up&#x27; | Select-Object -First 1).Name               </span><span class="c"># az élő kártya neve</span>
+<span class="s">New-NetIPAddress -InterfaceAlias $Adapter -IPAddress $IP -PrefixLength $Prefix -DefaultGateway $Atjaro  </span><span class="c"># IP + átjáró</span>
+<span class="s">Set-DnsClientServerAddress -InterfaceAlias $Adapter -ServerAddresses $DNS                              </span><span class="c"># DNS-szerver</span>
+<span class="s">Disable-NetAdapterBinding -Name $Adapter -ComponentID ms_tcpip6                                        </span><span class="c"># IPv6 ki</span>
+<span class="s">Rename-Computer -NewName $GepNev -Force -Restart                                                       </span><span class="c"># gépnév + újraindítás (utolsó!)</span>
+
+<span class="c"># ===== 2. rész: szerepkörök, tartomány =====</span>
+<span class="s">$Domain      = &#x27;aranykalasz.local&#x27;                   </span><span class="c"># a tartomány neve</span>
+<span class="s">$NetBios     = &#x27;ARANYKALASZ&#x27;                         </span><span class="c"># rövid (NetBIOS) név</span>
+<span class="s">$DsrmJelszo  = &#x27;Aranykalasz1!&#x27;                       </span><span class="c"># helyreállítási (DSRM) jelszó</span>
+<span class="s">$Szerepkorok = &#x27;AD-Domain-Services&#x27;, &#x27;DNS&#x27;, &#x27;GPMC&#x27;, &#x27;DHCP&#x27;, &#x27;FS-Resource-Manager&#x27;   </span><span class="c"># minden, ami a feladathoz kell</span>
+<span class="s">Install-WindowsFeature -Name $Szerepkorok -IncludeManagementTools                     </span><span class="c"># szerepkörök telepítése</span>
+<span class="s">Install-ADDSForest -DomainName $Domain -DomainNetbiosName $NetBios -InstallDns -Force -ForestMode Win2025 -DomainMode Win2025 `</span>
+<span class="s">    -SafeModeAdministratorPassword (ConvertTo-SecureString $DsrmJelszo -AsPlainText -Force)   </span><span class="c"># legmagasabb szint; a végén újraindul</span></pre></div>
+<h2>2_dns_dhcp.ps1 (szerver)</h2>
+<p><b>1. rész</b> a tartomány után · <b>2. rész</b> (foglalás) a kliens első indítása után - a MAC a Get-DhcpServerv4Lease ClientId oszlopából.</p>
+<div class="blk S"><div class="lab"><span>2_dns_dhcp.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 2_dns_dhcp.ps1 - fordított zóna + PTR, A, CNAME | DHCP hatókör, kizárás | foglalás (3-5. pont)</span>
+
+<span class="c"># ===== 1. rész: DNS és DHCP =====</span>
+<span class="s">$Domain      = &#x27;aranykalasz.local&#x27;                   </span><span class="c"># a zóna (tartomány) neve</span>
+<span class="s">$Szerver     = &#x27;AK-DC01.aranykalasz.local&#x27;           </span><span class="c"># a szerver teljes neve</span>
+<span class="s">$ANev        = &#x27;kassza&#x27;                              </span><span class="c"># A rekord: kassza.aranykalasz.local</span>
+<span class="s">$AIP         = &#x27;192.168.30.40&#x27;                       </span><span class="c"># ...erre a címre mutat</span>
+<span class="s">$Cnamek      = &#x27;intranet&#x27;                            </span><span class="c"># CNAME -&gt; a szerver</span>
+<span class="s">$NetworkID   = &#x27;192.168.30.0/24&#x27;                     </span><span class="c"># a fordított zónához</span>
+<span class="s">$ReverzZona  = &#x27;30.168.192.in-addr.arpa&#x27;             </span><span class="c"># ugyanez fordítva</span>
+<span class="s">$PtrNev      = &#x27;10&#x27;                                  </span><span class="c"># a szerver címének utolsó száma (192.168.30.10)</span>
+<span class="s">$Hatokor     = &#x27;Uzlet&#x27;                               </span><span class="c"># a hatókör neve</span>
+<span class="s">$Halozat     = &#x27;192.168.30.0&#x27;                        </span><span class="c"># a hálózat címe (ScopeId)</span>
+<span class="s">$Elso        = &#x27;192.168.30.100&#x27;                      </span><span class="c"># első kiosztható cím</span>
+<span class="s">$Utolso      = &#x27;192.168.30.150&#x27;                      </span><span class="c"># utolsó kiosztható cím</span>
+<span class="s">$Maszk       = &#x27;255.255.255.0&#x27;                       </span><span class="c"># maszk</span>
+<span class="s">$Atjaro      = &#x27;192.168.30.1&#x27;                        </span><span class="c"># átjáró</span>
+<span class="s">$DNS         = &#x27;192.168.30.10&#x27;                       </span><span class="c"># DNS-szerver</span>
+<span class="s">$SzerverIP   = &#x27;192.168.30.10&#x27;                       </span><span class="c"># a DHCP-szerver címe</span>
+<span class="s">$KizarElso   = &#x27;192.168.30.100&#x27;                      </span><span class="c"># kizárás eleje</span>
+<span class="s">$KizarUtolso = &#x27;192.168.30.109&#x27;                      </span><span class="c"># kizárás vége</span>
+<span class="s">Add-DnsServerResourceRecordA -ZoneName $Domain -Name $ANev -IPv4Address $AIP                  </span><span class="c"># A rekord</span>
+<span class="s">foreach ($c in $Cnamek) {                                                                     </span><span class="c"># minden aliasra:</span>
+<span class="s">    Add-DnsServerResourceRecordCName -ZoneName $Domain -Name $c -HostNameAlias $Szerver       </span><span class="c"># CNAME -&gt; AK-DC01</span>
+<span class="s">}</span>
+<span class="s">Add-DnsServerPrimaryZone -NetworkID $NetworkID -ReplicationScope Domain                       </span><span class="c"># fordított zóna</span>
+<span class="s">Add-DnsServerResourceRecordPtr -ZoneName $ReverzZona -Name $PtrNev -PtrDomainName $Szerver    </span><span class="c"># PTR: 10 -&gt; AK-DC01</span>
+<span class="s">Add-DhcpServerv4Scope -Name $Hatokor -StartRange $Elso -EndRange $Utolso -SubnetMask $Maszk -State Active   </span><span class="c"># hatókör, azonnal aktív</span>
+<span class="s">Set-DhcpServerv4OptionValue -ScopeId $Halozat -Router $Atjaro -DnsServer $DNS                             </span><span class="c"># átjáró + DNS</span>
+<span class="s">Set-DhcpServerv4OptionValue -ScopeId $Halozat -DnsDomain $Domain                                          </span><span class="c"># tartománynév</span>
+<span class="s">Add-DhcpServerv4ExclusionRange -ScopeId $Halozat -StartRange $KizarElso -EndRange $KizarUtolso            </span><span class="c"># kizárás 100-109</span>
+<span class="s">Add-DhcpServerInDC -DnsName $Szerver -IPAddress $SzerverIP                                                </span><span class="c"># engedélyezés az AD-ben</span>
+<span class="s">Add-DhcpServerSecurityGroup                                                                               </span><span class="c"># DHCP-csoportok</span>
+<span class="s">Restart-Service -Name DHCPServer                                                                          </span><span class="c"># újraindítás</span>
+<span class="s">Resolve-DnsName &quot;$ANev.$Domain&quot;                                                       </span><span class="c"># ellenőrzés: 192.168.30.40</span>
+<span class="s">Resolve-DnsName &quot;intranet.$Domain&quot;                                                    </span><span class="c"># CNAME -&gt; AK-DC01</span>
+<span class="s">Resolve-DnsName $SzerverIP                                                            </span><span class="c"># PTR -&gt; AK-DC01.aranykalasz.local</span>
+<span class="s">Get-DhcpServerv4OptionValue -ScopeId $Halozat | Select-Object Name, Value             </span><span class="c"># 003, 006, 015</span>
+<span class="s">Get-DhcpServerv4ExclusionRange -ScopeId $Halozat                                      </span><span class="c"># 100-109</span>
+
+<span class="c"># ===== 2. rész: foglalás (a kliens első indítása után) =====</span>
+<span class="s">$Halozat   = &#x27;192.168.30.0&#x27;                          </span><span class="c"># a hálózat címe (ScopeId)</span>
+<span class="s">Get-DhcpServerv4Lease -ScopeId $Halozat | Select-Object IPAddress, ClientId, HostName  </span><span class="c"># a kliens MAC-je = ClientId (kötőjelekkel)</span>
+<span class="s">$FoglalIP  = &#x27;192.168.30.130&#x27;                        </span><span class="c"># fix cím</span>
+<span class="s">$MAC       = &#x27;00-15-5D-05-01-20&#x27;                     </span><span class="c"># ...ennek a MAC-nek (a fenti ClientId)</span>
+<span class="s">$FoglalNev = &#x27;AK-PC01&#x27;                               </span><span class="c"># a foglalás neve</span>
+<span class="s">Add-DhcpServerv4Reservation -ScopeId $Halozat -IPAddress $FoglalIP -ClientId $MAC -Name $FoglalNev   </span><span class="c"># foglalás</span>
+<span class="s">Get-DhcpServerv4Reservation -ScopeId $Halozat                                         </span><span class="c"># ellenőrzés</span></pre></div>
+<h2>3_ad.ps1 (szerver)</h2>
+<p>Ékezetes: mentés után BOM-os átmentés.</p>
+<div class="blk S"><div class="lab"><span>3_ad.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 3_ad.ps1 - OU-k, csoportok, felhasználók, számozott eladók | belépési idő | jelszóházirend (6-9. pont)</span>
+<span class="c"># Ékezetes nevek vannak benne: fájlból futtatás előtt BOM-os átmentés!</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Domain     = &#x27;aranykalasz.local&#x27;                    </span><span class="c"># a tartomány neve</span>
+<span class="s">$DN         = &#x27;DC=aranykalasz,DC=local&#x27;              </span><span class="c"># ugyanaz DN-formában</span>
+<span class="s">$FoOU       = &#x27;Aranykalasz&#x27;                          </span><span class="c"># a fő OU</span>
+<span class="s">$Osztalyok  = &#x27;Pekseg&#x27;, &#x27;Bolt&#x27;                       </span><span class="c"># az alatta lévő OU-k; csoportjuk: G_Pekseg, G_Bolt</span>
+<span class="s">$Jelszo     = &#x27;Aranykalasz1!&#x27;                        </span><span class="c"># a felhasználók jelszava</span>
+<span class="s">$Dolgozok   = @(                                     </span><span class="c"># név + OU</span>
+<span class="s">    @{ Vezetek = &#x27;Kovács&#x27;; Uto = &#x27;Gábor&#x27;; Login = &#x27;kovacs.gabor&#x27;; OU = &#x27;Pekseg&#x27; }</span>
+<span class="s">    @{ Vezetek = &#x27;Szűcs&#x27;;  Uto = &#x27;Hanna&#x27;; Login = &#x27;szucs.hanna&#x27;;  OU = &#x27;Pekseg&#x27; }</span>
+<span class="s">)</span>
+<span class="s">$SzamOU     = &#x27;Bolt&#x27;                                 </span><span class="c"># a számozott felhasználók OU-ja (és G_ csoportja)</span>
+<span class="s">$Elotag     = &#x27;elado&#x27;                                </span><span class="c"># elado01, elado02, ...</span>
+<span class="s">$Darab      = 3                                      </span><span class="c"># hány darab</span>
+<span class="s">$IdoCsoport = &#x27;G_Bolt&#x27;                               </span><span class="c"># kinek korlátozzuk a belépési időt</span>
+<span class="s">$Ora = [byte[]](0,0,0, 128,127,0, 128,127,0, 128,127,0, 128,127,0, 128,127,0, 0,0,0)   </span><span class="c"># H-P 8-16 helyi</span>
+<span class="s">$MinHossz   = 10                                     </span><span class="c"># jelszó legalább ennyi karakter</span>
+<span class="s">$MaxKor     = &#x27;90.00:00:00&#x27;                          </span><span class="c"># legfeljebb 90 napig érvényes</span>
+<span class="c"># ====================</span>
+
+<span class="c"># 6) OU-k és csoportok - ELŐBB, a felhasználók előtt</span>
+<span class="s">New-ADOrganizationalUnit -Name $FoOU -Path $DN                                          </span><span class="c"># fő OU</span>
+<span class="s">foreach ($o in $Osztalyok) {                                                            </span><span class="c"># minden osztályra:</span>
+<span class="s">    New-ADOrganizationalUnit -Name $o -Path &quot;OU=$FoOU,$DN&quot;                              </span><span class="c"># al-OU</span>
+<span class="s">    New-ADGroup -Name &quot;G_$o&quot; -GroupScope Global -GroupCategory Security -Path &quot;OU=$o,OU=$FoOU,$DN&quot;   </span><span class="c"># globális biztonsági csoport</span>
+<span class="s">}</span>
+
+<span class="c"># 7) Felhasználók a listából + számozott eladók</span>
+<span class="s">foreach ($d in $Dolgozok) {                                                             </span><span class="c"># minden dolgozóra:</span>
+<span class="s">    $Teljes = &quot;$($d.Vezetek) $($d.Uto)&quot;                                                 </span><span class="c"># teljes név</span>
+<span class="s">    New-ADUser -Name $Teljes -DisplayName $Teljes -GivenName $d.Uto -Surname $d.Vezetek `</span>
+<span class="s">        -SamAccountName $d.Login -UserPrincipalName &quot;$($d.Login)@$Domain&quot; `</span>
+<span class="s">        -Path &quot;OU=$($d.OU),OU=$FoOU,$DN&quot; `</span>
+<span class="s">        -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) -Enabled $true   </span><span class="c"># fiók</span>
+<span class="s">    Add-ADGroupMember -Identity &quot;G_$($d.OU)&quot; -Members $d.Login                          </span><span class="c"># a saját csoportjába</span>
+<span class="s">}</span>
+<span class="s">foreach ($i in 1..$Darab) {                                                             </span><span class="c"># 1, 2, 3</span>
+<span class="s">    $u = &quot;$Elotag{0:D2}&quot; -f $i                                                          </span><span class="c"># 1 -&gt; elado01</span>
+<span class="s">    New-ADUser -Name $u -SamAccountName $u -UserPrincipalName &quot;$u@$Domain&quot; -Path &quot;OU=$SzamOU,OU=$FoOU,$DN&quot; `</span>
+<span class="s">        -AccountPassword (ConvertTo-SecureString $Jelszo -AsPlainText -Force) -Enabled $true   </span><span class="c"># fiók</span>
+<span class="s">    Add-ADGroupMember -Identity &quot;G_$SzamOU&quot; -Members $u                                 </span><span class="c"># G_Bolt-ba</span>
+<span class="s">}</span>
+
+<span class="c"># 8) Belépési idő a G_Bolt minden tagjának</span>
+<span class="s">foreach ($t in Get-ADGroupMember -Identity $IdoCsoport) {                               </span><span class="c"># a csoport tagjaira:</span>
+<span class="s">    Set-ADUser -Identity $t -Replace @{ logonHours = $Ora }                             </span><span class="c"># H-P 8-16</span>
+<span class="s">}</span>
+
+<span class="c"># 9) Tartományi jelszóházirend - beállításonként külön sor</span>
+<span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -MinPasswordLength $MinHossz       </span><span class="c"># legalább 10 karakter</span>
+<span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -MaxPasswordAge $MaxKor            </span><span class="c"># legfeljebb 90 nap</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; | Select-Object Name, DistinguishedName      </span><span class="c"># ki melyik OU-ban</span>
+<span class="s">foreach ($o in $Osztalyok) { Get-ADGroupMember -Identity &quot;G_$o&quot; | Select-Object @{n=&#x27;Csoport&#x27;; e={&quot;G_$o&quot;}}, Name }   </span><span class="c"># csoporttagok</span>
+<span class="s">net user elado01 /domain | Select-String &#x27;Logon hours&#x27; -Context 0,6                     </span><span class="c"># Monday-Friday 8:00 AM - 4:00 PM</span>
+<span class="s">Get-ADDefaultDomainPasswordPolicy | Select-Object MinPasswordLength, MaxPasswordAge      </span><span class="c"># 10, 90.00:00:00</span></pre></div>
+<h2>4_mappak.ps1 (szerver)</h2>
+<p>A 3. szkript (csoportok, felhasználók) után.</p>
+<div class="blk S"><div class="lab"><span>4_mappak.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 4_mappak.ps1 - mappák jogokkal, megosztás | puha kvóta, fájlszűrés | K: bejelentkezési szkripttel (10-13. pont)</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Gyoker     = &#x27;C:\Aranykalasz&#x27;                       </span><span class="c"># ebben jönnek létre a mappák</span>
+<span class="s">$Alap       = &#x27;Administrators:(OI)(CI)F&#x27;, &#x27;SYSTEM:(OI)(CI)F&#x27;   </span><span class="c"># mindig kell: rendszergazdák + SYSTEM teljes</span>
+<span class="s">$Mappak = @(                                         </span><span class="c"># mappa neve + jogai</span>
+<span class="s">    @{ Nev = &#x27;Pekseg&#x27;; Jogok = &#x27;G_Pekseg:(OI)(CI)M&#x27; }</span>
+<span class="s">    @{ Nev = &#x27;Bolt&#x27;;   Jogok = &#x27;G_Bolt:(OI)(CI)M&#x27;, &#x27;G_Pekseg:(OI)(CI)RX&#x27; }</span>
+<span class="s">    @{ Nev = &#x27;Kozos&#x27;;  Jogok = &#x27;Domain Users:(OI)(CI)M&#x27; }</span>
+<span class="s">)</span>
+<span class="s">$MegosztJog = &#x27;Everyone&#x27;                             </span><span class="c"># megosztási jog (a tényleges jogot az NTFS adja)</span>
+<span class="s">$Mappa      = &#x27;C:\Aranykalasz\Bolt&#x27;                  </span><span class="c"># puha kvóta erre a mappára</span>
+<span class="s">$Kvota      = 300MB                                  </span><span class="c"># 300 MB</span>
+<span class="s">$SzuroMappa = &#x27;C:\Aranykalasz\Kozos&#x27;                 </span><span class="c"># ide ne lehessen menteni...</span>
+<span class="s">$Tiltott    = &#x27;*.exe&#x27;, &#x27;*.mp4&#x27;                       </span><span class="c"># ...ilyen fájlokat</span>
+<span class="s">$DN         = &#x27;DC=aranykalasz,DC=local&#x27;              </span><span class="c"># tartomány DN-formában</span>
+<span class="s">$FoOU       = &#x27;Aranykalasz&#x27;                          </span><span class="c"># ennek az OU-nak minden felhasználója kapja a K:-t</span>
+<span class="s">$Szerver    = &#x27;AK-DC01&#x27;                              </span><span class="c"># a szerver neve</span>
+<span class="s">$Megosztas  = &#x27;Kozos&#x27;                                </span><span class="c"># a megosztás NEVE</span>
+<span class="s">$Betu       = &#x27;K:&#x27;                                   </span><span class="c"># meghajtóbetű</span>
+<span class="s">$Szkript    = &#x27;kozos.cmd&#x27;                            </span><span class="c"># a bejelentkezési szkript neve</span>
+<span class="c"># ====================</span>
+
+<span class="c"># 10) Mappák, jogok, megosztás</span>
+<span class="s">foreach ($m in $Mappak) {                                             </span><span class="c"># a { } közti 4 sor minden mappára lefut</span>
+<span class="s">    $Ut = &quot;$Gyoker\$($m.Nev)&quot;                                         </span><span class="c"># C:\Aranykalasz\Pekseg ...</span>
+<span class="s">    New-Item -ItemType Directory -Path $Ut -Force                     </span><span class="c"># mappa</span>
+<span class="s">    icacls $Ut /inheritance:r /grant $Alap $m.Jogok                   </span><span class="c"># öröklés ki + alap + a mappa jogai</span>
+<span class="s">    New-SmbShare -Name $m.Nev -Path $Ut -FullAccess $MegosztJog       </span><span class="c"># megosztás a mappa nevével</span>
+<span class="s">}</span>
+
+<span class="c"># 11-12) Puha kvóta és fájlszűrés - a mappák UTÁN</span>
+<span class="s">New-FsrmQuota -Path $Mappa -Size $Kvota -SoftLimit                                    </span><span class="c"># puha kvóta: csak figyelmeztet</span>
+<span class="s">New-FsrmFileGroup -Name &#x27;Tiltott fajlok&#x27; -IncludePattern $Tiltott                     </span><span class="c"># fájlcsoport</span>
+<span class="s">New-FsrmFileScreen -Path $SzuroMappa -IncludeGroup &#x27;Tiltott fajlok&#x27; -Active           </span><span class="c"># -Active = tényleg tilt</span>
+
+<span class="c"># 13) K: meghajtó minden dolgozónak - bejelentkezési szkript a NETLOGON-ban</span>
+<span class="s">$Netlogon = (Get-SmbShare -Name NETLOGON).Path                                        </span><span class="c"># a NETLOGON mappa helye</span>
+<span class="s">$Sorok = @(                                                                           </span><span class="c"># a szkript sorai</span>
+<span class="s">    &quot;net use $Betu \\$Szerver\$Megosztas /persistent:no&quot;                              </span><span class="c"># net use K: \\AK-DC01\Kozos</span>
+<span class="s">)</span>
+<span class="s">Set-Content -Path &quot;$Netlogon\$Szkript&quot; -Value $Sorok -Encoding Oem                    </span><span class="c"># kozos.cmd</span>
+<span class="s">foreach ($u in Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot;) {                     </span><span class="c"># minden dolgozóra:</span>
+<span class="s">    Set-ADUser -Identity $u -ScriptPath $Szkript                                      </span><span class="c"># bejelentkezési szkript a fiókban</span>
+<span class="s">}</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">foreach ($m in $Mappak) { icacls &quot;$Gyoker\$($m.Nev)&quot; }                                </span><span class="c"># jogok, örökölt (I) nincs</span>
+<span class="s">Get-SmbShare | Where-Object Path -like &quot;$Gyoker*&quot; | Select-Object Name, Path          </span><span class="c"># 3 megosztás</span>
+<span class="s">Get-FsrmQuota | Select-Object Path, Size, SoftLimit                                   </span><span class="c"># 314572800 = 300 MB, SoftLimit True</span>
+<span class="s">Get-FsrmFileScreen | Select-Object Path, IncludeGroup, Active                         </span><span class="c"># Kozos, Active True</span>
+<span class="s">Get-Content &quot;$Netlogon\$Szkript&quot;                                                      </span><span class="c"># net use K: \\AK-DC01\Kozos ...</span>
+<span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; -Properties ScriptPath | Select-Object SamAccountName, ScriptPath   </span><span class="c"># mindenkinél kozos.cmd</span></pre></div>
+<h2>5_gpo_tuzfal.ps1 (szerver)</h2>
+<div class="blk S"><div class="lab"><span>5_gpo_tuzfal.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 5_gpo_tuzfal.ps1 - Edge-tiltás GPO a Bolt OU-ra | ping csak a helyi hálózatból (14-15. pont)</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$DN       = &#x27;DC=aranykalasz,DC=local&#x27;                </span><span class="c"># a tartomány DN-formában</span>
+<span class="s">$GPO      = &#x27;Bolt_Bongeszes&#x27;                         </span><span class="c"># a GPO neve</span>
+<span class="s">$Cel      = &quot;OU=Bolt,OU=Aranykalasz,$DN&quot;             </span><span class="c"># a Bolt OU</span>
+<span class="s">$Tiltott  = &#x27;facebook.com&#x27;                           </span><span class="c"># 1. tiltott cím</span>
+<span class="s">$Tiltott2 = &#x27;youtube.com&#x27;                            </span><span class="c"># 2. tiltott cím</span>
+<span class="s">$Halozat  = &#x27;192.168.30.0/24&#x27;                        </span><span class="c"># ping csak innen</span>
+<span class="c"># ====================</span>
+
+<span class="c"># 14) Edge-tiltás GPO</span>
+<span class="s">New-GPO -Name $GPO | New-GPLink -Target $Cel                                          </span><span class="c"># létrehozás + kötés</span>
+<span class="s">Set-GPRegistryValue -Name $GPO -Key &#x27;HKCU\Software\Policies\Microsoft\Edge\URLBlocklist&#x27; -ValueName &#x27;1&#x27; -Type String -Value $Tiltott    </span><span class="c"># 1. cím</span>
+<span class="s">Set-GPRegistryValue -Name $GPO -Key &#x27;HKCU\Software\Policies\Microsoft\Edge\URLBlocklist&#x27; -ValueName &#x27;2&#x27; -Type String -Value $Tiltott2   </span><span class="c"># 2. cím</span>
+
+<span class="c"># 15) Ping csak a helyi hálózatból</span>
+<span class="s">New-NetFirewallRule -DisplayName &#x27;Ping a helyi halozatbol&#x27; -Direction Inbound -Protocol ICMPv4 -IcmpType 8 -RemoteAddress $Halozat -Action Allow   </span><span class="c"># bejövő ping</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">(Get-GPInheritance -Target $Cel).GpoLinks | Select-Object DisplayName, Enabled        </span><span class="c"># Bolt_Bongeszes a Bolt OU-n</span>
+<span class="s">Get-GPRegistryValue -Name $GPO -Key &#x27;HKCU\Software\Policies\Microsoft\Edge\URLBlocklist&#x27; | Select-Object ValueName, Value   </span><span class="c"># 1 facebook, 2 youtube</span>
+<span class="s">Get-NetFirewallRule -DisplayName &#x27;Ping a helyi halozatbol&#x27; | Select-Object DisplayName, Enabled, Action   </span><span class="c"># True, Allow</span></pre></div>
+<h2>6_kliens.ps1 (kliens)</h2>
+<p><b>1. rész</b> -> újraindul -> (szerveren a foglalás) -> <b>2. rész</b> -> újraindul -> <b>3. rész</b> kovacs.gabor-ként, SIMA PowerShellben; elado01-ként az Edge-tiltás / belépési idő.</p>
+<div class="blk W"><div class="lab"><span>6_kliens.ps1</span><button type="button">Másolás</button></div><pre><span class="c"># 6_kliens.ps1 - kliens: név, DHCP | tartományba léptetés | ellenőrzés (16-17. pont)</span>
+
+<span class="c"># ===== 1. rész: gépnév, DHCP (Terminal Admin) =====</span>
+<span class="w">$GepNev  = &#x27;AK-PC01&#x27;                                 </span><span class="c"># a kliens új neve</span>
+<span class="w">$Adapter = (Get-NetAdapter | Where-Object Status -eq &#x27;Up&#x27; | Select-Object -First 1).Name   </span><span class="c"># az élő kártya neve</span>
+<span class="w">Set-NetIPInterface -InterfaceAlias $Adapter -Dhcp Enabled                             </span><span class="c"># DHCP be</span>
+<span class="w">Set-DnsClientServerAddress -InterfaceAlias $Adapter -ResetServerAddresses             </span><span class="c"># DNS is DHCP-ről</span>
+<span class="w">ipconfig /renew                                                                       </span><span class="c"># cím kérése most</span>
+<span class="w">Rename-Computer -NewName $GepNev -Force -Restart                                      </span><span class="c"># gépnév + újraindítás</span>
+
+<span class="c"># ===== 2. rész: tartományba léptetés (Terminal Admin) - a foglalás után =====</span>
+<span class="w">$Domain      = &#x27;aranykalasz.local&#x27;                   </span><span class="c"># a tartomány neve</span>
+<span class="w">$Admin       = &#x27;ARANYKALASZ\Administrator&#x27;           </span><span class="c"># tartományi rendszergazda</span>
+<span class="w">$AdminJelszo = &#x27;Password123&#x27;                         </span><span class="c"># a szerver Administrator jelszava (NEM a DSRM)</span>
+<span class="w">ipconfig /renew                                      </span><span class="c"># a foglalt cím kérése</span>
+<span class="w">ipconfig | Select-String &#x27;IPv4&#x27;                      </span><span class="c"># 192.168.30.130</span>
+<span class="w">Resolve-DnsName $Domain                              </span><span class="c"># előbb: 192.168.30.10-et kell adnia</span>
+<span class="w">$cred = New-Object System.Management.Automation.PSCredential($Admin, (ConvertTo-SecureString $AdminJelszo -AsPlainText -Force))   </span><span class="c"># belépési adat</span>
+<span class="w">Add-Computer -DomainName $Domain -Credential $cred -Force -Restart                     </span><span class="c"># belépés + újraindítás</span>
+
+<span class="c"># ===== 3. rész: ellenőrzés kovacs.gabor-ként (SIMA PowerShell) =====</span>
+<span class="w">whoami                                               </span><span class="c"># aranykalasz\kovacs.gabor</span>
+<span class="w">Get-PSDrive K                                        </span><span class="c"># K: -&gt; \\AK-DC01\Kozos</span>
+<span class="w">ping AK-DC01                                         </span><span class="c"># válaszol (helyi hálózatból engedélyezett)</span></pre></div>
+<script>
+document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.blk').querySelector('pre').innerText;
+ function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var r=document.createRange();r.selectNodeContents(b.closest('.blk').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+})});
+</script></body></html>
