@@ -568,12 +568,12 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">)</span>
 <span class="s">$MegosztJog = &#x27;Everyone&#x27;                            </span><span class="c"># megosztási jog (Full) - a tényleges jogot az NTFS adja</span>
 <span class="c"># ====================</span>
-<span class="s">foreach ($m in $Mappak) {</span>
+<span class="s">foreach ($m in $Mappak) {                                             </span><span class="c"># a { } közti 4 sor MINDEN mappára lefut - egyben másold, semmit ne ismételj alatta</span>
 <span class="s">    $Ut = &quot;$Gyoker\$($m.Nev)&quot;                                         </span><span class="c"># C:\Ceg\Penzugy</span>
-<span class="s">    New-Item -ItemType Directory -Path $Ut -Force                     </span><span class="c"># mappa</span>
-<span class="s">    icacls $Ut /inheritance:r /grant $Alap $m.Jogok                   </span><span class="c"># öröklés ki + alap + a mappa jogai</span>
+<span class="s">    New-Item -ItemType Directory -Path $Ut -Force                     </span><span class="c"># mappa létrehozása</span>
+<span class="s">    icacls $Ut /inheritance:r /grant $Alap $m.Jogok                   </span><span class="c"># öröklés ki + alap + a mappa jogai (a foreach része - NEM kell külön sorban megismételni)</span>
 <span class="s">    New-SmbShare -Name $m.Nev -Path $Ut -FullAccess $MegosztJog       </span><span class="c"># megosztás a mappa nevével</span>
-<span class="s">}</span>
+<span class="s">}                                                                     </span><span class="c"># a ciklus vége</span>
 <span class="c"># Ellenőrzés</span>
 <span class="s">foreach ($m in $Mappak) { icacls &quot;$Gyoker\$($m.Nev)&quot; }                </span><span class="c"># NTFS-jogok, (I) = örökölt: ne legyen</span>
 <span class="s">Get-SmbShare | Where-Object Path -like &quot;$Gyoker*&quot; | Select-Object Name, Path</span></pre></div>
