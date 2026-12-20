@@ -745,16 +745,18 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">New-GPO -Name $GPO | New-GPLink -Target $Cel                                                   </span><span class="c"># létrehozás + kötés</span>
 <span class="s">Set-GPRegistryValue -Name $GPO -Key &#x27;HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer&#x27; -ValueName &#x27;NoControlPanel&#x27; -Type DWord -Value 1   </span><span class="c"># Vezérlőpult tiltva</span>
 <span class="s">(Get-GPInheritance -Target $Cel).GpoLinks | Select-Object DisplayName, Enabled                  </span><span class="c"># ellenőrzés</span></pre></div>
-<h3>11.1/C EDGE: WEBOLDAL TILTÁSA (GYAK5, GYAK11)</h3>
-<p>Több tiltott cím: minden címhez külön Set-GPRegistryValue sor, a <b>-ValueName</b> sorszámmal nő: '1', '2', '3' ... Minden cím tiltása: <b>$Tiltott = '*'</b>.</p>
+<h3>11.1/C EDGE: WEBOLDAL TILTÁSA (GYAK5, GYAK11, GYAK13)</h3>
+<p><span class="g1">sárga</span> = második tiltott cím (Gyak13: facebook.com ÉS youtube.com). Minden címnek saját változó és saját sor kell, a <b>-ValueName</b> sorszámmal nő: '1', '2', '3' ... - ha mindkét sorban '1' marad, a második <b>felülírja</b> az elsőt. Harmadik cím: $Tiltott3 és egy sor -ValueName '3'-mal. Minden cím tiltása: <b>$Tiltott = '*'</b>.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$DN      = &#x27;DC=cegem,DC=local&#x27;                </span><span class="c"># a SAJÁT tartományod!</span>
 <span class="s">$GPO     = &#x27;Penzugy_Bongeszes&#x27;                      </span><span class="c"># a GPO neve</span>
 <span class="s">$Cel     = &quot;OU=Penzugy,OU=Ceg,$DN&quot;                  </span><span class="c"># az OU, ahol a felhasználók vannak</span>
-<span class="s">$Tiltott = &#x27;facebook.com&#x27;                           </span><span class="c"># tiltott cím</span>
+<span class="s">$Tiltott = &#x27;facebook.com&#x27;                           </span><span class="c"># 1. tiltott cím</span>
+<span class="g1"><span class="s">$Tiltott2 = &#x27;youtube.com&#x27;                           </span><span class="c"># 2. tiltott cím</span></span>
 <span class="c"># ====================</span>
 <span class="s">New-GPO -Name $GPO | New-GPLink -Target $Cel                                                   </span><span class="c"># létrehozás + kötés</span>
-<span class="s">Set-GPRegistryValue -Name $GPO -Key &#x27;HKCU\Software\Policies\Microsoft\Edge\URLBlocklist&#x27; -ValueName &#x27;1&#x27; -Type String -Value $Tiltott   </span><span class="c"># Edge tiltólista</span>
+<span class="s">Set-GPRegistryValue -Name $GPO -Key &#x27;HKCU\Software\Policies\Microsoft\Edge\URLBlocklist&#x27; -ValueName &#x27;1&#x27; -Type String -Value $Tiltott   </span><span class="c"># 1. cím: -ValueName <b>&#x27;1&#x27;</b></span>
+<span class="g1"><span class="s">Set-GPRegistryValue -Name $GPO -Key &#x27;HKCU\Software\Policies\Microsoft\Edge\URLBlocklist&#x27; -ValueName &#x27;2&#x27; -Type String -Value $Tiltott2   </span><span class="c"># 2. cím: -ValueName <b>&#x27;2&#x27;</b> (NEM &#x27;1&#x27;!)</span></span>
 <span class="s">(Get-GPInheritance -Target $Cel).GpoLinks | Select-Object DisplayName, Enabled                  </span><span class="c"># ellenőrzés</span></pre></div>
 <p>Ha egy GPO-ba kell több beállítás (pl. Vezérlőpult tiltás ÉS Edge-tiltás ugyanabban): az első blokk után a második blokkból csak a <b>Set-GPRegistryValue</b> sort másold be - a New-GPO sort ne, mert az „already exists” hibát ad.</p>
 <h3>11.2 JELSZÓ- ÉS ZÁROLÁSI HÁZIREND (AZ EGÉSZ TARTOMÁNYRA)</h3>
