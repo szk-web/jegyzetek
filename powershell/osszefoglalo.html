@@ -648,7 +648,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g2"><span class="s">$Tiltott    = &#x27;*.mp3&#x27;, &#x27;*.mp4&#x27;, &#x27;*.avi&#x27;             </span><span class="c"># ...ilyen fájlokat</span></span>
 <span class="g3"><span class="s">$Sablon     = &#x27;Home300&#x27;                             </span><span class="c"># sablon neve</span></span>
 <span class="g3"><span class="s">$SablonMeret = 300MB</span></span>
-<span class="g3"><span class="s">$Gyoker     = &#x27;E:\Homes&#x27;                            </span><span class="c"># minden almappája megkapja</span></span>
+<span class="g3"><span class="s">$HomeGyoker = &#x27;E:\Homes&#x27;                            </span><span class="c"># a home mappák helye (ugyanaz, mint a 9.1-ben) - minden almappája megkapja</span></span>
 <span class="c"># ====================</span>
 <span class="s">Install-WindowsFeature -Name FS-Resource-Manager -IncludeManagementTools          </span><span class="c"># FSRM telepítése</span>
 <span class="s">New-FsrmQuota -Path $Mappa -Size $Kvota                                           </span><span class="c"># kemény kvóta</span>
@@ -656,7 +656,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g2"><span class="s">New-FsrmFileGroup -Name &#x27;Tiltott fajlok&#x27; -IncludePattern $Tiltott                 </span><span class="c"># fájlcsoport</span></span>
 <span class="g2"><span class="s">New-FsrmFileScreen -Path $SzuroMappa -IncludeGroup &#x27;Tiltott fajlok&#x27; -Active       </span><span class="c"># -Active = tényleg tilt</span></span>
 <span class="g3"><span class="s">New-FsrmQuotaTemplate -Name $Sablon -Size $SablonMeret                            </span><span class="c"># sablon (alapból kemény)</span></span>
-<span class="g3"><span class="s">New-FsrmAutoQuota -Path $Gyoker -Template $Sablon                                 </span><span class="c"># automatikus kvóta az almappákra</span></span>
+<span class="g3"><span class="s">New-FsrmAutoQuota -Path $HomeGyoker -Template $Sablon                                 </span><span class="c"># automatikus kvóta az almappákra</span></span>
 
 <span class="c"># Ellenőrzés</span>
 <span class="s">Get-FsrmQuota | Select-Object Path, Size, SoftLimit          </span><span class="c"># 524288000 = 500 MB, SoftLimit False = kemény</span>
