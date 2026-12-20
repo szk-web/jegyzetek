@@ -265,9 +265,9 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g3"><span class="s">$SzamOU     = &#x27;HR&#x27;                          </span><span class="c"># melyik OU-ba (és G_ csoportjába) kerülnek</span></span>
 <span class="g3"><span class="s">$Elotag     = &#x27;diak&#x27;                        </span><span class="c"># diak01, diak02, ...</span></span>
 <span class="g3"><span class="s">$Darab      = 5                             </span><span class="c"># hány darab</span></span>
-<span class="g4"><span class="s">$MinHossz = 8                                   </span><span class="c"># mindenkinek: legalább ennyi karakter</span></span>
-<span class="g4"><span class="s">$MaxKor   = &#x27;60.00:00:00&#x27;                       </span><span class="c"># legfeljebb ennyi napig érvényes (60 nap)</span></span>
-<span class="g4"><span class="s">$Komplex  = $true                               </span><span class="c"># bonyolult jelszó</span></span>
+<span class="g4"><span class="s">$MinHossz = 8                                   </span><span class="c"># mindenkinek: legalább ennyi karakter - saját sora van</span></span>
+<span class="g4"><span class="s">$MaxKor   = &#x27;60.00:00:00&#x27;                       </span><span class="c"># legfeljebb ennyi napig érvényes (60 nap) - saját sora van</span></span>
+<span class="g4"><span class="s">$Komplex  = $true                               </span><span class="c"># bonyolult jelszó - saját sora van; ha a feladat nem kéri, a sorával együtt töröld</span></span>
 <span class="g4"><span class="s">$Kuszob   = 3                                   </span><span class="c"># ennyi rossz jelszó után zárol</span></span>
 <span class="g4"><span class="s">$Zarolas  = &#x27;00:30:00&#x27;                          </span><span class="c"># ennyi időre (óó:pp:mm)</span></span>
 <span class="c"># ====================</span>
@@ -304,8 +304,10 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g2"><span class="s">New-ADFineGrainedPasswordPolicy -Name &quot;PSO_$PsoCsoport&quot; -Precedence 10 -MinPasswordLength $PsoHossz -ComplexityEnabled $true</span></span>
 <span class="g2"><span class="s">Add-ADFineGrainedPasswordPolicySubject -Identity &quot;PSO_$PsoCsoport&quot; -Subjects $PsoCsoport</span></span>
 <span class="g4"><span class="c"># tartományi (általános) jelszó- és zárolási házirend - mindenkire</span></span>
-<span class="g4"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -MinPasswordLength $MinHossz -MaxPasswordAge $MaxKor -ComplexityEnabled $Komplex</span></span>
-<span class="g4"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -LockoutThreshold $Kuszob -LockoutDuration $Zarolas -LockoutObservationWindow $Zarolas</span></span>
+<span class="g4"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -MinPasswordLength $MinHossz        </span><span class="c"># csak a $MinHossz-hoz: ha az nem kell, ezt a sort töröld</span></span>
+<span class="g4"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -MaxPasswordAge $MaxKor             </span><span class="c"># csak a $MaxKor-hoz: ha az nem kell, ezt a sort töröld</span></span>
+<span class="g4"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -ComplexityEnabled $Komplex         </span><span class="c"># csak a $Komplex-hez: ha az nem kell, ezt a sort töröld</span></span>
+<span class="g4"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -LockoutThreshold $Kuszob -LockoutDuration $Zarolas -LockoutObservationWindow $Zarolas   </span><span class="c"># a $Kuszob és a $Zarolas sora: zárolás nélkül ezt a sort töröld</span></span>
 
 <span class="c"># Ellenőrzés</span>
 <span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; | Select-Object Name, DistinguishedName      </span><span class="c"># ki melyik OU-ban</span>
@@ -355,9 +357,9 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g1"><span class="s">$Ora = [byte[]](0,0,0, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 128,255,31, 0,0,0)      </span><span class="c"># H-P 8-22 (más sávok: 7.3)</span></span>
 <span class="g2"><span class="s">$PsoCsoport = &#x27;G_Penzugy&#x27;                     </span><span class="c"># kinek kell külön (szigorúbb) jelszóházirend</span></span>
 <span class="g2"><span class="s">$PsoHossz   = 12                              </span><span class="c"># nekik legalább ennyi karakter</span></span>
-<span class="g4"><span class="s">$MinHossz = 8                                 </span><span class="c"># mindenkinek: legalább ennyi karakter</span></span>
-<span class="g4"><span class="s">$MaxKor   = &#x27;60.00:00:00&#x27;                     </span><span class="c"># legfeljebb ennyi napig érvényes (60 nap)</span></span>
-<span class="g4"><span class="s">$Komplex  = $true                             </span><span class="c"># bonyolult jelszó</span></span>
+<span class="g4"><span class="s">$MinHossz = 8                                 </span><span class="c"># mindenkinek: legalább ennyi karakter - saját sora van</span></span>
+<span class="g4"><span class="s">$MaxKor   = &#x27;60.00:00:00&#x27;                     </span><span class="c"># legfeljebb ennyi napig érvényes (60 nap) - saját sora van</span></span>
+<span class="g4"><span class="s">$Komplex  = $true                             </span><span class="c"># bonyolult jelszó - saját sora van; ha a feladat nem kéri, a sorával együtt töröld</span></span>
 <span class="g4"><span class="s">$Kuszob   = 3                                 </span><span class="c"># ennyi rossz jelszó után zárol</span></span>
 <span class="g4"><span class="s">$Zarolas  = &#x27;00:30:00&#x27;                        </span><span class="c"># ennyi időre (óó:pp:mm)</span></span>
 <span class="c"># ====================</span>
@@ -396,8 +398,10 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g2"><span class="s">New-ADFineGrainedPasswordPolicy -Name &quot;PSO_$PsoCsoport&quot; -Precedence 10 -MinPasswordLength $PsoHossz -ComplexityEnabled $true</span></span>
 <span class="g2"><span class="s">Add-ADFineGrainedPasswordPolicySubject -Identity &quot;PSO_$PsoCsoport&quot; -Subjects $PsoCsoport</span></span>
 <span class="g4"><span class="c"># tartományi (általános) jelszó- és zárolási házirend - mindenkire</span></span>
-<span class="g4"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -MinPasswordLength $MinHossz -MaxPasswordAge $MaxKor -ComplexityEnabled $Komplex</span></span>
-<span class="g4"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -LockoutThreshold $Kuszob -LockoutDuration $Zarolas -LockoutObservationWindow $Zarolas</span></span>
+<span class="g4"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -MinPasswordLength $MinHossz        </span><span class="c"># csak a $MinHossz-hoz: ha az nem kell, ezt a sort töröld</span></span>
+<span class="g4"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -MaxPasswordAge $MaxKor             </span><span class="c"># csak a $MaxKor-hoz: ha az nem kell, ezt a sort töröld</span></span>
+<span class="g4"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -ComplexityEnabled $Komplex         </span><span class="c"># csak a $Komplex-hez: ha az nem kell, ezt a sort töröld</span></span>
+<span class="g4"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -LockoutThreshold $Kuszob -LockoutDuration $Zarolas -LockoutObservationWindow $Zarolas   </span><span class="c"># a $Kuszob és a $Zarolas sora: zárolás nélkül ezt a sort töröld</span></span>
 
 <span class="c"># Ellenőrzés</span>
 <span class="s">Get-ADUser -Filter * -SearchBase &quot;OU=$FoOU,$DN&quot; | Select-Object Name, DistinguishedName          </span><span class="c"># ki melyik OU-ban</span>
@@ -756,15 +760,17 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <p><span class="g1">sárga</span> = zárolás rossz jelszó után · <span class="g2">barna</span> = jelszó-előzmény (ennyi régi jelszót nem használhat újra). Egy csoportnak külön jelszóházirend: 7.1 (PSO).</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Domain   = &#x27;cegem.local&#x27;</span>
-<span class="s">$MinHossz = 8                                       </span><span class="c"># legalább ennyi karakter</span>
-<span class="s">$MaxKor   = &#x27;60.00:00:00&#x27;                           </span><span class="c"># legfeljebb ennyi ideig érvényes (nap.óó:pp:mm) - 60 nap</span>
-<span class="s">$Komplex  = $true                                   </span><span class="c"># bonyolultság: $true / $false</span>
+<span class="s">$MinHossz = 8                                       </span><span class="c"># legalább ennyi karakter - saját sora van</span>
+<span class="s">$MaxKor   = &#x27;60.00:00:00&#x27;                           </span><span class="c"># legfeljebb ennyi ideig érvényes (nap.óó:pp:mm) - 60 nap - saját sora van</span>
+<span class="s">$Komplex  = $true                                   </span><span class="c"># bonyolultság: $true / $false - saját sora van; ha a feladat nem kéri, a sorával együtt töröld</span>
 <span class="g1"><span class="s">$Kuszob  = 3                                        </span><span class="c"># ennyi rossz jelszó után zárol</span></span>
 <span class="g1"><span class="s">$Zarolas = &#x27;00:30:00&#x27;                               </span><span class="c"># zárolás ideje (óó:pp:mm)</span></span>
 <span class="g2"><span class="s">$Elozmeny = 5                                       </span><span class="c"># ennyi régi jelszót jegyez meg</span></span>
 <span class="c"># ====================</span>
-<span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -MinPasswordLength $MinHossz -MaxPasswordAge $MaxKor -ComplexityEnabled $Komplex</span>
-<span class="g1"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -LockoutThreshold $Kuszob -LockoutDuration $Zarolas -LockoutObservationWindow $Zarolas</span></span>
+<span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -MinPasswordLength $MinHossz        </span><span class="c"># csak a $MinHossz-hoz: ha az nem kell, ezt a sort töröld</span>
+<span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -MaxPasswordAge $MaxKor             </span><span class="c"># csak a $MaxKor-hoz: ha az nem kell, ezt a sort töröld</span>
+<span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -ComplexityEnabled $Komplex         </span><span class="c"># csak a $Komplex-hez: ha az nem kell, ezt a sort töröld</span>
+<span class="g1"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -LockoutThreshold $Kuszob -LockoutDuration $Zarolas -LockoutObservationWindow $Zarolas   </span><span class="c"># a $Kuszob és a $Zarolas sora: zárolás nélkül ezt a sort töröld</span></span>
 <span class="g2"><span class="s">Set-ADDefaultDomainPasswordPolicy -Identity $Domain -PasswordHistoryCount $Elozmeny</span></span>
 <span class="s">Get-ADDefaultDomainPasswordPolicy                   </span><span class="c"># ellenőrzés</span></pre></div>
 <h3>11.3 ASZTALI PARANCSIKON GPO-VAL (GYAK5)</h3>
@@ -1076,6 +1082,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="w">}</span>
 <span class="w">Test-NetConnection -ComputerName 8.8.8.8 | Select-Object ComputerName, PingSucceeded | Format-List</span></pre></div>
 <h2>19. GYAKORI HIBÁK ÉS MEGOLDÁSUK</h2>
+<p><b>Törölt változó, de a parancs még használja</b>: ha egy változót kiveszel (mert a feladat nem kéri), a parancsból is vedd ki a hozzá tartozó részt vagy sort - különben üres értéket kap, és hibát ad (pl. <b>-ComplexityEnabled $Komplex</b> a $Komplex nélkül). A jelszóházirendnél ezért minden beállítás külön sorban van: változó + a saját sora együtt törölhető.</p>
 <p><b>Szóköz az aposztrófon belül</b>: <b>' 192.168.30.130'</b>, <b>'C:\Ceg '</b>, <b>' GPO_Neve '</b> - a szóköz a név része lesz, és a parancs hibát ad vagy rossz nevet hoz létre. Az aposztróf után és előtt közvetlenül jöjjön a szöveg.</p>
 <p><b>Sorrend</b>: amire a parancs hivatkozik, annak már léteznie kell - szerepkör (DHCP, FSRM) az 1_alap 2. részében, csoport a mappajogok előtt, mappa a kvóta / fájlszűrő előtt.</p>
 <p><b>&quot;...is not recognized&quot;</b> egy saját függvénynél: a <b>function</b> blokkot is be kell másolni ugyanabba az ablakba.</p>
