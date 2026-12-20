@@ -125,7 +125,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <p><b>Működési szint</b> - kiegészítő kapcsoló az Install-ADDSForest első sorába:</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># Keresd meg ezt a sort - a kapcsoló a két félkövér rész KÖZÉ kerül, a sorból semmi nem törlődik:</span>
 <span class="c">#   Install-ADDSForest -DomainName $Domain -DomainNetbiosName $NetBios -InstallDns <b>-Force</b> ← IDE → <b>`</b></span>
-<span class="c"># Így lesz belőle:</span>
+<span class="c"># Így lesz belőle (a ` előtt MINDIG maradjon egy szóköz!):</span>
 <span class="c">#   Install-ADDSForest -DomainName $Domain -DomainNetbiosName $NetBios -InstallDns -Force <b>-ForestMode Win2025 -DomainMode Win2025</b> `</span>
 <span class="s">-ForestMode Win2025 -DomainMode Win2025          </span><span class="c"># &quot;a legmagasabb&quot; Server 2025-ön (Gyak4)</span>
 <span class="s">-ForestMode WinThreshold -DomainMode WinThreshold    </span><span class="c"># Server 2022-n; ill. &quot;Win2012R2&quot; kérésnél Server 2025-ön (Gyak5: a 2012R2 itt NEM támogatott)</span></pre></div>
@@ -361,7 +361,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g4"><span class="s">$Kuszob   = 3                                 </span><span class="c"># ennyi rossz jelszó után zárol</span></span>
 <span class="g4"><span class="s">$Zarolas  = &#x27;00:30:00&#x27;                        </span><span class="c"># ennyi időre (óó:pp:mm)</span></span>
 <span class="c"># ====================</span>
-<span class="g3"><span class="c"># A CSV elkészítése (a tartalom a feladatból; a záró &quot;@ a sor LEGELEJÉN legyen!)</span></span>
+<span class="g3"><span class="c"># A CSV elkészítése (a tartalom a feladatból). A záró &quot;@ KÜLÖN SORBA, a sor LEGELEJÉRE - NEM az utolsó adatsor végére!</span></span>
 <span class="g3"><span class="s">@&quot;</span></span>
 <span class="g3"><span class="s">Vezeteknev,Keresztnev,Felhasznalonev,Osztaly</span></span>
 <span class="g3"><span class="s">Kiss,Anna,kiss.anna,Penzugy</span></span>
@@ -571,7 +571,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">Get-SmbShare | Where-Object Path -like &quot;$Gyoker*&quot; | Select-Object Name, Path</span></pre></div>
 <p>Megosztási jog másképp (a New-SmbShare sorban a <b>-FullAccess $MegosztJog</b> HELYETT): <b>-ChangeAccess 'G_HR'</b> (módosítás) · <b>-ReadAccess 'G_Penzugy'</b> (olvasás) · több is írható egymás után. Rejtett megosztás: a név végén <b>$</b>, pl. <b>-Name "$($m.Nev)$"</b>.</p>
 <h3>9.1/B HOME MAPPÁK H: MEGHAJTÓKÉNT (GYAK4, GYAK12)</h3>
-<p>A gyökér csak a rendszergazdáké, mindenkinek saját mappa teljes joggal, és a fiókjában beállított H: meghajtó. „Másét nem látja”: ezt a gyökér jogai adják, külön sor nem kell. A HomeDirectory a mappát NEM hozza létre - ezért a New-Item és az icacls. Kvóta a home mappákra: 10.1 (sablon + automatikus kvóta).</p>
+<p>A gyökér csak a rendszergazdáké, mindenkinek saját mappa teljes joggal, és a fiókjában beállított H: meghajtó. „Másét nem látja”: ezt a gyökér jogai adják, külön sor nem kell. A HomeDirectory a mappát NEM hozza létre - ezért a New-Item és az icacls. Kvóta a home mappákra: <b>10.1/C</b> (sablon + automatikus kvóta).</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Alap          = &#x27;Administrators:(OI)(CI)F&#x27;, &#x27;SYSTEM:(OI)(CI)F&#x27;   </span><span class="c"># rendszergazdák + SYSTEM teljes</span>
 <span class="s">$NetBios       = &#x27;CEGEM&#x27;                            </span><span class="c"># a tartomány rövid neve</span>
@@ -664,29 +664,38 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g1"><span class="s">icacls $Mappa /setowner &#x27;Administrators&#x27; /t                         </span><span class="c"># tulajdonos: Administrators csoport</span></span></pre></div>
 <p>Ütemezés (pl. naponta 2x): a kötet Tulajdonságok -&gt; Shadow Copies -&gt; Settings -&gt; Schedule.</p>
 <h2>10. KVÓTA (FSRM ÉS NTFS), FÁJLSZŰRÉS</h2>
-<h3>10.1 FŐ BLOKK – FSRM: MAPPAKVÓTA, FÁJLSZŰRÉS</h3>
-<p>Az FSRM a mappa <b>együttes</b> méretét korlátozza. <span class="g1">sárga</span> = puha kvóta (csak figyelmeztet) - akkor a kék New-FsrmQuota sort töröld · <span class="g2">barna</span> = fájlszűrés (tiltott fájltípusok) · <span class="g3">rózsaszín</span> = kvótasablon + automatikus kvóta minden almappára, a később létrejövőkre is (Gyak4: home mappák).</p>
+<h3>10.1 FSRM – KÜLÖN MÁSOLHATÓ BLOKKOK</h3>
+<p>Az FSRM telepítése (FS-Resource-Manager) az 1_alap 2. részében, a szerepkörök között a legegyszerűbb. Ha ott kimaradt, egyszer futtasd: <b>Install-WindowsFeature -Name FS-Resource-Manager -IncludeManagementTools</b>. Melyik blokk kell? „a mappa legfeljebb X MB” (mindenki együtt) -&gt; <b>10.1/A</b> · tiltott fájltípusok -&gt; <b>10.1/B</b> · „<b>minden</b> home mappa / minden felhasználó mappája legfeljebb X MB”, „sablonnal”, „a később létrejövők is” -&gt; <b>10.1/C</b>.</p>
+<h3>10.1/A KVÓTA EGY MAPPÁRA (GYAK2, GYAK11)</h3>
+<p>A mappa <b>együttes</b> méretét korlátozza (benne mindenki fájljai együtt). <span class="g1">sárga</span> = puha kvóta (csak figyelmeztet) - akkor a kék New-FsrmQuota sort töröld.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Mappa = &#x27;C:\Ceg\Penzugy&#x27;                           </span><span class="c"># ennek a mappának a kvótája</span>
 <span class="s">$Kvota = 500MB                                      </span><span class="c"># kemény (hard) korlát</span>
-<span class="g2"><span class="s">$SzuroMappa = &#x27;C:\Ceg\Kozos&#x27;                        </span><span class="c"># ide ne lehessen menteni...</span></span>
-<span class="g2"><span class="s">$Tiltott    = &#x27;*.mp3&#x27;, &#x27;*.mp4&#x27;, &#x27;*.avi&#x27;             </span><span class="c"># ...ilyen fájlokat</span></span>
-<span class="g3"><span class="s">$Sablon     = &#x27;Home300&#x27;                             </span><span class="c"># sablon neve</span></span>
-<span class="g3"><span class="s">$SablonMeret = 300MB</span></span>
-<span class="g3"><span class="s">$HomeGyoker = &#x27;E:\Homes&#x27;                            </span><span class="c"># a home mappák helye (ugyanaz, mint a 9.1/B-ben) - minden almappája megkapja</span></span>
 <span class="c"># ====================</span>
-<span class="s">Install-WindowsFeature -Name FS-Resource-Manager -IncludeManagementTools          </span><span class="c"># FSRM telepítése</span>
 <span class="s">New-FsrmQuota -Path $Mappa -Size $Kvota                                           </span><span class="c"># kemény kvóta</span>
 <span class="g1"><span class="s">New-FsrmQuota -Path $Mappa -Size $Kvota -SoftLimit                                </span><span class="c"># puha kvóta (a kék sor HELYETT)</span></span>
-<span class="g2"><span class="s">New-FsrmFileGroup -Name &#x27;Tiltott fajlok&#x27; -IncludePattern $Tiltott                 </span><span class="c"># fájlcsoport</span></span>
-<span class="g2"><span class="s">New-FsrmFileScreen -Path $SzuroMappa -IncludeGroup &#x27;Tiltott fajlok&#x27; -Active       </span><span class="c"># -Active = tényleg tilt</span></span>
-<span class="g3"><span class="s">New-FsrmQuotaTemplate -Name $Sablon -Size $SablonMeret                            </span><span class="c"># sablon (alapból kemény)</span></span>
-<span class="g3"><span class="s">New-FsrmAutoQuota -Path $HomeGyoker -Template $Sablon                                 </span><span class="c"># automatikus kvóta az almappákra</span></span>
+<span class="s">Get-FsrmQuota | Select-Object Path, Size, SoftLimit          </span><span class="c"># ellenőrzés: 524288000 = 500 MB, SoftLimit False = kemény</span></pre></div>
+<h3>10.1/B FÁJLSZŰRÉS – TILTOTT FÁJLTÍPUSOK (GYAK11)</h3>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$SzuroMappa = &#x27;C:\Ceg\Kozos&#x27;                        </span><span class="c"># ide ne lehessen menteni...</span>
+<span class="s">$Tiltott    = &#x27;*.mp3&#x27;, &#x27;*.mp4&#x27;, &#x27;*.avi&#x27;             </span><span class="c"># ...ilyen fájlokat</span>
+<span class="c"># ====================</span>
+<span class="s">New-FsrmFileGroup -Name &#x27;Tiltott fajlok&#x27; -IncludePattern $Tiltott                 </span><span class="c"># fájlcsoport</span>
+<span class="s">New-FsrmFileScreen -Path $SzuroMappa -IncludeGroup &#x27;Tiltott fajlok&#x27; -Active       </span><span class="c"># -Active = tényleg tilt</span>
+<span class="s">Get-FsrmFileScreen | Select-Object Path, IncludeGroup, Active                     </span><span class="c"># ellenőrzés</span></pre></div>
+<h3>10.1/C AUTOMATIKUS KVÓTA SABLONNAL – MINDEN HOME MAPPÁRA (GYAK4, GYAK12)</h3>
+<p><b>Minden almappa külön</b> kapja a korlátot, a később létrejövők is. Ide <b>NEM kell</b> New-FsrmQuota sor: az a gyökérre tenne egy közös korlátot. A $HomeGyoker ugyanaz, mint a 9.1/B-ben.</p>
+<div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">$Sablon      = &#x27;Home300&#x27;                            </span><span class="c"># sablon neve</span>
+<span class="s">$SablonMeret = 300MB                                </span><span class="c"># mappánként legfeljebb ennyi</span>
+<span class="s">$HomeGyoker  = &#x27;E:\Homes&#x27;                           </span><span class="c"># a home mappák helye - minden almappája megkapja</span>
+<span class="c"># ====================</span>
+<span class="s">New-FsrmQuotaTemplate -Name $Sablon -Size $SablonMeret                            </span><span class="c"># sablon (alapból kemény)</span>
+<span class="s">New-FsrmAutoQuota -Path $HomeGyoker -Template $Sablon                             </span><span class="c"># automatikus kvóta az almappákra</span>
 
 <span class="c"># Ellenőrzés</span>
-<span class="s">Get-FsrmQuota | Select-Object Path, Size, SoftLimit          </span><span class="c"># 524288000 = 500 MB, SoftLimit False = kemény</span>
-<span class="g2"><span class="s">Get-FsrmFileScreen | Select-Object Path, IncludeGroup, Active</span></span>
-<span class="g3"><span class="s">Get-FsrmAutoQuota | Select-Object Path, Template</span></span></pre></div>
+<span class="s">Get-FsrmAutoQuota | Select-Object Path, Template                                  </span><span class="c"># E:\Homes, Home300</span>
+<span class="s">Get-FsrmQuota | Select-Object Path, Size                                          </span><span class="c"># minden home mappa külön: 314572800 = 300 MB</span></pre></div>
 <h3>10.2 NTFS LEMEZKVÓTA FELHASZNÁLÓNKÉNT (GYAK2)</h3>
 <p>„A felhasználók 7 MB-nál figyelmeztetést kapjanak, 10 MB felett ne tudjanak írni” - mindenkit <b>külön</b> korlátoz, FSRM nem kell hozzá. Csak NTFS köteten működik, a rendszergazdákra nem vonatkozik.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
@@ -720,7 +729,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <p>Ellenőrzés a kliensen (rendszergazdaként, gpupdate után): <b>gpresult /r /scope computer</b>.</p>
 <h3>11.1/B VEZÉRLŐPULT TILTÁSA (GYAK12)</h3>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="s">$DN  = &#x27;DC=cegem,DC=local&#x27;</span>
+<span class="s">$DN  = &#x27;DC=cegem,DC=local&#x27;                </span><span class="c"># a SAJÁT tartományod!</span>
 <span class="s">$GPO = &#x27;Penzugy_Korlat&#x27;                             </span><span class="c"># a GPO neve</span>
 <span class="s">$Cel = &quot;OU=Penzugy,OU=Ceg,$DN&quot;                      </span><span class="c"># az OU, ahol a felhasználók vannak</span>
 <span class="c"># ====================</span>
@@ -730,7 +739,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <h3>11.1/C EDGE: WEBOLDAL TILTÁSA (GYAK5, GYAK11)</h3>
 <p>Több tiltott cím: minden címhez külön Set-GPRegistryValue sor, a <b>-ValueName</b> sorszámmal nő: '1', '2', '3' ... Minden cím tiltása: <b>$Tiltott = '*'</b>.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
-<span class="s">$DN      = &#x27;DC=cegem,DC=local&#x27;</span>
+<span class="s">$DN      = &#x27;DC=cegem,DC=local&#x27;                </span><span class="c"># a SAJÁT tartományod!</span>
 <span class="s">$GPO     = &#x27;Penzugy_Bongeszes&#x27;                      </span><span class="c"># a GPO neve</span>
 <span class="s">$Cel     = &quot;OU=Penzugy,OU=Ceg,$DN&quot;                  </span><span class="c"># az OU, ahol a felhasználók vannak</span>
 <span class="s">$Tiltott = &#x27;facebook.com&#x27;                           </span><span class="c"># tiltott cím</span>
@@ -879,7 +888,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <p>A riportba: <span class="g1">sárga</span> = aktív felhasználók CSV-be · <span class="g2">barna</span> = leállt automatikus szolgáltatások · <span class="g3">rózsaszín</span> = szabad hely a lemezeken.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$SzkriptMappa = &#x27;C:\Szkriptek&#x27;                      </span><span class="c"># ide kerül a riport szkript</span>
-<span class="s">$Riport       = &#x27;C:\Szkriptek\napi_riport.ps1&#x27;      </span><span class="c"># a riport szkript</span>
+<span class="s">$Riport       = &#x27;C:\Szkriptek\napi_riport.ps1&#x27;      </span><span class="c"># a riport SZKRIPT (.ps1) - NEM a CSV! A CSV helye lent, a $Kimenet sorban</span>
 <span class="s">$Feladat      = &#x27;NapiRendszerRiport&#x27;                </span><span class="c"># az ütemezett feladat neve</span>
 <span class="s">$Ido          = &#x27;07:00&#x27;                             </span><span class="c"># minden nap ekkor fut</span>
 <span class="c"># ====================</span>
@@ -930,7 +939,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="c"># ===== 2. rész: tartományba léptetés (Terminal Admin) =====</span>
 <span class="w">$Domain      = &#x27;cegem.local&#x27;</span>
 <span class="w">$Admin       = &#x27;CEGEM\Administrator&#x27;                </span><span class="c"># tartományi rendszergazda</span>
-<span class="w">$AdminJelszo = &#x27;Password123&#x27;                        </span><span class="c"># ...és a jelszava (nem a felhasználóé!)</span>
+<span class="w">$AdminJelszo = &#x27;Password123&#x27;                        </span><span class="c"># a szerver Administrator jelszava a tartomány létrehozásakor - NEM a DSRM, NEM a felhasználóé</span>
 <span class="w">Resolve-DnsName $Domain                             </span><span class="c"># előbb: a szerver IP-jét kell adnia</span>
 <span class="w">$cred = New-Object System.Management.Automation.PSCredential($Admin, (ConvertTo-SecureString $AdminJelszo -AsPlainText -Force))</span>
 <span class="w">Add-Computer -DomainName $Domain -Credential $cred -Force -Restart                  </span><span class="c"># belépés + újraindítás</span>
