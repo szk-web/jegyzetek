@@ -1,0 +1,51 @@
+#!/bin/bash
+# 1_alap.sh - IP cim, atjaro, DNS, gepnev, idozona (a szerver ES a kliens is ezt hasznalja)
+# Ekezet nelkul irva: ezt a Hyper-V konzolba gepelteted be (Vagolap -> Type clipboard text),
+# az pedig csak angol (ASCII) karaktereket tud. A tobbi szkript mar SSH-n megy, ott lehet ekezet.
+
+# ===== VALTOZOK =====
+NEV='szerver'                 # a kliensen: kliens
+IP='192.168.10.1'             # a kliensen: 192.168.10.10
+PREFIX=24
+GW='192.168.10.254'           # a gazdagep cime a Vizsga halon (NAT -> internet az apt-hoz)
+DNS='8.8.8.8'
+# ====================
+
+# Az elso nem-loopback halokartya neve (Hyper-V alatt altalaban eth0)
+KARTYA=$(ip -o link show | awk -F': ' '$2 != "lo" {print $2; exit}')
+
+# A telepito altal irt (DHCP-s) netplan fajlok felre, es a cloud-init ne irja vissza oket
+mkdir -p /root/netplan-mentes
+mv /etc/netplan/*.yaml /root/netplan-mentes/ 2>/dev/null
+mkdir -p /etc/cloud/cloud.cfg.d
+echo 'network: {config: disabled}' > /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
+echo 'preserve_hostname: true'     > /etc/cloud/cloud.cfg.d/99-vizsga-hostname.cfg
+
+# Statikus IP a netplan-nal (Linuxon ez a New-NetIPAddress megfeleloje)
+cat > /etc/netplan/01-vizsga.yaml <<EOF
+network:
+  version: 2
+  ethernets:
+    $KARTYA:
+      dhcp4: false
+      dhcp6: false
+      addresses: [$IP/$PREFIX]
+      routes:
+        - to: default
+          via: $GW
+      nameservers:
+        addresses: [$DNS]
+EOF
+chmod 600 /etc/netplan/01-vizsga.yaml       # kulonben a netplan figyelmeztet, hogy masok is olvassak
+netplan apply                               # NEM netplan try: az visszakerdez (Enter-t var)
+
+# Gepnev + a sajat nev feloldasa (kulonben a sudo minden futasnal "unable to resolve host"-ot ir)
+hostnamectl set-hostname "$NEV"
+sed -i "s/^127.0.1.1.*/127.0.1.1 $NEV/" /etc/hosts
+timedatectl set-timezone Europe/Budapest
+
+# Ellenorzes
+ip -4 -br addr show "$KARTYA"               # eth0 UP 192.168.10.1/24
+ip route | grep default                     # default via 192.168.10.254
+hostnamectl --static                        # szerver
+ping -c 2 -W 2 "$GW"                        # 2 received (a gazdagep valaszol)

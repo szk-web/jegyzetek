@@ -1,0 +1,421 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gyakfeladat 1 (Linux) – felhasználók, jogok, Samba</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+
+.g1 .s,.g1 .w,.g1 .h,p .g1{color:#b58900} .g2 .s,.g2 .w,.g2 .h,p .g2{color:#8b4513}
+.g3 .s,.g3 .w,.g3 .h,p .g3{color:#c2255c} .g4 .s,.g4 .w,.g4 .h,p .g4{color:#7048e8}
+p .g1,p .g2,p .g3,p .g4{font-weight:700}
+.c b{color:#b42318;font-style:normal}
+table.t{border-collapse:collapse;margin:8px 0;font-size:14px}
+table.t td,table.t th{border:1px solid #d7dbe0;padding:4px 10px;text-align:left;vertical-align:top}
+table.t th{background:#f1f3f6}
+code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4px;border-radius:3px}
+</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">Bash tartalomjegyzék</a></div>
+<h1>GYAKFELADAT 1 (LINUX) – HELYI CSOPORTOK, FELHASZNÁLÓK, JOGOK (ACL), SAMBA-MEGOSZTÁSOK</h1>
+<p>A Windowsos 1. gyakorló feladat Ubuntu Serveren. Öt szkript a <b>/root/SZK-dátum</b> munkamappába: 1_alap (szerver és kliens), 2_felhasznalok, 3_mappak_jogok, 4_megosztas (szerver), 5_kliens (kliens).</p>
+<p>A végén: <b>szerver</b> = 192.168.10.1 · csoportok: gazdasagi, it, termeles · 9 felhasználó · /munka hat mappával, a feladat szerinti jogokkal · Hasznos, Kozos, Informaciok Samba-megosztás · a <b>kliens</b>en (192.168.10.10) Foni nevében tartósan csatolt <b>/mnt/K</b> (Kozos) és <b>/mnt/I</b> (Informaciok).</p>
+<h2>HOGYAN HASZNÁLD?</h2>
+<div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = SZERVER</span><span class="w">■ zöld = KLIENS</span><span class="c">■ szürke = magyarázat</span></div>
+<p>Fekete: PowerShell a saját gépeden (Hyper-V, ssh). Kék: szerver, zöld: kliens – mindig <b>root</b>ként (sudo su, a prompt végén #).</p>
+<p><b>Szkript-blokk</b>: egyetlen másolás – az első sor (<b>cat &gt; név.sh &lt;&lt;'VEGE'</b>) létrehozza a fájlt, a <b>VEGE</b> sor zárja, az utolsó sor lefuttatja, és a kimenetet a <b>név.log</b> fájlba is menti. A fájl tartalma ugyanaz, mint a lenti .sh-é.</p>
+<p><b>Semmi nem kérdez vissza, semmi nem áll meg</b>: jelszó chpasswd-vel és smbpasswd -s-sel, telepítés DEBIAN_FRONTEND=noninteractive és NEEDRESTART_MODE=a mellett, az apt megvárja a zárat (DPkg::Lock::Timeout), a csatolás nofail. Ha egy sor hibát ír, a szkript megy tovább – a végén a <b>cat név.log</b> megmutatja, mi történt.</p>
+<p><b>Ékezetek</b>: Linuxon nincs BOM-os átmentés, az UTF-8 alapból jó. Csak az 1_alap ékezet nélküli, mert azt a konzolba gépelteted be.</p>
+<h2>A FELADAT LINUXON</h2>
+<table class="t"><tr><th>Windowson</th><th>Linuxon (ez a jegyzet)</th></tr><tr><td>SZERVER, 192.168.10.1, munkacsoport</td><td>szerver, 192.168.10.1/24 (netplan), átjáró 192.168.10.254 (a gazdagép, internet az apt-hoz)</td></tr><tr><td>Helyi csoportok: Gazdasági, IT, Termelés</td><td>gazdasagi, it, termeles (groupadd)</td></tr><tr><td>Gazd1, Gazd2, IT1, Term1–3, Foni, Admin, Teszt – Users tagjai</td><td>gazd1, gazd2, it1, term1–3, foni, admin, teszt (useradd + chpasswd) – nincsenek a sudo csoportban</td></tr><tr><td>C:\Munka: Gazd, IT, Term, Hasznos, Közös, Információk + NTFS jogok</td><td>/munka: gazd, it, term, hasznos, kozos, informaciok + csoport és ACL (chown, setfacl)</td></tr><tr><td>Belépés különböző felhasználókkal, próba</td><td>sudo -u felhasználó parancs (a root bárki nevében futtathat, ki-belépés nélkül)</td></tr><tr><td>Megosztás: Hasznos, Kozos, Informaciok (Everyone teljes)</td><td>Samba: [Hasznos], [Kozos], [Informaciok], írható – a jogot az ACL adja</td></tr><tr><td>Kliens: K: = Kozos, I: = Informaciok Foni nevében, tartósan</td><td>/mnt/K és /mnt/I, cifs, Foni jelszófájllal, /etc/fstab-ban (minden indításkor)</td></tr></table>
+<h2>MEGJEGYZÉSEK A FELADATHOZ</h2>
+<p><b>Nevek</b>: a useradd/groupadd csak kisbetűs, ékezet nélküli nevet fogad el (Gazdasági → gazdasagi). A mappák is ékezet nélküliek, így a terminálban könnyű gépelni őket.</p>
+<p><b>Jogok</b>: minden mappa tulajdonosa root, a csoportja a „teljes jogú” csoport (chown). A többit ACL adja (setfacl): <b>rwx</b> = teljes (F), <b>r-x</b> = olvasás (RX), <b>---</b> = semmi. A <b>-d</b> változat az öröklődés ((OI)(CI) megfelelője): az új fájlok is ezt kapják. A „mindenki más” (o::) a Windowsos Users. A root mindig mindent elér – mint ott a rendszergazdák.</p>
+<p>Hasznos és Közös: a Windowsos megoldás a „többieknek” a csoportokat (Gazdasági, Termelés) és Fonit adja meg olvasásra, nem a Userst – ezért Teszt ott semmit nem lát. Információk: ott „mindenki más (Users) olvas”, tehát o::r-x.</p>
+<p><b>Samba</b>: saját jelszót tárol, ezért minden felhasználónak kell Samba-jelszó (smbpasswd). A megosztás írható, a tényleges jogot a mappa ACL-je adja – így hálózaton ugyanaz, mint helyben. A <b>create mask = 0777</b> azért kell, mert a Samba alapból 0744-re szűkítené az új fájlt (a csoport nem tudná írni, amit Foni létrehozott).</p>
+<p><b>Kliens</b>: a kliensen nincs foni felhasználó – a kliens felhasználója (vizsga) Foni nevében csatol, mint a Windowsos megoldásban. A jelszót a <b>/root/.smb-foni</b> fájl tárolja (cmdkey megfelelője), a tartósságot az <b>/etc/fstab</b> adja.</p>
+<p>Admin: a feladat nem mond róla semmit – sima felhasználó marad. Jelszó: mindenkinek Password123.</p>
+<p><b>Csak egyszer futtasd</b> a 4. és 5. szkriptet: a smb.conf és az fstab végére írnak, másodszorra duplán kerülne bele. A 2. szkript másodszori futása „already exists” hibákat ír, de nem árt.</p>
+<h2>A FOLYAMAT</h2>
+<p>0. előkészítés · 1. 1_alap (szerver, konzol) · 2. SSH · 3. 2_felhasznalok · 4. 3_mappak_jogok · 5. ellenőrzés felhasználókkal · 6. 4_megosztas · 7. kliens: 1_alap + 5_kliens · 8. ellenőrzés a kliensről, tartósság</p>
+<h2>0. ELŐKÉSZÍTÉS A GAZDAGÉPEN (NEM RÉSZE A FELADATNAK)</h2>
+<p>Szűz gépek visszaállítása (00 – Szűz gépek). A Windowsos változatnál nem kellett internet, itt igen: a samba és a cifs-utils az internetről jön, ezért NAT kell.</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden (rendszergazdai PowerShell)</span><button type="button">Másolás</button></div><pre><span class="h">$GW  = &#x27;192.168.10.254&#x27;</span>
+<span class="h">$NET = &#x27;192.168.10.0/24&#x27;</span>
+<span class="h">$SRV = &#x27;UBU-SRV&#x27;; $KL = &#x27;UBU-KLIENS&#x27;; $SW = &#x27;Vizsga&#x27;</span>
+
+<span class="h">Get-VM | Where-Object State -eq &#x27;Running&#x27; | Stop-VM -Force</span>
+<span class="h">Get-VMSnapshot -VMName $SRV, $KL -Name &#x27;szuz&#x27; | Restore-VMSnapshot -Confirm:$false</span>
+
+<span class="h">Get-NetNat | Remove-NetNat -Confirm:$false</span>
+<span class="h">Get-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -AddressFamily IPv4 -ErrorAction SilentlyContinue | Remove-NetIPAddress -Confirm:$false</span>
+<span class="h">New-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -IPAddress $GW -PrefixLength 24</span>
+<span class="h">New-NetNat -Name &#x27;vizsga-nat&#x27; -InternalIPInterfaceAddressPrefix $NET</span>
+
+<span class="h">Start-VM -Name $SRV, $KL</span>
+<span class="h">vmconnect.exe localhost $SRV</span>
+<span class="h">vmconnect.exe localhost $KL</span></pre></div>
+<h2>1. 1_ALAP.SH – IP, ÁTJÁRÓ, GÉPNÉV (SZERVER, KONZOLBAN)</h2>
+<p>A szerver Hyper-V ablakában: belépés <b>vizsga</b> / <b>Password123</b>, kézzel <b>sudo su</b> (jelszó: Password123). Másold ki a blokkot, kattints a VM ablakába, és vmconnect menü: <b>Clipboard → Type clipboard text</b>. A blokk létrehozza a munkamappát is.</p>
+<div class="blk S"><div class="lab"><span>SZERVER – Hyper-V ablak, begépeltetve (Clipboard → Type clipboard text)</span><button type="button">Másolás</button></div><pre><span class="s">mkdir -p /root/SZK-$(date +%Y%m%d)</span>
+<span class="s">cd /root/SZK-$(date +%Y%m%d)</span>
+<span class="s">cat &gt; 1_alap.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 1_alap.sh - IP cim, atjaro, DNS, gepnev, idozona (a szerver ES a kliens is ezt hasznalja)</span>
+<span class="c"># Ekezet nelkul irva: ezt a Hyper-V konzolba gepelteted be (Vagolap -&gt; Type clipboard text),</span>
+<span class="c"># az pedig csak angol (ASCII) karaktereket tud. A tobbi szkript mar SSH-n megy, ott lehet ekezet.</span>
+
+<span class="c"># ===== VALTOZOK =====</span>
+<span class="s">NEV=&#x27;szerver&#x27;                 </span><span class="c"># a kliensen: kliens</span>
+<span class="s">IP=&#x27;192.168.10.1&#x27;             </span><span class="c"># a kliensen: 192.168.10.10</span>
+<span class="s">PREFIX=24</span>
+<span class="s">GW=&#x27;192.168.10.254&#x27;           </span><span class="c"># a gazdagep cime a Vizsga halon (NAT -&gt; internet az apt-hoz)</span>
+<span class="s">DNS=&#x27;8.8.8.8&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="c"># Az elso nem-loopback halokartya neve (Hyper-V alatt altalaban eth0)</span>
+<span class="s">KARTYA=$(ip -o link show | awk -F&#x27;: &#x27; &#x27;$2 != &quot;lo&quot; {print $2; exit}&#x27;)</span>
+
+<span class="c"># A telepito altal irt (DHCP-s) netplan fajlok felre, es a cloud-init ne irja vissza oket</span>
+<span class="s">mkdir -p /root/netplan-mentes</span>
+<span class="s">mv /etc/netplan/*.yaml /root/netplan-mentes/ 2&gt;/dev/null</span>
+<span class="s">mkdir -p /etc/cloud/cloud.cfg.d</span>
+<span class="s">echo &#x27;network: {config: disabled}&#x27; &gt; /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg</span>
+<span class="s">echo &#x27;preserve_hostname: true&#x27;     &gt; /etc/cloud/cloud.cfg.d/99-vizsga-hostname.cfg</span>
+
+<span class="c"># Statikus IP a netplan-nal (Linuxon ez a New-NetIPAddress megfeleloje)</span>
+<span class="s">cat &gt; /etc/netplan/01-vizsga.yaml &lt;&lt;EOF</span>
+<span class="s">network:</span>
+<span class="s">  version: 2</span>
+<span class="s">  ethernets:</span>
+<span class="s">    $KARTYA:</span>
+<span class="s">      dhcp4: false</span>
+<span class="s">      dhcp6: false</span>
+<span class="s">      addresses: [$IP/$PREFIX]</span>
+<span class="s">      routes:</span>
+<span class="s">        - to: default</span>
+<span class="s">          via: $GW</span>
+<span class="s">      nameservers:</span>
+<span class="s">        addresses: [$DNS]</span>
+<span class="s">EOF</span>
+<span class="s">chmod 600 /etc/netplan/01-vizsga.yaml       </span><span class="c"># kulonben a netplan figyelmeztet, hogy masok is olvassak</span>
+<span class="s">netplan apply                               </span><span class="c"># NEM netplan try: az visszakerdez (Enter-t var)</span>
+
+<span class="c"># Gepnev + a sajat nev feloldasa (kulonben a sudo minden futasnal &quot;unable to resolve host&quot;-ot ir)</span>
+<span class="s">hostnamectl set-hostname &quot;$NEV&quot;</span>
+<span class="s">sed -i &quot;s/^127.0.1.1.*/127.0.1.1 $NEV/&quot; /etc/hosts</span>
+<span class="s">timedatectl set-timezone Europe/Budapest</span>
+
+<span class="c"># Ellenorzes</span>
+<span class="s">ip -4 -br addr show &quot;$KARTYA&quot;               </span><span class="c"># eth0 UP 192.168.10.1/24</span>
+<span class="s">ip route | grep default                     </span><span class="c"># default via 192.168.10.254</span>
+<span class="s">hostnamectl --static                        </span><span class="c"># szerver</span>
+<span class="s">ping -c 2 -W 2 &quot;$GW&quot;                        </span><span class="c"># 2 received (a gazdagep valaszol)</span>
+<span class="s">VEGE</span>
+<span class="s">bash 1_alap.sh 2&gt;&amp;1 | tee 1_alap.log</span></pre></div>
+<p>Elvárt a végén: <b>eth0 UP 192.168.10.1/24</b> · <b>default via 192.168.10.254</b> · <b>szerver</b> · a ping <b>2 received</b>. Ha a ping nem megy: a gazdagépen nincs meg a 192.168.10.254 (0. lépés 2. része).</p>
+<h2>2. BELÉPÉS SSH-VAL A GAZDAGÉPRŐL</h2>
+<p>Innentől minden a gazdagép termináljából megy (beillesztés: jobb klikk vagy Ctrl+Shift+V). Egy új Terminal / PowerShell ablak, nem kell rendszergazdai:</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden – Terminal</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga@192.168.10.1</span></pre></div>
+<p>Jelszó: Password123. Utána a szerveren root és a munkamappa (ezt a blokkot mindig futtasd le, ha újra belépsz):</p>
+<div class="blk S"><div class="lab"><span>SZERVER – SSH, root (#)</span><button type="button">Másolás</button></div><pre><span class="s">sudo su</span>
+<span class="s">cd /root/SZK-$(date +%Y%m%d)</span>
+<span class="s">pwd                                  </span><span class="c"># /root/SZK-20261221</span></pre></div>
+<p>A sudo su után a jelszót kéri (Password123) – a következő két sort csak utána illeszd be.</p>
+<h2>3. 2_FELHASZNALOK.SH – CSOPORTOK, FELHASZNÁLÓK, TAGSÁG</h2>
+<div class="blk S"><div class="lab"><span>SZERVER – SSH, root (#) – 2_felhasznalok.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 2_felhasznalok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 2_felhasznalok.sh - csoportok, felhasználók, jelszó, csoporttagság</span>
+<span class="c"># Linuxon a nevek kisbetűsek és ékezet nélküliek (a groupadd/useradd másképp hibát ad).</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">CSOPORTOK=&#x27;gazdasagi it termeles&#x27;</span>
+<span class="s">FELHASZNALOK=&#x27;gazd1 gazd2 it1 term1 term2 term3 foni admin teszt&#x27;</span>
+<span class="s">JELSZO=&#x27;Password123&#x27;                 </span><span class="c"># a feladat nem ad meg jelszót</span>
+<span class="c"># ====================</span>
+
+<span class="c"># 1) Csoportok</span>
+<span class="s">for cs in $CSOPORTOK; do</span>
+<span class="s">    groupadd &quot;$cs&quot;</span>
+<span class="s">done</span>
+
+<span class="c"># 2) Felhasználók: home mappa (-m), bash héj (-s), jelszó chpasswd-vel (a passwd visszakérdezne, ez nem)</span>
+<span class="c">#    Mindenki &quot;sima felhasználó&quot;: nincs a sudo csoportban (mint Windowson a Users)</span>
+<span class="s">for f in $FELHASZNALOK; do</span>
+<span class="s">    useradd -m -s /bin/bash &quot;$f&quot;</span>
+<span class="s">    echo &quot;$f:$JELSZO&quot; | chpasswd</span>
+<span class="s">done</span>
+
+<span class="c"># 3) Mindenki a saját csoportjába (-M: a csoport teljes taglistája egy sorban, vesszővel)</span>
+<span class="s">gpasswd -M gazd1,gazd2       gazdasagi</span>
+<span class="s">gpasswd -M it1               it</span>
+<span class="s">gpasswd -M term1,term2,term3 termeles</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">for cs in $CSOPORTOK; do</span>
+<span class="s">    getent group &quot;$cs&quot;               </span><span class="c"># gazdasagi:x:1001:gazd1,gazd2</span>
+<span class="s">done</span>
+<span class="s">for f in $FELHASZNALOK; do</span>
+<span class="s">    id &quot;$f&quot;                          </span><span class="c"># uid=... groups=...</span>
+<span class="s">done</span>
+<span class="s">VEGE</span>
+<span class="s">bash 2_felhasznalok.sh 2&gt;&amp;1 | tee 2_felhasznalok.log</span></pre></div>
+<p>Elvárt: a három <b>getent group</b> sor a tagokkal (gazdasagi:x:...:gazd1,gazd2 · it:...:it1 · termeles:...:term1,term2,term3), és kilenc <b>id</b> sor. Senki nincs a sudo csoportban.</p>
+<h2>4. 3_MAPPAK_JOGOK.SH – MAPPÁK ÉS JOGOK</h2>
+<div class="blk S"><div class="lab"><span>SZERVER – SSH, root (#) – 3_mappak_jogok.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 3_mappak_jogok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 3_mappak_jogok.sh - /munka hat mappával, jogok (az NTFS jogok megfelelője: tulajdonos csoport + ACL)</span>
+<span class="c"># rwx = teljes (F) · r-x = olvasás és belépés (RX) · --- = semmi</span>
+<span class="c"># setfacl -m  = jog a mappára most · setfacl -d -m = alapértelmezett (öröklődő) jog az új fájlokra</span>
+<span class="c"># u:: = tulajdonos (root) · g:: = a mappa csoportja · o:: = mindenki más</span>
+<span class="c"># u:foni: = plusz egy felhasználó · g:gazdasagi: = plusz egy csoport · a root mindig mindent elér</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">MUNKA=&#x27;/munka&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">mkdir -p $MUNKA/gazd $MUNKA/it $MUNKA/term $MUNKA/hasznos $MUNKA/kozos $MUNKA/informaciok</span>
+<span class="s">chmod 755 $MUNKA</span>
+
+<span class="c"># Mappák csoportja = a teljes jogú csoport</span>
+<span class="s">chown root:gazdasagi $MUNKA/gazd</span>
+<span class="s">chown root:it        $MUNKA/it</span>
+<span class="s">chown root:termeles  $MUNKA/term</span>
+<span class="s">chown root:it        $MUNKA/hasznos</span>
+<span class="s">chown root:it        $MUNKA/kozos</span>
+<span class="s">chown root:it        $MUNKA/informaciok</span>
+
+<span class="c"># Gazd: Gazdasági F, Foni RX, más semmi</span>
+<span class="s">setfacl    -m u::rwx,g::rwx,o::---,u:foni:r-x $MUNKA/gazd</span>
+<span class="s">setfacl -d -m u::rwx,g::rwx,o::---,u:foni:r-x $MUNKA/gazd</span>
+<span class="c"># IT: csak az IT</span>
+<span class="s">setfacl    -m u::rwx,g::rwx,o::---            $MUNKA/it</span>
+<span class="s">setfacl -d -m u::rwx,g::rwx,o::---            $MUNKA/it</span>
+<span class="c"># Term: Termelés F, Foni F</span>
+<span class="s">setfacl    -m u::rwx,g::rwx,o::---,u:foni:rwx $MUNKA/term</span>
+<span class="s">setfacl -d -m u::rwx,g::rwx,o::---,u:foni:rwx $MUNKA/term</span>
+<span class="c"># Hasznos: IT F, a többi csoport és Foni RX (Teszt, Admin: semmi)</span>
+<span class="s">setfacl    -m u::rwx,g::rwx,o::---,g:gazdasagi:r-x,g:termeles:r-x,u:foni:r-x $MUNKA/hasznos</span>
+<span class="s">setfacl -d -m u::rwx,g::rwx,o::---,g:gazdasagi:r-x,g:termeles:r-x,u:foni:r-x $MUNKA/hasznos</span>
+<span class="c"># Közös: IT és Foni F, a többi csoport RX</span>
+<span class="s">setfacl    -m u::rwx,g::rwx,o::---,u:foni:rwx,g:gazdasagi:r-x,g:termeles:r-x $MUNKA/kozos</span>
+<span class="s">setfacl -d -m u::rwx,g::rwx,o::---,u:foni:rwx,g:gazdasagi:r-x,g:termeles:r-x $MUNKA/kozos</span>
+<span class="c"># Információk: IT és Foni F, mindenki más (Users) RX</span>
+<span class="s">setfacl    -m u::rwx,g::rwx,o::r-x,u:foni:rwx $MUNKA/informaciok</span>
+<span class="s">setfacl -d -m u::rwx,g::rwx,o::r-x,u:foni:rwx $MUNKA/informaciok</span>
+
+<span class="c"># setgid: a mappában létrejövő fájl a mappa csoportját kapja (nem a létrehozóét)</span>
+<span class="s">chmod g+s $MUNKA/gazd $MUNKA/it $MUNKA/term $MUNKA/hasznos $MUNKA/kozos $MUNKA/informaciok</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">ls -l $MUNKA                         </span><span class="c"># a + jel a végén: ACL van rajta</span>
+<span class="s">getfacl -p $MUNKA/kozos              </span><span class="c"># user:foni:rwx, group::rwx, other::r-x</span>
+<span class="s">VEGE</span>
+<span class="s">bash 3_mappak_jogok.sh 2&gt;&amp;1 | tee 3_mappak_jogok.log</span></pre></div>
+<p>Elvárt: az <b>ls -l</b>-ben mind a hat mappa <b>drwxrws---+</b> vagy <b>drwxrwsr-x+</b> (az s = setgid, a + = van ACL), csoportjuk gazdasagi / it / termeles. A getfacl a kozos-ra: user:foni:rwx, group::rwx, group:gazdasagi:r-x, group:termeles:r-x, other::---.</p>
+<h2>5. ELLENŐRZÉS FELHASZNÁLÓKKAL (6. PONT)</h2>
+<p>Windowson ki-be kellett lépni minden felhasználóval. Linuxon a root <b>sudo -u név</b>-vel bárki nevében futtathat parancsot, jelszó nélkül – a próba ugyanaz: tud-e írni (touch), ha nem, tud-e olvasni (ls).</p>
+<div class="blk S"><div class="lab"><span>SZERVER – SSH, root (#)</span><button type="button">Másolás</button></div><pre><span class="s">for u in gazd1 foni it1 teszt; do</span>
+<span class="s">    echo &quot;== $u ==&quot;</span>
+<span class="s">    for m in /munka/*/; do</span>
+<span class="s">        n=$(basename &quot;$m&quot;)</span>
+<span class="s">        sudo -u &quot;$u&quot; touch &quot;$m/proba.txt&quot; 2&gt;/dev/null &amp;&amp; { rm -f &quot;$m/proba.txt&quot;; echo &quot;$n: IR&quot;; continue; }</span>
+<span class="s">        sudo -u &quot;$u&quot; ls &quot;$m&quot; &gt;/dev/null 2&gt;&amp;1 &amp;&amp; echo &quot;$n: csak olvas&quot; || echo &quot;$n: NINCS hozzaferes&quot;</span>
+<span class="s">    done</span>
+<span class="s">done</span></pre></div>
+<p>Elvárt (gazd1): gazd: IR · hasznos: csak olvas · informaciok: csak olvas · it: NINCS · kozos: csak olvas · term: NINCS.</p>
+<p>Elvárt (foni): gazd: csak olvas · hasznos: csak olvas · informaciok: IR · it: NINCS · kozos: IR · term: IR.</p>
+<p>Elvárt (it1): gazd: NINCS · hasznos: IR · informaciok: IR · it: IR · kozos: IR · term: NINCS.</p>
+<p>Elvárt (teszt): gazd, hasznos, it, kozos, term: NINCS · informaciok: csak olvas.</p>
+<p>Igazi belépés is kipróbálható: <b>su - gazd1</b> (rootként nem kér jelszót), <b>touch /munka/it/x</b> → Permission denied, kilépés: <b>exit</b>.</p>
+<h2>6. 4_MEGOSZTAS.SH – SAMBA-MEGOSZTÁSOK</h2>
+<p>Telepíti a Sambát (1–2 perc), felveszi a három megosztást, és mindenkinek Samba-jelszót ad.</p>
+<div class="blk S"><div class="lab"><span>SZERVER – SSH, root (#) – 4_megosztas.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 4_megosztas.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 4_megosztas.sh - Samba: Hasznos, Kozos, Informaciok megosztás + Samba-jelszó minden felhasználónak</span>
+<span class="c"># A megosztás mindenkinek írható -&gt; a tényleges jogot a mappa jogai (ACL) adják, mint Windowson az NTFS.</span>
+<span class="c"># CSAK EGYSZER futtasd: a megosztásokat a smb.conf végére fűzi (másodszorra duplán lennének).</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">MUNKA=&#x27;/munka&#x27;</span>
+<span class="s">FELHASZNALOK=&#x27;gazd1 gazd2 it1 term1 term2 term3 foni admin teszt&#x27;</span>
+<span class="s">JELSZO=&#x27;Password123&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="c"># Telepítés kérdések nélkül: noninteractive = nincs párbeszédablak, NEEDRESTART_MODE=a = a</span>
+<span class="c"># &quot;melyik szolgáltatást indítsam újra?&quot; ablak sem jön fel, Lock::Timeout = ha a háttérben</span>
+<span class="c"># frissítés fut, megvárja (különben azonnal &quot;Could not get lock&quot; hibával kilépne)</span>
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">apt-get -o DPkg::Lock::Timeout=300 update -q</span>
+<span class="s">apt-get -o DPkg::Lock::Timeout=300 install -y -q samba smbclient acl</span>
+
+<span class="c"># Megosztások: inherit acls = az új fájl a mappa öröklődő ACL-jét kapja; create/directory mask = 0777:</span>
+<span class="c"># a Samba alapból 0744-re szűkítené az új fájlt (a csoport nem írhatná), így a jogot csak az ACL adja</span>
+<span class="s">cat &gt;&gt; /etc/samba/smb.conf &lt;&lt;EOF</span>
+
+<span class="s">[Hasznos]</span>
+<span class="s">   path = $MUNKA/hasznos</span>
+<span class="s">   read only = no</span>
+<span class="s">   inherit acls = yes</span>
+<span class="s">   create mask = 0777</span>
+<span class="s">   directory mask = 0777</span>
+
+<span class="s">[Kozos]</span>
+<span class="s">   path = $MUNKA/kozos</span>
+<span class="s">   read only = no</span>
+<span class="s">   inherit acls = yes</span>
+<span class="s">   create mask = 0777</span>
+<span class="s">   directory mask = 0777</span>
+
+<span class="s">[Informaciok]</span>
+<span class="s">   path = $MUNKA/informaciok</span>
+<span class="s">   read only = no</span>
+<span class="s">   inherit acls = yes</span>
+<span class="s">   create mask = 0777</span>
+<span class="s">   directory mask = 0777</span>
+<span class="s">EOF</span>
+
+<span class="c"># Samba-jelszó (a Samba saját jelszót tárol; -s = a bemenetről olvassa, nem kérdez vissza)</span>
+<span class="s">for f in $FELHASZNALOK; do</span>
+<span class="s">    printf &#x27;%s\n%s\n&#x27; &quot;$JELSZO&quot; &quot;$JELSZO&quot; | smbpasswd -s -a &quot;$f&quot;</span>
+<span class="s">done</span>
+
+<span class="s">ufw allow samba                      </span><span class="c"># ha a tűzfal (ufw) be van kapcsolva; alapból ki van, akkor csak megjegyzi</span>
+<span class="s">systemctl restart smbd</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">testparm -s 2&gt;/dev/null | grep -E &#x27;^\[|path&#x27;          </span><span class="c"># [Hasznos]  path = /munka/hasznos ...</span>
+<span class="s">pdbedit -L                                          </span><span class="c"># a 9 Samba-felhasználó</span>
+<span class="s">smbclient -L //localhost -U foni%$JELSZO            </span><span class="c"># Hasznos, Kozos, Informaciok Disk</span>
+<span class="s">VEGE</span>
+<span class="s">bash 4_megosztas.sh 2&gt;&amp;1 | tee 4_megosztas.log</span></pre></div>
+<p>Elvárt: a testparm kiírja a [Hasznos], [Kozos], [Informaciok] részt a path-szal · a pdbedit kilenc sort · a smbclient -L listában a <b>Hasznos</b>, <b>Kozos</b>, <b>Informaciok</b> Disk sor. A „Rules updated” / „Skipping adding existing rule” a ufw-től jön, nem hiba.</p>
+<h2>7. KLIENS: 1_ALAP.SH + 5_KLIENS.SH</h2>
+<p>A kliens Hyper-V ablakában: belépés <b>vizsga</b> / <b>Password123</b>, kézzel <b>sudo su</b>, majd begépeltetve (ugyanaz az 1_alap, csak NEV=kliens, IP=192.168.10.10):</p>
+<div class="blk W"><div class="lab"><span>KLIENS – Hyper-V ablak, begépeltetve (Clipboard → Type clipboard text)</span><button type="button">Másolás</button></div><pre><span class="w">mkdir -p /root/SZK-$(date +%Y%m%d)</span>
+<span class="w">cd /root/SZK-$(date +%Y%m%d)</span>
+<span class="w">cat &gt; 1_alap.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 1_alap.sh - IP cim, atjaro, DNS, gepnev, idozona (a szerver ES a kliens is ezt hasznalja)</span>
+<span class="c"># Ekezet nelkul irva: ezt a Hyper-V konzolba gepelteted be (Vagolap -&gt; Type clipboard text),</span>
+<span class="c"># az pedig csak angol (ASCII) karaktereket tud. A tobbi szkript mar SSH-n megy, ott lehet ekezet.</span>
+
+<span class="c"># ===== VALTOZOK =====</span>
+<span class="w">NEV=&#x27;kliens&#x27;</span>
+<span class="w">IP=&#x27;192.168.10.10&#x27;</span>
+<span class="w">PREFIX=24</span>
+<span class="w">GW=&#x27;192.168.10.254&#x27;           </span><span class="c"># a gazdagep cime a Vizsga halon (NAT -&gt; internet az apt-hoz)</span>
+<span class="w">DNS=&#x27;8.8.8.8&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="c"># Az elso nem-loopback halokartya neve (Hyper-V alatt altalaban eth0)</span>
+<span class="w">KARTYA=$(ip -o link show | awk -F&#x27;: &#x27; &#x27;$2 != &quot;lo&quot; {print $2; exit}&#x27;)</span>
+
+<span class="c"># A telepito altal irt (DHCP-s) netplan fajlok felre, es a cloud-init ne irja vissza oket</span>
+<span class="w">mkdir -p /root/netplan-mentes</span>
+<span class="w">mv /etc/netplan/*.yaml /root/netplan-mentes/ 2&gt;/dev/null</span>
+<span class="w">mkdir -p /etc/cloud/cloud.cfg.d</span>
+<span class="w">echo &#x27;network: {config: disabled}&#x27; &gt; /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg</span>
+<span class="w">echo &#x27;preserve_hostname: true&#x27;     &gt; /etc/cloud/cloud.cfg.d/99-vizsga-hostname.cfg</span>
+
+<span class="c"># Statikus IP a netplan-nal (Linuxon ez a New-NetIPAddress megfeleloje)</span>
+<span class="w">cat &gt; /etc/netplan/01-vizsga.yaml &lt;&lt;EOF</span>
+<span class="w">network:</span>
+<span class="w">  version: 2</span>
+<span class="w">  ethernets:</span>
+<span class="w">    $KARTYA:</span>
+<span class="w">      dhcp4: false</span>
+<span class="w">      dhcp6: false</span>
+<span class="w">      addresses: [$IP/$PREFIX]</span>
+<span class="w">      routes:</span>
+<span class="w">        - to: default</span>
+<span class="w">          via: $GW</span>
+<span class="w">      nameservers:</span>
+<span class="w">        addresses: [$DNS]</span>
+<span class="w">EOF</span>
+<span class="w">chmod 600 /etc/netplan/01-vizsga.yaml       </span><span class="c"># kulonben a netplan figyelmeztet, hogy masok is olvassak</span>
+<span class="w">netplan apply                               </span><span class="c"># NEM netplan try: az visszakerdez (Enter-t var)</span>
+
+<span class="c"># Gepnev + a sajat nev feloldasa (kulonben a sudo minden futasnal &quot;unable to resolve host&quot;-ot ir)</span>
+<span class="w">hostnamectl set-hostname &quot;$NEV&quot;</span>
+<span class="w">sed -i &quot;s/^127.0.1.1.*/127.0.1.1 $NEV/&quot; /etc/hosts</span>
+<span class="w">timedatectl set-timezone Europe/Budapest</span>
+
+<span class="c"># Ellenorzes</span>
+<span class="w">ip -4 -br addr show &quot;$KARTYA&quot;               </span><span class="c"># eth0 UP 192.168.10.1/24</span>
+<span class="w">ip route | grep default                     </span><span class="c"># default via 192.168.10.254</span>
+<span class="w">hostnamectl --static                        </span><span class="c"># szerver</span>
+<span class="w">ping -c 2 -W 2 &quot;$GW&quot;                        </span><span class="c"># 2 received (a gazdagep valaszol)</span>
+<span class="w">VEGE</span>
+<span class="w">bash 1_alap.sh 2&gt;&amp;1 | tee 1_alap.log</span></pre></div>
+<p>Elvárt: <b>eth0 UP 192.168.10.10/24</b> · <b>kliens</b> · ping 2 received. Utána a gazdagépen egy <b>második</b> terminálfül (a szerveres maradhat):</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden – Terminal, második fül</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga@192.168.10.10</span></pre></div>
+<div class="blk W"><div class="lab"><span>KLIENS – SSH, root (#)</span><button type="button">Másolás</button></div><pre><span class="w">sudo su</span>
+<span class="w">cd /root/SZK-$(date +%Y%m%d)</span></pre></div>
+<div class="blk W"><div class="lab"><span>KLIENS – SSH, root (#) – 5_kliens.sh</span><button type="button">Másolás</button></div><pre><span class="w">cat &gt; 5_kliens.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 5_kliens.sh - KLIENS: Foni nevében tartós K: (Kozos) és I: (Informaciok) a /mnt/K és /mnt/I alá</span>
+<span class="c"># Előtte a kliensen is fusson az 1_alap.sh (NEV=kliens, IP=192.168.10.10).</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="w">SZERVER=&#x27;192.168.10.1&#x27;</span>
+<span class="w">FELH=&#x27;foni&#x27;</span>
+<span class="w">JELSZO=&#x27;Password123&#x27;</span>
+<span class="w">HELYI=&#x27;vizsga&#x27;                       </span><span class="c"># a kliens bejelentkezett felhasználója - az övé lesz a csatolt mappa</span>
+<span class="c"># ====================</span>
+
+<span class="w">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="w">apt-get -o DPkg::Lock::Timeout=300 update -q</span>
+<span class="w">apt-get -o DPkg::Lock::Timeout=300 install -y -q cifs-utils smbclient</span>
+
+<span class="c"># Jelszófájl (a cmdkey megfelelője) - csak a root olvashatja</span>
+<span class="w">printf &#x27;username=%s\npassword=%s\n&#x27; &quot;$FELH&quot; &quot;$JELSZO&quot; &gt; /root/.smb-$FELH</span>
+<span class="w">chmod 600 /root/.smb-$FELH</span>
+
+<span class="c"># Csatolási pontok (a meghajtóbetűk megfelelője)</span>
+<span class="w">mkdir -p /mnt/K /mnt/I</span>
+
+<span class="c"># Tartós csatolás: /etc/fstab (a New-SmbMapping -Persistent megfelelője)</span>
+<span class="c"># _netdev = csak a hálózat után csatol · nofail = ha a szerver nem elérhető, a kliens akkor is elindul</span>
+<span class="w">OPC=&quot;credentials=/root/.smb-$FELH,uid=$HELYI,gid=$HELYI,iocharset=utf8,_netdev,nofail&quot;</span>
+<span class="w">echo &quot;//$SZERVER/Kozos       /mnt/K  cifs  $OPC  0  0&quot; &gt;&gt; /etc/fstab</span>
+<span class="w">echo &quot;//$SZERVER/Informaciok /mnt/I  cifs  $OPC  0  0&quot; &gt;&gt; /etc/fstab</span>
+<span class="w">systemctl daemon-reload</span>
+<span class="w">mount -a</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="w">df -h -t cifs                                       </span><span class="c"># //192.168.10.1/Kozos /mnt/K, //.../Informaciok /mnt/I</span>
+<span class="w">sudo -u $HELYI touch /mnt/K/proba_kliens.txt &amp;&amp; echo &#x27;K: ír OK&#x27;</span>
+<span class="w">sudo -u $HELYI touch /mnt/I/proba_kliens.txt &amp;&amp; echo &#x27;I: ír OK&#x27;</span>
+<span class="w">ls -l /mnt/K /mnt/I</span>
+<span class="w">VEGE</span>
+<span class="w">bash 5_kliens.sh 2&gt;&amp;1 | tee 5_kliens.log</span></pre></div>
+<p>Elvárt: a <b>df</b> két sort mutat (//192.168.10.1/Kozos → /mnt/K, //192.168.10.1/Informaciok → /mnt/I) · <b>K: ír OK</b> · <b>I: ír OK</b> (Foni mindkét helyen teljes jogú) · az ls -l-ben a fájlok tulajdonosa vizsga.</p>
+<p>Ha „mount error(13): Permission denied”: a szerveren hiányzik foni Samba-jelszava (6. lépés) – a szerveren futtasd: <b>printf 'Password123\nPassword123\n' | smbpasswd -s -a foni</b>, majd a kliensen <b>mount -a</b>.</p>
+<h2>8. ELLENŐRZÉS A KLIENSRŐL (7. PONT), TARTÓSSÁG</h2>
+<p><b>Hálózati próba más felhasználóval</b>: gazd1 nevében a Hasznos megosztás – listázni tudja, írni nem:</p>
+<div class="blk W"><div class="lab"><span>KLIENS – SSH, root (#)</span><button type="button">Másolás</button></div><pre><span class="w">smbclient //192.168.10.1/Hasznos -U gazd1%Password123 -c &#x27;ls; put /etc/hostname proba.txt&#x27;</span>
+<span class="w">smbclient //192.168.10.1/Informaciok -U teszt%Password123 -c &#x27;ls&#x27;</span></pre></div>
+<p>Elvárt: az első parancs kilistázza a mappát (benne a proba_kliens.txt), a put sora: <b>NT_STATUS_ACCESS_DENIED</b> – ez a helyes eredmény. A második (teszt az Informaciok-on) listáz. Windowson egyszerre csak egy felhasználóval lehetett csatlakozni (1219-es hiba), itt nincs ilyen korlát.</p>
+<p><b>Tartósság</b>: indítsd újra a klienst – az SSH megszakad, ez rendben van.</p>
+<div class="blk W"><div class="lab"><span>KLIENS – SSH, root (#)</span><button type="button">Másolás</button></div><pre><span class="w">reboot</span></pre></div>
+<p>Fél perc múlva a gazdagépen újra az ssh sor (felfelé nyíl + Enter), majd:</p>
+<div class="blk W"><div class="lab"><span>KLIENS – SSH, root (#)</span><button type="button">Másolás</button></div><pre><span class="w">df -h -t cifs                        </span><span class="c"># /mnt/K és /mnt/I magától visszacsatolódott</span>
+<span class="w">ls /mnt/K /mnt/I</span></pre></div>
+<script>
+document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.blk').querySelector('pre').innerText;
+ function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var r=document.createRange();r.selectNodeContents(b.closest('.blk').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+})});
+</script></body></html>
