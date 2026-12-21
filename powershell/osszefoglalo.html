@@ -116,7 +116,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">$Domain      = &#x27;cegem.local&#x27;                  </span><span class="c"># a tartomány neve</span>
 <span class="s">$NetBios     = &#x27;CEGEM&#x27;                        </span><span class="c"># rövid (NetBIOS) név</span>
 <span class="s">$DsrmJelszo  = &#x27;P@ssw0rd123&#x27;                  </span><span class="c"># helyreállítási (DSRM) jelszó</span>
-<span class="s">$Szerepkorok = &#x27;AD-Domain-Services&#x27;, &#x27;DNS&#x27;, &#x27;GPMC&#x27;   </span><span class="c"># + ha kell: &#x27;DHCP&#x27;, &#x27;FS-Resource-Manager&#x27;, &#x27;FS-FileServer&#x27;, &#x27;Windows-Server-Backup&#x27;, &#x27;Routing&#x27;</span>
+<span class="s">$Szerepkorok = &#x27;AD-Domain-Services&#x27;, &#x27;DNS&#x27;, &#x27;GPMC&#x27;   </span><span class="c"># csak ez a három kell ide - a DHCP, FSRM, IIS, Routing, mentés a SAJÁT blokkjuk első sorában települ</span>
 <span class="g1"><span class="s">$AdminJelszo = &#x27;123456aA&#x27;                     </span><span class="c"># a helyi (leendő tartományi) Administrator jelszava</span></span>
 <span class="c"># ====================</span>
 <span class="g1"><span class="s">Set-LocalUser -Name &#x27;Administrator&#x27; -Password (ConvertTo-SecureString $AdminJelszo -AsPlainText -Force)</span></span>
@@ -218,6 +218,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="g3"><span class="s">$FoglalNev = &#x27;ZK-PC01&#x27;                          </span><span class="c"># a foglalás neve</span></span>
 <span class="g4"><span class="s">$Berlet    = &#x27;08:00:00&#x27;                         </span><span class="c"># bérleti idő: 8 óra (nap.óra:perc:mp, pl. 1.00:00:00 = 1 nap)</span></span>
 <span class="c"># ====================</span>
+<span class="s">Install-WindowsFeature -Name DHCP -IncludeManagementTools                  </span><span class="c"># DHCP szerepkör - ha már telepítve, nem árt (No change)</span>
 <span class="s">Add-DhcpServerv4Scope -Name $Hatokor -StartRange $Elso -EndRange $Utolso -SubnetMask $Maszk -State Active   </span><span class="c"># hatókör, azonnal aktív</span>
 <span class="s">Set-DhcpServerv4OptionValue -ScopeId $Halozat -Router $Atjaro -DnsServer $DNS                             </span><span class="c"># átjáró + DNS</span>
 <span class="g1"><span class="s">Set-DhcpServerv4OptionValue -ScopeId $Halozat -DnsDomain $Domain                                          </span><span class="c"># tartománynév</span></span>
@@ -674,13 +675,14 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <p>Ütemezés (pl. naponta 2x): a kötet Tulajdonságok -&gt; Shadow Copies -&gt; Settings -&gt; Schedule.</p>
 <h2>10. KVÓTA (FSRM ÉS NTFS), FÁJLSZŰRÉS</h2>
 <h3>10.1 FSRM – KÜLÖN MÁSOLHATÓ BLOKKOK</h3>
-<p>Az FSRM telepítése (FS-Resource-Manager) az 1_alap 2. részében, a szerepkörök között a legegyszerűbb. Ha ott kimaradt, egyszer futtasd: <b>Install-WindowsFeature -Name FS-Resource-Manager -IncludeManagementTools</b>. Melyik blokk kell? „a mappa legfeljebb X MB” (mindenki együtt) -&gt; <b>10.1/A</b> · tiltott fájltípusok -&gt; <b>10.1/B</b> · „<b>minden</b> home mappa / minden felhasználó mappája legfeljebb X MB”, „sablonnal”, „a később létrejövők is” -&gt; <b>10.1/C</b>.</p>
+<p>Minden blokk első sora telepíti az FSRM-et - ha több blokkot használsz, a második már csak „No change”-et ír, nem árt. Melyik blokk kell? „a mappa legfeljebb X MB” (mindenki együtt) -&gt; <b>10.1/A</b> · tiltott fájltípusok -&gt; <b>10.1/B</b> · „<b>minden</b> home mappa / minden felhasználó mappája legfeljebb X MB”, „sablonnal”, „a később létrejövők is” -&gt; <b>10.1/C</b>.</p>
 <h3>10.1/A KVÓTA EGY MAPPÁRA (GYAK2, GYAK11)</h3>
 <p>A mappa <b>együttes</b> méretét korlátozza (benne mindenki fájljai együtt). <span class="g1">sárga</span> = puha kvóta (csak figyelmeztet) - akkor a kék New-FsrmQuota sort töröld.</p>
 <div class="blk S"><div class="lab"><span>SZERVER</span><button type="button">Másolás</button></div><pre><span class="c"># ===== VÁLTOZÓK =====</span>
 <span class="s">$Mappa = &#x27;C:\Ceg\Penzugy&#x27;                           </span><span class="c"># ennek a mappának a kvótája</span>
 <span class="s">$Kvota = 500MB                                      </span><span class="c"># kemény (hard) korlát</span>
 <span class="c"># ====================</span>
+<span class="s">Install-WindowsFeature -Name FS-Resource-Manager -IncludeManagementTools   </span><span class="c"># FSRM szerepkör - ha már telepítve, nem árt (No change)</span>
 <span class="s">New-FsrmQuota -Path $Mappa -Size $Kvota                                           </span><span class="c"># kemény kvóta</span>
 <span class="g1"><span class="s">New-FsrmQuota -Path $Mappa -Size $Kvota -SoftLimit                                </span><span class="c"># puha kvóta (a kék sor HELYETT)</span></span>
 <span class="s">Get-FsrmQuota | Select-Object Path, Size, SoftLimit          </span><span class="c"># ellenőrzés: 524288000 = 500 MB, SoftLimit False = kemény</span></pre></div>
@@ -689,6 +691,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">$SzuroMappa = &#x27;C:\Ceg\Kozos&#x27;                        </span><span class="c"># ide ne lehessen menteni...</span>
 <span class="s">$Tiltott    = &#x27;*.mp3&#x27;, &#x27;*.mp4&#x27;, &#x27;*.avi&#x27;             </span><span class="c"># ...ilyen fájlokat</span>
 <span class="c"># ====================</span>
+<span class="s">Install-WindowsFeature -Name FS-Resource-Manager -IncludeManagementTools   </span><span class="c"># FSRM szerepkör - ha már telepítve, nem árt (No change)</span>
 <span class="s">New-FsrmFileGroup -Name &#x27;Tiltott fajlok&#x27; -IncludePattern $Tiltott                 </span><span class="c"># fájlcsoport</span>
 <span class="s">New-FsrmFileScreen -Path $SzuroMappa -IncludeGroup &#x27;Tiltott fajlok&#x27; -Active       </span><span class="c"># -Active = tényleg tilt</span>
 <span class="s">Get-FsrmFileScreen | Select-Object Path, IncludeGroup, Active                     </span><span class="c"># ellenőrzés</span></pre></div>
@@ -699,6 +702,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <span class="s">$SablonMeret = 300MB                                </span><span class="c"># mappánként legfeljebb ennyi</span>
 <span class="s">$HomeGyoker  = &#x27;E:\Homes&#x27;                           </span><span class="c"># a home mappák helye - minden almappája megkapja</span>
 <span class="c"># ====================</span>
+<span class="s">Install-WindowsFeature -Name FS-Resource-Manager -IncludeManagementTools   </span><span class="c"># FSRM szerepkör - ha már telepítve, nem árt (No change)</span>
 <span class="s">New-FsrmQuotaTemplate -Name $Sablon -Size $SablonMeret                            </span><span class="c"># sablon (alapból kemény)</span>
 <span class="s">New-FsrmAutoQuota -Path $HomeGyoker -Template $Sablon                             </span><span class="c"># automatikus kvóta az almappákra</span>
 
@@ -1087,7 +1091,7 @@ p .g1,p .g2,p .g3,p .g4{font-weight:700}
 <h2>19. GYAKORI HIBÁK ÉS MEGOLDÁSUK</h2>
 <p><b>Törölt változó, de a parancs még használja</b>: ha egy változót kiveszel (mert a feladat nem kéri), a parancsból is vedd ki a hozzá tartozó részt vagy sort - különben üres értéket kap, és hibát ad (pl. <b>-ComplexityEnabled $Komplex</b> a $Komplex nélkül). A jelszóházirendnél ezért minden beállítás külön sorban van: változó + a saját sora együtt törölhető.</p>
 <p><b>Szóköz az aposztrófon belül</b>: <b>' 192.168.30.130'</b>, <b>'C:\Ceg '</b>, <b>' GPO_Neve '</b> - a szóköz a név része lesz, és a parancs hibát ad vagy rossz nevet hoz létre. Az aposztróf után és előtt közvetlenül jöjjön a szöveg.</p>
-<p><b>Sorrend</b>: amire a parancs hivatkozik, annak már léteznie kell - szerepkör (DHCP, FSRM) az 1_alap 2. részében, csoport a mappajogok előtt, mappa a kvóta / fájlszűrő előtt.</p>
+<p><b>Sorrend</b>: amire a parancs hivatkozik, annak már léteznie kell - szerepkör (a DHCP, FSRM, IIS, Routing blokkok első sora telepíti), csoport a mappajogok előtt, mappa a kvóta / fájlszűrő előtt.</p>
 <p><b>&quot;...is not recognized&quot;</b> egy saját függvénynél: a <b>function</b> blokkot is be kell másolni ugyanabba az ablakba.</p>
 <p><b>&quot;Access is denied&quot;</b> a kliensen: nem rendszergazdai a PowerShell (C:\Users\... a parancssor) -&gt; Terminal (Admin).</p>
 <p><b>&quot;Cannot convert System.Object[] to System.String&quot;</b>: a paraméter csak EGY nevet fogad el -&gt; csővezeték vagy ForEach-Object (pl. Get-NetIPConfiguration, Restore-VMSnapshot -VMName).</p>
