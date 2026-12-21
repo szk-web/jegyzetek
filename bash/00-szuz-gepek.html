@@ -27,7 +27,7 @@ table.t th{background:#f1f3f6}
 code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4px;border-radius:3px}
 </style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">Bash tartalomjegyzék</a></div>
 <h1>00 – SZŰZ LINUX GÉPEK A GYAKORLÓ FELADATOKHOZ (EGYSZER KELL ELKÉSZÍTENI)</h1>
-<p>Két <b>Ubuntu Server 24.04</b> (egy szerver és egy kliens), frissen telepítve, <b>OpenSSH-val</b>, más beállítás nélkül. Mindkettőről <b>szuz</b> nevű ellenőrzőpont készül: minden gyakorló feladat előtt egy paranccsal visszaállítod őket (pár másodperc).</p>
+<p>Két <b>Ubuntu Server 26.04</b> (egy szerver és egy kliens), frissen telepítve, <b>OpenSSH-val</b>, más beállítás nélkül. Mindkettőről <b>szuz</b> nevű ellenőrzőpont készül: minden gyakorló feladat előtt egy paranccsal visszaállítod őket (pár másodperc).</p>
 <p>Ugyanaz a <b>Vizsga</b> Internal switch, mint a PowerShell-es gépeknél (ha már megvan, nem kell újra). A gazdagép kártyája feladatonként a feladat átjárócímét kapja, és <b>NAT</b>-tal kiengedi a gépeket az internetre. Linuxon ez szinte mindig kell: a szolgáltatásokat (samba, bind9, isc-dhcp-server, apache2 ...) az internetről telepítjük (apt).</p>
 <h2>HOGYAN HASZNÁLD?</h2>
 <div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = SZERVER</span><span class="w">■ zöld = KLIENS</span><span class="c">■ szürke = magyarázat</span></div>
@@ -37,7 +37,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <h2>A FOLYAMAT</h2>
 <p>1. változók, ISO, switch · 2. a két VM · 3. telepítés kézzel · 4. DVD ki, háttérfrissítés ki · 5. szuz ellenőrzőpont · 6. használat feladatonként · 7. begépeltetés a konzolba</p>
 <h2>1. VÁLTOZÓK, ISO, VIZSGA SWITCH</h2>
-<p>Töltsd le az <b>Ubuntu Server 24.04 LTS</b> ISO-t (ubuntu.com/download/server) a <b>C:\HyperV</b> mappába. Rendszergazdaként futtatott PowerShell a saját gépeden.</p>
+<p>Töltsd le az <b>Ubuntu Server 26.04 LTS</b> ISO-t (ubuntu.com/download/server) a <b>C:\HyperV</b> mappába. Rendszergazdaként futtatott PowerShell a saját gépeden.</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden (rendszergazdai PowerShell)</span><button type="button">Másolás</button></div><pre><span class="c"># Futó gépek leállítása (memória)</span>
 <span class="h">Get-VM | Where-Object State -eq &#x27;Running&#x27; | Stop-VM -Force</span>
 
@@ -45,8 +45,8 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="h">$SRV  = &#x27;UBU-SRV&#x27;</span>
 <span class="h">$KL   = &#x27;UBU-KLIENS&#x27;</span>
 <span class="h">$SW   = &#x27;Vizsga&#x27;</span>
-<span class="h">$ISO  = (Get-ChildItem &quot;$ROOT\ubuntu-24.04*-live-server-amd64.iso&quot; | Select-Object -First 1).FullName</span>
-<span class="h">$ISO                                                      </span><span class="c"># C:\HyperV\ubuntu-24.04.x-live-server-amd64.iso</span>
+<span class="h">$ISO  = (Get-ChildItem &quot;$ROOT\ubuntu-26.04*-live-server-amd64.iso&quot; | Select-Object -First 1).FullName</span>
+<span class="h">$ISO                                                      </span><span class="c"># C:\HyperV\ubuntu-26.04.x-live-server-amd64.iso</span>
 
 <span class="c"># Internal switch: ha a PowerShell-es 00-ból már megvan, csendben továbblép (SilentlyContinue)</span>
 <span class="h">New-VMSwitch -Name $SW -SwitchType Internal -ErrorAction SilentlyContinue</span>
