@@ -34,7 +34,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <p>Fekete: PowerShell a saját gépeden (Hyper-V, ssh). Kék: szerver, zöld: kliens – a <b>vizsga</b> felhasználóval vagy belépve (sima felhasználó, aki sudo-val rootként futtathat).</p>
 <p><b>Szkript-blokk</b>: egyetlen másolás – az első sor (<b>cat &gt; név.sh &lt;&lt;'VEGE'</b>) létrehozza a fájlt, a <b>VEGE</b> sor zárja, az utolsó sor rootként lefuttatja, és a kimenetet a <b>név.log</b> fájlba is menti. A fájl tartalma ugyanaz, mint a lenti .sh-é.</p><p><b>A sudo sem kérdez</b>: <b>echo 'Password123' | sudo -S bash név.sh</b> – a -S kapcsolóval a sudo a jelszót a bemenetről olvassa, nem a billentyűzetről vár rá. A tanár kérése: a szkript ott is tartalmazza a választ, ahol kérdés merülne fel. (Éles rendszeren a jelszó így látszik a parancsban – vizsgán ez az elvárt, kérdés nélküli megoldás.)</p>
 <p><b>Semmi nem kérdez vissza, semmi nem áll meg</b>: jelszó chpasswd-vel és smbpasswd -s-sel, telepítés DEBIAN_FRONTEND=noninteractive és NEEDRESTART_MODE=a mellett, az apt megvárja a zárat (DPkg::Lock::Timeout), a csatolás nofail. Ha egy sor hibát ír, a szkript megy tovább – a végén a <b>cat név.log</b> megmutatja, mi történt.</p>
-<p><b>Ékezetek</b>: Linuxon nincs BOM-os átmentés, az UTF-8 alapból jó. Csak az 1_alap ékezet nélküli, mert azt a konzolba gépelteted be.</p>
+<p><b>Ékezetek</b>: Linuxon nincs BOM-os átmentés, az UTF-8 alapból jó. A konzolba (Hyper-V ablak) csak a rövid, kézi IP- és SSH-sorok kellenek; minden szkript SSH-n megy, beillesztéssel.</p>
 <h2>A FELADAT LINUXON</h2>
 <table class="t"><tr><th>Windowson</th><th>Linuxon (ez a jegyzet)</th></tr><tr><td>SZERVER, 192.168.10.1, munkacsoport</td><td>szerver, 192.168.10.1/24 (netplan), átjáró 192.168.10.254 (a gazdagép, internet az apt-hoz)</td></tr><tr><td>Helyi csoportok: Gazdasági, IT, Termelés</td><td>gazdasagi, it, termeles (groupadd)</td></tr><tr><td>Gazd1, Gazd2, IT1, Term1–3, Foni, Admin, Teszt – Users tagjai</td><td>gazd1, gazd2, it1, term1–3, foni, admin, teszt (useradd + chpasswd) – nincsenek a sudo csoportban</td></tr><tr><td>C:\Munka: Gazd, IT, Term, Hasznos, Közös, Információk + NTFS jogok</td><td>/munka: gazd, it, term, hasznos, kozos, informaciok + csoport és ACL (chown, setfacl)</td></tr><tr><td>Belépés különböző felhasználókkal, próba</td><td>sudo -u felhasználó parancs (a root bárki nevében futtathat, ki-belépés nélkül)</td></tr><tr><td>Megosztás: Hasznos, Kozos, Informaciok (Everyone teljes)</td><td>Samba: [Hasznos], [Kozos], [Informaciok], írható – a jogot az ACL adja</td></tr><tr><td>Kliens: K: = Kozos, I: = Informaciok Foni nevében, tartósan</td><td>/mnt/K és /mnt/I, cifs, Foni jelszófájllal, /etc/fstab-ban (minden indításkor)</td></tr></table>
 <h2>MEGJEGYZÉSEK A FELADATHOZ</h2>
@@ -46,7 +46,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <p>Admin: a feladat nem mond róla semmit – sima felhasználó marad. Jelszó: mindenkinek Password123.</p>
 <p><b>Csak egyszer futtasd</b> a 4. és 5. szkriptet: a smb.conf és az fstab végére írnak, másodszorra duplán kerülne bele. A 2. szkript másodszori futása „already exists” hibákat ír, de nem árt.</p>
 <h2>A FOLYAMAT</h2>
-<p>0. előkészítés · 1. 1_alap (szerver, konzol) · 2. SSH · 3. 2_felhasznalok · 4. 3_mappak_jogok · 5. ellenőrzés felhasználókkal · 6. 4_megosztas · 7. kliens: 1_alap + 5_kliens · 8. ellenőrzés a kliensről, tartósság</p>
+<p>0. előkészítés · 1. ideiglenes IP + SSH-szerver (konzol, kézzel) · 2. SSH-belépés + 1_alap · 3. 2_felhasznalok · 4. 3_mappak_jogok · 5. ellenőrzés felhasználókkal · 6. 4_megosztas · 7. kliens: 1_alap + 5_kliens · 8. ellenőrzés a kliensről, tartósság</p>
 <h2>0. ELŐKÉSZÍTÉS A GAZDAGÉPEN (NEM RÉSZE A FELADATNAK)</h2>
 <p>Szűz gépek visszaállítása (00 – Szűz gépek). A Windowsos változatnál nem kellett internet, itt igen: a samba és a cifs-utils az internetről jön, ezért NAT kell.</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden (rendszergazdai PowerShell)</span><button type="button">Másolás</button></div><pre><span class="h">$GW  = &#x27;192.168.10.254&#x27;</span>
@@ -64,15 +64,26 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="h">Start-VM -Name $SRV, $KL</span>
 <span class="h">vmconnect.exe localhost $SRV</span>
 <span class="h">vmconnect.exe localhost $KL</span></pre></div>
-<h2>1. 1_ALAP.SH – IP, ÁTJÁRÓ, GÉPNÉV, SSH-SZERVER (SZERVER, KONZOLBAN)</h2>
-<p>A szerver Hyper-V ablakában: belépés <b>vizsga</b> / <b>Password123</b>. Másold ki a blokkot, kattints a VM ablakába, és vmconnect menü: <b>Clipboard → Type clipboard text</b>. A blokk létrehozza a munkamappát is. Ha a 00 jegyzet 7. lépésének próbája összekeverte a jeleket: előtte kézzel <b>sudo loadkeys us</b>, utána <b>sudo loadkeys hu</b>.</p>
-<div class="blk S"><div class="lab"><span>SZERVER – Hyper-V ablak, begépeltetve (Clipboard → Type clipboard text)</span><button type="button">Másolás</button></div><pre><span class="s">mkdir -p ~/SZK-$(date +%Y%m%d)</span>
+<h2>1. IDEIGLENES IP ÉS SSH-SZERVER (SZERVER, KONZOLBAN, KÉZZEL)</h2>
+<p>A szerver Hyper-V ablakában: belépés <b>vizsga</b> / <b>Password123</b>, majd írd be <b>kézzel</b> ezt a hat sort. A Hyper-V „begépeltetése” (Vágólap menü) összekeveri a jeleket, ezért a konzolba csak ennyit gépelünk, a többi SSH-n megy, ahol a beillesztés pontos.</p>
+<div class="blk S"><div class="lab"><span>SZERVER – Hyper-V ablak, KÉZZEL beírva</span><button type="button">Másolás</button></div><pre><span class="s">sudo ip link set eth0 up</span>
+<span class="s">sudo ip addr add 192.168.10.1/24 dev eth0</span>
+<span class="s">sudo ip route add default via 192.168.10.254</span>
+<span class="s">sudo resolvectl dns eth0 8.8.8.8</span>
+<span class="s">sudo apt-get update</span>
+<span class="s">sudo NEEDRESTART_MODE=a apt-get install -y openssh-server</span></pre></div>
+<p>Az első sudo kéri a jelszót (Password123). Az IP egyelőre ideiglenes (újraindításkor elveszne) – a tartós beállítást a 2. lépésben az 1_alap.sh végzi. Az utolsó sor maga az <b>SSH-szerver telepítése</b> kérdés nélkül (-y, NEEDRESTART_MODE=a). Ha az apt-get update „Temporary failure resolving” hibát ír: a gazdagépen nincs meg a 192.168.10.254 vagy a NAT (0. lépés).</p>
+<h2>2. BELÉPÉS SSH-VAL, 1_ALAP.SH – TARTÓS IP, GÉPNÉV, IDŐZÓNA</h2>
+<p>Innentől minden a gazdagép termináljából megy (beillesztés: jobb klikk vagy Ctrl+Shift+V). Egy új Terminal / PowerShell ablak, nem kell rendszergazdai:</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden – Terminal</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga@192.168.10.1</span></pre></div>
+<p>Jelszó: Password123. Utána a munkamappa és az 1_alap (egy másolás). Ha később újra belépsz, csak a <b>cd ~/SZK-…</b> sort futtasd.</p>
+<div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó) – munkamappa + 1_alap.sh</span><button type="button">Másolás</button></div><pre><span class="s">mkdir -p ~/SZK-$(date +%Y%m%d)</span>
 <span class="s">cd ~/SZK-$(date +%Y%m%d)</span>
 <span class="s">cat &gt; 1_alap.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="c">#!/bin/bash</span>
 <span class="c"># 1_alap.sh - IP cim, atjaro, DNS, gepnev, idozona, SSH-szerver (a szerver ES a kliens is ezt hasznalja)</span>
-<span class="c"># Ekezet nelkul irva: ezt a Hyper-V konzolba gepelteted be (Vagolap -&gt; Type clipboard text),</span>
-<span class="c"># az pedig csak angol (ASCII) karaktereket tud. A tobbi szkript mar SSH-n megy, ott lehet ekezet.</span>
+<span class="c"># SSH-n fut: elotte a konzolban kezzel ideiglenes IP + openssh-server (lasd a jegyzet 1. lepeset).</span>
+<span class="c"># Ez teszi mindezt tartossa (netplan), es beallitja a gepnevet, az idozonat es az SSH-t.</span>
 
 <span class="c"># ===== VALTOZOK =====</span>
 <span class="s">NEV=&#x27;szerver&#x27;                 </span><span class="c"># a kliensen: kliens</span>
@@ -132,13 +143,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">ss -tlnp | grep &#x27;:22 &#x27;                       </span><span class="c"># LISTEN 0.0.0.0:22 (az ssh figyel)</span>
 <span class="s">VEGE</span>
 <span class="s">echo &#x27;Password123&#x27; | sudo -S bash 1_alap.sh 2&gt;&amp;1 | tee 1_alap.log</span></pre></div>
-<p>Elvárt a végén: <b>eth0 UP 192.168.10.1/24</b> · <b>default via 192.168.10.254</b> · <b>szerver</b> · a ping <b>2 received</b> · egy <b>LISTEN … :22</b> sor (az SSH-szerver fut). Az openssh-server telepítése fél-egy perc. Ha a ping nem megy: a gazdagépen nincs meg a 192.168.10.254 (0. lépés 2. része) – ilyenkor az apt sem tud telepíteni, és nem lesz SSH.</p>
-<h2>2. BELÉPÉS SSH-VAL A GAZDAGÉPRŐL</h2>
-<p>Innentől minden a gazdagép termináljából megy (beillesztés: jobb klikk vagy Ctrl+Shift+V). Egy új Terminal / PowerShell ablak, nem kell rendszergazdai:</p>
-<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden – Terminal</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga@192.168.10.1</span></pre></div>
-<p>Jelszó: Password123. Utána a szerveren a munkamappába lépsz (ezt mindig futtasd le, ha újra belépsz):</p>
-<div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó)</span><button type="button">Másolás</button></div><pre><span class="s">cd ~/SZK-$(date +%Y%m%d)</span>
-<span class="s">pwd                                  </span><span class="c"># /home/vizsga/SZK-20261222</span></pre></div>
+<p>Elvárt a végén: <b>eth0 UP 192.168.10.1/24</b> · <b>default via 192.168.10.254</b> · <b>szerver</b> · a ping <b>2 received</b> · egy <b>LISTEN … :22</b> sor. A netplan apply alatt az SSH egy pillanatra megakadhat, de ugyanaz az IP marad. Ha a kapcsolat mégis megszakad: lépj be újra, és nézd meg: <b>cat ~/SZK-*/1_alap.log</b>.</p>
 <h2>3. 2_FELHASZNALOK.SH – CSOPORTOK, FELHASZNÁLÓK, TAGSÁG</h2>
 <div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó) – 2_felhasznalok.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 2_felhasznalok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="c">#!/bin/bash</span>
@@ -312,15 +317,23 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">VEGE</span>
 <span class="s">echo &#x27;Password123&#x27; | sudo -S bash 4_megosztas.sh 2&gt;&amp;1 | tee 4_megosztas.log</span></pre></div>
 <p>Elvárt: a testparm kiírja a [Hasznos], [Kozos], [Informaciok] részt a path-szal · a pdbedit kilenc sort · a smbclient -L listában a <b>Hasznos</b>, <b>Kozos</b>, <b>Informaciok</b> Disk sor. A „Rules updated” / „Skipping adding existing rule” a ufw-től jön, nem hiba.</p>
-<h2>7. KLIENS: 1_ALAP.SH + 5_KLIENS.SH</h2>
-<p>A kliens Hyper-V ablakában: belépés <b>vizsga</b> / <b>Password123</b>, majd begépeltetve (ugyanaz az 1_alap, csak NEV=kliens, IP=192.168.10.10):</p>
-<div class="blk W"><div class="lab"><span>KLIENS – Hyper-V ablak, begépeltetve (Clipboard → Type clipboard text)</span><button type="button">Másolás</button></div><pre><span class="w">mkdir -p ~/SZK-$(date +%Y%m%d)</span>
+<h2>7. KLIENS: IDEIGLENES IP + SSH, 1_ALAP.SH, 5_KLIENS.SH</h2>
+<p>A kliens Hyper-V ablakában: belépés <b>vizsga</b> / <b>Password123</b>, majd kézzel (ugyanaz, csak a .10-es címmel):</p>
+<div class="blk W"><div class="lab"><span>KLIENS – Hyper-V ablak, KÉZZEL beírva</span><button type="button">Másolás</button></div><pre><span class="w">sudo ip link set eth0 up</span>
+<span class="w">sudo ip addr add 192.168.10.10/24 dev eth0</span>
+<span class="w">sudo ip route add default via 192.168.10.254</span>
+<span class="w">sudo resolvectl dns eth0 8.8.8.8</span>
+<span class="w">sudo apt-get update</span>
+<span class="w">sudo NEEDRESTART_MODE=a apt-get install -y openssh-server</span></pre></div>
+<p>Utána a gazdagépen egy <b>második</b> terminálfül (a szerveres maradhat):</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden – Terminal, második fül</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga@192.168.10.10</span></pre></div>
+<div class="blk W"><div class="lab"><span>KLIENS – SSH (vizsga felhasználó) – munkamappa + 1_alap.sh (NEV=kliens, IP=192.168.10.10)</span><button type="button">Másolás</button></div><pre><span class="w">mkdir -p ~/SZK-$(date +%Y%m%d)</span>
 <span class="w">cd ~/SZK-$(date +%Y%m%d)</span>
 <span class="w">cat &gt; 1_alap.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="c">#!/bin/bash</span>
 <span class="c"># 1_alap.sh - IP cim, atjaro, DNS, gepnev, idozona, SSH-szerver (a szerver ES a kliens is ezt hasznalja)</span>
-<span class="c"># Ekezet nelkul irva: ezt a Hyper-V konzolba gepelteted be (Vagolap -&gt; Type clipboard text),</span>
-<span class="c"># az pedig csak angol (ASCII) karaktereket tud. A tobbi szkript mar SSH-n megy, ott lehet ekezet.</span>
+<span class="c"># SSH-n fut: elotte a konzolban kezzel ideiglenes IP + openssh-server (lasd a jegyzet 1. lepeset).</span>
+<span class="c"># Ez teszi mindezt tartossa (netplan), es beallitja a gepnevet, az idozonat es az SSH-t.</span>
 
 <span class="c"># ===== VALTOZOK =====</span>
 <span class="w">NEV=&#x27;kliens&#x27;</span>
@@ -380,9 +393,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="w">ss -tlnp | grep &#x27;:22 &#x27;                       </span><span class="c"># LISTEN 0.0.0.0:22 (az ssh figyel)</span>
 <span class="w">VEGE</span>
 <span class="w">echo &#x27;Password123&#x27; | sudo -S bash 1_alap.sh 2&gt;&amp;1 | tee 1_alap.log</span></pre></div>
-<p>Elvárt: <b>eth0 UP 192.168.10.10/24</b> · <b>kliens</b> · ping 2 received. Utána a gazdagépen egy <b>második</b> terminálfül (a szerveres maradhat):</p>
-<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden – Terminal, második fül</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga@192.168.10.10</span></pre></div>
-<div class="blk W"><div class="lab"><span>KLIENS – SSH (vizsga felhasználó)</span><button type="button">Másolás</button></div><pre><span class="w">cd ~/SZK-$(date +%Y%m%d)</span></pre></div>
+<p>Elvárt: <b>eth0 UP 192.168.10.10/24</b> · <b>kliens</b> · ping 2 received · LISTEN :22.</p>
 <div class="blk W"><div class="lab"><span>KLIENS – SSH (vizsga felhasználó) – 5_kliens.sh</span><button type="button">Másolás</button></div><pre><span class="w">cat &gt; 5_kliens.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="c">#!/bin/bash</span>
 <span class="c"># 5_kliens.sh - KLIENS: Foni nevében tartós K: (Kozos) és I: (Informaciok) a /mnt/K és /mnt/I alá</span>

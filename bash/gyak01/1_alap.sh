@@ -1,7 +1,7 @@
 #!/bin/bash
 # 1_alap.sh - IP cim, atjaro, DNS, gepnev, idozona, SSH-szerver (a szerver ES a kliens is ezt hasznalja)
-# Ekezet nelkul irva: ezt a Hyper-V konzolba gepelteted be (Vagolap -> Type clipboard text),
-# az pedig csak angol (ASCII) karaktereket tud. A tobbi szkript mar SSH-n megy, ott lehet ekezet.
+# SSH-n fut: elotte a konzolban kezzel ideiglenes IP + openssh-server (lasd a jegyzet 1. lepeset).
+# Ez teszi mindezt tartossa (netplan), es beallitja a gepnevet, az idozonat es az SSH-t.
 
 # ===== VALTOZOK =====
 NEV='szerver'                 # a kliensen: kliens

@@ -32,10 +32,10 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <h2>HOGYAN HASZNÁLD?</h2>
 <div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = SZERVER</span><span class="w">■ zöld = KLIENS</span><span class="c">■ szürke = magyarázat</span></div>
 <p>Ez a jegyzet szinte csak gazdagépes (fekete). A kék és zöld rész itt a telepítés kézi lépései és egy rövid konzolos blokk.</p>
-<p><b>Miért SSH?</b> Az Ubuntu Servernek nincs grafikus felülete, a Hyper-V ablakába nem lehet beilleszteni, csak „begépeltetni” (Clipboard → Type clipboard text), és az csak ékezet nélküli szöveget tud. Ezért a feladatokban mindig így megy:</p>
-<p>1) a Hyper-V ablakban (konzol): belépés <b>vizsga / Password123</b>, majd begépelteted az <b>1_alap</b> blokkot (IP-cím, gépnév) · 2) minden más a <b>gazdagép termináljából SSH-val</b>: ott a beillesztés (jobb klikk vagy Ctrl+Shift+V) működik, ékezetekkel együtt.</p>
+<p><b>Miért SSH?</b> Az Ubuntu Servernek nincs grafikus felülete, a Hyper-V ablakába nem lehet beilleszteni, a „begépeltetés” (Vágólap menü) pedig összekeveri a jeleket. Ezért a feladatokban mindig így megy:</p>
+<p>1) a Hyper-V ablakban (konzol): belépés <b>vizsga / Password123</b>, és <b>kézzel</b> hat rövid sor: ideiglenes IP-cím és az <b>SSH-szerver telepítése</b> (a 6. lépésben) · 2) minden más a <b>gazdagép termináljából SSH-val</b>: ott a beillesztés (jobb klikk vagy Ctrl+Shift+V) pontos, ékezetekkel együtt.</p>
 <h2>A FOLYAMAT</h2>
-<p>1. változók, ISO, switch · 2. a két VM · 3. telepítés kézzel · 4. DVD ki, háttérfrissítés ki · 5. szuz ellenőrzőpont · 6. használat feladatonként · 7. begépeltetés a konzolba</p>
+<p>1. változók, ISO, switch · 2. a két VM · 3. telepítés kézzel · 4. DVD ki, első indítás · 5. szuz ellenőrzőpont · 6. használat feladatonként</p>
 <h2>1. VÁLTOZÓK, ISO, VIZSGA SWITCH</h2>
 <p>Töltsd le az <b>Ubuntu Server 26.04 LTS</b> ISO-t (ubuntu.com/download/server) a <b>C:\HyperV</b> mappába. Rendszergazdaként futtatott PowerShell a saját gépeden.</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden (rendszergazdai PowerShell)</span><button type="button">Másolás</button></div><pre><span class="c"># Futó gépek leállítása (memória)</span>
@@ -78,20 +78,16 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="h">vmconnect.exe localhost $KL</span></pre></div>
 <h2>3. TELEPÍTÉS (MINDKÉT GÉPEN, KÉZZEL)</h2>
 <p>Az Ubuntu telepítője billentyűzettel megy: <b>nyilak</b> = mozgás, <b>Szóköz</b> = jelölőnégyzet, <b>Enter</b> = Done / Continue.</p>
-<table class="t"><tr><th>Képernyő</th><th>Mit válassz</th></tr><tr><td>GRUB menü</td><td><b>Try or Install Ubuntu Server</b> (vagy várj 30 mp-et)</td></tr><tr><td>Language</td><td><b>English</b> (a hibaüzenetekre így könnyebb rákeresni)</td></tr><tr><td>Keyboard configuration</td><td>Layout: <b>Hungarian</b>, Variant: <b>Hungarian</b> – a konzolban így a megszokott billentyűzettel gépelsz (belépés, jelszó). A begépeltetést (Type clipboard text) a 7. lépés szerint egyszer próbáld ki</td></tr><tr><td>Choose type of installation</td><td><b>Ubuntu Server</b> (nem a minimized)</td></tr><tr><td>Network configuration</td><td>Az eth0 nem kap címet (a Vizsga hálón nincs DHCP) → <b>Continue without network</b></td></tr><tr><td>Proxy</td><td>üres → Done</td></tr><tr><td>Ubuntu archive mirror</td><td>a tükörteszt háló nélkül nem sikerül → <b>Done</b> (ha rákérdez: Continue)</td></tr><tr><td>Guided storage configuration</td><td><b>Use an entire disk</b> (alapértelmezés) → Done → Done → <b>Continue</b> (törli a lemezt – az üres)</td></tr><tr><td>Profile configuration</td><td>Your name: <b>vizsga</b> · Your servers name: <b>ubu-srv</b> (a kliensen <b>ubu-kliens</b>) · Pick a username: <b>vizsga</b> · Password (kétszer): <b>Password123</b></td></tr><tr><td>Upgrade to Ubuntu Pro</td><td><b>Skip for now</b></td></tr><tr><td>SSH configuration</td><td>az <b>Install OpenSSH server</b> maradjon <b>üresen</b> (nincs [X]) → Done. Az SSH-szervert minden feladatnál az 1_alap telepíti – ezt is gyakoroljuk, a vizsgagépen sem biztos, hogy fent van</td></tr><tr><td>Featured server snaps</td><td>semmi → Done</td></tr><tr><td>Installation complete</td><td>megvárod, hogy a <b>Reboot Now</b> megjelenjen, és rányomsz</td></tr><tr><td>Please remove the installation medium, then press ENTER</td><td>ekkor jön a 4. lépés első blokkja (DVD ki a gazdagépen), utána <b>Enter</b> a VM-ben</td></tr></table>
+<table class="t"><tr><th>Képernyő</th><th>Mit válassz</th></tr><tr><td>GRUB menü</td><td><b>Try or Install Ubuntu Server</b> (vagy várj 30 mp-et)</td></tr><tr><td>Language</td><td><b>English</b> (a hibaüzenetekre így könnyebb rákeresni)</td></tr><tr><td>Keyboard configuration</td><td>Layout: <b>Hungarian</b>, Variant: <b>Hungarian</b> – a konzolban így a megszokott billentyűzettel gépelsz (belépés, jelszó, a kézi sorok)</td></tr><tr><td>Choose type of installation</td><td><b>Ubuntu Server</b> (nem a minimized)</td></tr><tr><td>Network configuration</td><td>Az eth0 nem kap címet (a Vizsga hálón nincs DHCP) → <b>Continue without network</b></td></tr><tr><td>Proxy</td><td>üres → Done</td></tr><tr><td>Ubuntu archive mirror</td><td>a tükörteszt háló nélkül nem sikerül → <b>Done</b> (ha rákérdez: Continue)</td></tr><tr><td>Guided storage configuration</td><td><b>Use an entire disk</b> (alapértelmezés) → Done → Done → <b>Continue</b> (törli a lemezt – az üres)</td></tr><tr><td>Profile configuration</td><td>Your name: <b>vizsga</b> · Your servers name: <b>ubu-srv</b> (a kliensen <b>ubu-kliens</b>) · Pick a username: <b>vizsga</b> · Password (kétszer): <b>Password123</b></td></tr><tr><td>Upgrade to Ubuntu Pro</td><td><b>Skip for now</b></td></tr><tr><td>SSH configuration</td><td>az <b>Install OpenSSH server</b> maradjon <b>üresen</b> (nincs [X]) → Done. Az SSH-szervert minden feladatnál az 1_alap telepíti – ezt is gyakoroljuk, a vizsgagépen sem biztos, hogy fent van</td></tr><tr><td>Featured server snaps</td><td>semmi → Done</td></tr><tr><td>Installation complete</td><td>megvárod, hogy a <b>Reboot Now</b> megjelenjen, és rányomsz</td></tr><tr><td>Please remove the installation medium, then press ENTER</td><td>ekkor jön a 4. lépés első blokkja (DVD ki a gazdagépen), utána <b>Enter</b> a VM-ben</td></tr></table>
 <p>Ha a VM nem indul el a DVD-ről („The image's hash and certificate are not allowed”): a Secure Boot sablon rossz – állítsd le a gépet, és futtasd újra a 2. blokk Set-VMFirmware sorát.</p>
-<h2>4. DVD KI, ELSŐ INDÍTÁS, HÁTTÉRFRISSÍTÉS KI</h2>
+<h2>4. DVD KI, ELSŐ INDÍTÁS</h2>
 <p>Amikor a „Please remove the installation medium” felirat látszik:</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden (rendszergazdai PowerShell)</span><button type="button">Másolás</button></div><pre><span class="h">foreach ($vm in $SRV, $KL) {</span>
 <span class="h">    Get-VMDvdDrive -VMName $vm | Set-VMDvdDrive -Path $null</span>
 <span class="h">    Set-VMFirmware -VMName $vm -FirstBootDevice (Get-VMHardDiskDrive -VMName $vm | Select-Object -First 1)</span>
 <span class="h">}</span>
 <span class="h">Get-VMDvdDrive -VMName $SRV, $KL | Select-Object VMName, DvdMediaType   </span><span class="c"># DvdMediaType: None</span></pre></div>
-<p>A VM-ben <b>Enter</b> → újraindul → <b>ubu-srv login:</b> felirat. Lépj be: <b>vizsga</b> / <b>Password123</b>, majd kézzel: <b>sudo su</b> (jelszó: Password123; a prompt # -ra vált = root). Ezután a vmconnect menüben <b>Clipboard → Type clipboard text</b> ezt a blokkot (a kliensen is):</p>
-<div class="blk S"><div class="lab"><span>SZERVER és KLIENS – a Hyper-V ablakban, begépeltetve</span><button type="button">Másolás</button></div><pre><span class="c"># Az automatikus háttérfrissítés ki: különben a feladatoknál az apt percekig a zárra várna</span>
-<span class="s">systemctl disable --now unattended-upgrades.service apt-daily.timer apt-daily-upgrade.timer</span>
-<span class="s">poweroff</span></pre></div>
-<p>A gép leáll. A zárolás ellen a feladatok szkriptjei is védekeznek (<b>DPkg::Lock::Timeout</b>), ez csak gyorsít.</p>
+<p>A VM-ben <b>Enter</b> → újraindul → <b>ubu-srv login:</b> felirat. Lépj be: <b>vizsga</b> / <b>Password123</b> – így látod, hogy a telepítés jó. Utána kézzel: <b>sudo poweroff</b> (jelszó: Password123). A kliensen ugyanígy.</p>
 <h2>5. SZUZ ELLENŐRZŐPONT</h2>
 <p>Kikapcsolt állapotban mentjük, így a visszaállítás után tiszta indulás lesz.</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden (rendszergazdai PowerShell)</span><button type="button">Másolás</button></div><pre><span class="h">Get-VM -Name $SRV, $KL | Select-Object Name, State            </span><span class="c"># Off, Off (ha még Running: várj)</span>
@@ -120,15 +116,18 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="h">Start-VM -Name $SRV, $KL</span>
 <span class="h">vmconnect.exe localhost $SRV</span>
 <span class="h">vmconnect.exe localhost $KL</span></pre></div>
-<p>Utána a konzolban: belépés (vizsga / Password123), és a feladat <b>1_alap</b> blokkja begépeltetve: IP-cím, gépnév és az SSH-szerver telepítése. Ha végzett, jöhet az SSH (a szervernek egy terminálfül, a kliensnek egy másik):</p>
+<p>Utána a konzolban belépés (vizsga / Password123), és kézzel – a feladat saját IP-címével és átjárójával:</p>
+<div class="blk S"><div class="lab"><span>SZERVER (és KLIENS) – Hyper-V ablak, KÉZZEL beírva</span><button type="button">Másolás</button></div><pre><span class="s">sudo ip link set eth0 up</span>
+<span class="s">sudo ip addr add 192.168.10.1/24 dev eth0</span>
+<span class="s">sudo ip route add default via 192.168.10.254</span>
+<span class="s">sudo resolvectl dns eth0 8.8.8.8</span>
+<span class="s">sudo apt-get update</span>
+<span class="s">sudo NEEDRESTART_MODE=a apt-get install -y openssh-server</span></pre></div>
+<p>Ez ideiglenes IP-t ad (újraindításig), és kérdés nélkül telepíti az SSH-szervert. A tartós beállítást minden feladatban az SSH-n futó <b>1_alap.sh</b> végzi (netplan). Ezután jöhet az SSH:</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – Terminal / PowerShell (nem kell rendszergazdai)</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga@192.168.10.1</span>
 <span class="c"># jelszó: Password123</span></pre></div>
 <p>Miért a három -o? A szűz gépeket minden feladatnál visszaállítod, és ugyanazt az IP-t egyszer a szerver, máskor a kliens kapja: az ssh ilyenkor „REMOTE HOST IDENTIFICATION HAS CHANGED” hibával megtagadná a belépést. Így nem jegyzi meg a gépeket, és az első belépéskor sem kérdez vissza (yes/no).</p>
 <p>A vizsga sima felhasználó, aki sudo-val rootként futtathat. A feladatok szkriptjei így indulnak: <b>echo 'Password123' | sudo -S bash név.sh</b> – a -S miatt a sudo a jelszót a bemenetről olvassa, nem kérdez.</p>
-<h2>7. BEGÉPELTETÉS A KONZOLBA (TYPE CLIPBOARD TEXT)</h2>
-<p>Másold ki a blokkot (Másolás gomb), kattints a VM ablakába, majd a vmconnect menüben: <b>Clipboard → Type clipboard text</b>. A Hyper-V billentyűleütésekként „begépeli” a szöveget – ezért csak ékezet nélküli szöveg mehet így (az 1_alap blokkok ilyenek).</p>
-<p><b>Próba telepítés után, egyszer:</b> belépés után gépeltesd be ezt a sort: <b>echo zy-/|&gt;'= ok</b>. Ha a gép pontosan ezt írja vissza, a begépeltetés a magyar kiosztással is jó, nincs több teendő.</p>
-<p>Ha összekeveredik (z ↔ y, rossz jelek), a Hyper-V amerikai billentyűzetként gépel. Ilyenkor minden begépeltetés előtt írd be kézzel: <b>sudo loadkeys us</b> (csak betű és szóköz, magyar billentyűzettel is jól jön ki), utána a begépeltetés, a végén <b>sudo loadkeys hu</b>. A loadkeys csak ideiglenes: újraindításkor visszaáll a magyar.</p>
 <p>Megjegyzés: a Get-NetNat | Remove-NetNat minden NAT-ot töröl (a PowerShell-es feladatokét is) – ott a jegyzetben leírt New-NetNat sorral visszaállítható.</p>
 <script>
 document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
