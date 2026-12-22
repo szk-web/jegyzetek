@@ -65,7 +65,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="h">vmconnect.exe localhost $SRV</span>
 <span class="h">vmconnect.exe localhost $KL</span></pre></div>
 <h2>1. 1_ALAP.SH – IP, ÁTJÁRÓ, GÉPNÉV (SZERVER, KONZOLBAN)</h2>
-<p>A szerver Hyper-V ablakában: belépés <b>vizsga</b> / <b>Password123</b>. Másold ki a blokkot, kattints a VM ablakába, és vmconnect menü: <b>Clipboard → Type clipboard text</b>. A blokk létrehozza a munkamappát is.</p>
+<p>A szerver Hyper-V ablakában: belépés <b>vizsga</b> / <b>Password123</b>. Másold ki a blokkot, kattints a VM ablakába, és vmconnect menü: <b>Clipboard → Type clipboard text</b>. A blokk létrehozza a munkamappát is. Ha a 00 jegyzet 7. lépésének próbája összekeverte a jeleket: előtte kézzel <b>sudo loadkeys us</b>, utána <b>sudo loadkeys hu</b>.</p>
 <div class="blk S"><div class="lab"><span>SZERVER – Hyper-V ablak, begépeltetve (Clipboard → Type clipboard text)</span><button type="button">Másolás</button></div><pre><span class="s">mkdir -p ~/SZK-$(date +%Y%m%d)</span>
 <span class="s">cd ~/SZK-$(date +%Y%m%d)</span>
 <span class="s">cat &gt; 1_alap.sh &lt;&lt;&#x27;VEGE&#x27;</span>
