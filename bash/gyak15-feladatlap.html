@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gyakfeladat 15 (Linux) – feladatlap</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+
+.g1 .s,.g1 .w,.g1 .h,p .g1{color:#b58900} .g2 .s,.g2 .w,.g2 .h,p .g2{color:#8b4513}
+.g3 .s,.g3 .w,.g3 .h,p .g3{color:#c2255c} .g4 .s,.g4 .w,.g4 .h,p .g4{color:#7048e8}
+p .g1,p .g2,p .g3,p .g4{font-weight:700}
+.c b{color:#b42318;font-style:normal}
+table.t{border-collapse:collapse;margin:8px 0;font-size:14px}
+table.t td,table.t th{border:1px solid #d7dbe0;padding:4px 10px;text-align:left;vertical-align:top}
+table.t th{background:#f1f3f6}
+code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4px;border-radius:3px}
+</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">Bash tartalomjegyzék</a></div>
+<h1>GYAKFELADAT 15 (LINUX) – ZÖLDMEZŐ KFT. – SAMBA, NTP, SSH, TŰZFAL (45 PERC) – FELADATLAP</h1>
+<p>Fájlszerver Windows (és Linux) klienseknek, belső időszerver, kulcsos SSH és távoli parancsfuttatás.</p>
+<p><b>Szabály, mint a vizsgán:</b> minden megoldás szkript legyen, ami <b>egyben lefut, és sehol nem kérdez</b> – ahol kérdés merülne fel (apt, jelszó, sudo, felülírás, megerősítés), ott a szkript tartalmazza a választ. Sima felhasználóval (vizsga) vagy belépve, aki sudo-val rootként futtathat. Szabad: saját jegyzet, tankönyv, Server World, man/--help. Tilos: AI.</p><p>A <b>★</b>-gal jelölt pontok a nehezebbek (a négyes és ötös közti különbség). Ha végeztél vagy elakadtál, szólj – a megoldás laborpróba után készül el, ugyanúgy, mint a PowerShell-es feladatoknál.</p>
+<p>Gépek: <b>UBU-SRV</b> (szerver) és <b>UBU-KLIENS</b>, a <b>szuz</b> ellenőrzőpontról (00 – Szűz gépek). Belépés: vizsga / Password123. A gazdagép a feladat átjárócímét kapja, NAT-tal (az apt-hoz).</p>
+<h3>KÖRNYEZET</h3>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Adat</th><th>Érték</th></tr><tr><td>Szerver</td><td>zm-fs · 10.0.5.1/24 · átjáró 10.0.5.254</td></tr><tr><td>Kliens</td><td>zm-pc · 10.0.5.20/24</td></tr><tr><td>Gazdagép</td><td>10.0.5.254 + NAT</td></tr><tr><td>Jelszó</td><td>Zoldmezo1</td></tr></table>
+<h3>ELŐKÉSZÍTÉS</h3>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – előkészítés (rendszergazdai PowerShell, nem része a feladatnak)</span><button type="button">Másolás</button></div><pre><span class="h">$GW  = &#x27;10.0.5.254&#x27;</span>
+<span class="h">$NET = &#x27;10.0.5.0/24&#x27;</span>
+<span class="h">$SRV = &#x27;UBU-SRV&#x27;; $KL = &#x27;UBU-KLIENS&#x27;; $SW = &#x27;Vizsga&#x27;</span>
+<span class="h">Get-VM | Where-Object State -eq &#x27;Running&#x27; | Stop-VM -Force</span>
+<span class="h">Get-VMSnapshot -VMName $SRV, $KL -Name &#x27;szuz&#x27; | Restore-VMSnapshot -Confirm:$false</span>
+<span class="h">Get-NetNat | Remove-NetNat -Confirm:$false</span>
+<span class="h">Get-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -AddressFamily IPv4 -ErrorAction SilentlyContinue | Remove-NetIPAddress -Confirm:$false</span>
+<span class="h">New-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -IPAddress $GW -PrefixLength 24</span>
+<span class="h">New-NetNat -Name &#x27;vizsga-nat&#x27; -InternalIPInterfaceAddressPrefix $NET</span></pre></div>
+<h2>A) SAMBA</h2>
+<p><b>1.</b> Csoportok: <b>iroda</b> (anna, bela), <b>muhely</b> (csaba, dori). Mindenki kapjon Samba-jelszót is, kérdés nélkül.</p>
+<p><b>2.</b> Megosztások: <b>Iroda</b> (/srv/smb/iroda – csak az iroda csoport érje el), <b>Muhely</b> (/srv/smb/muhely – a muhely írja, az iroda olvassa), <b>Kozos</b> (/srv/smb/kozos – mindenki írja), <b>Hirdetmenyek</b> (/srv/smb/hirdetmenyek – jelszó nélkül olvasható, csak az iroda írja).</p>
+<p><b>3.</b> A jogokat a mappán ACL-lel állítsd be, öröklődéssel; a Samba ne szűkítse az új fájlok jogait.</p>
+<p><b>4.</b> A kliensen <b>anna</b> nevében tartósan csatold a Kozos-t a <b>/mnt/kozos</b>-ba és a Hirdetmenyek-et a <b>/mnt/hirdetmenyek</b>-be; a jelszó ne a fstabban legyen, és a kliens akkor is induljon el, ha a szerver nem elérhető.</p>
+<p><b>5.</b> Ellenőrizd a kliensről smbclient-tel: csaba az Iroda megosztásba nem tud belépni, bela a Muhely-be nem tud írni, a Hirdetmenyek jelszó nélkül listázható.</p>
+<p><b>6.</b> ★ Ha van Windows gépeid: a Windows kliensről is csatold a Kozos-t K: meghajtóként (net use, tartósan).</p>
+<h2>B) NTP</h2>
+<p><b>7.</b> A szerver legyen a belső hálózat időszervere (chrony): a 10.0.5.0/24 kérdezheti, és internet nélkül is szolgáltasson időt.</p>
+<p><b>8.</b> A kliens csak a szervertől szinkronizáljon. Mutasd meg mindkét oldalon, honnan veszik az időt.</p>
+<h2>C) SSH ÉS TÁVOLI PARANCSOK</h2>
+<p><b>9.</b> A kliens <b>vizsga</b> felhasználója jelszó nélkül, kulccsal léphessen be a szerverre (a kulcs készítése és átmásolása se kérdezzen).</p>
+<p><b>10.</b> A szerveren az SSH a <b>2222</b>-es porton figyeljen, root nem léphet be, és csak a vizsga felhasználó léphessen be (sed-del, szerkesztő nélkül, ellenőrzés: sshd -t).</p>
+<p><b>11.</b> A kliensről egyetlen szkript kérdezze le távolról a szerver nevét, IP-címét, a szabad lemezterületet és a Samba-megosztások listáját, és mentse a <b>~/szerver_jelentes.txt</b> fájlba.</p>
+<h2>D) TŰZFAL</h2>
+<p><b>12.</b> UFW: az SSH (2222) csak a kliensről, a Samba és az NTP (123/udp) a belső hálóról, minden más tiltva. Előbb a szabályok, utána a bekapcsolás – kérdés nélkül.</p>
+<script>
+document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.blk').querySelector('pre').innerText;
+ function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var r=document.createRange();r.selectNodeContents(b.closest('.blk').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+})});
+</script></body></html>

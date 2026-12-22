@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gyakfeladat 14 (Linux) – feladatlap</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+
+.g1 .s,.g1 .w,.g1 .h,p .g1{color:#b58900} .g2 .s,.g2 .w,.g2 .h,p .g2{color:#8b4513}
+.g3 .s,.g3 .w,.g3 .h,p .g3{color:#c2255c} .g4 .s,.g4 .w,.g4 .h,p .g4{color:#7048e8}
+p .g1,p .g2,p .g3,p .g4{font-weight:700}
+.c b{color:#b42318;font-style:normal}
+table.t{border-collapse:collapse;margin:8px 0;font-size:14px}
+table.t td,table.t th{border:1px solid #d7dbe0;padding:4px 10px;text-align:left;vertical-align:top}
+table.t th{background:#f1f3f6}
+code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4px;border-radius:3px}
+</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">Bash tartalomjegyzék</a></div>
+<h1>GYAKFELADAT 14 (LINUX) – VÁROSI KÖNYVTÁR – WEB ÉS FTP (45 PERC) – FELADATLAP</h1>
+<p>Webszolgáltatás nem alapértelmezett porton és mappából, jogosultságokkal; FTP hitelesített és névtelen hozzáféréssel.</p>
+<p><b>Szabály, mint a vizsgán:</b> minden megoldás szkript legyen, ami <b>egyben lefut, és sehol nem kérdez</b> – ahol kérdés merülne fel (apt, jelszó, sudo, felülírás, megerősítés), ott a szkript tartalmazza a választ. Sima felhasználóval (vizsga) vagy belépve, aki sudo-val rootként futtathat. Szabad: saját jegyzet, tankönyv, Server World, man/--help. Tilos: AI.</p><p>A <b>★</b>-gal jelölt pontok a nehezebbek (a négyes és ötös közti különbség). Ha végeztél vagy elakadtál, szólj – a megoldás laborpróba után készül el, ugyanúgy, mint a PowerShell-es feladatoknál.</p>
+<p>Gépek: <b>UBU-SRV</b> (szerver) és <b>UBU-KLIENS</b>, a <b>szuz</b> ellenőrzőpontról (00 – Szűz gépek). Belépés: vizsga / Password123. A gazdagép a feladat átjárócímét kapja, NAT-tal (az apt-hoz).</p>
+<h3>KÖRNYEZET</h3>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Adat</th><th>Érték</th></tr><tr><td>Szerver</td><td>konyvtar-srv · 192.168.50.1/24 · átjáró 192.168.50.254</td></tr><tr><td>Kliens</td><td>olvaso · 192.168.50.10/24</td></tr><tr><td>Gazdagép</td><td>192.168.50.254 + NAT</td></tr></table>
+<h3>ELŐKÉSZÍTÉS</h3>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – előkészítés (rendszergazdai PowerShell, nem része a feladatnak)</span><button type="button">Másolás</button></div><pre><span class="h">$GW  = &#x27;192.168.50.254&#x27;</span>
+<span class="h">$NET = &#x27;192.168.50.0/24&#x27;</span>
+<span class="h">$SRV = &#x27;UBU-SRV&#x27;; $KL = &#x27;UBU-KLIENS&#x27;; $SW = &#x27;Vizsga&#x27;</span>
+<span class="h">Get-VM | Where-Object State -eq &#x27;Running&#x27; | Stop-VM -Force</span>
+<span class="h">Get-VMSnapshot -VMName $SRV, $KL -Name &#x27;szuz&#x27; | Restore-VMSnapshot -Confirm:$false</span>
+<span class="h">Get-NetNat | Remove-NetNat -Confirm:$false</span>
+<span class="h">Get-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -AddressFamily IPv4 -ErrorAction SilentlyContinue | Remove-NetIPAddress -Confirm:$false</span>
+<span class="h">New-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -IPAddress $GW -PrefixLength 24</span>
+<span class="h">New-NetNat -Name &#x27;vizsga-nat&#x27; -InternalIPInterfaceAddressPrefix $NET</span></pre></div>
+<h2>A) APACHE</h2>
+<p><b>1.</b> Telepítsd az Apache-ot. Az alapértelmezett oldal (80-as port) <b>ne legyen elérhető</b>.</p>
+<p><b>2.</b> Új weboldal a <b>8080</b>-as porton, a <b>/srv/web/katalogus</b> mappából, egy index.html-lel, amiben a „Városi Könyvtár – katalógus” szöveg és a szerver neve szerepel (a nevet a szkript írja bele).</p>
+<p><b>3.</b> Hozz létre <b>webadmin</b> csoportot; a <b>lili</b> és <b>marci</b> felhasználó ennek tagja, és ők szerkeszthetik a weboldal fájljait (ACL, öröklődéssel). Az Apache csak olvasni tudja a mappát.</p>
+<p><b>4.</b> A <b>/srv/web/katalogus/feltoltes</b> mappába az Apache írni is tudjon (feltöltéshez).</p>
+<p><b>5.</b> ★ A webmappában lévő szimbolikus linkeket az Apache <b>ne kövesse</b>. Mutasd meg egy linkkel, hogy tényleg nem követi (403).</p>
+<p><b>6.</b> ★ PHP: a <b>/srv/web/katalogus/info.php</b> mutassa a phpinfo() oldalt. Mutasd meg, hogy szerveren keresztül működik, fájlként megnyitva nem.</p>
+<p><b>7.</b> Teszt a kliensről szkriptből: <b>curl</b> (nyers HTML) és <b>w3m -dump</b> (megjelenített szöveg); a 80-as port ne válaszoljon.</p>
+<h2>B) FTP (ProFTPD)</h2>
+<p><b>8.</b> Telepítsd a ProFTPD-t (vagy más FTP-szervert). Az FTP a <b>2121</b>-es porton fusson.</p>
+<p><b>9.</b> A lili és marci felhasználó jelszóval belépve a saját home mappájába kerüljön, és onnan ne léphessen ki (chroot).</p>
+<p><b>10.</b> Névtelen (anonymous) hozzáférés a <b>/srv/ftp/pub</b> mappához, csak olvasásra.</p>
+<p><b>11.</b> ★ A <b>/srv/ftp/pub/beerkezo</b> mappába a névtelen felhasználó feltölthessen, de onnan ne tölthessen le.</p>
+<p><b>12.</b> Teszt a kliensről kérdés nélkül (például <b>curl ftp://…</b> vagy <b>lftp -c</b>): lili belépése és listázása, névtelen listázás.</p>
+<h2>C) TŰZFAL</h2>
+<p><b>13.</b> Kapcsold be az UFW-t: SSH csak a kliens IP-jéről, a 8080 és a 2121 (és az FTP passzív portjai) mindenkinek, minden más tiltva. A bekapcsolás ne kérdezzen rá.</p>
+<script>
+document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.blk').querySelector('pre').innerText;
+ function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var r=document.createRange();r.selectNodeContents(b.closest('.blk').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+})});
+</script></body></html>

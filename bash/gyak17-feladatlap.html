@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gyakfeladat 17 (Linux) – feladatlap</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+
+.g1 .s,.g1 .w,.g1 .h,p .g1{color:#b58900} .g2 .s,.g2 .w,.g2 .h,p .g2{color:#8b4513}
+.g3 .s,.g3 .w,.g3 .h,p .g3{color:#c2255c} .g4 .s,.g4 .w,.g4 .h,p .g4{color:#7048e8}
+p .g1,p .g2,p .g3,p .g4{font-weight:700}
+.c b{color:#b42318;font-style:normal}
+table.t{border-collapse:collapse;margin:8px 0;font-size:14px}
+table.t td,table.t th{border:1px solid #d7dbe0;padding:4px 10px;text-align:left;vertical-align:top}
+table.t th{background:#f1f3f6}
+code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4px;border-radius:3px}
+</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">Bash tartalomjegyzék</a></div>
+<h1>GYAKFELADAT 17 (LINUX) – PRÓBAVIZSGA – HEGYVIDÉK KFT. (60 PERC) – FELADATLAP</h1>
+<p>Vegyes feladatsor a vizsga mintájára, minden témakörből. Indíts időzítőt, és dolgozz a saját jegyzetedből és a Server Worldről.</p>
+<p><b>Szabály, mint a vizsgán:</b> minden megoldás szkript legyen, ami <b>egyben lefut, és sehol nem kérdez</b> – ahol kérdés merülne fel (apt, jelszó, sudo, felülírás, megerősítés), ott a szkript tartalmazza a választ. Sima felhasználóval (vizsga) vagy belépve, aki sudo-val rootként futtathat. Szabad: saját jegyzet, tankönyv, Server World, man/--help. Tilos: AI.</p><p>A <b>★</b>-gal jelölt pontok a nehezebbek (a négyes és ötös közti különbség). Ha végeztél vagy elakadtál, szólj – a megoldás laborpróba után készül el, ugyanúgy, mint a PowerShell-es feladatoknál.</p>
+<p>Gépek: <b>UBU-SRV</b> (szerver) és <b>UBU-KLIENS</b>, a <b>szuz</b> ellenőrzőpontról (00 – Szűz gépek). Belépés: vizsga / Password123. A gazdagép a feladat átjárócímét kapja, NAT-tal (az apt-hoz).</p>
+<h3>KÖRNYEZET</h3>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Adat</th><th>Érték</th></tr><tr><td>Tartomány</td><td>hegyvidek.lan</td></tr><tr><td>Szerver</td><td>hv-srv · 172.16.8.1/24 · átjáró 172.16.8.254 · DNS 127.0.0.1</td></tr><tr><td>Kliens</td><td>hv-pc · DHCP-ről, foglalással 172.16.8.60</td></tr><tr><td>Gazdagép</td><td>172.16.8.254 + NAT</td></tr><tr><td>Jelszó</td><td>Hegyvidek1</td></tr></table>
+<h3>ELŐKÉSZÍTÉS</h3>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – előkészítés (rendszergazdai PowerShell, nem része a feladatnak)</span><button type="button">Másolás</button></div><pre><span class="h">$GW  = &#x27;172.16.8.254&#x27;</span>
+<span class="h">$NET = &#x27;172.16.8.0/24&#x27;</span>
+<span class="h">$SRV = &#x27;UBU-SRV&#x27;; $KL = &#x27;UBU-KLIENS&#x27;; $SW = &#x27;Vizsga&#x27;</span>
+<span class="h">Get-VM | Where-Object State -eq &#x27;Running&#x27; | Stop-VM -Force</span>
+<span class="h">Get-VMSnapshot -VMName $SRV, $KL -Name &#x27;szuz&#x27; | Restore-VMSnapshot -Confirm:$false</span>
+<span class="h">Get-NetNat | Remove-NetNat -Confirm:$false</span>
+<span class="h">Get-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -AddressFamily IPv4 -ErrorAction SilentlyContinue | Remove-NetIPAddress -Confirm:$false</span>
+<span class="h">New-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -IPAddress $GW -PrefixLength 24</span>
+<span class="h">New-NetNat -Name &#x27;vizsga-nat&#x27; -InternalIPInterfaceAddressPrefix $NET</span></pre></div>
+<h2>A) ALAPOK (szkriptből, kérdés nélkül)</h2>
+<p><b>1.</b> Szerver: név, IP, időzóna Europe/Budapest, rendszerfrissítés kérdés nélkül.</p>
+<p><b>2.</b> Csoportok: <b>ertekesites</b>, <b>logisztika</b>. Felhasználók ciklussal: erik, eszter (ertekesites), lajos, linda (logisztika); jelszó, home mappa; első belépéskor jelszócsere.</p>
+<h2>B) FÁJLOK</h2>
+<p><b>3.</b> Mappák a <b>/hv</b> alatt: ertekesites (csak a saját csoport), logisztika (saját csoport ír, az ertekesites olvas), kozos (mindenki ír, de csak a sajátját törölheti). ACL, öröklődéssel.</p>
+<p><b>4.</b> Samba-megosztás a <b>kozos</b> mappára <b>Kozos</b> néven; minden felhasználó Samba-jelszót kap.</p>
+<p><b>5.</b> Napi tömörített mentés a /hv-ről 22:00-kor a /mentes-be, dátumos névvel; a <b>/mentes/utolso.tar.gz</b> szimbolikus link a legfrissebbre mutat.</p>
+<h2>C) HÁLÓZATI SZOLGÁLTATÁSOK</h2>
+<p><b>6.</b> DHCP: 172.16.8.100–150, átjáró és DNS beállítva, a kliens foglalással a .60-at kapja.</p>
+<p><b>7.</b> DNS: hegyvidek.lan zóna (hv-srv, www, hv-pc A rekordok, intranet CNAME, MX → posta 172.16.8.25), fordított zóna PTR-ekkel. Rekurzió csak a belső hálónak.</p>
+<p><b>8.</b> NTP: a szerver a belső hálózat időszervere, a kliens tőle szinkronizál.</p>
+<p><b>9.</b> Web: a 8081-es porton a <b>/srv/intranet</b> mappából egy oldal „Hegyvidék Kft. intranet” szöveggel; a 80-as port nem szolgál ki semmit.</p>
+<h2>D) BIZTONSÁG ÉS ELLENŐRZÉS</h2>
+<p><b>10.</b> UFW: SSH csak a kliensről, a többi szükséges szolgáltatás a belső hálóról, minden más tiltva – kérdés nélkül bekapcsolva.</p>
+<p><b>11.</b> A kliensről egy szkript ellenőrizze távolról (ssh) és helyben (dig, curl, smbclient, chronyc): DNS-feloldás, weboldal, megosztás, idő – és mindegyikről írjon OK vagy HIBA sort.</p>
+<p><b>12.</b> ★ Indítsd újra mindkét gépet, és futtasd újra az ellenőrző szkriptet: minden legyen OK.</p>
+<script>
+document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.blk').querySelector('pre').innerText;
+ function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var r=document.createRange();r.selectNodeContents(b.closest('.blk').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+})});
+</script></body></html>

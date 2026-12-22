@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gyakfeladat 11 (Linux) – feladatlap</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+
+.g1 .s,.g1 .w,.g1 .h,p .g1{color:#b58900} .g2 .s,.g2 .w,.g2 .h,p .g2{color:#8b4513}
+.g3 .s,.g3 .w,.g3 .h,p .g3{color:#c2255c} .g4 .s,.g4 .w,.g4 .h,p .g4{color:#7048e8}
+p .g1,p .g2,p .g3,p .g4{font-weight:700}
+.c b{color:#b42318;font-style:normal}
+table.t{border-collapse:collapse;margin:8px 0;font-size:14px}
+table.t td,table.t th{border:1px solid #d7dbe0;padding:4px 10px;text-align:left;vertical-align:top}
+table.t th{background:#f1f3f6}
+code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4px;border-radius:3px}
+</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">Bash tartalomjegyzék</a></div>
+<h1>GYAKFELADAT 11 (LINUX) – KÉKFENYŐ BT. – ALAPGÉP, FELHASZNÁLÓK CSV-BŐL, JOGOK (45 PERC) – FELADATLAP</h1>
+<p>Felhasználókezelés és jogosultság, ahogy a tanár szerint „rögtön az első, igen bonyolult témakör”: ciklussal, fájlból, kérdés nélkül, ACL-lel.</p>
+<p><b>Szabály, mint a vizsgán:</b> minden megoldás szkript legyen, ami <b>egyben lefut, és sehol nem kérdez</b> – ahol kérdés merülne fel (apt, jelszó, sudo, felülírás, megerősítés), ott a szkript tartalmazza a választ. Sima felhasználóval (vizsga) vagy belépve, aki sudo-val rootként futtathat. Szabad: saját jegyzet, tankönyv, Server World, man/--help. Tilos: AI.</p><p>A <b>★</b>-gal jelölt pontok a nehezebbek (a négyes és ötös közti különbség). Ha végeztél vagy elakadtál, szólj – a megoldás laborpróba után készül el, ugyanúgy, mint a PowerShell-es feladatoknál.</p>
+<p>Gépek: <b>UBU-SRV</b> (szerver) és <b>UBU-KLIENS</b>, a <b>szuz</b> ellenőrzőpontról (00 – Szűz gépek). Belépés: vizsga / Password123. A gazdagép a feladat átjárócímét kapja, NAT-tal (az apt-hoz).</p>
+<h3>KÖRNYEZET</h3>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Adat</th><th>Érték</th></tr><tr><td>Szerver</td><td>kf-srv · 10.10.20.1/24 · átjáró 10.10.20.254 · DNS 1.1.1.1</td></tr><tr><td>Kliens</td><td>kf-pc · 10.10.20.50/24</td></tr><tr><td>Gazdagép</td><td>10.10.20.254 a Vizsga kártyán + NAT a 10.10.20.0/24-re</td></tr><tr><td>Jelszó</td><td>mindenkinek Kekfeny0!</td></tr></table>
+<h3>ELŐKÉSZÍTÉS</h3>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – előkészítés (rendszergazdai PowerShell, nem része a feladatnak)</span><button type="button">Másolás</button></div><pre><span class="h">$GW  = &#x27;10.10.20.254&#x27;</span>
+<span class="h">$NET = &#x27;10.10.20.0/24&#x27;</span>
+<span class="h">$SRV = &#x27;UBU-SRV&#x27;; $KL = &#x27;UBU-KLIENS&#x27;; $SW = &#x27;Vizsga&#x27;</span>
+<span class="h">Get-VM | Where-Object State -eq &#x27;Running&#x27; | Stop-VM -Force</span>
+<span class="h">Get-VMSnapshot -VMName $SRV, $KL -Name &#x27;szuz&#x27; | Restore-VMSnapshot -Confirm:$false</span>
+<span class="h">Get-NetNat | Remove-NetNat -Confirm:$false</span>
+<span class="h">Get-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -AddressFamily IPv4 -ErrorAction SilentlyContinue | Remove-NetIPAddress -Confirm:$false</span>
+<span class="h">New-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -IPAddress $GW -PrefixLength 24</span>
+<span class="h">New-NetNat -Name &#x27;vizsga-nat&#x27; -InternalIPInterfaceAddressPrefix $NET</span></pre></div>
+<h2>A) ALAPBEÁLLÍTÁS</h2>
+<p><b>1.</b> A szerver neve <b>kf-srv</b>, IP-címe a táblázat szerint (netplan), időzóna <b>Europe/Budapest</b>, a rendszer nyelve <b>hu_HU.UTF-8</b>.</p>
+<p><b>2.</b> Frissítsd a rendszert (update + upgrade) úgy, hogy semmilyen kérdést ne tegyen fel, akkor sem, ha egy beállítófájl megváltozott.</p>
+<p><b>3.</b> A <b>vizsga</b> felhasználó jelszó nélkül használhassa a sudót; a beállítást egy külön fájlba tedd a <b>/etc/sudoers.d</b> alá, előtte szintaxis-ellenőrzéssel.</p>
+<h2>B) FELHASZNÁLÓK FÁJLBÓL</h2>
+<p><b>4.</b> Hozd létre a <b>/root/dolgozok.csv</b> fájlt (szkriptből, szerkesztő nélkül) ezzel a tartalommal (fejléc + 6 sor): <b>nev;csoport</b> · kovacs.anna;penzugy · szabo.mate;penzugy · nagy.eva;raktar · toth.bence;raktar · kiss.dora;vezetes · balogh.adam;vezetes</p>
+<p><b>5.</b> A csoportokat (<b>penzugy, raktar, vezetes</b>) és a felhasználókat <b>ciklussal</b> hozd létre a CSV-ből (a fejlécet hagyd ki). Mindenki kapjon home mappát, bash héjat és a közös jelszót.</p>
+<p><b>6.</b> Mindenkinek első belépéskor <b>jelszót kelljen cserélnie</b>, és a jelszó legfeljebb <b>90 napig</b> legyen érvényes.</p>
+<p><b>7.</b> A <b>vezetes</b> csoport tagjai is legyenek a <b>penzugy</b> és a <b>raktar</b> csoport tagjai (a meglévő csoporttagságuk maradjon meg).</p>
+<h2>C) MAPPÁK ÉS JOGOK</h2>
+<p><b>8.</b> Mappák: <b>/ceg/penzugy</b>, <b>/ceg/raktar</b>, <b>/ceg/kozos</b>, <b>/ceg/archiv</b>.</p>
+<p><b>9.</b> <b>/ceg/penzugy</b>: a penzugy csoport írja, a vezetes olvassa, más semmit. <b>/ceg/raktar</b>: a raktar írja, a penzugy olvassa. <b>/ceg/kozos</b>: mindhárom csoport írja. <b>/ceg/archiv</b>: mindenki olvassa, csak a vezetes írja. Az új fájlok és mappák is kapják meg ezeket a jogokat (öröklődés).</p>
+<p><b>10.</b> A <b>/ceg/kozos</b>-ban mindenki csak a saját fájlját törölhesse.</p>
+<p><b>11.</b> Ellenőrizd szkriptből, a felhasználók nevében (belépés nélkül), hogy a jogok működnek: kovacs.anna, nagy.eva, kiss.dora próbáljon írni és olvasni mind a négy mappában. Az eredmény a <b>/root/jogteszt.txt</b> fájlba kerüljön.</p>
+<h2>D) MENTÉS ÉS LINKEK</h2>
+<p><b>12.</b> Készíts tömörített mentést a teljes <b>/ceg</b> mappáról a <b>/mentes</b> mappába, a fájl neve tartalmazza a dátumot (például <b>ceg_2026-12-22.tar.gz</b>). Ellenőrizd a mentés tartalmát kibontás nélkül.</p>
+<p><b>13.</b> ★ A <b>/mentes/legutobbi.tar.gz</b> szimbolikus link mindig a legfrissebb mentésre mutasson (a mentés minden futáskor frissítse).</p>
+<p><b>14.</b> ★ A mentés fusson le minden hétköznap 21:30-kor (crontab -e nélkül), és a 14 napnál régebbi mentéseket törölje.</p>
+<p><b>15.</b> A <b>/ceg/kozos/szabalyzat.txt</b> fájlra hozz létre egy <b>hard linket</b> a <b>/ceg/archiv</b> mappában. Mutasd meg, hogy a kettő ugyanaz a fájl (linkszám, inode).</p>
+<h3>MEGJEGYZÉS</h3>
+<p>Tipp: a CSV feldolgozása <b>while IFS=';' read -r nev csoport</b> ciklussal megy; a fejlécet <b>tail -n +2</b> hagyja ki. Ha a feladat ciklust köt ki, külön sorokkal nem fogadják el.</p>
+<script>
+document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.blk').querySelector('pre').innerText;
+ function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var r=document.createRange();r.selectNodeContents(b.closest('.blk').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+})});
+</script></body></html>

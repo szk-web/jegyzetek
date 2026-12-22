@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gyakfeladat 12 (Linux) – feladatlap</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+
+.g1 .s,.g1 .w,.g1 .h,p .g1{color:#b58900} .g2 .s,.g2 .w,.g2 .h,p .g2{color:#8b4513}
+.g3 .s,.g3 .w,.g3 .h,p .g3{color:#c2255c} .g4 .s,.g4 .w,.g4 .h,p .g4{color:#7048e8}
+p .g1,p .g2,p .g3,p .g4{font-weight:700}
+.c b{color:#b42318;font-style:normal}
+table.t{border-collapse:collapse;margin:8px 0;font-size:14px}
+table.t td,table.t th{border:1px solid #d7dbe0;padding:4px 10px;text-align:left;vertical-align:top}
+table.t th{background:#f1f3f6}
+code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4px;border-radius:3px}
+</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">Bash tartalomjegyzék</a></div>
+<h1>GYAKFELADAT 12 (LINUX) – HÁTTÉRTÁR: ÚJ LEMEZ, RAID, LVM (40 PERC) – FELADATLAP</h1>
+<p>A tanár szerint eddig nem volt jellemző vizsgán, de beleszaladhatsz: két lemez tükörben vagy csíkozva, és az LVM alapjai.</p>
+<p><b>Szabály, mint a vizsgán:</b> minden megoldás szkript legyen, ami <b>egyben lefut, és sehol nem kérdez</b> – ahol kérdés merülne fel (apt, jelszó, sudo, felülírás, megerősítés), ott a szkript tartalmazza a választ. Sima felhasználóval (vizsga) vagy belépve, aki sudo-val rootként futtathat. Szabad: saját jegyzet, tankönyv, Server World, man/--help. Tilos: AI.</p><p>A <b>★</b>-gal jelölt pontok a nehezebbek (a négyes és ötös közti különbség). Ha végeztél vagy elakadtál, szólj – a megoldás laborpróba után készül el, ugyanúgy, mint a PowerShell-es feladatoknál.</p>
+<p>Gépek: <b>UBU-SRV</b> (szerver) és <b>UBU-KLIENS</b>, a <b>szuz</b> ellenőrzőpontról (00 – Szűz gépek). Belépés: vizsga / Password123. A gazdagép a feladat átjárócímét kapja, NAT-tal (az apt-hoz).</p>
+<h3>KÖRNYEZET</h3>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Adat</th><th>Érték</th></tr><tr><td>Szerver</td><td>srv · 192.168.30.1/24 · átjáró 192.168.30.254</td></tr><tr><td>Új lemezek</td><td>sdb, sdc (5–5 GB), sdd (8 GB), sde (4 GB) – a gazdagép teszi bele</td></tr><tr><td>Gazdagép</td><td>192.168.30.254 + NAT</td></tr></table>
+<h3>ELŐKÉSZÍTÉS</h3>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – előkészítés (rendszergazdai PowerShell, nem része a feladatnak)</span><button type="button">Másolás</button></div><pre><span class="h">$GW  = &#x27;192.168.30.254&#x27;</span>
+<span class="h">$NET = &#x27;192.168.30.0/24&#x27;</span>
+<span class="h">$SRV = &#x27;UBU-SRV&#x27;; $KL = &#x27;UBU-KLIENS&#x27;; $SW = &#x27;Vizsga&#x27;</span>
+<span class="h">Get-VM | Where-Object State -eq &#x27;Running&#x27; | Stop-VM -Force</span>
+<span class="h">Get-VMSnapshot -VMName $SRV, $KL -Name &#x27;szuz&#x27; | Restore-VMSnapshot -Confirm:$false</span>
+<span class="h">Get-NetNat | Remove-NetNat -Confirm:$false</span>
+<span class="h">Get-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -AddressFamily IPv4 -ErrorAction SilentlyContinue | Remove-NetIPAddress -Confirm:$false</span>
+<span class="h">New-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -IPAddress $GW -PrefixLength 24</span>
+<span class="h">New-NetNat -Name &#x27;vizsga-nat&#x27; -InternalIPInterfaceAddressPrefix $NET</span>
+
+<span class="c"># Négy új lemez a szerverhez (leállított gépen)</span>
+<span class="h">foreach ($d in @(@(&#x27;sdb&#x27;,5GB),@(&#x27;sdc&#x27;,5GB),@(&#x27;sdd&#x27;,8GB),@(&#x27;sde&#x27;,4GB))) {</span>
+<span class="h">    $p = &quot;C:\HyperV\$SRV\Virtual Hard Disks\$SRV-$($d[0]).vhdx&quot;</span>
+<span class="h">    Remove-Item $p -ErrorAction SilentlyContinue</span>
+<span class="h">    New-VHD -Path $p -SizeBytes $d[1] -Dynamic | Out-Null</span>
+<span class="h">    Add-VMHardDiskDrive -VMName $SRV -Path $p</span>
+<span class="h">}</span>
+<span class="h">Get-VMHardDiskDrive -VMName $SRV | Select-Object ControllerLocation, Path</span>
+<span class="h">Start-VM -Name $SRV</span></pre></div>
+<h2>A) ELSŐ LEMEZ HAGYOMÁNYOSAN</h2>
+<p><b>1.</b> Az <b>sdd</b> lemezen hozz létre GPT partíciós táblát és egy partíciót a teljes lemezen, <b>ext4</b> fájlrendszerrel, kérdés nélkül (fdisk nélkül).</p>
+<p><b>2.</b> Csatold a <b>/projektek</b> mappába, tartósan: UUID alapján az fstabban, úgy, hogy ha a lemez hiányzik, a gép akkor is elinduljon.</p>
+<h2>B) RAID</h2>
+<p><b>3.</b> Az <b>sdb</b> és <b>sdc</b> lemezből készíts <b>RAID 1</b> (tükör) tömböt <b>/dev/md0</b> néven, ext4-gyel, a <b>/tukor</b> mappába csatolva, tartósan. A tömb újraindítás után is md0 néven jöjjön fel.</p>
+<p><b>4.</b> Mutasd meg, hogy a tömb ép (mindkét lemez működik), és írd ki a tömb méretét.</p>
+<p><b>5.</b> ★ Változat: ugyanez <b>RAID 0</b>-val (csíkozás). Írd le egy megjegyzésben, mekkora lett a méret, és miért más, mint RAID 1-nél.</p>
+<h2>C) LVM</h2>
+<p><b>6.</b> Az <b>sde</b> lemezt add egy <b>adatvg</b> nevű kötetcsoporthoz, és hozz létre benne egy <b>2 GB</b>-os <b>adatlv</b> logikai kötetet, ext4-gyel, a <b>/adat</b> mappába csatolva, tartósan.</p>
+<p><b>7.</b> ★ Bővítsd az adatlv kötetet menet közben a kötetcsoport teljes szabad helyére, úgy, hogy a fájlrendszer is megnőjön (leválasztás nélkül).</p>
+<p><b>8.</b> Készíts egy szkriptet (<b>/usr/local/bin/lemezek.sh</b>), ami kiírja: a lemezeket (lsblk), a RAID állapotát, a kötetcsoportok szabad helyét, és a csatolt fájlrendszerek foglaltságát (df -h). Ahol 80% fölött van a foglaltság, írja ki, hogy <b>FIGYELEM</b> (grep/awk).</p>
+<h2>D) ELLENŐRZÉS</h2>
+<p><b>9.</b> Indítsd újra a szervert, és mutasd meg, hogy minden csatolás visszajött (a /projektek, /tukor, /adat).</p>
+<h3>MEGJEGYZÉS</h3>
+<p>A lemezek a szuz állapotba visszaállításkor leválnak a gépről, ezért az előkészítő blokk minden alkalommal újra létrehozza őket. A lemezek neve a gépen <b>lsblk</b>-kel ellenőrizhető (sdb–sde).</p>
+<script>
+document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.blk').querySelector('pre').innerText;
+ function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var r=document.createRange();r.selectNodeContents(b.closest('.blk').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+})});
+</script></body></html>
