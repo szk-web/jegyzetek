@@ -9,6 +9,10 @@
 MUNKA='/munka'
 # ====================
 
+# A setfacl/getfacl az "acl" csomagban van - az Ubuntu 26.04 alaptelepítésben nincs fent
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
+apt-get -y -q -o DPkg::Lock::Timeout=300 install acl
+
 mkdir -p $MUNKA/gazd $MUNKA/it $MUNKA/term $MUNKA/hasznos $MUNKA/kozos $MUNKA/informaciok
 chmod 755 $MUNKA
 

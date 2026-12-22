@@ -199,6 +199,10 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">MUNKA=&#x27;/munka&#x27;</span>
 <span class="c"># ====================</span>
 
+<span class="c"># A setfacl/getfacl az &quot;acl&quot; csomagban van - az Ubuntu 26.04 alaptelepítésben nincs fent</span>
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=300 install acl</span>
+
 <span class="s">mkdir -p $MUNKA/gazd $MUNKA/it $MUNKA/term $MUNKA/hasznos $MUNKA/kozos $MUNKA/informaciok</span>
 <span class="s">chmod 755 $MUNKA</span>
 
