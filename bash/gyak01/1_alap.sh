@@ -1,5 +1,5 @@
 #!/bin/bash
-# 1_alap.sh - IP cim, atjaro, DNS, gepnev, idozona (a szerver ES a kliens is ezt hasznalja)
+# 1_alap.sh - IP cim, atjaro, DNS, gepnev, idozona, SSH-szerver (a szerver ES a kliens is ezt hasznalja)
 # Ekezet nelkul irva: ezt a Hyper-V konzolba gepelteted be (Vagolap -> Type clipboard text),
 # az pedig csak angol (ASCII) karaktereket tud. A tobbi szkript mar SSH-n megy, ott lehet ekezet.
 
@@ -38,14 +38,24 @@ network:
 EOF
 chmod 600 /etc/netplan/01-vizsga.yaml       # kulonben a netplan figyelmeztet, hogy masok is olvassak
 netplan apply                               # NEM netplan try: az visszakerdez (Enter-t var)
+sleep 3                                     # a halozat feleledesere var (az apt-nak mar kell)
 
 # Gepnev + a sajat nev feloldasa (kulonben a sudo minden futasnal "unable to resolve host"-ot ir)
 hostnamectl set-hostname "$NEV"
 sed -i "s/^127.0.1.1.*/127.0.1.1 $NEV/" /etc/hosts
 timedatectl set-timezone Europe/Budapest
 
+# SSH-szerver telepitese, kerdes nelkul (a szuz gepen nincs fent - gyakoroljuk)
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
+apt-get -y -q -o DPkg::Lock::Timeout=300 update
+apt-get -y -q -o DPkg::Lock::Timeout=300 install openssh-server
+# Jelszavas belepes engedelyezve (a sshd_config.d-ben az elso talalat szamit, ezert 10-es)
+echo 'PasswordAuthentication yes' > /etc/ssh/sshd_config.d/10-vizsga.conf
+sshd -t && systemctl restart ssh            # sshd -t: szintaxis-ellenorzes, csak hibatlan config utan indul ujra
+
 # Ellenorzes
 ip -4 -br addr show "$KARTYA"               # eth0 UP 192.168.10.1/24
 ip route | grep default                     # default via 192.168.10.254
 hostnamectl --static                        # szerver
 ping -c 2 -W 2 "$GW"                        # 2 received (a gazdagep valaszol)
+ss -tlnp | grep ':22 '                       # LISTEN 0.0.0.0:22 (az ssh figyel)

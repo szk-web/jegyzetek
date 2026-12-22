@@ -64,13 +64,13 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="h">Start-VM -Name $SRV, $KL</span>
 <span class="h">vmconnect.exe localhost $SRV</span>
 <span class="h">vmconnect.exe localhost $KL</span></pre></div>
-<h2>1. 1_ALAP.SH – IP, ÁTJÁRÓ, GÉPNÉV (SZERVER, KONZOLBAN)</h2>
+<h2>1. 1_ALAP.SH – IP, ÁTJÁRÓ, GÉPNÉV, SSH-SZERVER (SZERVER, KONZOLBAN)</h2>
 <p>A szerver Hyper-V ablakában: belépés <b>vizsga</b> / <b>Password123</b>. Másold ki a blokkot, kattints a VM ablakába, és vmconnect menü: <b>Clipboard → Type clipboard text</b>. A blokk létrehozza a munkamappát is. Ha a 00 jegyzet 7. lépésének próbája összekeverte a jeleket: előtte kézzel <b>sudo loadkeys us</b>, utána <b>sudo loadkeys hu</b>.</p>
 <div class="blk S"><div class="lab"><span>SZERVER – Hyper-V ablak, begépeltetve (Clipboard → Type clipboard text)</span><button type="button">Másolás</button></div><pre><span class="s">mkdir -p ~/SZK-$(date +%Y%m%d)</span>
 <span class="s">cd ~/SZK-$(date +%Y%m%d)</span>
 <span class="s">cat &gt; 1_alap.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="c">#!/bin/bash</span>
-<span class="c"># 1_alap.sh - IP cim, atjaro, DNS, gepnev, idozona (a szerver ES a kliens is ezt hasznalja)</span>
+<span class="c"># 1_alap.sh - IP cim, atjaro, DNS, gepnev, idozona, SSH-szerver (a szerver ES a kliens is ezt hasznalja)</span>
 <span class="c"># Ekezet nelkul irva: ezt a Hyper-V konzolba gepelteted be (Vagolap -&gt; Type clipboard text),</span>
 <span class="c"># az pedig csak angol (ASCII) karaktereket tud. A tobbi szkript mar SSH-n megy, ott lehet ekezet.</span>
 
@@ -109,20 +109,30 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">EOF</span>
 <span class="s">chmod 600 /etc/netplan/01-vizsga.yaml       </span><span class="c"># kulonben a netplan figyelmeztet, hogy masok is olvassak</span>
 <span class="s">netplan apply                               </span><span class="c"># NEM netplan try: az visszakerdez (Enter-t var)</span>
+<span class="s">sleep 3                                     </span><span class="c"># a halozat feleledesere var (az apt-nak mar kell)</span>
 
 <span class="c"># Gepnev + a sajat nev feloldasa (kulonben a sudo minden futasnal &quot;unable to resolve host&quot;-ot ir)</span>
 <span class="s">hostnamectl set-hostname &quot;$NEV&quot;</span>
 <span class="s">sed -i &quot;s/^127.0.1.1.*/127.0.1.1 $NEV/&quot; /etc/hosts</span>
 <span class="s">timedatectl set-timezone Europe/Budapest</span>
 
+<span class="c"># SSH-szerver telepitese, kerdes nelkul (a szuz gepen nincs fent - gyakoroljuk)</span>
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=300 update</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=300 install openssh-server</span>
+<span class="c"># Jelszavas belepes engedelyezve (a sshd_config.d-ben az elso talalat szamit, ezert 10-es)</span>
+<span class="s">echo &#x27;PasswordAuthentication yes&#x27; &gt; /etc/ssh/sshd_config.d/10-vizsga.conf</span>
+<span class="s">sshd -t &amp;&amp; systemctl restart ssh            </span><span class="c"># sshd -t: szintaxis-ellenorzes, csak hibatlan config utan indul ujra</span>
+
 <span class="c"># Ellenorzes</span>
 <span class="s">ip -4 -br addr show &quot;$KARTYA&quot;               </span><span class="c"># eth0 UP 192.168.10.1/24</span>
 <span class="s">ip route | grep default                     </span><span class="c"># default via 192.168.10.254</span>
 <span class="s">hostnamectl --static                        </span><span class="c"># szerver</span>
 <span class="s">ping -c 2 -W 2 &quot;$GW&quot;                        </span><span class="c"># 2 received (a gazdagep valaszol)</span>
+<span class="s">ss -tlnp | grep &#x27;:22 &#x27;                       </span><span class="c"># LISTEN 0.0.0.0:22 (az ssh figyel)</span>
 <span class="s">VEGE</span>
 <span class="s">echo &#x27;Password123&#x27; | sudo -S bash 1_alap.sh 2&gt;&amp;1 | tee 1_alap.log</span></pre></div>
-<p>Elvárt a végén: <b>eth0 UP 192.168.10.1/24</b> · <b>default via 192.168.10.254</b> · <b>szerver</b> · a ping <b>2 received</b>. Ha a ping nem megy: a gazdagépen nincs meg a 192.168.10.254 (0. lépés 2. része).</p>
+<p>Elvárt a végén: <b>eth0 UP 192.168.10.1/24</b> · <b>default via 192.168.10.254</b> · <b>szerver</b> · a ping <b>2 received</b> · egy <b>LISTEN … :22</b> sor (az SSH-szerver fut). Az openssh-server telepítése fél-egy perc. Ha a ping nem megy: a gazdagépen nincs meg a 192.168.10.254 (0. lépés 2. része) – ilyenkor az apt sem tud telepíteni, és nem lesz SSH.</p>
 <h2>2. BELÉPÉS SSH-VAL A GAZDAGÉPRŐL</h2>
 <p>Innentől minden a gazdagép termináljából megy (beillesztés: jobb klikk vagy Ctrl+Shift+V). Egy új Terminal / PowerShell ablak, nem kell rendszergazdai:</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden – Terminal</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga@192.168.10.1</span></pre></div>
@@ -308,7 +318,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="w">cd ~/SZK-$(date +%Y%m%d)</span>
 <span class="w">cat &gt; 1_alap.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="c">#!/bin/bash</span>
-<span class="c"># 1_alap.sh - IP cim, atjaro, DNS, gepnev, idozona (a szerver ES a kliens is ezt hasznalja)</span>
+<span class="c"># 1_alap.sh - IP cim, atjaro, DNS, gepnev, idozona, SSH-szerver (a szerver ES a kliens is ezt hasznalja)</span>
 <span class="c"># Ekezet nelkul irva: ezt a Hyper-V konzolba gepelteted be (Vagolap -&gt; Type clipboard text),</span>
 <span class="c"># az pedig csak angol (ASCII) karaktereket tud. A tobbi szkript mar SSH-n megy, ott lehet ekezet.</span>
 
@@ -347,17 +357,27 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="w">EOF</span>
 <span class="w">chmod 600 /etc/netplan/01-vizsga.yaml       </span><span class="c"># kulonben a netplan figyelmeztet, hogy masok is olvassak</span>
 <span class="w">netplan apply                               </span><span class="c"># NEM netplan try: az visszakerdez (Enter-t var)</span>
+<span class="w">sleep 3                                     </span><span class="c"># a halozat feleledesere var (az apt-nak mar kell)</span>
 
 <span class="c"># Gepnev + a sajat nev feloldasa (kulonben a sudo minden futasnal &quot;unable to resolve host&quot;-ot ir)</span>
 <span class="w">hostnamectl set-hostname &quot;$NEV&quot;</span>
 <span class="w">sed -i &quot;s/^127.0.1.1.*/127.0.1.1 $NEV/&quot; /etc/hosts</span>
 <span class="w">timedatectl set-timezone Europe/Budapest</span>
 
+<span class="c"># SSH-szerver telepitese, kerdes nelkul (a szuz gepen nincs fent - gyakoroljuk)</span>
+<span class="w">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="w">apt-get -y -q -o DPkg::Lock::Timeout=300 update</span>
+<span class="w">apt-get -y -q -o DPkg::Lock::Timeout=300 install openssh-server</span>
+<span class="c"># Jelszavas belepes engedelyezve (a sshd_config.d-ben az elso talalat szamit, ezert 10-es)</span>
+<span class="w">echo &#x27;PasswordAuthentication yes&#x27; &gt; /etc/ssh/sshd_config.d/10-vizsga.conf</span>
+<span class="w">sshd -t &amp;&amp; systemctl restart ssh            </span><span class="c"># sshd -t: szintaxis-ellenorzes, csak hibatlan config utan indul ujra</span>
+
 <span class="c"># Ellenorzes</span>
 <span class="w">ip -4 -br addr show &quot;$KARTYA&quot;               </span><span class="c"># eth0 UP 192.168.10.1/24</span>
 <span class="w">ip route | grep default                     </span><span class="c"># default via 192.168.10.254</span>
 <span class="w">hostnamectl --static                        </span><span class="c"># szerver</span>
 <span class="w">ping -c 2 -W 2 &quot;$GW&quot;                        </span><span class="c"># 2 received (a gazdagep valaszol)</span>
+<span class="w">ss -tlnp | grep &#x27;:22 &#x27;                       </span><span class="c"># LISTEN 0.0.0.0:22 (az ssh figyel)</span>
 <span class="w">VEGE</span>
 <span class="w">echo &#x27;Password123&#x27; | sudo -S bash 1_alap.sh 2&gt;&amp;1 | tee 1_alap.log</span></pre></div>
 <p>Elvárt: <b>eth0 UP 192.168.10.10/24</b> · <b>kliens</b> · ping 2 received. Utána a gazdagépen egy <b>második</b> terminálfül (a szerveres maradhat):</p>
