@@ -57,5 +57,5 @@ sshd -t && systemctl restart ssh            # sshd -t: szintaxis-ellenorzes, csa
 ip -4 -br addr show "$KARTYA"               # eth0 UP 192.168.10.1/24
 ip route | grep default                     # default via 192.168.10.254
 hostnamectl --static                        # szerver
-ping -c 2 -W 2 "$GW"                        # 2 received (a gazdagep valaszol)
+ping -c 2 -W 2 8.8.8.8                      # 2 received (van internet a NAT-on at; a gazdagep a tuzfala miatt nem valaszol pingre)
 ss -tlnp | grep ':22 '                       # LISTEN 0.0.0.0:22 (az ssh figyel)

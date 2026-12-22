@@ -139,11 +139,11 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">ip -4 -br addr show &quot;$KARTYA&quot;               </span><span class="c"># eth0 UP 192.168.10.1/24</span>
 <span class="s">ip route | grep default                     </span><span class="c"># default via 192.168.10.254</span>
 <span class="s">hostnamectl --static                        </span><span class="c"># szerver</span>
-<span class="s">ping -c 2 -W 2 &quot;$GW&quot;                        </span><span class="c"># 2 received (a gazdagep valaszol)</span>
+<span class="s">ping -c 2 -W 2 8.8.8.8                      </span><span class="c"># 2 received (van internet a NAT-on at; a gazdagep a tuzfala miatt nem valaszol pingre)</span>
 <span class="s">ss -tlnp | grep &#x27;:22 &#x27;                       </span><span class="c"># LISTEN 0.0.0.0:22 (az ssh figyel)</span>
 <span class="s">VEGE</span>
 <span class="s">echo &#x27;Password123&#x27; | sudo -S bash 1_alap.sh 2&gt;&amp;1 | tee 1_alap.log</span></pre></div>
-<p>Elvárt a végén: <b>eth0 UP 192.168.10.1/24</b> · <b>default via 192.168.10.254</b> · <b>szerver</b> · a ping <b>2 received</b> · egy <b>LISTEN … :22</b> sor. A netplan apply alatt az SSH egy pillanatra megakadhat, de ugyanaz az IP marad. Ha a kapcsolat mégis megszakad: lépj be újra, és nézd meg: <b>cat ~/SZK-*/1_alap.log</b>.</p>
+<p>Elvárt a végén: <b>eth0 UP 192.168.10.1/24</b> · <b>default via 192.168.10.254</b> · <b>szerver</b> · a ping (8.8.8.8) <b>2 received</b> · egy <b>LISTEN … :22</b> sor. A gazdagép (192.168.10.254) pingre nem válaszol – ez a Windows tűzfala, nem hiba, a NAT ettől működik. A netplan apply alatt az SSH egy pillanatra megakadhat, de ugyanaz az IP marad. Ha a kapcsolat mégis megszakad: lépj be újra, és nézd meg: <b>cat ~/SZK-*/1_alap.log</b>.</p>
 <h2>3. 2_FELHASZNALOK.SH – CSOPORTOK, FELHASZNÁLÓK, TAGSÁG</h2>
 <div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó) – 2_felhasznalok.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 2_felhasznalok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="c">#!/bin/bash</span>
@@ -389,11 +389,11 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="w">ip -4 -br addr show &quot;$KARTYA&quot;               </span><span class="c"># eth0 UP 192.168.10.1/24</span>
 <span class="w">ip route | grep default                     </span><span class="c"># default via 192.168.10.254</span>
 <span class="w">hostnamectl --static                        </span><span class="c"># szerver</span>
-<span class="w">ping -c 2 -W 2 &quot;$GW&quot;                        </span><span class="c"># 2 received (a gazdagep valaszol)</span>
+<span class="w">ping -c 2 -W 2 8.8.8.8                      </span><span class="c"># 2 received (van internet a NAT-on at; a gazdagep a tuzfala miatt nem valaszol pingre)</span>
 <span class="w">ss -tlnp | grep &#x27;:22 &#x27;                       </span><span class="c"># LISTEN 0.0.0.0:22 (az ssh figyel)</span>
 <span class="w">VEGE</span>
 <span class="w">echo &#x27;Password123&#x27; | sudo -S bash 1_alap.sh 2&gt;&amp;1 | tee 1_alap.log</span></pre></div>
-<p>Elvárt: <b>eth0 UP 192.168.10.10/24</b> · <b>kliens</b> · ping 2 received · LISTEN :22.</p>
+<p>Elvárt: <b>eth0 UP 192.168.10.10/24</b> · <b>kliens</b> · ping (8.8.8.8) 2 received · LISTEN :22.</p>
 <div class="blk W"><div class="lab"><span>KLIENS – SSH (vizsga-kliens felhasználó) – 5_kliens.sh</span><button type="button">Másolás</button></div><pre><span class="w">cat &gt; 5_kliens.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="c">#!/bin/bash</span>
 <span class="c"># 5_kliens.sh - KLIENS: Foni nevében tartós K: (Kozos) és I: (Informaciok) a /mnt/K és /mnt/I alá</span>
