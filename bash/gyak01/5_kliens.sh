@@ -6,7 +6,7 @@
 SZERVER='192.168.10.1'
 FELH='foni'
 JELSZO='Password123'
-HELYI='vizsga'                       # a kliens bejelentkezett felhasználója - az övé lesz a csatolt mappa
+HELYI='vizsga-kliens'               # a kliens felhasználója (telepítéskor megadott név) - az övé lesz a csatolt mappa
 # ====================
 
 export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a

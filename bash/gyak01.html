@@ -42,7 +42,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <p><b>Jogok</b>: minden mappa tulajdonosa root, a csoportja a „teljes jogú” csoport (chown). A többit ACL adja (setfacl): <b>rwx</b> = teljes (F), <b>r-x</b> = olvasás (RX), <b>---</b> = semmi. A <b>-d</b> változat az öröklődés ((OI)(CI) megfelelője): az új fájlok is ezt kapják. A „mindenki más” (o::) a Windowsos Users. A root mindig mindent elér – mint ott a rendszergazdák.</p>
 <p>Hasznos és Közös: a Windowsos megoldás a „többieknek” a csoportokat (Gazdasági, Termelés) és Fonit adja meg olvasásra, nem a Userst – ezért Teszt ott semmit nem lát. Információk: ott „mindenki más (Users) olvas”, tehát o::r-x.</p>
 <p><b>Samba</b>: saját jelszót tárol, ezért minden felhasználónak kell Samba-jelszó (smbpasswd). A megosztás írható, a tényleges jogot a mappa ACL-je adja – így hálózaton ugyanaz, mint helyben. A <b>create mask = 0777</b> azért kell, mert a Samba alapból 0744-re szűkítené az új fájlt (a csoport nem tudná írni, amit Foni létrehozott).</p>
-<p><b>Kliens</b>: a kliensen nincs foni felhasználó – a kliens felhasználója (vizsga) Foni nevében csatol, mint a Windowsos megoldásban. A jelszót a <b>/root/.smb-foni</b> fájl tárolja (cmdkey megfelelője), a tartósságot az <b>/etc/fstab</b> adja.</p>
+<p><b>Kliens</b>: a kliensen nincs foni felhasználó – a kliens felhasználója (vizsga-kliens) Foni nevében csatol, mint a Windowsos megoldásban. A jelszót a <b>/root/.smb-foni</b> fájl tárolja (cmdkey megfelelője), a tartósságot az <b>/etc/fstab</b> adja.</p>
 <p>Admin: a feladat nem mond róla semmit – sima felhasználó marad. Jelszó: mindenkinek Password123.</p>
 <p><b>Csak egyszer futtasd</b> a 4. és 5. szkriptet: a smb.conf és az fstab végére írnak, másodszorra duplán kerülne bele. A 2. szkript másodszori futása „already exists” hibákat ír, de nem árt.</p>
 <h2>A FOLYAMAT</h2>
@@ -318,7 +318,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">echo &#x27;Password123&#x27; | sudo -S bash 4_megosztas.sh 2&gt;&amp;1 | tee 4_megosztas.log</span></pre></div>
 <p>Elvárt: a testparm kiírja a [Hasznos], [Kozos], [Informaciok] részt a path-szal · a pdbedit kilenc sort · a smbclient -L listában a <b>Hasznos</b>, <b>Kozos</b>, <b>Informaciok</b> Disk sor. A „Rules updated” / „Skipping adding existing rule” a ufw-től jön, nem hiba.</p>
 <h2>7. KLIENS: IDEIGLENES IP + SSH, 1_ALAP.SH, 5_KLIENS.SH</h2>
-<p>A kliens Hyper-V ablakában: belépés <b>vizsga</b> / <b>Password123</b>, majd kézzel (ugyanaz, csak a .10-es címmel):</p>
+<p>A kliens Hyper-V ablakában: belépés <b>vizsga-kliens</b> / <b>Password123</b> (a kliens telepítésekor ez lett a felhasználó), majd kézzel (ugyanaz, csak a .10-es címmel):</p>
 <div class="blk W"><div class="lab"><span>KLIENS – Hyper-V ablak, KÉZZEL beírva</span><button type="button">Másolás</button></div><pre><span class="w">sudo ip link set eth0 up</span>
 <span class="w">sudo ip addr add 192.168.10.10/24 dev eth0</span>
 <span class="w">sudo ip route add default via 192.168.10.254</span>
@@ -326,8 +326,8 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="w">sudo apt-get update</span>
 <span class="w">sudo NEEDRESTART_MODE=a apt-get install -y openssh-server</span></pre></div>
 <p>Utána a gazdagépen egy <b>második</b> terminálfül (a szerveres maradhat):</p>
-<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden – Terminal, második fül</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga@192.168.10.10</span></pre></div>
-<div class="blk W"><div class="lab"><span>KLIENS – SSH (vizsga felhasználó) – munkamappa + 1_alap.sh (NEV=kliens, IP=192.168.10.10)</span><button type="button">Másolás</button></div><pre><span class="w">mkdir -p ~/SZK-$(date +%Y%m%d)</span>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden – Terminal, második fül</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga-kliens@192.168.10.10</span></pre></div>
+<div class="blk W"><div class="lab"><span>KLIENS – SSH (vizsga-kliens felhasználó) – munkamappa + 1_alap.sh (NEV=kliens, IP=192.168.10.10)</span><button type="button">Másolás</button></div><pre><span class="w">mkdir -p ~/SZK-$(date +%Y%m%d)</span>
 <span class="w">cd ~/SZK-$(date +%Y%m%d)</span>
 <span class="w">cat &gt; 1_alap.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="c">#!/bin/bash</span>
@@ -394,7 +394,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="w">VEGE</span>
 <span class="w">echo &#x27;Password123&#x27; | sudo -S bash 1_alap.sh 2&gt;&amp;1 | tee 1_alap.log</span></pre></div>
 <p>Elvárt: <b>eth0 UP 192.168.10.10/24</b> · <b>kliens</b> · ping 2 received · LISTEN :22.</p>
-<div class="blk W"><div class="lab"><span>KLIENS – SSH (vizsga felhasználó) – 5_kliens.sh</span><button type="button">Másolás</button></div><pre><span class="w">cat &gt; 5_kliens.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk W"><div class="lab"><span>KLIENS – SSH (vizsga-kliens felhasználó) – 5_kliens.sh</span><button type="button">Másolás</button></div><pre><span class="w">cat &gt; 5_kliens.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="c">#!/bin/bash</span>
 <span class="c"># 5_kliens.sh - KLIENS: Foni nevében tartós K: (Kozos) és I: (Informaciok) a /mnt/K és /mnt/I alá</span>
 <span class="c"># Előtte a kliensen is fusson az 1_alap.sh (NEV=kliens, IP=192.168.10.10).</span>
@@ -403,7 +403,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="w">SZERVER=&#x27;192.168.10.1&#x27;</span>
 <span class="w">FELH=&#x27;foni&#x27;</span>
 <span class="w">JELSZO=&#x27;Password123&#x27;</span>
-<span class="w">HELYI=&#x27;vizsga&#x27;                       </span><span class="c"># a kliens bejelentkezett felhasználója - az övé lesz a csatolt mappa</span>
+<span class="w">HELYI=&#x27;vizsga-kliens&#x27;               </span><span class="c"># a kliens felhasználója (telepítéskor megadott név) - az övé lesz a csatolt mappa</span>
 <span class="c"># ====================</span>
 
 <span class="w">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
@@ -432,17 +432,17 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="w">ls -l /mnt/K /mnt/I</span>
 <span class="w">VEGE</span>
 <span class="w">echo &#x27;Password123&#x27; | sudo -S bash 5_kliens.sh 2&gt;&amp;1 | tee 5_kliens.log</span></pre></div>
-<p>Elvárt: a <b>df</b> két sort mutat (//192.168.10.1/Kozos → /mnt/K, //192.168.10.1/Informaciok → /mnt/I) · <b>K: ír OK</b> · <b>I: ír OK</b> (Foni mindkét helyen teljes jogú) · az ls -l-ben a fájlok tulajdonosa vizsga.</p>
+<p>Elvárt: a <b>df</b> két sort mutat (//192.168.10.1/Kozos → /mnt/K, //192.168.10.1/Informaciok → /mnt/I) · <b>K: ír OK</b> · <b>I: ír OK</b> (Foni mindkét helyen teljes jogú) · az ls -l-ben a fájlok tulajdonosa vizsga-kliens.</p>
 <p>Ha „mount error(13): Permission denied”: a szerveren hiányzik foni Samba-jelszava (6. lépés) – a szerveren futtasd: <b>printf 'Password123\nPassword123\n' | sudo smbpasswd -s -a foni</b>, majd a kliensen <b>echo 'Password123' | sudo -S mount -a</b>.</p>
 <h2>8. ELLENŐRZÉS A KLIENSRŐL (7. PONT), TARTÓSSÁG</h2>
 <p><b>Hálózati próba más felhasználóval</b>: gazd1 nevében a Hasznos megosztás – listázni tudja, írni nem:</p>
-<div class="blk W"><div class="lab"><span>KLIENS – SSH (vizsga felhasználó)</span><button type="button">Másolás</button></div><pre><span class="w">smbclient //192.168.10.1/Hasznos -U gazd1%Password123 -c &#x27;ls; put /etc/hostname proba.txt&#x27;</span>
+<div class="blk W"><div class="lab"><span>KLIENS – SSH (vizsga-kliens felhasználó)</span><button type="button">Másolás</button></div><pre><span class="w">smbclient //192.168.10.1/Hasznos -U gazd1%Password123 -c &#x27;ls; put /etc/hostname proba.txt&#x27;</span>
 <span class="w">smbclient //192.168.10.1/Informaciok -U teszt%Password123 -c &#x27;ls&#x27;</span></pre></div>
 <p>Elvárt: az első parancs kilistázza a mappát (benne a proba_kliens.txt), a put sora: <b>NT_STATUS_ACCESS_DENIED</b> – ez a helyes eredmény. A második (teszt az Informaciok-on) listáz. Windowson egyszerre csak egy felhasználóval lehetett csatlakozni (1219-es hiba), itt nincs ilyen korlát.</p>
 <p><b>Tartósság</b>: indítsd újra a klienst – az SSH megszakad, ez rendben van.</p>
-<div class="blk W"><div class="lab"><span>KLIENS – SSH (vizsga felhasználó)</span><button type="button">Másolás</button></div><pre><span class="w">echo &#x27;Password123&#x27; | sudo -S reboot</span></pre></div>
+<div class="blk W"><div class="lab"><span>KLIENS – SSH (vizsga-kliens felhasználó)</span><button type="button">Másolás</button></div><pre><span class="w">echo &#x27;Password123&#x27; | sudo -S reboot</span></pre></div>
 <p>Fél perc múlva a gazdagépen újra az ssh sor (felfelé nyíl + Enter), majd:</p>
-<div class="blk W"><div class="lab"><span>KLIENS – SSH (vizsga felhasználó)</span><button type="button">Másolás</button></div><pre><span class="w">df -h -t cifs                        </span><span class="c"># /mnt/K és /mnt/I magától visszacsatolódott</span>
+<div class="blk W"><div class="lab"><span>KLIENS – SSH (vizsga-kliens felhasználó)</span><button type="button">Másolás</button></div><pre><span class="w">df -h -t cifs                        </span><span class="c"># /mnt/K és /mnt/I magától visszacsatolódott</span>
 <span class="w">ls /mnt/K /mnt/I</span></pre></div>
 <script>
 document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
