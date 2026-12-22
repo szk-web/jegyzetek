@@ -121,8 +121,8 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">sudo ip addr add 192.168.10.1/24 dev eth0</span>
 <span class="s">sudo ip route add default via 192.168.10.254</span>
 <span class="s">sudo resolvectl dns eth0 8.8.8.8</span>
-<span class="s">sudo apt-get update</span>
-<span class="s">sudo NEEDRESTART_MODE=a apt-get install -y openssh-server</span></pre></div>
+<span class="s">sudo apt-get -o Acquire::ForceIPv4=true update</span>
+<span class="s">sudo NEEDRESTART_MODE=a apt-get -o Acquire::ForceIPv4=true install -y openssh-server</span></pre></div>
 <p>Ez ideiglenes IP-t ad (újraindításig), és kérdés nélkül telepíti az SSH-szervert. A tartós beállítást minden feladatban az SSH-n futó <b>1_alap.sh</b> végzi (netplan). Ezután jöhet az SSH:</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – Terminal / PowerShell (nem kell rendszergazdai)</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga@192.168.10.1</span>
 <span class="c"># jelszó: Password123</span></pre></div>

@@ -45,6 +45,9 @@ hostnamectl set-hostname "$NEV"
 sed -i "s/^127.0.1.1.*/127.0.1.1 $NEV/" /etc/hosts
 timedatectl set-timezone Europe/Budapest
 
+# Az apt csak IPv4-en menjen (a Vizsga halon nincs IPv6, kulonben "Network is unreachable")
+echo 'Acquire::ForceIPv4 "true";' > /etc/apt/apt.conf.d/99-csak-ipv4
+
 # SSH-szerver telepitese, kerdes nelkul (a szuz gepen nincs fent - gyakoroljuk)
 export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
 apt-get -y -q -o DPkg::Lock::Timeout=300 update
