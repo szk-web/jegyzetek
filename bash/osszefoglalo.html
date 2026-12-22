@@ -1,0 +1,355 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bash – témakörös összefoglaló</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+
+.g1 .s,.g1 .w,.g1 .h,p .g1{color:#b58900} .g2 .s,.g2 .w,.g2 .h,p .g2{color:#8b4513}
+.g3 .s,.g3 .w,.g3 .h,p .g3{color:#c2255c} .g4 .s,.g4 .w,.g4 .h,p .g4{color:#7048e8}
+p .g1,p .g2,p .g3,p .g4{font-weight:700}
+.c b{color:#b42318;font-style:normal}
+table.t{border-collapse:collapse;margin:8px 0;font-size:14px}
+table.t td,table.t th{border:1px solid #d7dbe0;padding:4px 10px;text-align:left;vertical-align:top}
+table.t th{background:#f1f3f6}
+code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4px;border-radius:3px}
+</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">Bash tartalomjegyzék</a></div>
+<h1>TÉMAKÖRÖS ÖSSZEFOGLALÓ – BEVÁLT BASH-BLOKKOK (LINUX)</h1>
+<p>Vizsgán: keresd meg a témát, másold a blokkot, és csak a <b>VÁLTOZÓK</b> részt írd át a feladat szövegéből. Minden blokk <b>kérdés nélkül, egyben lefut</b> – ahol egy parancs kérdezne, ott a blokk tartalmazza a választ. Minden feladat után bővül. Jelenleg: <b>Gyak1</b> – laborban kipróbálva (Ubuntu Server 26.04.1).</p>
+<div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = SZERVER</span><span class="w">■ zöld = KLIENS</span><span class="c">■ szürke = magyarázat</span></div>
+<p>Minden szkriptblokk egy másolás: <b>cat &gt; név.sh &lt;&lt;'VEGE'</b> … <b>VEGE</b> létrehozza a fájlt, az utolsó sor rootként futtatja és naplóz. A szűz gépen sima felhasználó vagy (vizsga), a jelszót a <b>sudo -S</b> a parancsból kapja.</p>
+<h3>TARTALOM (a feladatok szokásos sorrendjében)</h3>
+<p>1. Szűz gép: konzol, kézi IP, SSH-szerver · 2. Munkamappa, szkriptfájl, futtatás · 3. Hálózat, gépnév, időzóna (netplan) · 4. Csomagtelepítés kérdés nélkül · 5. Csoport, felhasználó, jelszó · 6. Mappák, jogok (ACL) · 7. Jogok ellenőrzése a felhasználók nevében · 8. Samba-megosztás · 9. Kliens: tartós cifs-csatolás · 10. Kliens: hálózati próba · 11. Gyakori hibák</p>
+<h2>1. SZŰZ GÉP: KONZOL, KÉZI IP, SSH-SZERVER</h2>
+<p>A Hyper-V ablakba nem lehet beilleszteni (a „begépeltetés” összekeveri a jeleket) – ide csak ezt írd be kézzel, egyenként. A feladat IP-jével és átjárójával.</p>
+<div class="blk S"><div class="lab"><span>SZERVER / KLIENS – konzol, kézzel</span><button type="button">Másolás</button></div><pre><span class="s">sudo ip link set eth0 up</span>
+<span class="s">sudo ip addr add 192.168.10.1/24 dev eth0</span>
+<span class="s">sudo ip route add default via 192.168.10.254</span>
+<span class="s">sudo resolvectl dns eth0 8.8.8.8</span>
+<span class="s">echo &#x27;Acquire::ForceIPv4 &quot;true&quot;;&#x27; | sudo tee /etc/apt/apt.conf.d/99-csak-ipv4</span>
+<span class="s">sudo apt-get update</span>
+<span class="s">sudo NEEDRESTART_MODE=a apt-get install -y openssh-server</span></pre></div>
+<p>Elvárt a végén: <b>ss -tlnp | grep ':22 '</b> → LISTEN 0.0.0.0:22. Utána a gazdagépről:</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – Terminal</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga@192.168.10.1</span></pre></div>
+<h2>2. MUNKAMAPPA, SZKRIPTFÁJL, FUTTATÁS</h2>
+<div class="blk S"><div class="lab"><span>SZERVER / KLIENS – SSH</span><button type="button">Másolás</button></div><pre><span class="s">mkdir -p ~/SZK-$(date +%Y%m%d)       </span><span class="c"># SZK = monogram</span>
+<span class="s">cd ~/SZK-$(date +%Y%m%d)</span>
+<span class="s">cat &gt; pelda.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># ... a szkript ...</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash pelda.sh 2&gt;&amp;1 | tee pelda.log</span>
+<span class="s">cat pelda.log                         </span><span class="c"># ha valami hibát írt</span></pre></div>
+<p>A <b>'VEGE'</b> idézőjelben: a szkriptben lévő $változók szó szerint kerülnek a fájlba. A <b>sudo -S</b>: a jelszót a bemenetről olvassa, nem kérdez. A <b>tee</b> a képernyőre és a naplóba is ír.</p>
+<h2>3. HÁLÓZAT, GÉPNÉV, IDŐZÓNA (NETPLAN) – 1_ALAP.SH</h2>
+<p>SSH-n fut, ugyanazt az IP-t adja tartósan, mint a kézi sorok, így a kapcsolat nem szakad meg. A kliensen csak NEV és IP más.</p>
+<div class="blk S"><div class="lab"><span>SZERVER / KLIENS – 1_alap.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 1_alap.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 1_alap.sh - IP cim, atjaro, DNS, gepnev, idozona, SSH-szerver (a szerver ES a kliens is ezt hasznalja)</span>
+<span class="c"># SSH-n fut: elotte a konzolban kezzel ideiglenes IP + openssh-server (lasd a jegyzet 1. lepeset).</span>
+<span class="c"># Ez teszi mindezt tartossa (netplan), es beallitja a gepnevet, az idozonat es az SSH-t.</span>
+
+<span class="c"># ===== VALTOZOK =====</span>
+<span class="s">NEV=&#x27;szerver&#x27;                 </span><span class="c"># a kliensen: kliens</span>
+<span class="s">IP=&#x27;192.168.10.1&#x27;             </span><span class="c"># a kliensen: 192.168.10.10</span>
+<span class="s">PREFIX=24</span>
+<span class="s">GW=&#x27;192.168.10.254&#x27;           </span><span class="c"># a gazdagep cime a Vizsga halon (NAT -&gt; internet az apt-hoz)</span>
+<span class="s">DNS=&#x27;8.8.8.8&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="c"># Az elso nem-loopback halokartya neve (Hyper-V alatt altalaban eth0)</span>
+<span class="s">KARTYA=$(ip -o link show | awk -F&#x27;: &#x27; &#x27;$2 != &quot;lo&quot; {print $2; exit}&#x27;)</span>
+
+<span class="c"># A telepito altal irt (DHCP-s) netplan fajlok felre, es a cloud-init ne irja vissza oket</span>
+<span class="s">mkdir -p /root/netplan-mentes</span>
+<span class="s">mv /etc/netplan/*.yaml /root/netplan-mentes/ 2&gt;/dev/null</span>
+<span class="s">mkdir -p /etc/cloud/cloud.cfg.d</span>
+<span class="s">echo &#x27;network: {config: disabled}&#x27; &gt; /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg</span>
+<span class="s">echo &#x27;preserve_hostname: true&#x27;     &gt; /etc/cloud/cloud.cfg.d/99-vizsga-hostname.cfg</span>
+
+<span class="c"># Statikus IP a netplan-nal (Linuxon ez a New-NetIPAddress megfeleloje)</span>
+<span class="s">cat &gt; /etc/netplan/01-vizsga.yaml &lt;&lt;EOF</span>
+<span class="s">network:</span>
+<span class="s">  version: 2</span>
+<span class="s">  ethernets:</span>
+<span class="s">    $KARTYA:</span>
+<span class="s">      dhcp4: false</span>
+<span class="s">      dhcp6: false</span>
+<span class="s">      addresses: [$IP/$PREFIX]</span>
+<span class="s">      routes:</span>
+<span class="s">        - to: default</span>
+<span class="s">          via: $GW</span>
+<span class="s">      nameservers:</span>
+<span class="s">        addresses: [$DNS]</span>
+<span class="s">EOF</span>
+<span class="s">chmod 600 /etc/netplan/01-vizsga.yaml       </span><span class="c"># kulonben a netplan figyelmeztet, hogy masok is olvassak</span>
+<span class="s">netplan apply                               </span><span class="c"># NEM netplan try: az visszakerdez (Enter-t var)</span>
+<span class="s">sleep 3                                     </span><span class="c"># a halozat feleledesere var (az apt-nak mar kell)</span>
+
+<span class="c"># Gepnev + a sajat nev feloldasa (kulonben a sudo minden futasnal &quot;unable to resolve host&quot;-ot ir)</span>
+<span class="s">hostnamectl set-hostname &quot;$NEV&quot;</span>
+<span class="s">sed -i &quot;s/^127.0.1.1.*/127.0.1.1 $NEV/&quot; /etc/hosts</span>
+<span class="s">timedatectl set-timezone Europe/Budapest</span>
+
+<span class="c"># Az apt csak IPv4-en menjen (a Vizsga halon nincs IPv6, kulonben &quot;Network is unreachable&quot;)</span>
+<span class="s">echo &#x27;Acquire::ForceIPv4 &quot;true&quot;;&#x27; &gt; /etc/apt/apt.conf.d/99-csak-ipv4</span>
+
+<span class="c"># SSH-szerver telepitese, kerdes nelkul (a szuz gepen nincs fent - gyakoroljuk)</span>
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=300 update</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=300 install openssh-server</span>
+<span class="c"># Jelszavas belepes engedelyezve (a sshd_config.d-ben az elso talalat szamit, ezert 10-es)</span>
+<span class="s">echo &#x27;PasswordAuthentication yes&#x27; &gt; /etc/ssh/sshd_config.d/10-vizsga.conf</span>
+<span class="s">sshd -t &amp;&amp; systemctl restart ssh            </span><span class="c"># sshd -t: szintaxis-ellenorzes, csak hibatlan config utan indul ujra</span>
+
+<span class="c"># Ellenorzes</span>
+<span class="s">ip -4 -br addr show &quot;$KARTYA&quot;               </span><span class="c"># eth0 UP 192.168.10.1/24</span>
+<span class="s">ip route | grep default                     </span><span class="c"># default via 192.168.10.254</span>
+<span class="s">hostnamectl --static                        </span><span class="c"># szerver</span>
+<span class="s">ping -c 2 -W 2 8.8.8.8                      </span><span class="c"># 2 received (van internet a NAT-on at; a gazdagep a tuzfala miatt nem valaszol pingre)</span>
+<span class="s">ss -tlnp | grep &#x27;:22 &#x27;                       </span><span class="c"># LISTEN 0.0.0.0:22 (az ssh figyel)</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 1_alap.sh 2&gt;&amp;1 | tee 1_alap.log</span></pre></div>
+<h2>4. CSOMAGTELEPÍTÉS KÉRDÉS NÉLKÜL</h2>
+<div class="blk S"><div class="lab"><span>SZERVER / KLIENS – minden telepítő szkript eleje</span><button type="button">Másolás</button></div><pre><span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a     </span><span class="c"># nincs párbeszédablak, nincs „melyik szolgáltatást indítsam újra?”</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=300 update               </span><span class="c"># a háttérfrissítés zárát megvárja</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=300 install CSOMAG1 CSOMAG2</span></pre></div>
+<p>Csomagnevek eddig: <b>openssh-server</b> (SSH) · <b>acl</b> (setfacl/getfacl – a 26.04-en nincs fent!) · <b>samba smbclient</b> (megosztás) · <b>cifs-utils</b> (kliens csatolás). Ismeretlen csomag: <b>apt-cache search kulcsszó</b>, <b>apt show csomag</b>.</p>
+<h2>5. CSOPORT, FELHASZNÁLÓ, JELSZÓ, TAGSÁG</h2>
+<div class="blk S"><div class="lab"><span>SZERVER – 2_felhasznalok.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 2_felhasznalok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 2_felhasznalok.sh - csoportok, felhasználók, jelszó, csoporttagság</span>
+<span class="c"># Linuxon a nevek kisbetűsek és ékezet nélküliek (a groupadd/useradd másképp hibát ad).</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">CSOPORTOK=&#x27;gazdasagi it termeles&#x27;</span>
+<span class="s">FELHASZNALOK=&#x27;gazd1 gazd2 it1 term1 term2 term3 foni admin teszt&#x27;</span>
+<span class="s">JELSZO=&#x27;Password123&#x27;                 </span><span class="c"># a feladat nem ad meg jelszót</span>
+<span class="c"># ====================</span>
+
+<span class="c"># 1) Csoportok</span>
+<span class="s">for cs in $CSOPORTOK; do</span>
+<span class="s">    groupadd &quot;$cs&quot;</span>
+<span class="s">done</span>
+
+<span class="c"># 2) Felhasználók: home mappa (-m), bash héj (-s), jelszó chpasswd-vel (a passwd visszakérdezne, ez nem)</span>
+<span class="c">#    Mindenki &quot;sima felhasználó&quot;: nincs a sudo csoportban (mint Windowson a Users)</span>
+<span class="s">for f in $FELHASZNALOK; do</span>
+<span class="s">    useradd -m -s /bin/bash &quot;$f&quot;</span>
+<span class="s">    echo &quot;$f:$JELSZO&quot; | chpasswd</span>
+<span class="s">done</span>
+
+<span class="c"># 3) Mindenki a saját csoportjába (-M: a csoport teljes taglistája egy sorban, vesszővel)</span>
+<span class="s">gpasswd -M gazd1,gazd2       gazdasagi</span>
+<span class="s">gpasswd -M it1               it</span>
+<span class="s">gpasswd -M term1,term2,term3 termeles</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">for cs in $CSOPORTOK; do</span>
+<span class="s">    getent group &quot;$cs&quot;               </span><span class="c"># gazdasagi:x:1001:gazd1,gazd2</span>
+<span class="s">done</span>
+<span class="s">for f in $FELHASZNALOK; do</span>
+<span class="s">    id &quot;$f&quot;                          </span><span class="c"># uid=... groups=...</span>
+<span class="s">done</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 2_felhasznalok.sh 2&gt;&amp;1 | tee 2_felhasznalok.log</span></pre></div>
+<p>Kérdező parancsok helyett: <b>adduser</b> → useradd -m -s /bin/bash · <b>passwd</b> → echo "név:jelszó" | chpasswd · soronkénti usermod helyett <b>gpasswd -M</b> (teljes taglista). Nevek: kisbetű, ékezet nélkül.</p>
+<h2>6. MAPPÁK, JOGOK (ACL, ÖRÖKLŐDÉSSEL)</h2>
+<p>Minta: tulajdonos root, csoport = a teljes jogú csoport (chown), minden más ACL. Egy mappa = két setfacl sor (-m most, -d -m öröklődve az új fájlokra) – csak a jogokat írd át: <b>u:név:</b> egy felhasználó, <b>g:csoport:</b> egy csoport, <b>o::</b> mindenki más · <b>rwx</b> = F, <b>r-x</b> = RX, <b>---</b> = semmi.</p>
+<div class="blk S"><div class="lab"><span>SZERVER – 3_mappak_jogok.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 3_mappak_jogok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 3_mappak_jogok.sh - /munka hat mappával, jogok (az NTFS jogok megfelelője: tulajdonos csoport + ACL)</span>
+<span class="c"># rwx = teljes (F) · r-x = olvasás és belépés (RX) · --- = semmi</span>
+<span class="c"># setfacl -m  = jog a mappára most · setfacl -d -m = alapértelmezett (öröklődő) jog az új fájlokra</span>
+<span class="c"># u:: = tulajdonos (root) · g:: = a mappa csoportja · o:: = mindenki más</span>
+<span class="c"># u:foni: = plusz egy felhasználó · g:gazdasagi: = plusz egy csoport · a root mindig mindent elér</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">MUNKA=&#x27;/munka&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="c"># A setfacl/getfacl az &quot;acl&quot; csomagban van - az Ubuntu 26.04 alaptelepítésben nincs fent</span>
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=300 install acl</span>
+
+<span class="s">mkdir -p $MUNKA/gazd $MUNKA/it $MUNKA/term $MUNKA/hasznos $MUNKA/kozos $MUNKA/informaciok</span>
+<span class="s">chmod 755 $MUNKA</span>
+
+<span class="c"># Mappák csoportja = a teljes jogú csoport</span>
+<span class="s">chown root:gazdasagi $MUNKA/gazd</span>
+<span class="s">chown root:it        $MUNKA/it</span>
+<span class="s">chown root:termeles  $MUNKA/term</span>
+<span class="s">chown root:it        $MUNKA/hasznos</span>
+<span class="s">chown root:it        $MUNKA/kozos</span>
+<span class="s">chown root:it        $MUNKA/informaciok</span>
+
+<span class="c"># Gazd: Gazdasági F, Foni RX, más semmi</span>
+<span class="s">setfacl    -m u::rwx,g::rwx,o::---,u:foni:r-x $MUNKA/gazd</span>
+<span class="s">setfacl -d -m u::rwx,g::rwx,o::---,u:foni:r-x $MUNKA/gazd</span>
+<span class="c"># IT: csak az IT</span>
+<span class="s">setfacl    -m u::rwx,g::rwx,o::---            $MUNKA/it</span>
+<span class="s">setfacl -d -m u::rwx,g::rwx,o::---            $MUNKA/it</span>
+<span class="c"># Term: Termelés F, Foni F</span>
+<span class="s">setfacl    -m u::rwx,g::rwx,o::---,u:foni:rwx $MUNKA/term</span>
+<span class="s">setfacl -d -m u::rwx,g::rwx,o::---,u:foni:rwx $MUNKA/term</span>
+<span class="c"># Hasznos: IT F, a többi csoport és Foni RX (Teszt, Admin: semmi)</span>
+<span class="s">setfacl    -m u::rwx,g::rwx,o::---,g:gazdasagi:r-x,g:termeles:r-x,u:foni:r-x $MUNKA/hasznos</span>
+<span class="s">setfacl -d -m u::rwx,g::rwx,o::---,g:gazdasagi:r-x,g:termeles:r-x,u:foni:r-x $MUNKA/hasznos</span>
+<span class="c"># Közös: IT és Foni F, a többi csoport RX</span>
+<span class="s">setfacl    -m u::rwx,g::rwx,o::---,u:foni:rwx,g:gazdasagi:r-x,g:termeles:r-x $MUNKA/kozos</span>
+<span class="s">setfacl -d -m u::rwx,g::rwx,o::---,u:foni:rwx,g:gazdasagi:r-x,g:termeles:r-x $MUNKA/kozos</span>
+<span class="c"># Információk: IT és Foni F, mindenki más (Users) RX</span>
+<span class="s">setfacl    -m u::rwx,g::rwx,o::r-x,u:foni:rwx $MUNKA/informaciok</span>
+<span class="s">setfacl -d -m u::rwx,g::rwx,o::r-x,u:foni:rwx $MUNKA/informaciok</span>
+
+<span class="c"># setgid: a mappában létrejövő fájl a mappa csoportját kapja (nem a létrehozóét)</span>
+<span class="s">chmod g+s $MUNKA/gazd $MUNKA/it $MUNKA/term $MUNKA/hasznos $MUNKA/kozos $MUNKA/informaciok</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">ls -l $MUNKA                         </span><span class="c"># a + jel a végén: ACL van rajta</span>
+<span class="s">getfacl -p $MUNKA/kozos              </span><span class="c"># user:foni:rwx, group::rwx, other::r-x</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 3_mappak_jogok.sh 2&gt;&amp;1 | tee 3_mappak_jogok.log</span></pre></div>
+<h2>7. JOGOK ELLENŐRZÉSE A FELHASZNÁLÓK NEVÉBEN</h2>
+<p>Ki-belépés nélkül: a root <b>sudo -u név</b>-vel bárki nevében futtat. A <b>for u in</b> sorba a vizsgálandó felhasználók kerülnek.</p>
+<div class="blk S"><div class="lab"><span>SZERVER – ellenorzes.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; ellenorzes.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># ellenorzes.sh - a felhasználók nevében próbál írni (touch), ha nem megy, olvasni (ls)</span>
+<span class="s">for u in gazd1 foni it1 teszt; do</span>
+<span class="s">    echo &quot;== $u ==&quot;</span>
+<span class="s">    for m in /munka/*/; do</span>
+<span class="s">        n=$(basename &quot;$m&quot;)</span>
+<span class="s">        sudo -u &quot;$u&quot; touch &quot;$m/proba.txt&quot; 2&gt;/dev/null &amp;&amp; { rm -f &quot;$m/proba.txt&quot;; echo &quot;$n: IR&quot;; continue; }</span>
+<span class="s">        sudo -u &quot;$u&quot; ls &quot;$m&quot; &gt;/dev/null 2&gt;&amp;1 &amp;&amp; echo &quot;$n: csak olvas&quot; || echo &quot;$n: NINCS hozzaferes&quot;</span>
+<span class="s">    done</span>
+<span class="s">done</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash ellenorzes.sh 2&gt;&amp;1 | tee ellenorzes.log</span></pre></div>
+<h2>8. SAMBA-MEGOSZTÁS</h2>
+<p>A megosztás írható, a tényleges jogot a mappa ACL-je adja. <b>Csak egyszer futtasd</b> (a smb.conf végére fűz). A smb.conf-ban megjegyzés csak sor elején állhat.</p>
+<div class="blk S"><div class="lab"><span>SZERVER – 4_megosztas.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 4_megosztas.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 4_megosztas.sh - Samba: Hasznos, Kozos, Informaciok megosztás + Samba-jelszó minden felhasználónak</span>
+<span class="c"># A megosztás mindenkinek írható -&gt; a tényleges jogot a mappa jogai (ACL) adják, mint Windowson az NTFS.</span>
+<span class="c"># CSAK EGYSZER futtasd: a megosztásokat a smb.conf végére fűzi (másodszorra duplán lennének).</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">MUNKA=&#x27;/munka&#x27;</span>
+<span class="s">FELHASZNALOK=&#x27;gazd1 gazd2 it1 term1 term2 term3 foni admin teszt&#x27;</span>
+<span class="s">JELSZO=&#x27;Password123&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="c"># Telepítés kérdések nélkül: noninteractive = nincs párbeszédablak, NEEDRESTART_MODE=a = a</span>
+<span class="c"># &quot;melyik szolgáltatást indítsam újra?&quot; ablak sem jön fel, Lock::Timeout = ha a háttérben</span>
+<span class="c"># frissítés fut, megvárja (különben azonnal &quot;Could not get lock&quot; hibával kilépne)</span>
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">apt-get -o DPkg::Lock::Timeout=300 update -q</span>
+<span class="s">apt-get -o DPkg::Lock::Timeout=300 install -y -q samba smbclient acl</span>
+
+<span class="c"># Megosztások: inherit acls = az új fájl a mappa öröklődő ACL-jét kapja; create/directory mask = 0777:</span>
+<span class="c"># a Samba alapból 0744-re szűkítené az új fájlt (a csoport nem írhatná), így a jogot csak az ACL adja</span>
+<span class="s">cat &gt;&gt; /etc/samba/smb.conf &lt;&lt;EOF</span>
+
+<span class="s">[Hasznos]</span>
+<span class="s">   path = $MUNKA/hasznos</span>
+<span class="s">   read only = no</span>
+<span class="s">   inherit acls = yes</span>
+<span class="s">   create mask = 0777</span>
+<span class="s">   directory mask = 0777</span>
+
+<span class="s">[Kozos]</span>
+<span class="s">   path = $MUNKA/kozos</span>
+<span class="s">   read only = no</span>
+<span class="s">   inherit acls = yes</span>
+<span class="s">   create mask = 0777</span>
+<span class="s">   directory mask = 0777</span>
+
+<span class="s">[Informaciok]</span>
+<span class="s">   path = $MUNKA/informaciok</span>
+<span class="s">   read only = no</span>
+<span class="s">   inherit acls = yes</span>
+<span class="s">   create mask = 0777</span>
+<span class="s">   directory mask = 0777</span>
+<span class="s">EOF</span>
+
+<span class="c"># Samba-jelszó (a Samba saját jelszót tárol; -s = a bemenetről olvassa, nem kérdez vissza)</span>
+<span class="s">for f in $FELHASZNALOK; do</span>
+<span class="s">    printf &#x27;%s\n%s\n&#x27; &quot;$JELSZO&quot; &quot;$JELSZO&quot; | smbpasswd -s -a &quot;$f&quot;</span>
+<span class="s">done</span>
+
+<span class="s">ufw allow samba                      </span><span class="c"># ha a tűzfal (ufw) be van kapcsolva; alapból ki van, akkor csak megjegyzi</span>
+<span class="s">systemctl restart smbd</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">testparm -s 2&gt;/dev/null | grep -E &#x27;^\[|path&#x27;          </span><span class="c"># [Hasznos]  path = /munka/hasznos ...</span>
+<span class="s">pdbedit -L                                          </span><span class="c"># a 9 Samba-felhasználó</span>
+<span class="s">smbclient -L //localhost -U foni%$JELSZO            </span><span class="c"># Hasznos, Kozos, Informaciok Disk</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 4_megosztas.sh 2&gt;&amp;1 | tee 4_megosztas.log</span></pre></div>
+<h2>9. KLIENS: TARTÓS CIFS-CSATOLÁS</h2>
+<p>HELYI = a kliens bejelentkezett felhasználója (neki lesz írható a csatolt mappa). A nofail miatt a kliens akkor is elindul, ha a szerver nem érhető el.</p>
+<div class="blk W"><div class="lab"><span>KLIENS – 5_kliens.sh</span><button type="button">Másolás</button></div><pre><span class="w">cat &gt; 5_kliens.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 5_kliens.sh - KLIENS: Foni nevében tartós K: (Kozos) és I: (Informaciok) a /mnt/K és /mnt/I alá</span>
+<span class="c"># Előtte a kliensen is fusson az 1_alap.sh (NEV=kliens, IP=192.168.10.10).</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="w">SZERVER=&#x27;192.168.10.1&#x27;</span>
+<span class="w">FELH=&#x27;foni&#x27;</span>
+<span class="w">JELSZO=&#x27;Password123&#x27;</span>
+<span class="w">HELYI=&#x27;vizsga-kliens&#x27;               </span><span class="c"># a kliens felhasználója (telepítéskor megadott név) - az övé lesz a csatolt mappa</span>
+<span class="c"># ====================</span>
+
+<span class="w">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="w">apt-get -o DPkg::Lock::Timeout=300 update -q</span>
+<span class="w">apt-get -o DPkg::Lock::Timeout=300 install -y -q cifs-utils smbclient</span>
+
+<span class="c"># Jelszófájl (a cmdkey megfelelője) - csak a root olvashatja</span>
+<span class="w">printf &#x27;username=%s\npassword=%s\n&#x27; &quot;$FELH&quot; &quot;$JELSZO&quot; &gt; /root/.smb-$FELH</span>
+<span class="w">chmod 600 /root/.smb-$FELH</span>
+
+<span class="c"># Csatolási pontok (a meghajtóbetűk megfelelője)</span>
+<span class="w">mkdir -p /mnt/K /mnt/I</span>
+
+<span class="c"># Tartós csatolás: /etc/fstab (a New-SmbMapping -Persistent megfelelője)</span>
+<span class="c"># _netdev = csak a hálózat után csatol · nofail = ha a szerver nem elérhető, a kliens akkor is elindul</span>
+<span class="w">OPC=&quot;credentials=/root/.smb-$FELH,uid=$HELYI,gid=$HELYI,iocharset=utf8,_netdev,nofail&quot;</span>
+<span class="w">echo &quot;//$SZERVER/Kozos       /mnt/K  cifs  $OPC  0  0&quot; &gt;&gt; /etc/fstab</span>
+<span class="w">echo &quot;//$SZERVER/Informaciok /mnt/I  cifs  $OPC  0  0&quot; &gt;&gt; /etc/fstab</span>
+<span class="w">systemctl daemon-reload</span>
+<span class="w">mount -a</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="w">df -h -t cifs                                       </span><span class="c"># //192.168.10.1/Kozos /mnt/K, //.../Informaciok /mnt/I</span>
+<span class="w">sudo -u $HELYI touch /mnt/K/proba_kliens.txt &amp;&amp; echo &#x27;K: ír OK&#x27;</span>
+<span class="w">sudo -u $HELYI touch /mnt/I/proba_kliens.txt &amp;&amp; echo &#x27;I: ír OK&#x27;</span>
+<span class="w">ls -l /mnt/K /mnt/I</span>
+<span class="w">VEGE</span>
+<span class="w">echo &#x27;Password123&#x27; | sudo -S bash 5_kliens.sh 2&gt;&amp;1 | tee 5_kliens.log</span></pre></div>
+<h2>10. KLIENS: HÁLÓZATI PRÓBA, TARTÓSSÁG</h2>
+<div class="blk W"><div class="lab"><span>KLIENS – SSH</span><button type="button">Másolás</button></div><pre><span class="w">smbclient -L //192.168.10.1 -U foni%Password123                                  </span><span class="c"># megosztások listája</span>
+<span class="w">smbclient //192.168.10.1/Hasznos -U gazd1%Password123 -c &#x27;ls; put /etc/hostname proba.txt&#x27;   </span><span class="c"># ls OK, put: NT_STATUS_ACCESS_DENIED</span>
+<span class="w">echo &#x27;Password123&#x27; | sudo -S reboot</span>
+<span class="w">df -h -t cifs                                                                     </span><span class="c"># újraindulás után: visszajött</span></pre></div>
+<h2>11. GYAKORI HIBÁK – A LABORBAN ELŐJÖTTEK</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Tünet</th><th>Ok</th><th>Megoldás</th></tr><tr><td>Network is unreachable, 2620:… / 2a06:… címek</td><td>az apt IPv6-on próbálkozik, a Vizsga hálón nincs IPv6</td><td>echo 'Acquire::ForceIPv4 "true";' &gt; /etc/apt/apt.conf.d/99-csak-ipv4</td></tr><tr><td>ping 8.8.8.8 jó, de az apt / curl: connection timed out</td><td>a gazdagép víruskeresője (Avast Webvédelem) eldobja a NAT-olt webforgalmat</td><td>Avast-pajzsok letiltása 10 percre (tálca ikon), vagy második kártya a Default Switch-en</td></tr><tr><td>404 Not Found, régi verziót keres (…3.5)</td><td>nem futott apt-get update</td><td>előbb apt-get update, utána install</td></tr><tr><td>setfacl: command not found</td><td>az acl csomag a 26.04-en nincs fent</td><td>apt-get install acl (a szkript eleje)</td></tr><tr><td>ping a gazdagépre (…254): 0 received</td><td>a Windows tűzfala nem válaszol pingre</td><td>nem hiba – a 8.8.8.8-at pingeld</td></tr><tr><td>Object "adr" is unknown · E: Invalid operation installo</td><td>elütés</td><td>ip addr · install – Enter előtt olvasd vissza</td></tr><tr><td>a felfelé nyíllal visszahozott sor ugyanazt a hibát adja</td><td>a régi, hibás sort futtatod újra</td><td>javítsd a sort, vagy írd be újra</td></tr><tr><td>&gt; jelek, a bash vár</td><td>a here-document nem kapta meg a VEGE sort (csak részben ment át a beillesztés)</td><td>Ctrl+C, és újra az egész blokk (Terminal: „Beillesztés mindenképp”)</td></tr><tr><td>Hyper-V: „A sorozat egynél több elemet tartalmaz”</td><td>több azonos nevű (Vizsga) switch</td><td>00 jegyzet javító blokkja; PowerShellben $sw = $SW (nem kis-nagybetű érzékeny!)</td></tr></table>
+<script>
+document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.blk').querySelector('pre').innerText;
+ function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var r=document.createRange();r.selectNodeContents(b.closest('.blk').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+})});
+</script></body></html>

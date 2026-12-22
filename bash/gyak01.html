@@ -65,14 +65,15 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="h">vmconnect.exe localhost $SRV</span>
 <span class="h">vmconnect.exe localhost $KL</span></pre></div>
 <h2>1. IDEIGLENES IP ÉS SSH-SZERVER (SZERVER, KONZOLBAN, KÉZZEL)</h2>
-<p>A szerver Hyper-V ablakában: belépés <b>vizsga</b> / <b>Password123</b>, majd írd be <b>kézzel</b> ezt a hat sort. A Hyper-V „begépeltetése” (Vágólap menü) összekeveri a jeleket, ezért a konzolba csak ennyit gépelünk, a többi SSH-n megy, ahol a beillesztés pontos.</p>
+<p>A szerver Hyper-V ablakában: belépés <b>vizsga</b> / <b>Password123</b>, majd írd be <b>kézzel</b> ezt a hét sort. A Hyper-V „begépeltetése” (Vágólap menü) összekeveri a jeleket, ezért a konzolba csak ennyit gépelünk, a többi SSH-n megy, ahol a beillesztés pontos.</p>
 <div class="blk S"><div class="lab"><span>SZERVER – Hyper-V ablak, KÉZZEL beírva</span><button type="button">Másolás</button></div><pre><span class="s">sudo ip link set eth0 up</span>
 <span class="s">sudo ip addr add 192.168.10.1/24 dev eth0</span>
 <span class="s">sudo ip route add default via 192.168.10.254</span>
 <span class="s">sudo resolvectl dns eth0 8.8.8.8</span>
-<span class="s">sudo apt-get -o Acquire::ForceIPv4=true update</span>
-<span class="s">sudo NEEDRESTART_MODE=a apt-get -o Acquire::ForceIPv4=true install -y openssh-server</span></pre></div>
-<p>Az első sudo kéri a jelszót (Password123). Az IP egyelőre ideiglenes (újraindításkor elveszne) – a tartós beállítást a 2. lépésben az 1_alap.sh végzi. Az utolsó sor maga az <b>SSH-szerver telepítése</b> kérdés nélkül (-y, NEEDRESTART_MODE=a). Az <b>Acquire::ForceIPv4=true</b> azért kell, mert a Vizsga hálón nincs IPv6, az apt pedig enélkül IPv6 címeken próbálkozik („Network is unreachable”). Ha az apt-get update „Temporary failure resolving” hibát ír: a gazdagépen nincs meg a 192.168.10.254 vagy a NAT (0. lépés).</p>
+<span class="s">echo &#x27;Acquire::ForceIPv4 &quot;true&quot;;&#x27; | sudo tee /etc/apt/apt.conf.d/99-csak-ipv4</span>
+<span class="s">sudo apt-get update</span>
+<span class="s">sudo NEEDRESTART_MODE=a apt-get install -y openssh-server</span></pre></div>
+<p>Az első sudo kéri a jelszót (Password123). Az IP egyelőre ideiglenes (újraindításkor elveszne) – a tartós beállítást a 2. lépésben az 1_alap.sh végzi. Az utolsó sor maga az <b>SSH-szerver telepítése</b> kérdés nélkül (-y, NEEDRESTART_MODE=a). Az <b>Acquire::ForceIPv4</b> sor azért kell, mert a Vizsga hálón nincs IPv6, az apt pedig enélkül IPv6 címeken próbálkozik („Network is unreachable”). Az <b>update</b> nélkül a telepítés 404-gyel áll le. Egyenként írd be, a nyilakkal ne hozz vissza régi sort. Ha az apt „Connecting…”-nél áll: az Avast Webvédelme blokkol – pajzsok letiltása 10 percre. Ha az apt-get update „Temporary failure resolving” hibát ír: a gazdagépen nincs meg a 192.168.10.254 vagy a NAT (0. lépés).</p>
 <h2>2. BELÉPÉS SSH-VAL, 1_ALAP.SH – TARTÓS IP, GÉPNÉV, IDŐZÓNA</h2>
 <p>Innentől minden a gazdagép termináljából megy (beillesztés: jobb klikk vagy Ctrl+Shift+V). Egy új Terminal / PowerShell ablak, nem kell rendszergazdai:</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden – Terminal</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga@192.168.10.1</span></pre></div>
@@ -330,8 +331,9 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="w">sudo ip addr add 192.168.10.10/24 dev eth0</span>
 <span class="w">sudo ip route add default via 192.168.10.254</span>
 <span class="w">sudo resolvectl dns eth0 8.8.8.8</span>
-<span class="w">sudo apt-get -o Acquire::ForceIPv4=true update</span>
-<span class="w">sudo NEEDRESTART_MODE=a apt-get -o Acquire::ForceIPv4=true install -y openssh-server</span></pre></div>
+<span class="w">echo &#x27;Acquire::ForceIPv4 &quot;true&quot;;&#x27; | sudo tee /etc/apt/apt.conf.d/99-csak-ipv4</span>
+<span class="w">sudo apt-get update</span>
+<span class="w">sudo NEEDRESTART_MODE=a apt-get install -y openssh-server</span></pre></div>
 <p>Utána a gazdagépen egy <b>második</b> terminálfül (a szerveres maradhat):</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden – Terminal, második fül</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga-kliens@192.168.10.10</span></pre></div>
 <div class="blk W"><div class="lab"><span>KLIENS – SSH (vizsga-kliens felhasználó) – munkamappa + 1_alap.sh (NEV=kliens, IP=192.168.10.10)</span><button type="button">Másolás</button></div><pre><span class="w">mkdir -p ~/SZK-$(date +%Y%m%d)</span>
