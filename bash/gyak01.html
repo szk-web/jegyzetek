@@ -27,12 +27,12 @@ table.t th{background:#f1f3f6}
 code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4px;border-radius:3px}
 </style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">Bash tartalomjegyzék</a></div>
 <h1>GYAKFELADAT 1 (LINUX) – HELYI CSOPORTOK, FELHASZNÁLÓK, JOGOK (ACL), SAMBA-MEGOSZTÁSOK</h1>
-<p>A Windowsos 1. gyakorló feladat Ubuntu Serveren. Öt szkript a <b>/root/SZK-dátum</b> munkamappába: 1_alap (szerver és kliens), 2_felhasznalok, 3_mappak_jogok, 4_megosztas (szerver), 5_kliens (kliens).</p>
+<p>A Windowsos 1. gyakorló feladat Ubuntu Serveren. Öt szkript a munkamappába: 1_alap (szerver és kliens), 2_felhasznalok, 3_mappak_jogok, 4_megosztas (szerver), 5_kliens (kliens). A munkamappa: <b>~/SZK-dátum</b> (a vizsga felhasználó saját mappája).</p>
 <p>A végén: <b>szerver</b> = 192.168.10.1 · csoportok: gazdasagi, it, termeles · 9 felhasználó · /munka hat mappával, a feladat szerinti jogokkal · Hasznos, Kozos, Informaciok Samba-megosztás · a <b>kliens</b>en (192.168.10.10) Foni nevében tartósan csatolt <b>/mnt/K</b> (Kozos) és <b>/mnt/I</b> (Informaciok).</p>
 <h2>HOGYAN HASZNÁLD?</h2>
 <div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = SZERVER</span><span class="w">■ zöld = KLIENS</span><span class="c">■ szürke = magyarázat</span></div>
-<p>Fekete: PowerShell a saját gépeden (Hyper-V, ssh). Kék: szerver, zöld: kliens – mindig <b>root</b>ként (sudo su, a prompt végén #).</p>
-<p><b>Szkript-blokk</b>: egyetlen másolás – az első sor (<b>cat &gt; név.sh &lt;&lt;'VEGE'</b>) létrehozza a fájlt, a <b>VEGE</b> sor zárja, az utolsó sor lefuttatja, és a kimenetet a <b>név.log</b> fájlba is menti. A fájl tartalma ugyanaz, mint a lenti .sh-é.</p>
+<p>Fekete: PowerShell a saját gépeden (Hyper-V, ssh). Kék: szerver, zöld: kliens – a <b>vizsga</b> felhasználóval vagy belépve (sima felhasználó, aki sudo-val rootként futtathat).</p>
+<p><b>Szkript-blokk</b>: egyetlen másolás – az első sor (<b>cat &gt; név.sh &lt;&lt;'VEGE'</b>) létrehozza a fájlt, a <b>VEGE</b> sor zárja, az utolsó sor rootként lefuttatja, és a kimenetet a <b>név.log</b> fájlba is menti. A fájl tartalma ugyanaz, mint a lenti .sh-é.</p><p><b>A sudo sem kérdez</b>: <b>echo 'Password123' | sudo -S bash név.sh</b> – a -S kapcsolóval a sudo a jelszót a bemenetről olvassa, nem a billentyűzetről vár rá. A tanár kérése: a szkript ott is tartalmazza a választ, ahol kérdés merülne fel. (Éles rendszeren a jelszó így látszik a parancsban – vizsgán ez az elvárt, kérdés nélküli megoldás.)</p>
 <p><b>Semmi nem kérdez vissza, semmi nem áll meg</b>: jelszó chpasswd-vel és smbpasswd -s-sel, telepítés DEBIAN_FRONTEND=noninteractive és NEEDRESTART_MODE=a mellett, az apt megvárja a zárat (DPkg::Lock::Timeout), a csatolás nofail. Ha egy sor hibát ír, a szkript megy tovább – a végén a <b>cat név.log</b> megmutatja, mi történt.</p>
 <p><b>Ékezetek</b>: Linuxon nincs BOM-os átmentés, az UTF-8 alapból jó. Csak az 1_alap ékezet nélküli, mert azt a konzolba gépelteted be.</p>
 <h2>A FELADAT LINUXON</h2>
@@ -65,9 +65,9 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="h">vmconnect.exe localhost $SRV</span>
 <span class="h">vmconnect.exe localhost $KL</span></pre></div>
 <h2>1. 1_ALAP.SH – IP, ÁTJÁRÓ, GÉPNÉV (SZERVER, KONZOLBAN)</h2>
-<p>A szerver Hyper-V ablakában: belépés <b>vizsga</b> / <b>Password123</b>, kézzel <b>sudo su</b> (jelszó: Password123). Másold ki a blokkot, kattints a VM ablakába, és vmconnect menü: <b>Clipboard → Type clipboard text</b>. A blokk létrehozza a munkamappát is.</p>
-<div class="blk S"><div class="lab"><span>SZERVER – Hyper-V ablak, begépeltetve (Clipboard → Type clipboard text)</span><button type="button">Másolás</button></div><pre><span class="s">mkdir -p /root/SZK-$(date +%Y%m%d)</span>
-<span class="s">cd /root/SZK-$(date +%Y%m%d)</span>
+<p>A szerver Hyper-V ablakában: belépés <b>vizsga</b> / <b>Password123</b>. Másold ki a blokkot, kattints a VM ablakába, és vmconnect menü: <b>Clipboard → Type clipboard text</b>. A blokk létrehozza a munkamappát is.</p>
+<div class="blk S"><div class="lab"><span>SZERVER – Hyper-V ablak, begépeltetve (Clipboard → Type clipboard text)</span><button type="button">Másolás</button></div><pre><span class="s">mkdir -p ~/SZK-$(date +%Y%m%d)</span>
+<span class="s">cd ~/SZK-$(date +%Y%m%d)</span>
 <span class="s">cat &gt; 1_alap.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="c">#!/bin/bash</span>
 <span class="c"># 1_alap.sh - IP cim, atjaro, DNS, gepnev, idozona (a szerver ES a kliens is ezt hasznalja)</span>
@@ -121,18 +121,16 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">hostnamectl --static                        </span><span class="c"># szerver</span>
 <span class="s">ping -c 2 -W 2 &quot;$GW&quot;                        </span><span class="c"># 2 received (a gazdagep valaszol)</span>
 <span class="s">VEGE</span>
-<span class="s">bash 1_alap.sh 2&gt;&amp;1 | tee 1_alap.log</span></pre></div>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 1_alap.sh 2&gt;&amp;1 | tee 1_alap.log</span></pre></div>
 <p>Elvárt a végén: <b>eth0 UP 192.168.10.1/24</b> · <b>default via 192.168.10.254</b> · <b>szerver</b> · a ping <b>2 received</b>. Ha a ping nem megy: a gazdagépen nincs meg a 192.168.10.254 (0. lépés 2. része).</p>
 <h2>2. BELÉPÉS SSH-VAL A GAZDAGÉPRŐL</h2>
 <p>Innentől minden a gazdagép termináljából megy (beillesztés: jobb klikk vagy Ctrl+Shift+V). Egy új Terminal / PowerShell ablak, nem kell rendszergazdai:</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden – Terminal</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga@192.168.10.1</span></pre></div>
-<p>Jelszó: Password123. Utána a szerveren root és a munkamappa (ezt a blokkot mindig futtasd le, ha újra belépsz):</p>
-<div class="blk S"><div class="lab"><span>SZERVER – SSH, root (#)</span><button type="button">Másolás</button></div><pre><span class="s">sudo su</span>
-<span class="s">cd /root/SZK-$(date +%Y%m%d)</span>
-<span class="s">pwd                                  </span><span class="c"># /root/SZK-20261221</span></pre></div>
-<p>A sudo su után a jelszót kéri (Password123) – a következő két sort csak utána illeszd be.</p>
+<p>Jelszó: Password123. Utána a szerveren a munkamappába lépsz (ezt mindig futtasd le, ha újra belépsz):</p>
+<div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó)</span><button type="button">Másolás</button></div><pre><span class="s">cd ~/SZK-$(date +%Y%m%d)</span>
+<span class="s">pwd                                  </span><span class="c"># /home/vizsga/SZK-20261222</span></pre></div>
 <h2>3. 2_FELHASZNALOK.SH – CSOPORTOK, FELHASZNÁLÓK, TAGSÁG</h2>
-<div class="blk S"><div class="lab"><span>SZERVER – SSH, root (#) – 2_felhasznalok.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 2_felhasznalok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó) – 2_felhasznalok.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 2_felhasznalok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="c">#!/bin/bash</span>
 <span class="c"># 2_felhasznalok.sh - csoportok, felhasználók, jelszó, csoporttagság</span>
 <span class="c"># Linuxon a nevek kisbetűsek és ékezet nélküliek (a groupadd/useradd másképp hibát ad).</span>
@@ -168,10 +166,10 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">    id &quot;$f&quot;                          </span><span class="c"># uid=... groups=...</span>
 <span class="s">done</span>
 <span class="s">VEGE</span>
-<span class="s">bash 2_felhasznalok.sh 2&gt;&amp;1 | tee 2_felhasznalok.log</span></pre></div>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 2_felhasznalok.sh 2&gt;&amp;1 | tee 2_felhasznalok.log</span></pre></div>
 <p>Elvárt: a három <b>getent group</b> sor a tagokkal (gazdasagi:x:...:gazd1,gazd2 · it:...:it1 · termeles:...:term1,term2,term3), és kilenc <b>id</b> sor. Senki nincs a sudo csoportban.</p>
 <h2>4. 3_MAPPAK_JOGOK.SH – MAPPÁK ÉS JOGOK</h2>
-<div class="blk S"><div class="lab"><span>SZERVER – SSH, root (#) – 3_mappak_jogok.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 3_mappak_jogok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó) – 3_mappak_jogok.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 3_mappak_jogok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="c">#!/bin/bash</span>
 <span class="c"># 3_mappak_jogok.sh - /munka hat mappával, jogok (az NTFS jogok megfelelője: tulajdonos csoport + ACL)</span>
 <span class="c"># rwx = teljes (F) · r-x = olvasás és belépés (RX) · --- = semmi</span>
@@ -220,26 +218,31 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">ls -l $MUNKA                         </span><span class="c"># a + jel a végén: ACL van rajta</span>
 <span class="s">getfacl -p $MUNKA/kozos              </span><span class="c"># user:foni:rwx, group::rwx, other::r-x</span>
 <span class="s">VEGE</span>
-<span class="s">bash 3_mappak_jogok.sh 2&gt;&amp;1 | tee 3_mappak_jogok.log</span></pre></div>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 3_mappak_jogok.sh 2&gt;&amp;1 | tee 3_mappak_jogok.log</span></pre></div>
 <p>Elvárt: az <b>ls -l</b>-ben mind a hat mappa <b>drwxrws---+</b> vagy <b>drwxrwsr-x+</b> (az s = setgid, a + = van ACL), csoportjuk gazdasagi / it / termeles. A getfacl a kozos-ra: user:foni:rwx, group::rwx, group:gazdasagi:r-x, group:termeles:r-x, other::---.</p>
 <h2>5. ELLENŐRZÉS FELHASZNÁLÓKKAL (6. PONT)</h2>
 <p>Windowson ki-be kellett lépni minden felhasználóval. Linuxon a root <b>sudo -u név</b>-vel bárki nevében futtathat parancsot, jelszó nélkül – a próba ugyanaz: tud-e írni (touch), ha nem, tud-e olvasni (ls).</p>
-<div class="blk S"><div class="lab"><span>SZERVER – SSH, root (#)</span><button type="button">Másolás</button></div><pre><span class="s">for u in gazd1 foni it1 teszt; do</span>
+<div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó) – ellenorzes.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; ellenorzes.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># ellenorzes.sh - a felhasználók nevében próbál írni (touch), ha nem megy, olvasni (ls)</span>
+<span class="s">for u in gazd1 foni it1 teszt; do</span>
 <span class="s">    echo &quot;== $u ==&quot;</span>
 <span class="s">    for m in /munka/*/; do</span>
 <span class="s">        n=$(basename &quot;$m&quot;)</span>
 <span class="s">        sudo -u &quot;$u&quot; touch &quot;$m/proba.txt&quot; 2&gt;/dev/null &amp;&amp; { rm -f &quot;$m/proba.txt&quot;; echo &quot;$n: IR&quot;; continue; }</span>
 <span class="s">        sudo -u &quot;$u&quot; ls &quot;$m&quot; &gt;/dev/null 2&gt;&amp;1 &amp;&amp; echo &quot;$n: csak olvas&quot; || echo &quot;$n: NINCS hozzaferes&quot;</span>
 <span class="s">    done</span>
-<span class="s">done</span></pre></div>
+<span class="s">done</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash ellenorzes.sh 2&gt;&amp;1 | tee ellenorzes.log</span></pre></div>
 <p>Elvárt (gazd1): gazd: IR · hasznos: csak olvas · informaciok: csak olvas · it: NINCS · kozos: csak olvas · term: NINCS.</p>
 <p>Elvárt (foni): gazd: csak olvas · hasznos: csak olvas · informaciok: IR · it: NINCS · kozos: IR · term: IR.</p>
 <p>Elvárt (it1): gazd: NINCS · hasznos: IR · informaciok: IR · it: IR · kozos: IR · term: NINCS.</p>
 <p>Elvárt (teszt): gazd, hasznos, it, kozos, term: NINCS · informaciok: csak olvas.</p>
-<p>Igazi belépés is kipróbálható: <b>su - gazd1</b> (rootként nem kér jelszót), <b>touch /munka/it/x</b> → Permission denied, kilépés: <b>exit</b>.</p>
+<p>Igazi belépés is kipróbálható, kérdés nélkül: <b>ssh gazd1@192.168.10.1 "touch /munka/it/x"</b> a gazdagépről (jelszó: Password123) → Permission denied.</p>
 <h2>6. 4_MEGOSZTAS.SH – SAMBA-MEGOSZTÁSOK</h2>
 <p>Telepíti a Sambát (1–2 perc), felveszi a három megosztást, és mindenkinek Samba-jelszót ad.</p>
-<div class="blk S"><div class="lab"><span>SZERVER – SSH, root (#) – 4_megosztas.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 4_megosztas.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó) – 4_megosztas.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 4_megosztas.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="c">#!/bin/bash</span>
 <span class="c"># 4_megosztas.sh - Samba: Hasznos, Kozos, Informaciok megosztás + Samba-jelszó minden felhasználónak</span>
 <span class="c"># A megosztás mindenkinek írható -&gt; a tényleges jogot a mappa jogai (ACL) adják, mint Windowson az NTFS.</span>
@@ -297,12 +300,12 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">pdbedit -L                                          </span><span class="c"># a 9 Samba-felhasználó</span>
 <span class="s">smbclient -L //localhost -U foni%$JELSZO            </span><span class="c"># Hasznos, Kozos, Informaciok Disk</span>
 <span class="s">VEGE</span>
-<span class="s">bash 4_megosztas.sh 2&gt;&amp;1 | tee 4_megosztas.log</span></pre></div>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 4_megosztas.sh 2&gt;&amp;1 | tee 4_megosztas.log</span></pre></div>
 <p>Elvárt: a testparm kiírja a [Hasznos], [Kozos], [Informaciok] részt a path-szal · a pdbedit kilenc sort · a smbclient -L listában a <b>Hasznos</b>, <b>Kozos</b>, <b>Informaciok</b> Disk sor. A „Rules updated” / „Skipping adding existing rule” a ufw-től jön, nem hiba.</p>
 <h2>7. KLIENS: 1_ALAP.SH + 5_KLIENS.SH</h2>
-<p>A kliens Hyper-V ablakában: belépés <b>vizsga</b> / <b>Password123</b>, kézzel <b>sudo su</b>, majd begépeltetve (ugyanaz az 1_alap, csak NEV=kliens, IP=192.168.10.10):</p>
-<div class="blk W"><div class="lab"><span>KLIENS – Hyper-V ablak, begépeltetve (Clipboard → Type clipboard text)</span><button type="button">Másolás</button></div><pre><span class="w">mkdir -p /root/SZK-$(date +%Y%m%d)</span>
-<span class="w">cd /root/SZK-$(date +%Y%m%d)</span>
+<p>A kliens Hyper-V ablakában: belépés <b>vizsga</b> / <b>Password123</b>, majd begépeltetve (ugyanaz az 1_alap, csak NEV=kliens, IP=192.168.10.10):</p>
+<div class="blk W"><div class="lab"><span>KLIENS – Hyper-V ablak, begépeltetve (Clipboard → Type clipboard text)</span><button type="button">Másolás</button></div><pre><span class="w">mkdir -p ~/SZK-$(date +%Y%m%d)</span>
+<span class="w">cd ~/SZK-$(date +%Y%m%d)</span>
 <span class="w">cat &gt; 1_alap.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="c">#!/bin/bash</span>
 <span class="c"># 1_alap.sh - IP cim, atjaro, DNS, gepnev, idozona (a szerver ES a kliens is ezt hasznalja)</span>
@@ -356,12 +359,11 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="w">hostnamectl --static                        </span><span class="c"># szerver</span>
 <span class="w">ping -c 2 -W 2 &quot;$GW&quot;                        </span><span class="c"># 2 received (a gazdagep valaszol)</span>
 <span class="w">VEGE</span>
-<span class="w">bash 1_alap.sh 2&gt;&amp;1 | tee 1_alap.log</span></pre></div>
+<span class="w">echo &#x27;Password123&#x27; | sudo -S bash 1_alap.sh 2&gt;&amp;1 | tee 1_alap.log</span></pre></div>
 <p>Elvárt: <b>eth0 UP 192.168.10.10/24</b> · <b>kliens</b> · ping 2 received. Utána a gazdagépen egy <b>második</b> terminálfül (a szerveres maradhat):</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden – Terminal, második fül</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga@192.168.10.10</span></pre></div>
-<div class="blk W"><div class="lab"><span>KLIENS – SSH, root (#)</span><button type="button">Másolás</button></div><pre><span class="w">sudo su</span>
-<span class="w">cd /root/SZK-$(date +%Y%m%d)</span></pre></div>
-<div class="blk W"><div class="lab"><span>KLIENS – SSH, root (#) – 5_kliens.sh</span><button type="button">Másolás</button></div><pre><span class="w">cat &gt; 5_kliens.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk W"><div class="lab"><span>KLIENS – SSH (vizsga felhasználó)</span><button type="button">Másolás</button></div><pre><span class="w">cd ~/SZK-$(date +%Y%m%d)</span></pre></div>
+<div class="blk W"><div class="lab"><span>KLIENS – SSH (vizsga felhasználó) – 5_kliens.sh</span><button type="button">Másolás</button></div><pre><span class="w">cat &gt; 5_kliens.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="c">#!/bin/bash</span>
 <span class="c"># 5_kliens.sh - KLIENS: Foni nevében tartós K: (Kozos) és I: (Informaciok) a /mnt/K és /mnt/I alá</span>
 <span class="c"># Előtte a kliensen is fusson az 1_alap.sh (NEV=kliens, IP=192.168.10.10).</span>
@@ -398,18 +400,18 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="w">sudo -u $HELYI touch /mnt/I/proba_kliens.txt &amp;&amp; echo &#x27;I: ír OK&#x27;</span>
 <span class="w">ls -l /mnt/K /mnt/I</span>
 <span class="w">VEGE</span>
-<span class="w">bash 5_kliens.sh 2&gt;&amp;1 | tee 5_kliens.log</span></pre></div>
+<span class="w">echo &#x27;Password123&#x27; | sudo -S bash 5_kliens.sh 2&gt;&amp;1 | tee 5_kliens.log</span></pre></div>
 <p>Elvárt: a <b>df</b> két sort mutat (//192.168.10.1/Kozos → /mnt/K, //192.168.10.1/Informaciok → /mnt/I) · <b>K: ír OK</b> · <b>I: ír OK</b> (Foni mindkét helyen teljes jogú) · az ls -l-ben a fájlok tulajdonosa vizsga.</p>
-<p>Ha „mount error(13): Permission denied”: a szerveren hiányzik foni Samba-jelszava (6. lépés) – a szerveren futtasd: <b>printf 'Password123\nPassword123\n' | smbpasswd -s -a foni</b>, majd a kliensen <b>mount -a</b>.</p>
+<p>Ha „mount error(13): Permission denied”: a szerveren hiányzik foni Samba-jelszava (6. lépés) – a szerveren futtasd: <b>printf 'Password123\nPassword123\n' | sudo smbpasswd -s -a foni</b>, majd a kliensen <b>echo 'Password123' | sudo -S mount -a</b>.</p>
 <h2>8. ELLENŐRZÉS A KLIENSRŐL (7. PONT), TARTÓSSÁG</h2>
 <p><b>Hálózati próba más felhasználóval</b>: gazd1 nevében a Hasznos megosztás – listázni tudja, írni nem:</p>
-<div class="blk W"><div class="lab"><span>KLIENS – SSH, root (#)</span><button type="button">Másolás</button></div><pre><span class="w">smbclient //192.168.10.1/Hasznos -U gazd1%Password123 -c &#x27;ls; put /etc/hostname proba.txt&#x27;</span>
+<div class="blk W"><div class="lab"><span>KLIENS – SSH (vizsga felhasználó)</span><button type="button">Másolás</button></div><pre><span class="w">smbclient //192.168.10.1/Hasznos -U gazd1%Password123 -c &#x27;ls; put /etc/hostname proba.txt&#x27;</span>
 <span class="w">smbclient //192.168.10.1/Informaciok -U teszt%Password123 -c &#x27;ls&#x27;</span></pre></div>
 <p>Elvárt: az első parancs kilistázza a mappát (benne a proba_kliens.txt), a put sora: <b>NT_STATUS_ACCESS_DENIED</b> – ez a helyes eredmény. A második (teszt az Informaciok-on) listáz. Windowson egyszerre csak egy felhasználóval lehetett csatlakozni (1219-es hiba), itt nincs ilyen korlát.</p>
 <p><b>Tartósság</b>: indítsd újra a klienst – az SSH megszakad, ez rendben van.</p>
-<div class="blk W"><div class="lab"><span>KLIENS – SSH, root (#)</span><button type="button">Másolás</button></div><pre><span class="w">reboot</span></pre></div>
+<div class="blk W"><div class="lab"><span>KLIENS – SSH (vizsga felhasználó)</span><button type="button">Másolás</button></div><pre><span class="w">echo &#x27;Password123&#x27; | sudo -S reboot</span></pre></div>
 <p>Fél perc múlva a gazdagépen újra az ssh sor (felfelé nyíl + Enter), majd:</p>
-<div class="blk W"><div class="lab"><span>KLIENS – SSH, root (#)</span><button type="button">Másolás</button></div><pre><span class="w">df -h -t cifs                        </span><span class="c"># /mnt/K és /mnt/I magától visszacsatolódott</span>
+<div class="blk W"><div class="lab"><span>KLIENS – SSH (vizsga felhasználó)</span><button type="button">Másolás</button></div><pre><span class="w">df -h -t cifs                        </span><span class="c"># /mnt/K és /mnt/I magától visszacsatolódott</span>
 <span class="w">ls /mnt/K /mnt/I</span></pre></div>
 <script>
 document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){

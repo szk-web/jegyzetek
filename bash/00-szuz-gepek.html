@@ -33,7 +33,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = SZERVER</span><span class="w">■ zöld = KLIENS</span><span class="c">■ szürke = magyarázat</span></div>
 <p>Ez a jegyzet szinte csak gazdagépes (fekete). A kék és zöld rész itt a telepítés kézi lépései és egy rövid konzolos blokk.</p>
 <p><b>Miért SSH?</b> Az Ubuntu Servernek nincs grafikus felülete, a Hyper-V ablakába nem lehet beilleszteni, csak „begépeltetni” (Clipboard → Type clipboard text), és az csak ékezet nélküli szöveget tud. Ezért a feladatokban mindig így megy:</p>
-<p>1) a Hyper-V ablakban (konzol): belépés <b>vizsga / Password123</b>, kézzel <b>sudo su</b> (jelszó: Password123), majd begépelteted az <b>1_alap</b> blokkot (IP-cím, gépnév) · 2) minden más a <b>gazdagép termináljából SSH-val</b>: ott a beillesztés (jobb klikk vagy Ctrl+Shift+V) működik, ékezetekkel együtt.</p>
+<p>1) a Hyper-V ablakban (konzol): belépés <b>vizsga / Password123</b>, majd begépelteted az <b>1_alap</b> blokkot (IP-cím, gépnév) · 2) minden más a <b>gazdagép termináljából SSH-val</b>: ott a beillesztés (jobb klikk vagy Ctrl+Shift+V) működik, ékezetekkel együtt.</p>
 <h2>A FOLYAMAT</h2>
 <p>1. változók, ISO, switch · 2. a két VM · 3. telepítés kézzel · 4. DVD ki, háttérfrissítés ki · 5. szuz ellenőrzőpont · 6. használat feladatonként · 7. begépeltetés a konzolba</p>
 <h2>1. VÁLTOZÓK, ISO, VIZSGA SWITCH</h2>
@@ -111,12 +111,11 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="h">Start-VM -Name $SRV, $KL</span>
 <span class="h">vmconnect.exe localhost $SRV</span>
 <span class="h">vmconnect.exe localhost $KL</span></pre></div>
-<p>Utána a konzolban: belépés, <b>sudo su</b>, és a feladat <b>1_alap</b> blokkja begépeltetve. Ha a gépnek már van IP-je, jöhet az SSH (a szervernek egy terminálfül, a kliensnek egy másik):</p>
+<p>Utána a konzolban: belépés (vizsga / Password123), és a feladat <b>1_alap</b> blokkja begépeltetve. Ha a gépnek már van IP-je, jöhet az SSH (a szervernek egy terminálfül, a kliensnek egy másik):</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – Terminal / PowerShell (nem kell rendszergazdai)</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga@192.168.10.1</span>
-<span class="c"># jelszó: Password123, majd a szerveren:</span>
-<span class="h">sudo su</span></pre></div>
+<span class="c"># jelszó: Password123</span></pre></div>
 <p>Miért a három -o? A szűz gépeket minden feladatnál visszaállítod, és ugyanazt az IP-t egyszer a szerver, máskor a kliens kapja: az ssh ilyenkor „REMOTE HOST IDENTIFICATION HAS CHANGED” hibával megtagadná a belépést. Így nem jegyzi meg a gépeket, és az első belépéskor sem kérdez vissza (yes/no).</p>
-<p><b>sudo su</b> = root (rendszergazda) parancssor, a prompt végén <b>#</b> áll – ez a Linuxos „Terminal (Admin)”. A feladatok szkriptjei rootként futnak, ezért egyik sem kér jelszót.</p>
+<p>A vizsga sima felhasználó, aki sudo-val rootként futtathat. A feladatok szkriptjei így indulnak: <b>echo 'Password123' | sudo -S bash név.sh</b> – a -S miatt a sudo a jelszót a bemenetről olvassa, nem kérdez.</p>
 <h2>7. BEGÉPELTETÉS A KONZOLBA (TYPE CLIPBOARD TEXT)</h2>
 <p>Másold ki a blokkot (Másolás gomb), kattints a VM ablakába, majd a vmconnect menüben: <b>Clipboard → Type clipboard text</b>. A Hyper-V billentyűleütésekként „begépeli” a szöveget – ezért csak ékezet nélküli szöveg mehet így (az 1_alap blokkok ilyenek).</p>
 <p>Ha összekeveredett betűket látsz (z ↔ y, más jelek): a VM nem angol (US) kiosztással települt. Javítás a konzolban, kézzel: <b>loadkeys us</b> (rootként), és utána újra a begépeltetés.</p>
