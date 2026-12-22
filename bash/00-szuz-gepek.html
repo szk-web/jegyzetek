@@ -48,10 +48,18 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="h">$ISO  = (Get-ChildItem &quot;$ROOT\ubuntu-26.04*-live-server-amd64.iso&quot; | Select-Object -First 1).FullName</span>
 <span class="h">$ISO                                                      </span><span class="c"># C:\HyperV\ubuntu-26.04.x-live-server-amd64.iso</span>
 
-<span class="c"># Internal switch: ha a PowerShell-es 00-ból már megvan, csendben továbblép (SilentlyContinue)</span>
-<span class="h">New-VMSwitch -Name $SW -SwitchType Internal -ErrorAction SilentlyContinue</span>
+<span class="c"># Internal switch - CSAK ha még nincs (a Hyper-V engedi az azonos nevet: kétszer futtatva két Vizsga lenne!)</span>
+<span class="h">if (-not (Get-VMSwitch -Name $SW -ErrorAction SilentlyContinue)) { New-VMSwitch -Name $SW -SwitchType Internal }</span>
 <span class="h">Set-NetIPInterface -InterfaceAlias &quot;vEthernet ($SW)&quot; -Dhcp Disabled</span>
-<span class="h">Get-VMSwitch -Name $SW | Select-Object Name, SwitchType   </span><span class="c"># Vizsga, Internal</span></pre></div>
+<span class="h">Get-VMSwitch -Name $SW | Select-Object Name, SwitchType   </span><span class="c"># EGY sor: Vizsga, Internal</span></pre></div>
+<p>Ha a Get-VMSwitch <b>több</b> Vizsga sort ír ki (korábbi futtatásból), a New-VM „A sorozat egynél több elemet tartalmaz” hibával áll le. Javítás – megtartja azt, amelyikre gép van kötve, a többit törli:</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden (rendszergazdai PowerShell)</span><button type="button">Másolás</button></div><pre><span class="h">$sw = @(Get-VMSwitch -Name $SW)</span>
+<span class="h">$hasznalt = @(Get-VMNetworkAdapter -VMName * | Where-Object SwitchName -eq $SW | Select-Object -ExpandProperty SwitchId -Unique)</span>
+<span class="h">if ($hasznalt.Count) { $marad = $hasznalt[0] } else { $marad = $sw[0].Id }</span>
+<span class="h">$sw | Where-Object { $_.Id -ne $marad } | Remove-VMSwitch -Force</span>
+<span class="h">Get-NetAdapter | Where-Object Name -like &quot;vEthernet ($SW)*&quot; | Rename-NetAdapter -NewName &quot;vEthernet ($SW)&quot;</span>
+<span class="h">Set-NetIPInterface -InterfaceAlias &quot;vEthernet ($SW)&quot; -Dhcp Disabled</span>
+<span class="h">Get-VMSwitch -Name $SW | Select-Object Name, SwitchType   </span><span class="c"># most már EGY sor</span></pre></div>
 <h2>2. A KÉT VM LÉTREHOZÁSA</h2>
 <p>2 GB memória, 2 processzor, 30 GB lemez. A két telepítés egyszerre is mehet (összesen 4 GB).</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden (rendszergazdai PowerShell)</span><button type="button">Másolás</button></div><pre><span class="h">foreach ($vm in $SRV, $KL) {</span>
