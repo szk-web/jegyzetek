@@ -73,6 +73,11 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <p>Fél perc múlva SSH a szerverre (első terminálfül):</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden – Terminal</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga@192.168.10.1</span></pre></div>
 <div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó) – a lemezek</span><button type="button">Másolás</button></div><pre><span class="s">lsblk -d -o NAME,SIZE,TYPE                 </span><span class="c"># sda 30G + 20G, 3 × 10G, 2 × 1G</span></pre></div>
+<p><b>Automatikus frissítés ki (csak a laborban, egyszer)</b>: újraindítás után a háttérben az unattended-upgrades fut és fogja az apt-ot („Waiting for cache lock … unattended-upgr”). Ha közben az Avast visszakapcsol, a letöltése beragad, és órákig vár. A laborgépen kapcsold ki – éles szerveren nem így csinálnánk:</p>
+<div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó) – egyszer</span><button type="button">Másolás</button></div><pre><span class="s">echo &#x27;Password123&#x27; | sudo -S systemctl disable --now unattended-upgrades apt-daily.timer apt-daily-upgrade.timer</span>
+<span class="s">sudo pkill -TERM -f unattended-upgr; sleep 15</span>
+<span class="s">pgrep -af &#x27;unattended|apt|dpkg&#x27; || echo &#x27;NEM FUT SEMMI&#x27;</span>
+<span class="s">sudo dpkg --configure -a                   </span><span class="c"># ha egy telepítés félbemaradt, befejezi</span></pre></div>
 <p>Ha a gépeket a szűz állapotból indítod: előbb a Gyak1 1–2. lépése (kézi sorok + 1_alap.sh) a szerveren, a 7. lépés eleje (kézi sorok + 1_alap.sh) a kliensen.</p>
 <h2>1. 1_FELHASZNALOK_MAPPAK.SH – CSOPORTOK, FELHASZNÁLÓK, MAPPÁK, JOGOK (1–7. PONT)</h2>
 <div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó) – munkamappa + 1_felhasznalok_mappak.sh</span><button type="button">Másolás</button></div><pre><span class="s">mkdir -p ~/SZK-$(date +%Y%m%d)</span>
