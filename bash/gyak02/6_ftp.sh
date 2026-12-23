@@ -69,8 +69,8 @@ PassivePorts $PASV_TOL $PASV_IG
   TLSEngine                on
   TLSRequired              off
   TLSProtocol              TLSv1.2 TLSv1.3
-  TLSCertificateFile       /etc/ssl/vizsga/vizsga.crt
-  TLSCertificateKeyFile    /etc/ssl/vizsga/vizsga.key
+  TLSRSACertificateFile    /etc/ssl/vizsga/vizsga.crt
+  TLSRSACertificateKeyFile /etc/ssl/vizsga/vizsga.key
   TLSOptions               NoSessionReuseRequired
   TLSLog                   /var/log/proftpd/tls.log
 </VirtualHost>
