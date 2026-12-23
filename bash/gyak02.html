@@ -201,9 +201,11 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">mount -a</span>
 
 <span class="c"># 10) Kvóta az I-n felhasználónként: 7 MB figyelmeztetés, 10 MB korlát (a korlát felett nem ír)</span>
+<span class="c"># A 26.04-en a /tmp és /dev/shm is kvótával van csatolva - a quota 4.09 erre &quot;Cannot stat() mounted</span>
+<span class="c"># device tmpfs&quot; figyelmeztetést ír minden parancsnál. Nem hiba: a grep -v kiszűri.</span>
 <span class="s">quotaon /mnt/I 2&gt;/dev/null           </span><span class="c"># a usrquota opció már bekapcsolta - ha nem, ez bekapcsolja</span>
 <span class="s">for f in $FELHASZNALOK; do</span>
-<span class="s">    setquota -u &quot;$f&quot; $FIGY_KB $KORLAT_KB 0 0 /mnt/I</span>
+<span class="s">    setquota -u &quot;$f&quot; $FIGY_KB $KORLAT_KB 0 0 /mnt/I 2&gt;&amp;1 | grep -v &#x27;device tmpfs&#x27;</span>
 <span class="s">done</span>
 
 <span class="c"># 11) Próbamappa a kvóta teszteléséhez: mindenki írhat (1777: a sticky bit miatt csak a sajátját törölheti)</span>
@@ -233,13 +235,14 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 
 <span class="c"># Ellenőrzés</span>
 <span class="s">lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,MOUNTPOINTS $L   </span><span class="c"># 10G /mnt/F · 9G (kiterjesztett) · 3G /mnt/G · 2G /mnt/H · 1G /mnt/I</span>
-<span class="s">quotaon -p /mnt/I                                     </span><span class="c"># user quota ... is on</span>
-<span class="s">repquota -s /mnt/I                                    </span><span class="c"># mind az 5 felhasználó: 7168K / 10240K</span>
+<span class="s">quotaon -p /mnt/I 2&gt;&amp;1 | grep -v &#x27;device tmpfs&#x27;       </span><span class="c"># user quota ... is on</span>
+<span class="s">repquota -v -s /mnt/I 2&gt;&amp;1 | grep -v &#x27;device tmpfs&#x27;   </span><span class="c"># -v: azt is, aki még nem írt - mind az 5: 7168K / 10240K</span>
 <span class="s">testparm -s 2&gt;/dev/null | grep -A2 &#x27;TanarIr&#x27;</span>
 <span class="s">smbclient -L //localhost -U tanar1%$JELSZO 2&gt;/dev/null | grep TanarIr</span>
 <span class="s">VEGE</span>
 <span class="s">echo &#x27;Password123&#x27; | sudo -S bash 2_particiok_kvota.sh 2&gt;&amp;1 | tee 2_particiok_kvota.log</span></pre></div>
 <p>Elvárt: „Az új lemez: /dev/sdX” · az lsblk-ben <b>sdX1 10G ext4 Data /mnt/F</b>, <b>sdX2 1K</b> (a kiterjesztett – csak egy mutató, ezért 1K), <b>sdX5 3G Data3 /mnt/G</b>, <b>sdX6 2G Data2 /mnt/H</b>, <b>sdX7 1G Data1 /mnt/I</b> · „user quota on /mnt/I … is on” · a repquota-ban mind az 5 felhasználó <b>7168K 10240K</b> · a testparm-ban [TanarIr], valid users = @tanarok · a smbclient listában TanarIr Disk.</p>
+<p><b>26.04-en</b> a /tmp és a /dev/shm is kvótával van csatolva (findmnt -t tmpfs), és a quota 4.09 erre minden parancsnál „Cannot stat() mounted device tmpfs” figyelmeztetést ír. Nem hiba (a kilépési kód 0) – a szkript a <b>grep -v 'device tmpfs'</b>-szel kiszűri. A repquota alapból csak azt listázza, aki már írt a lemezre – a <b>-v</b> kapcsolóval mindenkit, akinek korlátja van. Vigyázat: <b>-v -s</b> külön kell (a -sv-t a -s egységnek értené: „Bad output format units … v”).</p>
 <p>Ha a modprobe/kvóta „Quota format not supported” hibát ír: a linux-modules-extra csomag a szkript elején felkerült, de csak <b>újraindítás</b> után töltődik be – <b>echo 'Password123' | sudo -S reboot</b>, majd újra belépve: <b>echo 'Password123' | sudo -S quotaon -v /mnt/I</b> és a szkript setquota sorai.</p>
 <h2>4. KVÓTA PRÓBA A SZERVEREN (11. PONT)</h2>
 <p>tanar1 és diak1 nevében: egy 6 MB-os fájl sikerül, utána egy 5 MB-os már nem (együtt 11 MB &gt; 10 MB). Ez a „látnom kell, hogy a rendszer nem engedi írni” bizonyítéka.</p>
@@ -251,7 +254,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">    sudo -u $u dd if=/dev/zero of=/mnt/I/Kvotateszt/${u}_6mb.bin bs=1M count=6 status=none &amp;&amp; echo &#x27;6 MB: OK&#x27;</span>
 <span class="s">    sudo -u $u dd if=/dev/zero of=/mnt/I/Kvotateszt/${u}_5mb.bin bs=1M count=5 status=none &amp;&amp; echo &#x27;5 MB: OK&#x27; || echo &#x27;5 MB: NEM ENGEDI (kvóta)&#x27;</span>
 <span class="s">done</span>
-<span class="s">repquota -s /mnt/I</span>
+<span class="s">repquota -v -s /mnt/I 2&gt;&amp;1 | grep -v &#x27;device tmpfs&#x27;</span>
 <span class="s">VEGE</span>
 <span class="s">echo &#x27;Password123&#x27; | sudo -S bash kvota_proba.sh 2&gt;&amp;1 | tee kvota_proba.log</span></pre></div>
 <p>Elvárt: mindkettőnél <b>6 MB: OK</b>, utána „dd: error writing … Disk quota exceeded” és <b>5 MB: NEM ENGEDI (kvóta)</b> · a repquota-ban tanar1 és diak1 sora <b>+-</b> jelzésű (a soft határ átlépve), Used kb. 10240K, és megjelenik a türelmi idő (grace, 7days).</p>

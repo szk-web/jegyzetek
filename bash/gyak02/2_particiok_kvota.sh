@@ -52,9 +52,11 @@ systemctl daemon-reload
 mount -a
 
 # 10) Kvóta az I-n felhasználónként: 7 MB figyelmeztetés, 10 MB korlát (a korlát felett nem ír)
+# A 26.04-en a /tmp és /dev/shm is kvótával van csatolva - a quota 4.09 erre "Cannot stat() mounted
+# device tmpfs" figyelmeztetést ír minden parancsnál. Nem hiba: a grep -v kiszűri.
 quotaon /mnt/I 2>/dev/null           # a usrquota opció már bekapcsolta - ha nem, ez bekapcsolja
 for f in $FELHASZNALOK; do
-    setquota -u "$f" $FIGY_KB $KORLAT_KB 0 0 /mnt/I
+    setquota -u "$f" $FIGY_KB $KORLAT_KB 0 0 /mnt/I 2>&1 | grep -v 'device tmpfs'
 done
 
 # 11) Próbamappa a kvóta teszteléséhez: mindenki írhat (1777: a sticky bit miatt csak a sajátját törölheti)
@@ -84,7 +86,7 @@ systemctl restart smbd
 
 # Ellenőrzés
 lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,MOUNTPOINTS $L   # 10G /mnt/F · 9G (kiterjesztett) · 3G /mnt/G · 2G /mnt/H · 1G /mnt/I
-quotaon -p /mnt/I                                     # user quota ... is on
-repquota -s /mnt/I                                    # mind az 5 felhasználó: 7168K / 10240K
+quotaon -p /mnt/I 2>&1 | grep -v 'device tmpfs'       # user quota ... is on
+repquota -v -s /mnt/I 2>&1 | grep -v 'device tmpfs'   # -v: azt is, aki még nem írt - mind az 5: 7168K / 10240K
 testparm -s 2>/dev/null | grep -A2 'TanarIr'
 smbclient -L //localhost -U tanar1%$JELSZO 2>/dev/null | grep TanarIr
