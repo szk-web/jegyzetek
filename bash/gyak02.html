@@ -670,11 +670,12 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <p>Jogok (22.): a /mnt/W/WWW és /mnt/W/FTP a webadminoké (rwx) – a webszerver (<b>www-data</b>) ACL-lel olvas; nélküle az oldal <b>403 Forbidden</b>. A tanúsítvány: az openssl <b>-subj</b> kapcsolója miatt nem kérdezi az országot, nevet stb.</p>
 <p>Ha „AH00558: Could not reliably determine the server's fully qualified domain name” – figyelmeztetés, nem hiba.</p>
 <h2>9. 6_FTP.SH – 21-ES PORT NÉVTELEN, 2100-AS PORT TANÁROK (28–29. PONT)</h2>
-<p>Telepít (proftpd-core) – Avast-pajzsok ki.</p>
+<p>Telepít (proftpd-core, proftpd-mod-crypto) – Avast-pajzsok ki. A 26.04-en az SSL-modul (mod_tls) külön csomagban van: <b>proftpd-mod-crypto</b> – nélküle a proftpd el sem indul („unable to load mod_tls.c”).</p>
 <div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó) – 6_ftp.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
 <span class="s">cat &gt; 6_ftp.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="c">#!/bin/bash</span>
 <span class="c"># 6_ftp.sh - ProFTPD: 21-es port névtelen (csak az Upload írható), 2100-as port csak tanárok, SSL is (28-29. pont)</span>
+<span class="c"># Másodszor is futtatható: a vizsga.conf-ot felülírja.</span>
 <span class="c"># Egy proftpd két &quot;webhellyel&quot;: a fő szerver (21) + egy VirtualHost (2100). Saját beállítás: /etc/proftpd/conf.d/vizsga.conf</span>
 
 <span class="c"># ===== VÁLTOZÓK =====</span>
@@ -686,7 +687,8 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 
 <span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
 <span class="s">apt-get -q -o DPkg::Lock::Timeout=300 update</span>
-<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=300 install proftpd-core acl curl</span>
+<span class="c"># proftpd-mod-crypto: ebben van a mod_tls (SSL/TLS) - a 26.04-en külön csomag, a proftpd-core nem hozza</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=300 install proftpd-core proftpd-mod-crypto acl curl</span>
 
 <span class="c"># A névtelen belépés felhasználója: ftp (ha a csomag nem hozta létre)</span>
 <span class="s">id ftp &gt;/dev/null 2&gt;&amp;1 || useradd -r -d /srv/ftp -s /usr/sbin/nologin ftp</span>

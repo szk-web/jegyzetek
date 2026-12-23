@@ -1,5 +1,6 @@
 #!/bin/bash
 # 6_ftp.sh - ProFTPD: 21-es port névtelen (csak az Upload írható), 2100-as port csak tanárok, SSL is (28-29. pont)
+# Másodszor is futtatható: a vizsga.conf-ot felülírja.
 # Egy proftpd két "webhellyel": a fő szerver (21) + egy VirtualHost (2100). Saját beállítás: /etc/proftpd/conf.d/vizsga.conf
 
 # ===== VÁLTOZÓK =====
@@ -11,7 +12,8 @@ PASV_IG=50100
 
 export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
 apt-get -q -o DPkg::Lock::Timeout=300 update
-apt-get -y -q -o DPkg::Lock::Timeout=300 install proftpd-core acl curl
+# proftpd-mod-crypto: ebben van a mod_tls (SSL/TLS) - a 26.04-en külön csomag, a proftpd-core nem hozza
+apt-get -y -q -o DPkg::Lock::Timeout=300 install proftpd-core proftpd-mod-crypto acl curl
 
 # A névtelen belépés felhasználója: ftp (ha a csomag nem hozta létre)
 id ftp >/dev/null 2>&1 || useradd -r -d /srv/ftp -s /usr/sbin/nologin ftp
