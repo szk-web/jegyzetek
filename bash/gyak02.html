@@ -267,7 +267,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <h2>5. KLIENS: TANARIR (14. PONT)</h2>
 <p>A 14. pont (TanarIr csatolása Tanar2-vel a kliensen, kvóta próba hálózaton) a 10. lépésben, a 7_kliens.sh-ban van – együtt a web- és FTP-próbával.</p>
 <h2>6. 3_RAID.SH – RAID0, RAID1, RAID5 (15–18. PONT)</h2>
-<p>A szkriptet háromszor futtatod (6.1 RAID0, 6.2 RAID1, 6.3 RAID5) – csak a <b>SZINT=</b> sort írod át a blokkban (0, 1, 5), beillesztés előtt. Minden kör: létrehozás → méret rögzítése → egy lemez kivétele a gazdagépen → újraindítás → tapasztalat → lemez vissza → törlés.</p>
+<p>A szkriptet háromszor futtatod (6.1 RAID0, 6.2 RAID1, 6.3 RAID5) – csak a <b>SZINT=</b> sor más (0, 1, 5); mindhárom körhöz kész blokk van, átírni nem kell. Minden kör: létrehozás → méret rögzítése → egy lemez kivétele a gazdagépen → újraindítás → tapasztalat → lemez vissza → törlés.</p>
 <h3>6.1 RAID0 (SZINT=0)</h3>
 <div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó) – 3_raid.sh (SZINT=0)</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
 <span class="s">cat &gt; 3_raid.sh &lt;&lt;&#x27;VEGE&#x27;</span>
@@ -351,10 +351,100 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">echo &#x27;Password123&#x27; | sudo -S bash 3_raid_torles.sh 2&gt;&amp;1 | tee 3_raid_torles.log</span></pre></div>
 <p>Elvárt: az mdstat-ban nincs md sor („Personalities” és „unused devices” marad) · a három 10G lemez FSTYPE oszlopa üres.</p>
 <h3>6.2 RAID1 (SZINT=1)</h3>
-<p>Ugyanaz a 3_raid.sh blokk, a beillesztés előtt a <b>SZINT=0</b> helyett <b>SZINT=1</b>. Várható méret: kb. <b>9.8G</b> (mindhárom lemezen ugyanaz). Utána a gazdagépen a Raid3 kivétele, reboot, ellenőrzés (ugyanazok a blokkok, mint 6.1-ben).</p>
+<div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó) – 3_raid.sh (SZINT=1, átírva)</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 3_raid.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 3_raid.sh - RAID0 / RAID1 / RAID5 a 3 db 10 GB-os lemezen (mdadm) (15-18. pont)</span>
+<span class="c"># Egyszerre egy RAID: a SZINT átírásával háromszor futtatod, közben a gazdagépen kiveszel egy lemezt.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">SZINT=1                              </span><span class="c"># 0 = RAID0 (csíkozás) · 1 = RAID1 (tükör) · 5 = RAID5 (paritás)</span>
+<span class="s">MERET_GB=10</span>
+<span class="s">CSATOL=&#x27;/mnt/R&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="c"># Az Ubuntu Serveren az mdadm alapból fent van - csak ha hiányzik, telepítjük (így nem kell az apt zárára várni)</span>
+<span class="s">command -v mdadm &gt;/dev/null || apt-get -y -q -o DPkg::Lock::Timeout=300 install mdadm</span>
+
+<span class="c"># A három 10 GB-os lemez</span>
+<span class="s">BAJT=$((MERET_GB * 1024 * 1024 * 1024))</span>
+<span class="s">LEMEZEK=$(lsblk -dbn -o NAME,SIZE,TYPE | awk -v s=$BAJT &#x27;$2 == s &amp;&amp; $3 == &quot;disk&quot; {printf &quot;/dev/%s &quot;, $1}&#x27;)</span>
+<span class="s">echo &quot;Lemezek: $LEMEZEK&quot;</span>
+
+<span class="c"># RAID-tömb: --run = nem kérdez (&quot;Continue creating array?&quot;), a régi aláírásokat előbb töröljük</span>
+<span class="s">for d in $LEMEZEK; do wipefs -a -q $d; done</span>
+<span class="s">mdadm --create /dev/md0 --level=$SZINT --raid-devices=3 --run $LEMEZEK</span>
+<span class="s">mkfs.ext4 -F -q -L RAID$SZINT /dev/md0</span>
+
+<span class="c"># Tartós csatolás: nofail = ha a tömb nem indul el, a gép akkor is elindul</span>
+<span class="c"># device-timeout=60s: a hiányos (degraded) tömböt az mdadm kb. 30 mp várakozás után indítja el</span>
+<span class="s">mkdir -p $CSATOL</span>
+<span class="s">echo &quot;UUID=$(blkid -s UUID -o value /dev/md0) $CSATOL ext4 defaults,nofail,x-systemd.device-timeout=60s 0 2&quot; &gt;&gt; /etc/fstab</span>
+<span class="s">systemctl daemon-reload</span>
+<span class="s">mount -a</span>
+
+<span class="c"># Mappák és fájlok a próbához</span>
+<span class="s">mkdir -p $CSATOL/Proba</span>
+<span class="s">echo &quot;RAID$SZINT proba $(date)&quot; &gt; $CSATOL/Proba/szoveg.txt</span>
+<span class="s">dd if=/dev/zero of=$CSATOL/Proba/nagy.bin bs=1M count=100 status=none</span>
+<span class="s">sync</span>
+
+<span class="c"># Rögzítsd: a kötet mérete</span>
+<span class="s">cat /proc/mdstat</span>
+<span class="s">df -h $CSATOL                        </span><span class="c"># Size oszlop</span>
+<span class="s">ls -l $CSATOL/Proba</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 3_raid.sh 2&gt;&amp;1 | tee 3_raid.log</span></pre></div>
+<p>Várható méret: kb. <b>9.8G</b> (mindhárom lemezen ugyanaz). A létrehozás után az mdstat-ban <b>resync</b> fut (a tükör első szinkronizálása) – várd meg, amíg eltűnik (<b>cat /proc/mdstat</b>). Utána a gazdagépen a Raid3 kivétele, reboot, ellenőrzés (ugyanazok a blokkok, mint 6.1-ben).</p>
 <p>Tapasztalat (írd le!): <b>md0 : active raid1</b> … [3/2] [UU_] · State : clean, degraded · Active Devices : 2 · a szoveg.txt olvasható – minden adat több példányban van, egy lemez kiesését elviseli. Utána: lemez vissza, 3_raid_torles.sh.</p>
 <h3>6.3 RAID5 (SZINT=5)</h3>
-<p><b>SZINT=5</b>. Várható méret: kb. <b>20G</b> (a 3 lemezből 1 lemeznyi a paritás). A létrehozás után az mdstat-ban <b>recovery</b> fut (a paritás felépítése, 1–2 perc) – várd meg, amíg eltűnik (<b>cat /proc/mdstat</b>), csak utána vedd ki a lemezt.</p>
+<div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó) – 3_raid.sh (SZINT=5, átírva)</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 3_raid.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 3_raid.sh - RAID0 / RAID1 / RAID5 a 3 db 10 GB-os lemezen (mdadm) (15-18. pont)</span>
+<span class="c"># Egyszerre egy RAID: a SZINT átírásával háromszor futtatod, közben a gazdagépen kiveszel egy lemezt.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">SZINT=5                              </span><span class="c"># 0 = RAID0 (csíkozás) · 1 = RAID1 (tükör) · 5 = RAID5 (paritás)</span>
+<span class="s">MERET_GB=10</span>
+<span class="s">CSATOL=&#x27;/mnt/R&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="c"># Az Ubuntu Serveren az mdadm alapból fent van - csak ha hiányzik, telepítjük (így nem kell az apt zárára várni)</span>
+<span class="s">command -v mdadm &gt;/dev/null || apt-get -y -q -o DPkg::Lock::Timeout=300 install mdadm</span>
+
+<span class="c"># A három 10 GB-os lemez</span>
+<span class="s">BAJT=$((MERET_GB * 1024 * 1024 * 1024))</span>
+<span class="s">LEMEZEK=$(lsblk -dbn -o NAME,SIZE,TYPE | awk -v s=$BAJT &#x27;$2 == s &amp;&amp; $3 == &quot;disk&quot; {printf &quot;/dev/%s &quot;, $1}&#x27;)</span>
+<span class="s">echo &quot;Lemezek: $LEMEZEK&quot;</span>
+
+<span class="c"># RAID-tömb: --run = nem kérdez (&quot;Continue creating array?&quot;), a régi aláírásokat előbb töröljük</span>
+<span class="s">for d in $LEMEZEK; do wipefs -a -q $d; done</span>
+<span class="s">mdadm --create /dev/md0 --level=$SZINT --raid-devices=3 --run $LEMEZEK</span>
+<span class="s">mkfs.ext4 -F -q -L RAID$SZINT /dev/md0</span>
+
+<span class="c"># Tartós csatolás: nofail = ha a tömb nem indul el, a gép akkor is elindul</span>
+<span class="c"># device-timeout=60s: a hiányos (degraded) tömböt az mdadm kb. 30 mp várakozás után indítja el</span>
+<span class="s">mkdir -p $CSATOL</span>
+<span class="s">echo &quot;UUID=$(blkid -s UUID -o value /dev/md0) $CSATOL ext4 defaults,nofail,x-systemd.device-timeout=60s 0 2&quot; &gt;&gt; /etc/fstab</span>
+<span class="s">systemctl daemon-reload</span>
+<span class="s">mount -a</span>
+
+<span class="c"># Mappák és fájlok a próbához</span>
+<span class="s">mkdir -p $CSATOL/Proba</span>
+<span class="s">echo &quot;RAID$SZINT proba $(date)&quot; &gt; $CSATOL/Proba/szoveg.txt</span>
+<span class="s">dd if=/dev/zero of=$CSATOL/Proba/nagy.bin bs=1M count=100 status=none</span>
+<span class="s">sync</span>
+
+<span class="c"># Rögzítsd: a kötet mérete</span>
+<span class="s">cat /proc/mdstat</span>
+<span class="s">df -h $CSATOL                        </span><span class="c"># Size oszlop</span>
+<span class="s">ls -l $CSATOL/Proba</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 3_raid.sh 2&gt;&amp;1 | tee 3_raid.log</span></pre></div>
+<p>Várható méret: kb. <b>20G</b> (a 3 lemezből 1 lemeznyi a paritás). A létrehozás után az mdstat-ban <b>recovery</b> fut (a paritás felépítése, 1–2 perc) – várd meg, amíg eltűnik (<b>cat /proc/mdstat</b>), csak utána vedd ki a lemezt.</p>
 <p>Tapasztalat (írd le!): <b>md0 : active raid5</b> … [3/2] [UU_] · clean, degraded · a fájlok olvashatók – a hiányzó rész a paritásból visszaszámolható. Utána: lemez vissza, 3_raid_torles.sh.</p>
 <p>Összevetés: RAID0 30G (nincs védelem) · RAID1 ~9.8G (2 lemez kiesését is bírja – három példány) · RAID5 ~20G (1 lemez kiesését bírja, jobb helykihasználással). A harmadik kör törlése után a 3 lemez üresen marad.</p>
 <h2>7. 4_W_RAID0.SH – /MNT/W 2 × 1 GB-BÓL (19. PONT)</h2>
