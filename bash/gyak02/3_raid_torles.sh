@@ -11,5 +11,7 @@ for d in $(lsblk -dbn -o NAME,SIZE,TYPE | awk -v s=$BAJT '$2 == s && $3 == "disk
     mdadm --zero-superblock $d 2>/dev/null
     wipefs -a -q $d
 done
-cat /proc/mdstat                     # nincs md sor
-lsblk -o NAME,SIZE,FSTYPE | grep 10G # 3 lemez, FSTYPE üres
+# Az lsblk az eszközkezelő (udev) tárolt adataiból dolgozik - frissíteni kell, különben a régi "linux_raid_member" látszik
+udevadm trigger --subsystem-match=block --action=change; udevadm settle
+cat /proc/mdstat                                 # nincs md sor
+lsblk -d -o NAME,SIZE,FSTYPE | grep ' 10G'       # 3 lemez, FSTYPE üres

@@ -343,8 +343,10 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">    mdadm --zero-superblock $d 2&gt;/dev/null</span>
 <span class="s">    wipefs -a -q $d</span>
 <span class="s">done</span>
-<span class="s">cat /proc/mdstat                     </span><span class="c"># nincs md sor</span>
-<span class="s">lsblk -o NAME,SIZE,FSTYPE | grep 10G # 3 lemez, FSTYPE üres</span>
+<span class="c"># Az lsblk az eszközkezelő (udev) tárolt adataiból dolgozik - frissíteni kell, különben a régi &quot;linux_raid_member&quot; látszik</span>
+<span class="s">udevadm trigger --subsystem-match=block --action=change; udevadm settle</span>
+<span class="s">cat /proc/mdstat                                 </span><span class="c"># nincs md sor</span>
+<span class="s">lsblk -d -o NAME,SIZE,FSTYPE | grep &#x27; 10G&#x27;       </span><span class="c"># 3 lemez, FSTYPE üres</span>
 <span class="s">VEGE</span>
 <span class="s">echo &#x27;Password123&#x27; | sudo -S bash 3_raid_torles.sh 2&gt;&amp;1 | tee 3_raid_torles.log</span></pre></div>
 <p>Elvárt: az mdstat-ban nincs md sor („Personalities” és „unused devices” marad) · a három 10G lemez FSTYPE oszlopa üres.</p>
