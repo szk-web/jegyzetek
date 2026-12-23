@@ -257,7 +257,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">repquota -v -s /mnt/I 2&gt;&amp;1 | grep -v &#x27;device tmpfs&#x27;</span>
 <span class="s">VEGE</span>
 <span class="s">echo &#x27;Password123&#x27; | sudo -S bash kvota_proba.sh 2&gt;&amp;1 | tee kvota_proba.log</span></pre></div>
-<p>Elvárt: mindkettőnél <b>6 MB: OK</b>, utána „dd: error writing … Disk quota exceeded” és <b>5 MB: NEM ENGEDI (kvóta)</b> · a repquota-ban tanar1 és diak1 sora <b>+-</b> jelzésű (a soft határ átlépve), Used kb. 10240K, és megjelenik a türelmi idő (grace, 7days).</p>
+<p>Elvárt: mindkettőnél <b>6 MB: OK</b>, utána „dd: IO error: Disk quota exceeded” és <b>5 MB: NEM ENGEDI (kvóta)</b> · a repquota-ban tanar1 és diak1 sora <b>+-</b> jelzésű (a soft határ átlépve), Used kb. 10240K, és megjelenik a türelmi idő (grace, 7days).</p>
 <h2>5. KLIENS: TANARIR (14. PONT)</h2>
 <p>A 14. pont (TanarIr csatolása Tanar2-vel a kliensen, kvóta próba hálózaton) a 10. lépésben, a 7_kliens.sh-ban van – együtt a web- és FTP-próbával.</p>
 <h2>6. 3_RAID.SH – RAID0, RAID1, RAID5 (15–18. PONT)</h2>
