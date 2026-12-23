@@ -69,13 +69,14 @@ PassivePorts $PASV_TOL $PASV_IG
   TLSEngine                on
   TLSRequired              off
   TLSProtocol              TLSv1.2 TLSv1.3
-  TLSRSACertificateFile    /etc/ssl/vizsga/vizsga.crt
-  TLSRSACertificateKeyFile /etc/ssl/vizsga/vizsga.key
+  TLSCertificateFile       /etc/ssl/vizsga/vizsga.crt
+  TLSCertificateKeyFile    /etc/ssl/vizsga/vizsga.key
   TLSOptions               NoSessionReuseRequired
   TLSLog                   /var/log/proftpd/tls.log
 </VirtualHost>
 VEGE2
 
+ls -l /etc/ssl/vizsga/                # a tanúsítvány (az 5_web.sh készítette)
 proftpd -t                           # a beállítás ellenőrzése: "Syntax check complete"
 systemctl restart proftpd
 

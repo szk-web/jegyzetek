@@ -744,13 +744,14 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">  TLSEngine                on</span>
 <span class="s">  TLSRequired              off</span>
 <span class="s">  TLSProtocol              TLSv1.2 TLSv1.3</span>
-<span class="s">  TLSRSACertificateFile    /etc/ssl/vizsga/vizsga.crt</span>
-<span class="s">  TLSRSACertificateKeyFile /etc/ssl/vizsga/vizsga.key</span>
+<span class="s">  TLSCertificateFile       /etc/ssl/vizsga/vizsga.crt</span>
+<span class="s">  TLSCertificateKeyFile    /etc/ssl/vizsga/vizsga.key</span>
 <span class="s">  TLSOptions               NoSessionReuseRequired</span>
 <span class="s">  TLSLog                   /var/log/proftpd/tls.log</span>
 <span class="s">&lt;/VirtualHost&gt;</span>
 <span class="s">VEGE2</span>
 
+<span class="s">ls -l /etc/ssl/vizsga/                </span><span class="c"># a tanúsítvány (az 5_web.sh készítette)</span>
 <span class="s">proftpd -t                           </span><span class="c"># a beállítás ellenőrzése: &quot;Syntax check complete&quot;</span>
 <span class="s">systemctl restart proftpd</span>
 
