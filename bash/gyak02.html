@@ -396,8 +396,42 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">ls -l $CSATOL/Proba</span>
 <span class="s">VEGE</span>
 <span class="s">echo &#x27;Password123&#x27; | sudo -S bash 3_raid.sh 2&gt;&amp;1 | tee 3_raid.log</span></pre></div>
-<p>Várható méret: kb. <b>9.8G</b> (mindhárom lemezen ugyanaz). A létrehozás után az mdstat-ban <b>resync</b> fut (a tükör első szinkronizálása) – várd meg, amíg eltűnik (<b>cat /proc/mdstat</b>). Utána a gazdagépen a Raid3 kivétele, reboot, ellenőrzés (ugyanazok a blokkok, mint 6.1-ben).</p>
-<p>Tapasztalat (írd le!): <b>md0 : active raid1</b> … [3/2] [UU_] · State : clean, degraded · Active Devices : 2 · a szoveg.txt olvasható – minden adat több példányban van, egy lemez kiesését elviseli. Utána: lemez vissza, 3_raid_torles.sh.</p>
+<p>Várható méret: kb. <b>9.8G</b> (mindhárom lemezen ugyanaz). A létrehozás után az mdstat-ban <b>resync</b> fut (a tükör első szinkronizálása) – várd meg, amíg eltűnik (<b>cat /proc/mdstat</b>). Csak utána vedd ki a lemezt.</p>
+<p>Egy lemez kivétele – a gazdagépen (rendszergazdai PowerShell), miközben a szerver fut:</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">Get-VMHardDiskDrive -VMName &#x27;UBU-SRV&#x27; | Where-Object Path -like &#x27;*Raid3.vhdx&#x27; | Remove-VMHardDiskDrive</span></pre></div>
+<p>A szerveren újraindítás (az SSH megszakad):</p>
+<div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó)</span><button type="button">Másolás</button></div><pre><span class="s">echo &#x27;Password123&#x27; | sudo -S reboot</span></pre></div>
+<p>Másfél perc múlva újra SSH (felfelé nyíl + Enter), majd:</p>
+<div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó) – ellenőrzés újraindítás után</span><button type="button">Másolás</button></div><pre><span class="s">echo &#x27;Password123&#x27; | sudo -S true          </span><span class="c"># a sudo jelszó egyszer, utána nem kéri</span>
+<span class="s">cat /proc/mdstat</span>
+<span class="s">for m in /dev/md[0-9]*; do sudo mdadm --detail $m | grep -E &#x27;Raid Level|State :|Active Devices&#x27;; done</span>
+<span class="s">df -h /mnt/R</span>
+<span class="s">cat /mnt/R/Proba/szoveg.txt</span></pre></div>
+<p>Tapasztalat (írd le!): <b>md0 : active raid1</b> … [3/2] [UU_] · State : clean, degraded · Active Devices : 2 · a /mnt/R csatolva (9.8G) · a szoveg.txt olvasható – minden adat több példányban van, egy lemez kiesését elviseli.</p>
+<p>Lemez vissza (gazdagép), majd törlés (szerver):</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">Add-VMHardDiskDrive -VMName &#x27;UBU-SRV&#x27; -Path &#x27;C:\HyperV\UBU-SRV\Raid3.vhdx&#x27;</span></pre></div>
+<div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó) – 3_raid_torles.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 3_raid_torles.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 3_raid_torles.sh - a RAID-tömb törlése, hogy a következő kör újra a 3 üres lemezzel induljon</span>
+<span class="s">MERET_GB=10</span>
+<span class="s">CSATOL=&#x27;/mnt/R&#x27;</span>
+<span class="s">umount $CSATOL 2&gt;/dev/null</span>
+<span class="s">mdadm --stop --scan                  </span><span class="c"># minden futó tömb leállítása (újraindítás után a neve md127 is lehet)</span>
+<span class="s">sed -i &quot;\# $CSATOL #d&quot; /etc/fstab    </span><span class="c"># a /mnt/R sor törlése az fstab-ból</span>
+<span class="s">systemctl daemon-reload</span>
+<span class="s">BAJT=$((MERET_GB * 1024 * 1024 * 1024))</span>
+<span class="s">for d in $(lsblk -dbn -o NAME,SIZE,TYPE | awk -v s=$BAJT &#x27;$2 == s &amp;&amp; $3 == &quot;disk&quot; {print &quot;/dev/&quot;$1}&#x27;); do</span>
+<span class="s">    mdadm --zero-superblock $d 2&gt;/dev/null</span>
+<span class="s">    wipefs -a -q $d</span>
+<span class="s">done</span>
+<span class="c"># Az lsblk az eszközkezelő (udev) tárolt adataiból dolgozik - frissíteni kell, különben a régi &quot;linux_raid_member&quot; látszik</span>
+<span class="s">udevadm trigger --subsystem-match=block --action=change; udevadm settle</span>
+<span class="s">cat /proc/mdstat                                 </span><span class="c"># nincs md sor</span>
+<span class="s">lsblk -d -o NAME,SIZE,FSTYPE | grep &#x27; 10G&#x27;       </span><span class="c"># 3 lemez, FSTYPE üres</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 3_raid_torles.sh 2&gt;&amp;1 | tee 3_raid_torles.log</span></pre></div>
+<p>Elvárt: az mdstat-ban nincs md sor · a három 10G lemez FSTYPE oszlopa üres.</p>
 <h3>6.3 RAID5 (SZINT=5)</h3>
 <div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó) – 3_raid.sh (SZINT=5, átírva)</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
 <span class="s">cat &gt; 3_raid.sh &lt;&lt;&#x27;VEGE&#x27;</span>
@@ -445,7 +479,41 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">VEGE</span>
 <span class="s">echo &#x27;Password123&#x27; | sudo -S bash 3_raid.sh 2&gt;&amp;1 | tee 3_raid.log</span></pre></div>
 <p>Várható méret: kb. <b>20G</b> (a 3 lemezből 1 lemeznyi a paritás). A létrehozás után az mdstat-ban <b>recovery</b> fut (a paritás felépítése, 1–2 perc) – várd meg, amíg eltűnik (<b>cat /proc/mdstat</b>), csak utána vedd ki a lemezt.</p>
-<p>Tapasztalat (írd le!): <b>md0 : active raid5</b> … [3/2] [UU_] · clean, degraded · a fájlok olvashatók – a hiányzó rész a paritásból visszaszámolható. Utána: lemez vissza, 3_raid_torles.sh.</p>
+<p>Egy lemez kivétele – a gazdagépen (rendszergazdai PowerShell), miközben a szerver fut:</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">Get-VMHardDiskDrive -VMName &#x27;UBU-SRV&#x27; | Where-Object Path -like &#x27;*Raid3.vhdx&#x27; | Remove-VMHardDiskDrive</span></pre></div>
+<p>A szerveren újraindítás (az SSH megszakad):</p>
+<div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó)</span><button type="button">Másolás</button></div><pre><span class="s">echo &#x27;Password123&#x27; | sudo -S reboot</span></pre></div>
+<p>Másfél perc múlva újra SSH (felfelé nyíl + Enter), majd:</p>
+<div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó) – ellenőrzés újraindítás után</span><button type="button">Másolás</button></div><pre><span class="s">echo &#x27;Password123&#x27; | sudo -S true          </span><span class="c"># a sudo jelszó egyszer, utána nem kéri</span>
+<span class="s">cat /proc/mdstat</span>
+<span class="s">for m in /dev/md[0-9]*; do sudo mdadm --detail $m | grep -E &#x27;Raid Level|State :|Active Devices&#x27;; done</span>
+<span class="s">df -h /mnt/R</span>
+<span class="s">cat /mnt/R/Proba/szoveg.txt</span></pre></div>
+<p>Tapasztalat (írd le!): <b>md0 : active raid5</b> … [3/2] [UU_] · State : clean, degraded · a /mnt/R csatolva (~20G) · a fájlok olvashatók – a hiányzó rész a paritásból visszaszámolható.</p>
+<p>Lemez vissza (gazdagép), majd törlés (szerver):</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">Add-VMHardDiskDrive -VMName &#x27;UBU-SRV&#x27; -Path &#x27;C:\HyperV\UBU-SRV\Raid3.vhdx&#x27;</span></pre></div>
+<div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó) – 3_raid_torles.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 3_raid_torles.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 3_raid_torles.sh - a RAID-tömb törlése, hogy a következő kör újra a 3 üres lemezzel induljon</span>
+<span class="s">MERET_GB=10</span>
+<span class="s">CSATOL=&#x27;/mnt/R&#x27;</span>
+<span class="s">umount $CSATOL 2&gt;/dev/null</span>
+<span class="s">mdadm --stop --scan                  </span><span class="c"># minden futó tömb leállítása (újraindítás után a neve md127 is lehet)</span>
+<span class="s">sed -i &quot;\# $CSATOL #d&quot; /etc/fstab    </span><span class="c"># a /mnt/R sor törlése az fstab-ból</span>
+<span class="s">systemctl daemon-reload</span>
+<span class="s">BAJT=$((MERET_GB * 1024 * 1024 * 1024))</span>
+<span class="s">for d in $(lsblk -dbn -o NAME,SIZE,TYPE | awk -v s=$BAJT &#x27;$2 == s &amp;&amp; $3 == &quot;disk&quot; {print &quot;/dev/&quot;$1}&#x27;); do</span>
+<span class="s">    mdadm --zero-superblock $d 2&gt;/dev/null</span>
+<span class="s">    wipefs -a -q $d</span>
+<span class="s">done</span>
+<span class="c"># Az lsblk az eszközkezelő (udev) tárolt adataiból dolgozik - frissíteni kell, különben a régi &quot;linux_raid_member&quot; látszik</span>
+<span class="s">udevadm trigger --subsystem-match=block --action=change; udevadm settle</span>
+<span class="s">cat /proc/mdstat                                 </span><span class="c"># nincs md sor</span>
+<span class="s">lsblk -d -o NAME,SIZE,FSTYPE | grep &#x27; 10G&#x27;       </span><span class="c"># 3 lemez, FSTYPE üres</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 3_raid_torles.sh 2&gt;&amp;1 | tee 3_raid_torles.log</span></pre></div>
+<p>Elvárt: az mdstat-ban nincs md sor · a három 10G lemez FSTYPE oszlopa üres.</p>
 <p>Összevetés: RAID0 30G (nincs védelem) · RAID1 ~9.8G (2 lemez kiesését is bírja – három példány) · RAID5 ~20G (1 lemez kiesését bírja, jobb helykihasználással). A harmadik kör törlése után a 3 lemez üresen marad.</p>
 <h2>7. 4_W_RAID0.SH – /MNT/W 2 × 1 GB-BÓL (19. PONT)</h2>
 <div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó) – 4_W_raid0.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
