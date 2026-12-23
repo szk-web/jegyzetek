@@ -9,7 +9,8 @@ CSATOL='/mnt/R'
 # ====================
 
 export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
-apt-get -y -q -o DPkg::Lock::Timeout=300 install mdadm
+# Az Ubuntu Serveren az mdadm alapból fent van - csak ha hiányzik, telepítjük (így nem kell az apt zárára várni)
+command -v mdadm >/dev/null || apt-get -y -q -o DPkg::Lock::Timeout=300 install mdadm
 
 # A három 10 GB-os lemez
 BAJT=$((MERET_GB * 1024 * 1024 * 1024))
