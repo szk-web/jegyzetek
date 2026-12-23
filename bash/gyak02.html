@@ -407,7 +407,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">for m in /dev/md[0-9]*; do sudo mdadm --detail $m | grep -E &#x27;Raid Level|State :|Active Devices&#x27;; done</span>
 <span class="s">df -h /mnt/R</span>
 <span class="s">cat /mnt/R/Proba/szoveg.txt</span></pre></div>
-<p>Tapasztalat (írd le!): <b>md0 : active raid1</b> … [3/2] [UU_] · State : clean, degraded · Active Devices : 2 · a /mnt/R csatolva (9.8G) · a szoveg.txt olvasható – minden adat több példányban van, egy lemez kiesését elviseli.</p>
+<p>Tapasztalat (írd le!): <b>md0 : active raid1 sdX[2] sdY[0]</b> … <b>[3/2] [U_U]</b> (a _ a kiesett lemez helye – hogy melyik, attól függ, a Raid3 hányadik tag volt) · State : clean, degraded · Active Devices : 2 · a /mnt/R csatolva (9.8G) · a szoveg.txt olvasható – minden adat több példányban van, egy lemez kiesését elviseli.</p>
 <p>Lemez vissza (gazdagép), majd törlés (szerver):</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">Add-VMHardDiskDrive -VMName &#x27;UBU-SRV&#x27; -Path &#x27;C:\HyperV\UBU-SRV\Raid3.vhdx&#x27;</span></pre></div>
 <div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó) – 3_raid_torles.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
@@ -489,7 +489,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">for m in /dev/md[0-9]*; do sudo mdadm --detail $m | grep -E &#x27;Raid Level|State :|Active Devices&#x27;; done</span>
 <span class="s">df -h /mnt/R</span>
 <span class="s">cat /mnt/R/Proba/szoveg.txt</span></pre></div>
-<p>Tapasztalat (írd le!): <b>md0 : active raid5</b> … [3/2] [UU_] · State : clean, degraded · a /mnt/R csatolva (~20G) · a fájlok olvashatók – a hiányzó rész a paritásból visszaszámolható.</p>
+<p>Tapasztalat (írd le!): <b>md0 : active raid5</b> … <b>[3/2]</b>, egy _ a kiesett lemez helyén (pl. [U_U]) · State : clean, degraded · a /mnt/R csatolva (~20G) · a fájlok olvashatók – a hiányzó rész a paritásból visszaszámolható.</p>
 <p>Lemez vissza (gazdagép), majd törlés (szerver):</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">Add-VMHardDiskDrive -VMName &#x27;UBU-SRV&#x27; -Path &#x27;C:\HyperV\UBU-SRV\Raid3.vhdx&#x27;</span></pre></div>
 <div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó) – 3_raid_torles.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
