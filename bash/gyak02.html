@@ -584,11 +584,11 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">setfacl -R -d -m u::rwx,g::rwx,o::---,u:www-data:r-x $WWW</span>
 
 <span class="c"># Önaláírt tanúsítvány (https, FTP SSL): -subj = a kérdéseket (ország, név...) nem kérdezi</span>
-<span class="s">mkdir -p /etc/ssl/vizsga</span>
+<span class="c"># A szabványos helyre: /etc/ssl/certs (tanúsítvány), /etc/ssl/private (kulcs)</span>
 <span class="s">openssl req -x509 -nodes -newkey rsa:2048 -days 365 -subj &quot;/CN=szerver&quot; \</span>
 <span class="s">    -addext &quot;subjectAltName=DNS:szerver,IP:$IP&quot; \</span>
-<span class="s">    -keyout /etc/ssl/vizsga/vizsga.key -out /etc/ssl/vizsga/vizsga.crt 2&gt;/dev/null</span>
-<span class="s">chmod 600 /etc/ssl/vizsga/vizsga.key</span>
+<span class="s">    -keyout /etc/ssl/private/vizsga.key -out /etc/ssl/certs/vizsga.crt 2&gt;/dev/null</span>
+<span class="s">chmod 600 /etc/ssl/private/vizsga.key</span>
 
 <span class="c"># 25) X80: http, 80-as port, személyes adatok</span>
 <span class="s">cat &gt; $WWW/80/index.html &lt;&lt;VEGE2</span>
@@ -621,8 +621,8 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">&lt;VirtualHost *:443&gt;</span>
 <span class="s">    DocumentRoot $WWW/443</span>
 <span class="s">    SSLEngine on</span>
-<span class="s">    SSLCertificateFile    /etc/ssl/vizsga/vizsga.crt</span>
-<span class="s">    SSLCertificateKeyFile /etc/ssl/vizsga/vizsga.key</span>
+<span class="s">    SSLCertificateFile    /etc/ssl/certs/vizsga.crt</span>
+<span class="s">    SSLCertificateKeyFile /etc/ssl/private/vizsga.key</span>
 <span class="s">    &lt;Directory $WWW/443&gt;</span>
 <span class="s">        Require all granted</span>
 <span class="s">    &lt;/Directory&gt;</span>
@@ -638,8 +638,8 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">&lt;VirtualHost *:8443&gt;</span>
 <span class="s">    DocumentRoot $WWW/800</span>
 <span class="s">    SSLEngine on</span>
-<span class="s">    SSLCertificateFile    /etc/ssl/vizsga/vizsga.crt</span>
-<span class="s">    SSLCertificateKeyFile /etc/ssl/vizsga/vizsga.key</span>
+<span class="s">    SSLCertificateFile    /etc/ssl/certs/vizsga.crt</span>
+<span class="s">    SSLCertificateKeyFile /etc/ssl/private/vizsga.key</span>
 <span class="s">    &lt;Directory $WWW/800&gt;</span>
 <span class="s">        Require all granted</span>
 <span class="s">    &lt;/Directory&gt;</span>
@@ -670,7 +670,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <p>Jogok (22.): a /mnt/W/WWW és /mnt/W/FTP a webadminoké (rwx) – a webszerver (<b>www-data</b>) ACL-lel olvas; nélküle az oldal <b>403 Forbidden</b>. A tanúsítvány: az openssl <b>-subj</b> kapcsolója miatt nem kérdezi az országot, nevet stb.</p>
 <p>Ha „AH00558: Could not reliably determine the server's fully qualified domain name” – figyelmeztetés, nem hiba.</p>
 <h2>9. 6_FTP.SH – 21-ES PORT NÉVTELEN, 2100-AS PORT TANÁROK (28–29. PONT)</h2>
-<p>Telepít (proftpd-core, proftpd-mod-crypto) – Avast-pajzsok ki. A 26.04-en az SSL-modul (mod_tls) külön csomagban van: <b>proftpd-mod-crypto</b> – nélküle a proftpd el sem indul („unable to load mod_tls.c”).</p>
+<p>Telepít (proftpd-core, proftpd-mod-crypto) – Avast-pajzsok ki. <b>A szerveren futtasd</b> (prompt: vizsga@szerver) – a kliensen nincs /mnt/W és tanarok csoport.</p>
 <div class="blk S"><div class="lab"><span>SZERVER – SSH (vizsga felhasználó) – 6_ftp.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
 <span class="s">cat &gt; 6_ftp.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="c">#!/bin/bash</span>
@@ -700,7 +700,20 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">setfacl    -d -m u:ftp:rwx $FTP/21Anon/Upload</span>
 <span class="s">setfacl       -m g:tanarok:rwx $FTP/2100Tanarok</span>
 <span class="s">setfacl    -d -m g:tanarok:rwx $FTP/2100Tanarok</span>
-<span class="s">setfacl       -m g:tanarok:r-x $FTP                  </span><span class="c"># a tanárok beléphetnek az FTP mappába (a 2100Tanarok-ig)</span>
+<span class="s">setfacl       -m g:tanarok:--x $FTP                  </span><span class="c"># a tanárok és a névtelen (ftp) átléphetnek az FTP mappán</span>
+<span class="s">setfacl       -m u:ftp:--x     $FTP                  </span><span class="c"># (--x = csak átlépés, listázni nem tudják)</span>
+
+<span class="c"># A tanúsítvány másolata a proftpd saját mappájába: a 26.04-en az AppArmor-profil (/etc/apparmor.d/proftpd)</span>
+<span class="c"># a proftpd-nek csak a /etc/proftpd alól engedi a kulcsot olvasni (a /etc/ssl/private-ból &quot;Permission denied&quot;)</span>
+<span class="s">mkdir -p /etc/proftpd/ssl</span>
+<span class="s">cp /etc/ssl/certs/vizsga.crt /etc/proftpd/ssl/vizsga.crt</span>
+<span class="s">cp /etc/ssl/private/vizsga.key /etc/proftpd/ssl/vizsga.key</span>
+<span class="s">chmod 600 /etc/proftpd/ssl/vizsga.key</span>
+
+<span class="c"># AppArmor: a 26.04-en a proftpd profilja csak a szokásos helyeket engedi (/srv/ftp, saját mappák) -</span>
+<span class="c"># a saját kiegészítés helye /etc/apparmor.d/local/proftpd (a profil beolvassa, frissítés nem írja felül)</span>
+<span class="s">printf &#x27;%s\n&#x27; &quot;$FTP/ r,&quot; &quot;$FTP/** rwkl,&quot; &gt; /etc/apparmor.d/local/proftpd</span>
+<span class="s">apparmor_parser -r /etc/apparmor.d/proftpd</span>
 
 <span class="s">cat &gt; /etc/proftpd/conf.d/vizsga.conf &lt;&lt;VEGE2</span>
 <span class="s">&lt;IfModule !mod_tls.c&gt;</span>
@@ -744,25 +757,29 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">  TLSEngine                on</span>
 <span class="s">  TLSRequired              off</span>
 <span class="s">  TLSProtocol              TLSv1.2 TLSv1.3</span>
-<span class="s">  TLSRSACertificateFile    /etc/ssl/vizsga/vizsga.crt</span>
-<span class="s">  TLSRSACertificateKeyFile /etc/ssl/vizsga/vizsga.key</span>
+<span class="s">  TLSRSACertificateFile    /etc/proftpd/ssl/vizsga.crt</span>
+<span class="s">  TLSRSACertificateKeyFile /etc/proftpd/ssl/vizsga.key</span>
 <span class="s">  TLSOptions               NoSessionReuseRequired</span>
 <span class="s">  TLSLog                   /var/log/proftpd/tls.log</span>
 <span class="s">&lt;/VirtualHost&gt;</span>
 <span class="s">VEGE2</span>
 
-<span class="s">ls -l /etc/ssl/vizsga/                </span><span class="c"># a tanúsítvány (az 5_web.sh készítette)</span>
+<span class="s">ls -l /etc/proftpd/ssl/                </span><span class="c"># vizsga.crt, vizsga.key</span>
 <span class="s">proftpd -t                           </span><span class="c"># a beállítás ellenőrzése: &quot;Syntax check complete&quot;</span>
 <span class="s">systemctl restart proftpd</span>
 
 <span class="c"># Ellenőrzés</span>
+<span class="s">sleep 2</span>
 <span class="s">ss -tlnp | grep proftpd                                             </span><span class="c"># :21 és :2100</span>
 <span class="s">curl -sS --list-only ftp://localhost/                               </span><span class="c"># Download, Upload</span>
 <span class="s">curl -sS --list-only --user tanar1:Password123 ftp://$IP:2100/      </span><span class="c"># üres lista, hiba nélkül</span>
 <span class="s">VEGE</span>
 <span class="s">echo &#x27;Password123&#x27; | sudo -S bash 6_ftp.sh 2&gt;&amp;1 | tee 6_ftp.log</span></pre></div>
-<p>Elvárt: „Syntax check complete.” · az ss-ben proftpd a <b>:21</b> és <b>:2100</b> porton · a névtelen listázás: <b>Download</b>, <b>Upload</b> · tanar1 a 2100-as porton üres listát kap, hiba nélkül.</p>
+<p>Elvárt: az ls-ben vizsga.crt, vizsga.key · „Syntax check complete.” · az ss-ben proftpd a <b>:21</b> és <b>:2100</b> porton · a névtelen listázás: <b>Download</b>, <b>Upload</b> · tanar1 a 2100-as porton üres listát kap, hiba nélkül.</p>
 <p><b>&lt;Anonymous&gt;</b> = névtelen belépés (felhasználó: anonymous vagy ftp, jelszó bármi), a mappájába zárva. <b>&lt;Limit WRITE&gt; DenyAll</b> mindenhol, az Upload-ban <b>&lt;Limit STOR&gt; AllowAll</b> = csak oda tölthet fel. <b>&lt;Limit LOGIN&gt;</b> AllowGroup tanarok + DenyAll = csak a tanárok léphetnek be a 2100-on. <b>DefaultRoot</b> = a belépő a 2100Tanarok mappába van zárva. <b>TLSRequired off</b> = SSL-lel és anélkül is lehet.</p>
+<p><b>Ubuntu 26.04 – három buktató, a szkript mindhármat kezeli</b> (laborban derültek ki):</p>
+<table class="t"><tr><th>Tünet</th><th>Ok</th><th>A szkriptben</th></tr><tr><td>unable to load 'mod_tls.c'</td><td>az SSL-modul külön csomagban van</td><td>apt-get install proftpd-mod-crypto</td></tr><tr><td>TLSRSACertificateFile: … does not exist or does not contain a certificate · TLSRSACertificateKeyFile: … Permission denied</td><td><b>AppArmor</b>: a proftpd profilja (/etc/apparmor.d/proftpd) a saját mappájából (/etc/proftpd) enged kulcsot olvasni, a /etc/ssl/private-ból nem</td><td>a tanúsítvány és a kulcs másolata: /etc/proftpd/ssl/</td></tr><tr><td>530 Access denied · a naplóban: Directory /mnt/W/FTP/21Anon/ is not accessible · journalctl -k: apparmor="DENIED" … /mnt/W/FTP</td><td><b>AppArmor</b>: a profil csak a szokásos FTP-helyeket engedi (/srv/ftp, saját mappák)</td><td>saját kiegészítés: /etc/apparmor.d/local/proftpd (/mnt/W/FTP/ r, /mnt/W/FTP/** rwkl), majd apparmor_parser -r</td></tr><tr><td>névtelen: 530, tanar1: jó</td><td>az ftp felhasználó nem léphet át a /mnt/W/FTP mappán (other::---)</td><td>setfacl -m u:ftp:--x /mnt/W/FTP (--x = csak átlépés)</td></tr></table>
+<p><b>AppArmor</b> = a programokat korlátozó biztonsági réteg: egy profil felsorolja, mely fájlokhoz nyúlhat a program – még rootként is. A tiltás nyoma: <b>sudo journalctl -k | grep DENIED</b>. Saját kiegészítés mindig a <b>/etc/apparmor.d/local/</b> alá (a profil „include if exists &lt;local/…&gt;” sora beolvassa). A naplóban a „mod_cap … cap_set_proc failed” figyelmeztetés ugyancsak az AppArmor miatt van – nem hiba, a proftpd ettől működik.</p>
 <p>Ha a proftpd -t hibát ír, a sor számát is megmondja: <b>sudo nano /etc/proftpd/conf.d/vizsga.conf</b>, javítás, majd <b>sudo proftpd -t</b> és <b>sudo systemctl restart proftpd</b>.</p>
 <h2>10. 7_KLIENS.SH – KLIENS: TANARIR KVÓTA, WEB, FTP (14., 25–29. PONT)</h2>
 <p>A gazdagépen egy második terminálfül, SSH a kliensre:</p>

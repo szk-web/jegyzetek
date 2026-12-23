@@ -29,11 +29,11 @@ setfacl -R    -m u::rwx,g::rwx,o::---,u:www-data:r-x $WWW
 setfacl -R -d -m u::rwx,g::rwx,o::---,u:www-data:r-x $WWW
 
 # Önaláírt tanúsítvány (https, FTP SSL): -subj = a kérdéseket (ország, név...) nem kérdezi
-mkdir -p /etc/ssl/vizsga
+# A szabványos helyre: /etc/ssl/certs (tanúsítvány), /etc/ssl/private (kulcs)
 openssl req -x509 -nodes -newkey rsa:2048 -days 365 -subj "/CN=szerver" \
     -addext "subjectAltName=DNS:szerver,IP:$IP" \
-    -keyout /etc/ssl/vizsga/vizsga.key -out /etc/ssl/vizsga/vizsga.crt 2>/dev/null
-chmod 600 /etc/ssl/vizsga/vizsga.key
+    -keyout /etc/ssl/private/vizsga.key -out /etc/ssl/certs/vizsga.crt 2>/dev/null
+chmod 600 /etc/ssl/private/vizsga.key
 
 # 25) X80: http, 80-as port, személyes adatok
 cat > $WWW/80/index.html <<VEGE2
@@ -66,8 +66,8 @@ cat > /etc/apache2/sites-available/x443.conf <<VEGE2
 <VirtualHost *:443>
     DocumentRoot $WWW/443
     SSLEngine on
-    SSLCertificateFile    /etc/ssl/vizsga/vizsga.crt
-    SSLCertificateKeyFile /etc/ssl/vizsga/vizsga.key
+    SSLCertificateFile    /etc/ssl/certs/vizsga.crt
+    SSLCertificateKeyFile /etc/ssl/private/vizsga.key
     <Directory $WWW/443>
         Require all granted
     </Directory>
@@ -83,8 +83,8 @@ cat > /etc/apache2/sites-available/x800.conf <<VEGE2
 <VirtualHost *:8443>
     DocumentRoot $WWW/800
     SSLEngine on
-    SSLCertificateFile    /etc/ssl/vizsga/vizsga.crt
-    SSLCertificateKeyFile /etc/ssl/vizsga/vizsga.key
+    SSLCertificateFile    /etc/ssl/certs/vizsga.crt
+    SSLCertificateKeyFile /etc/ssl/private/vizsga.key
     <Directory $WWW/800>
         Require all granted
     </Directory>
