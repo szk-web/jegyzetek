@@ -825,7 +825,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="w">VEGE</span>
 <span class="w">echo &#x27;Password123&#x27; | sudo -S bash 7_kliens.sh 2&gt;&amp;1 | tee 7_kliens.log</span></pre></div>
 <p>Elvárt:</p>
-<p>14) „putting file tanar2_5mb.bin” sikerül · a 8 MB-os: <b>NT_STATUS_DISK_FULL</b> (vagy … quota) – tanar2 együtt 13 MB-ot írna · diak1: <b>NT_STATUS_ACCESS_DENIED</b> (nem tanár).<br>25–27) a négy oldal HTML-je: Szili Kinga · Mai órarend táblázat · X800 kétszer.<br>28) a listában Download, Upload · <b>Upload: OK</b> · a Download-ba: „curl: (25) Failed FTP upload: 550” és <b>Download: NEM ENGEDI (helyes)</b>.<br>29) <b>tanar1 feltölt: OK</b> · SSL-lel a lista: feltolt.txt · diak1: „curl: (67) Access denied: 530” és <b>diak1: NEM ENGEDI (helyes)</b>.</p>
+<p>14) „putting file tanar2_5mb.bin” sikerül · a 8 MB-os: <b>cli_push returned NT_STATUS_DISK_FULL</b>, az ls-ben csak 4194304 bájt került fel belőle, „0 blocks available” – tanar2 együtt 13 MB-ot írna · diak1: <b>NT_STATUS_ACCESS_DENIED</b> (nem tanár).<br>25–27) a négy oldal HTML-je: Szili Kinga · Mai órarend táblázat · X800 kétszer.<br>28) a listában Download, Upload · <b>Upload: OK</b> · a Download-ba: „curl: (25) Failed FTP upload: 550” és <b>Download: NEM ENGEDI (helyes)</b>.<br>29) <b>tanar1 feltölt: OK</b> · SSL-lel a lista: feltolt.txt · diak1: „curl: (67) Access denied: 530” és <b>diak1: NEM ENGEDI (helyes)</b>.</p>
 <script>
 document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
  var t=b.closest('.blk').querySelector('pre').innerText;

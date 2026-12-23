@@ -27,11 +27,11 @@ table.t th{background:#f1f3f6}
 code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4px;border-radius:3px}
 </style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">Bash tartalomjegyzék</a></div>
 <h1>TÉMAKÖRÖS ÖSSZEFOGLALÓ – BEVÁLT BASH-BLOKKOK (LINUX)</h1>
-<p>Vizsgán: keresd meg a témát, másold a blokkot, és csak a <b>VÁLTOZÓK</b> részt írd át a feladat szövegéből. Minden blokk <b>kérdés nélkül, egyben lefut</b> – ahol egy parancs kérdezne, ott a blokk tartalmazza a választ. Minden feladat után bővül. Jelenleg: <b>Gyak1</b> – laborban kipróbálva (Ubuntu Server 26.04.1).</p>
+<p>Vizsgán: keresd meg a témát, másold a blokkot, és csak a <b>VÁLTOZÓK</b> részt írd át a feladat szövegéből. Minden blokk <b>kérdés nélkül, egyben lefut</b> – ahol egy parancs kérdezne, ott a blokk tartalmazza a választ. Minden feladat után bővül. Jelenleg: <b>Gyak1, Gyak2</b> – laborban kipróbálva (Ubuntu Server 26.04.1).</p>
 <div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = SZERVER</span><span class="w">■ zöld = KLIENS</span><span class="c">■ szürke = magyarázat</span></div>
 <p>Minden szkriptblokk egy másolás: <b>cat &gt; név.sh &lt;&lt;'VEGE'</b> … <b>VEGE</b> létrehozza a fájlt, az utolsó sor rootként futtatja és naplóz. A szűz gépen sima felhasználó vagy (vizsga), a jelszót a <b>sudo -S</b> a parancsból kapja.</p>
 <h3>TARTALOM (a feladatok szokásos sorrendjében)</h3>
-<p>1. Szűz gép: konzol, kézi IP, SSH-szerver · 2. Munkamappa, szkriptfájl, futtatás · 3. Hálózat, gépnév, időzóna (netplan) · 4. Csomagtelepítés kérdés nélkül · 5. Csoport, felhasználó, jelszó · 6. Mappák, jogok (ACL) · 7. Jogok ellenőrzése a felhasználók nevében · 8. Samba-megosztás · 9. Kliens: tartós cifs-csatolás · 10. Kliens: hálózati próba · 11. Gyakori hibák</p>
+<p>1. Szűz gép: konzol, kézi IP, SSH-szerver · 2. Munkamappa, szkriptfájl, futtatás · 3. Hálózat, gépnév, időzóna (netplan) · 4. Csomagtelepítés kérdés nélkül · 5. Csoport, felhasználó, jelszó · 6. Mappák, jogok (ACL) · 7. Jogok ellenőrzése a felhasználók nevében · 8. Samba-megosztás · 9. Kliens: tartós cifs-csatolás · 10. Kliens: hálózati próba · 11. Labor: automatikus frissítés ki · 12. Új lemez: partíciók, fstab · 13. Kvóta · 14. Megosztás csak egy csoportnak · 15. RAID (mdadm) · 16. LVM csíkozva · 17. Webszerver (Apache, https) · 18. FTP (ProFTPD, AppArmor) · 19. Kliens: SMB-, web- és FTP-próba · 20. Gyakori hibák</p>
 <h2>1. SZŰZ GÉP: KONZOL, KÉZI IP, SSH-SZERVER</h2>
 <p>A Hyper-V ablakba nem lehet beilleszteni (a „begépeltetés” összekeveri a jeleket) – ide csak ezt írd be kézzel, egyenként. A feladat IP-jével és átjárójával.</p>
 <div class="blk S"><div class="lab"><span>SZERVER / KLIENS – konzol, kézzel</span><button type="button">Másolás</button></div><pre><span class="s">sudo ip link set eth0 up</span>
@@ -343,8 +343,498 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="w">smbclient //192.168.10.1/Hasznos -U gazd1%Password123 -c &#x27;ls; put /etc/hostname proba.txt&#x27;   </span><span class="c"># ls OK, put: NT_STATUS_ACCESS_DENIED</span>
 <span class="w">echo &#x27;Password123&#x27; | sudo -S reboot</span>
 <span class="w">df -h -t cifs                                                                     </span><span class="c"># újraindulás után: visszajött</span></pre></div>
-<h2>11. GYAKORI HIBÁK – A LABORBAN ELŐJÖTTEK</h2>
-<table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Tünet</th><th>Ok</th><th>Megoldás</th></tr><tr><td>Network is unreachable, 2620:… / 2a06:… címek</td><td>az apt IPv6-on próbálkozik, a Vizsga hálón nincs IPv6</td><td>echo 'Acquire::ForceIPv4 "true";' &gt; /etc/apt/apt.conf.d/99-csak-ipv4</td></tr><tr><td>ping 8.8.8.8 jó, de az apt / curl: connection timed out</td><td>a gazdagép víruskeresője (Avast Webvédelem) eldobja a NAT-olt webforgalmat</td><td>Avast-pajzsok letiltása 10 percre (tálca ikon), vagy második kártya a Default Switch-en</td></tr><tr><td>404 Not Found, régi verziót keres (…3.5)</td><td>nem futott apt-get update</td><td>előbb apt-get update, utána install</td></tr><tr><td>setfacl: command not found</td><td>az acl csomag a 26.04-en nincs fent</td><td>apt-get install acl (a szkript eleje)</td></tr><tr><td>ping a gazdagépre (…254): 0 received</td><td>a Windows tűzfala nem válaszol pingre</td><td>nem hiba – a 8.8.8.8-at pingeld</td></tr><tr><td>Object "adr" is unknown · E: Invalid operation installo</td><td>elütés</td><td>ip addr · install – Enter előtt olvasd vissza</td></tr><tr><td>a felfelé nyíllal visszahozott sor ugyanazt a hibát adja</td><td>a régi, hibás sort futtatod újra</td><td>javítsd a sort, vagy írd be újra</td></tr><tr><td>&gt; jelek, a bash vár</td><td>a here-document nem kapta meg a VEGE sort (csak részben ment át a beillesztés)</td><td>Ctrl+C, és újra az egész blokk (Terminal: „Beillesztés mindenképp”)</td></tr><tr><td>Hyper-V: „A sorozat egynél több elemet tartalmaz”</td><td>több azonos nevű (Vizsga) switch</td><td>00 jegyzet javító blokkja; PowerShellben $sw = $SW (nem kis-nagybetű érzékeny!)</td></tr></table>
+<h2>11. LABOR: AUTOMATIKUS FRISSÍTÉS KI (EGYSZER, MINDKÉT GÉPEN)</h2>
+<p>„Waiting for cache lock … unattended-upgr”: újraindítás után a háttérfrissítés fogja az apt-ot; ha közben az Avast visszakapcsol, órákig beragad. A laborgépen kapcsold ki. Ha mégis vár: <b>ne nyomj Ctrl+C-t</b> – a szkript legfeljebb 5 percet vár (DPkg::Lock::Timeout=300).</p>
+<div class="blk S"><div class="lab"><span>SZERVER / KLIENS – SSH</span><button type="button">Másolás</button></div><pre><span class="s">echo &#x27;Password123&#x27; | sudo -S systemctl disable --now unattended-upgrades apt-daily.timer apt-daily-upgrade.timer</span>
+<span class="s">sudo pkill -TERM -f unattended-upgr; sleep 15</span>
+<span class="s">pgrep -af &#x27;unattended|apt|dpkg&#x27; || echo &#x27;NEM FUT SEMMI&#x27;</span>
+<span class="s">sudo dpkg --configure -a                   </span><span class="c"># ha egy telepítés félbemaradt, befejezi</span></pre></div>
+<h2>12. ÚJ LEMEZ: MBR, KITERJESZTETT + LOGIKAI PARTÍCIÓK, EXT4, FSTAB</h2>
+<p>A lemezt a <b>mérete</b> alapján keresd (az sdb/sdc név újraindításkor változik), csatolj <b>UUID</b>-dal. sfdisk = az fdisk kérdező menüje helyett bemenetről olvas; logikai partíció 5-től. <b>nofail</b>: hiányzó lemeznél is elindul a gép.</p>
+<div class="blk S"><div class="lab"><span>SZERVER – 2_particiok_kvota.sh (a kvótával és a TanarIr-rel együtt)</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 2_particiok_kvota.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 2_particiok_kvota.sh - 20 GB-os lemez: partíciók F, G, H, I | kvóta az I-n | Megoszt + TanarIr megosztás (8-13. pont)</span>
+<span class="c"># A Windowsos meghajtóbetűk helyett csatolási pontok: /mnt/F, /mnt/G, /mnt/H, /mnt/I</span>
+<span class="c"># CSAK EGYSZER futtasd: a lemezt újraparticionálja, az fstab és a smb.conf végére ír.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">MERET_GB=20                          </span><span class="c"># erről a méretről ismerjük fel az új lemezt</span>
+<span class="s">FIGY_KB=7168                         </span><span class="c"># 7 MB figyelmeztetés (soft) - a setquota KB-ban számol</span>
+<span class="s">KORLAT_KB=10240                      </span><span class="c"># 10 MB korlát (hard): efölött nem írhat</span>
+<span class="s">FELHASZNALOK=&#x27;diak1 diak2 tanar1 tanar2 konyvtaros&#x27;</span>
+<span class="s">JELSZO=&#x27;Password123&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">apt-get -q -o DPkg::Lock::Timeout=300 update</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=300 install quota samba smbclient acl</span>
+<span class="c"># A kvótához kernelmodul kell (quota_v2) - ha hiányzik, a linux-modules-extra csomagban van</span>
+<span class="s">modprobe quota_v2 2&gt;/dev/null || apt-get -y -q -o DPkg::Lock::Timeout=300 install linux-modules-extra-$(uname -r)</span>
+
+<span class="c"># Az új lemez megkeresése a mérete alapján (lsblk: bájtban)</span>
+<span class="s">BAJT=$((MERET_GB * 1024 * 1024 * 1024))</span>
+<span class="s">L=/dev/$(lsblk -dbn -o NAME,SIZE,TYPE | awk -v s=$BAJT &#x27;$2 == s &amp;&amp; $3 == &quot;disk&quot; {print $1; exit}&#x27;)</span>
+<span class="s">[ &quot;$L&quot; = &quot;/dev/&quot; ] &amp;&amp; { echo &quot;HIBA: nincs $MERET_GB GB-os lemez&quot;; exit 1; }</span>
+<span class="s">echo &quot;Az új lemez: $L&quot;</span>
+
+<span class="c"># 9) MBR (dos) partíciós tábla: 10 GB elsődleges, 9 GB kiterjesztett, benne 3 / 2 / 1 GB logikai</span>
+<span class="c"># sfdisk: a parancsokat a bemenetről olvassa (az fdisk menüje helyett) - a logikaiak száma 5, 6, 7</span>
+<span class="s">wipefs -a -q $L</span>
+<span class="s">sfdisk -q --wipe always $L &lt;&lt;VEGE2</span>
+<span class="s">label: dos</span>
+<span class="s">${L}1 : size=10GiB, type=83</span>
+<span class="s">${L}2 : size=9GiB, type=5</span>
+<span class="s">${L}5 : size=3GiB, type=83</span>
+<span class="s">${L}6 : size=2GiB, type=83</span>
+<span class="s">${L}7 : size=1GiB, type=83</span>
+<span class="s">VEGE2</span>
+<span class="s">partprobe $L 2&gt;/dev/null; udevadm settle</span>
+
+<span class="c"># Fájlrendszer (Format-Volume): ext4, címkével. -F: nem kérdez. Az I-n beépített felhasználói kvóta.</span>
+<span class="s">mkfs.ext4 -F -q -L Data  ${L}1</span>
+<span class="s">mkfs.ext4 -F -q -L Data3 ${L}5</span>
+<span class="s">mkfs.ext4 -F -q -L Data2 ${L}6</span>
+<span class="s">mkfs.ext4 -F -q -L Data1 -O quota -E quotatype=usrquota ${L}7</span>
+
+<span class="c"># Tartós csatolás UUID alapján (a &quot;meghajtóbetű&quot;); usrquota = a kvóta kikényszerítése</span>
+<span class="s">mkdir -p /mnt/F /mnt/G /mnt/H /mnt/I</span>
+<span class="s">echo &quot;UUID=$(blkid -s UUID -o value ${L}1) /mnt/F ext4 defaults,nofail 0 2&quot;          &gt;&gt; /etc/fstab</span>
+<span class="s">echo &quot;UUID=$(blkid -s UUID -o value ${L}5) /mnt/G ext4 defaults,nofail 0 2&quot;          &gt;&gt; /etc/fstab</span>
+<span class="s">echo &quot;UUID=$(blkid -s UUID -o value ${L}6) /mnt/H ext4 defaults,nofail 0 2&quot;          &gt;&gt; /etc/fstab</span>
+<span class="s">echo &quot;UUID=$(blkid -s UUID -o value ${L}7) /mnt/I ext4 defaults,nofail,usrquota 0 2&quot; &gt;&gt; /etc/fstab</span>
+<span class="s">systemctl daemon-reload</span>
+<span class="s">mount -a</span>
+
+<span class="c"># 10) Kvóta az I-n felhasználónként: 7 MB figyelmeztetés, 10 MB korlát (a korlát felett nem ír)</span>
+<span class="c"># A 26.04-en a /tmp és /dev/shm is kvótával van csatolva - a quota 4.09 erre &quot;Cannot stat() mounted</span>
+<span class="c"># device tmpfs&quot; figyelmeztetést ír minden parancsnál. Nem hiba: a grep -v kiszűri.</span>
+<span class="s">quotaon /mnt/I 2&gt;/dev/null           </span><span class="c"># a usrquota opció már bekapcsolta - ha nem, ez bekapcsolja</span>
+<span class="s">for f in $FELHASZNALOK; do</span>
+<span class="s">    setquota -u &quot;$f&quot; $FIGY_KB $KORLAT_KB 0 0 /mnt/I 2&gt;&amp;1 | grep -v &#x27;device tmpfs&#x27;</span>
+<span class="s">done</span>
+
+<span class="c"># 11) Próbamappa a kvóta teszteléséhez: mindenki írhat (1777: a sticky bit miatt csak a sajátját törölheti)</span>
+<span class="s">mkdir -p /mnt/I/Kvotateszt</span>
+<span class="s">chmod 1777 /mnt/I/Kvotateszt</span>
+
+<span class="c"># 12-13) Megoszt mappa csak a tanároknak, TanarIr Samba-megosztás csak a tanároknak</span>
+<span class="s">mkdir -p /mnt/I/Megoszt</span>
+<span class="s">chown root:tanarok /mnt/I/Megoszt</span>
+<span class="s">setfacl    -m u::rwx,g::rwx,o::--- /mnt/I/Megoszt</span>
+<span class="s">setfacl -d -m u::rwx,g::rwx,o::--- /mnt/I/Megoszt</span>
+<span class="s">chmod g+s /mnt/I/Megoszt</span>
+<span class="s">cat &gt;&gt; /etc/samba/smb.conf &lt;&lt;VEGE2</span>
+
+<span class="s">[TanarIr]</span>
+<span class="s">   path = /mnt/I/Megoszt</span>
+<span class="s">   valid users = @tanarok</span>
+<span class="s">   read only = no</span>
+<span class="s">   inherit acls = yes</span>
+<span class="s">   create mask = 0777</span>
+<span class="s">   directory mask = 0777</span>
+<span class="s">VEGE2</span>
+<span class="s">for f in $FELHASZNALOK; do</span>
+<span class="s">    printf &#x27;%s\n%s\n&#x27; &quot;$JELSZO&quot; &quot;$JELSZO&quot; | smbpasswd -s -a &quot;$f&quot;</span>
+<span class="s">done</span>
+<span class="s">systemctl restart smbd</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,MOUNTPOINTS $L   </span><span class="c"># 10G /mnt/F · 9G (kiterjesztett) · 3G /mnt/G · 2G /mnt/H · 1G /mnt/I</span>
+<span class="s">quotaon -p /mnt/I 2&gt;&amp;1 | grep -v &#x27;device tmpfs&#x27;       </span><span class="c"># user quota ... is on</span>
+<span class="s">repquota -v -s /mnt/I 2&gt;&amp;1 | grep -v &#x27;device tmpfs&#x27;   </span><span class="c"># -v: azt is, aki még nem írt - mind az 5: 7168K / 10240K</span>
+<span class="s">testparm -s 2&gt;/dev/null | grep -A2 &#x27;TanarIr&#x27;</span>
+<span class="s">smbclient -L //localhost -U tanar1%$JELSZO 2&gt;/dev/null | grep TanarIr</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 2_particiok_kvota.sh 2&gt;&amp;1 | tee 2_particiok_kvota.log</span></pre></div>
+<h2>13. KVÓTA (FELHASZNÁLÓNKÉNT) ÉS PRÓBÁJA</h2>
+<p>mkfs.ext4 <b>-O quota -E quotatype=usrquota</b> + fstab <b>usrquota</b> + <b>setquota -u név soft hard 0 0 /mnt/I</b> (KB: 7 MB = 7168, 10 MB = 10240). 26.04: „Cannot stat() mounted device tmpfs” = figyelmeztetés (a /tmp is kvótás) → <b>2&gt;&amp;1 | grep -v 'device tmpfs'</b>. Listázás: <b>repquota -v -s</b> (a -v kell, különben csak aki már írt; a -sv rossz!).</p>
+<div class="blk S"><div class="lab"><span>SZERVER – kvota_proba.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; kvota_proba.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># kvota_proba.sh - 11. pont: tanar1 és diak1 nevében ír az I-re: 6 MB sikerül, utána 5 MB már nem (11 MB &gt; 10 MB)</span>
+<span class="s">for u in tanar1 diak1; do</span>
+<span class="s">    echo &quot;== $u ==&quot;</span>
+<span class="s">    sudo -u $u dd if=/dev/zero of=/mnt/I/Kvotateszt/${u}_6mb.bin bs=1M count=6 status=none &amp;&amp; echo &#x27;6 MB: OK&#x27;</span>
+<span class="s">    sudo -u $u dd if=/dev/zero of=/mnt/I/Kvotateszt/${u}_5mb.bin bs=1M count=5 status=none &amp;&amp; echo &#x27;5 MB: OK&#x27; || echo &#x27;5 MB: NEM ENGEDI (kvóta)&#x27;</span>
+<span class="s">done</span>
+<span class="s">repquota -v -s /mnt/I 2&gt;&amp;1 | grep -v &#x27;device tmpfs&#x27;</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash kvota_proba.sh 2&gt;&amp;1 | tee kvota_proba.log</span></pre></div>
+<h2>14. MEGOSZTÁS CSAK EGY CSOPORTNAK (SAMBA)</h2>
+<div class="blk S"><div class="lab"><span>SZERVER – smb.conf részlet (a 2_particiok_kvota.sh-ban)</span><button type="button">Másolás</button></div><pre><span class="s">[TanarIr]</span>
+<span class="s">   path = /mnt/I/Megoszt</span>
+<span class="s">   valid users = @tanarok          </span><span class="c"># @ = csoport: csak a tanárok léphetnek be</span>
+<span class="s">   read only = no</span>
+<span class="s">   inherit acls = yes</span>
+<span class="s">   create mask = 0777</span>
+<span class="s">   directory mask = 0777</span></pre></div>
+<h2>15. RAID0 / RAID1 / RAID5 (MDADM)</h2>
+<p><b>--run</b> = nem kérdez. RAID1/5 után várd meg a resync / recovery végét (<b>cat /proc/mdstat</b> → [3/3] [UUU]). Mért: RAID0 30G (1 lemez kiesése = minden adat elveszik) · RAID1 3 lemezzel 9.8G · RAID5 20G (1 lemez kiesését bírja). Kiesés után: <b>[3/2] [U_U]</b>, State : clean, degraded.</p>
+<div class="blk S"><div class="lab"><span>SZERVER – 3_raid.sh (SZINT=0 / 1 / 5)</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 3_raid.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 3_raid.sh - RAID0 / RAID1 / RAID5 a 3 db 10 GB-os lemezen (mdadm) (15-18. pont)</span>
+<span class="c"># Egyszerre egy RAID: a SZINT átírásával háromszor futtatod, közben a gazdagépen kiveszel egy lemezt.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">SZINT=0                              </span><span class="c"># 0 = RAID0 (csíkozás) · 1 = RAID1 (tükör) · 5 = RAID5 (paritás)</span>
+<span class="s">MERET_GB=10</span>
+<span class="s">CSATOL=&#x27;/mnt/R&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="c"># Az Ubuntu Serveren az mdadm alapból fent van - csak ha hiányzik, telepítjük (így nem kell az apt zárára várni)</span>
+<span class="s">command -v mdadm &gt;/dev/null || apt-get -y -q -o DPkg::Lock::Timeout=300 install mdadm</span>
+
+<span class="c"># A három 10 GB-os lemez</span>
+<span class="s">BAJT=$((MERET_GB * 1024 * 1024 * 1024))</span>
+<span class="s">LEMEZEK=$(lsblk -dbn -o NAME,SIZE,TYPE | awk -v s=$BAJT &#x27;$2 == s &amp;&amp; $3 == &quot;disk&quot; {printf &quot;/dev/%s &quot;, $1}&#x27;)</span>
+<span class="s">echo &quot;Lemezek: $LEMEZEK&quot;</span>
+
+<span class="c"># RAID-tömb: --run = nem kérdez (&quot;Continue creating array?&quot;), a régi aláírásokat előbb töröljük</span>
+<span class="s">for d in $LEMEZEK; do wipefs -a -q $d; done</span>
+<span class="s">mdadm --create /dev/md0 --level=$SZINT --raid-devices=3 --run $LEMEZEK</span>
+<span class="s">mkfs.ext4 -F -q -L RAID$SZINT /dev/md0</span>
+
+<span class="c"># Tartós csatolás: nofail = ha a tömb nem indul el, a gép akkor is elindul</span>
+<span class="c"># device-timeout=60s: a hiányos (degraded) tömböt az mdadm kb. 30 mp várakozás után indítja el</span>
+<span class="s">mkdir -p $CSATOL</span>
+<span class="s">echo &quot;UUID=$(blkid -s UUID -o value /dev/md0) $CSATOL ext4 defaults,nofail,x-systemd.device-timeout=60s 0 2&quot; &gt;&gt; /etc/fstab</span>
+<span class="s">systemctl daemon-reload</span>
+<span class="s">mount -a</span>
+
+<span class="c"># Mappák és fájlok a próbához</span>
+<span class="s">mkdir -p $CSATOL/Proba</span>
+<span class="s">echo &quot;RAID$SZINT proba $(date)&quot; &gt; $CSATOL/Proba/szoveg.txt</span>
+<span class="s">dd if=/dev/zero of=$CSATOL/Proba/nagy.bin bs=1M count=100 status=none</span>
+<span class="s">sync</span>
+
+<span class="c"># Rögzítsd: a kötet mérete</span>
+<span class="s">cat /proc/mdstat</span>
+<span class="s">df -h $CSATOL                        </span><span class="c"># Size oszlop</span>
+<span class="s">ls -l $CSATOL/Proba</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 3_raid.sh 2&gt;&amp;1 | tee 3_raid.log</span></pre></div>
+<div class="blk S"><div class="lab"><span>SZERVER – 3_raid_torles.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 3_raid_torles.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 3_raid_torles.sh - a RAID-tömb törlése, hogy a következő kör újra a 3 üres lemezzel induljon</span>
+<span class="s">MERET_GB=10</span>
+<span class="s">CSATOL=&#x27;/mnt/R&#x27;</span>
+<span class="s">umount $CSATOL 2&gt;/dev/null</span>
+<span class="s">mdadm --stop --scan                  </span><span class="c"># minden futó tömb leállítása (újraindítás után a neve md127 is lehet)</span>
+<span class="s">sed -i &quot;\# $CSATOL #d&quot; /etc/fstab    </span><span class="c"># a /mnt/R sor törlése az fstab-ból</span>
+<span class="s">systemctl daemon-reload</span>
+<span class="s">BAJT=$((MERET_GB * 1024 * 1024 * 1024))</span>
+<span class="s">for d in $(lsblk -dbn -o NAME,SIZE,TYPE | awk -v s=$BAJT &#x27;$2 == s &amp;&amp; $3 == &quot;disk&quot; {print &quot;/dev/&quot;$1}&#x27;); do</span>
+<span class="s">    mdadm --zero-superblock $d 2&gt;/dev/null</span>
+<span class="s">    wipefs -a -q $d</span>
+<span class="s">done</span>
+<span class="c"># Az lsblk az eszközkezelő (udev) tárolt adataiból dolgozik - frissíteni kell, különben a régi &quot;linux_raid_member&quot; látszik</span>
+<span class="s">udevadm trigger --subsystem-match=block --action=change; udevadm settle</span>
+<span class="s">cat /proc/mdstat                                 </span><span class="c"># nincs md sor</span>
+<span class="s">lsblk -d -o NAME,SIZE,FSTYPE | grep &#x27; 10G&#x27;       </span><span class="c"># 3 lemez, FSTYPE üres</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 3_raid_torles.sh 2&gt;&amp;1 | tee 3_raid_torles.log</span></pre></div>
+<h2>16. LVM CSÍKOZVA (2 LEMEZ, RAID0)</h2>
+<div class="blk S"><div class="lab"><span>SZERVER – 4_W_raid0.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 4_W_raid0.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 4_W_raid0.sh - 2 db 1 GB-os lemez csíkozva (RAID0) LVM-mel: /mnt/W (a W: meghajtó) (19. pont)</span>
+<span class="c"># LVM: fizikai kötet (PV) -&gt; kötetcsoport (VG) -&gt; logikai kötet (LV); -i 2 = két lemezre csíkozva</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">MERET_GB=1</span>
+<span class="s">CSATOL=&#x27;/mnt/W&#x27;</span>
+<span class="s">CIMKE=&#x27;WEB&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">BAJT=$((MERET_GB * 1024 * 1024 * 1024))</span>
+<span class="s">LEMEZEK=$(lsblk -dbn -o NAME,SIZE,TYPE | awk -v s=$BAJT &#x27;$2 == s &amp;&amp; $3 == &quot;disk&quot; {printf &quot;/dev/%s &quot;, $1}&#x27;)</span>
+<span class="s">echo &quot;Lemezek: $LEMEZEK&quot;</span>
+
+<span class="s">for d in $LEMEZEK; do wipefs -a -q $d; done</span>
+<span class="s">pvcreate -y -ff $LEMEZEK</span>
+<span class="s">vgcreate vg_web $LEMEZEK</span>
+<span class="s">lvcreate -y -i 2 -l 100%FREE -n lv_web vg_web      </span><span class="c"># -y: a &quot;Wipe it?&quot; kérdésre igen</span>
+<span class="s">mkfs.ext4 -F -q -L $CIMKE /dev/vg_web/lv_web</span>
+
+<span class="s">mkdir -p $CSATOL</span>
+<span class="s">echo &quot;/dev/vg_web/lv_web $CSATOL ext4 defaults,nofail 0 2&quot; &gt;&gt; /etc/fstab</span>
+<span class="s">systemctl daemon-reload</span>
+<span class="s">mount -a</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">lvs -o lv_name,vg_name,lv_size,stripes vg_web      </span><span class="c"># lv_web vg_web ~1.99g 2</span>
+<span class="s">df -h $CSATOL                                      </span><span class="c"># kb. 1.9G, /mnt/W</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 4_W_raid0.sh 2&gt;&amp;1 | tee 4_W_raid0.log</span></pre></div>
+<h2>17. WEBSZERVER: APACHE, TÖBB WEBHELY, HTTPS (ÖNALÁÍRT)</h2>
+<p>Webhely = egy .conf a sites-available-ben; saját mappa: <b>Require all granted</b> (különben 403); új port: <b>Listen</b> a ports.conf-ba; a2dissite 000-default · a2enmod ssl · a2ensite · <b>apache2ctl configtest</b>. openssl <b>-subj</b> = nem kérdez. Egy port csak http-t VAGY https-t.</p>
+<div class="blk S"><div class="lab"><span>SZERVER – 5_web.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 5_web.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 5_web.sh - /mnt/W mappák, webadmin, Apache: X80 / X443 / X800 weboldalak (20-27. pont)</span>
+<span class="c"># Az IIS helyett Apache (apache2); a webhely = egy .conf fájl a sites-available mappában.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">WWW=&#x27;/mnt/W/WWW&#x27;</span>
+<span class="s">FTP=&#x27;/mnt/W/FTP&#x27;</span>
+<span class="s">JELSZO=&#x27;Password123&#x27;</span>
+<span class="s">NEV=&#x27;Szili Kinga&#x27;</span>
+<span class="s">IP=&#x27;192.168.10.1&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">apt-get -q -o DPkg::Lock::Timeout=300 update</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=300 install apache2 acl curl openssl</span>
+
+<span class="c"># 20) Mappák</span>
+<span class="s">mkdir -p $WWW/80 $WWW/443 $WWW/800 $FTP/21Anon/Download $FTP/21Anon/Upload $FTP/2100Tanarok</span>
+
+<span class="c"># 21) webadminok csoport, webadmin felhasználó</span>
+<span class="s">groupadd -f webadminok</span>
+<span class="s">id webadmin &gt;/dev/null 2&gt;&amp;1 || useradd -m -s /bin/bash -G webadminok webadmin</span>
+<span class="s">echo &quot;webadmin:$JELSZO&quot; | chpasswd</span>
+
+<span class="c"># 22) Jogok: a webadminok teljes jog, a webszerver (www-data) olvas, más semmi</span>
+<span class="s">chown -R root:webadminok $WWW $FTP</span>
+<span class="s">chmod 2770 $WWW $FTP</span>
+<span class="s">setfacl -R    -m u::rwx,g::rwx,o::---,u:www-data:r-x $WWW</span>
+<span class="s">setfacl -R -d -m u::rwx,g::rwx,o::---,u:www-data:r-x $WWW</span>
+
+<span class="c"># Önaláírt tanúsítvány (https, FTP SSL): -subj = a kérdéseket (ország, név...) nem kérdezi</span>
+<span class="c"># A szabványos helyre: /etc/ssl/certs (tanúsítvány), /etc/ssl/private (kulcs)</span>
+<span class="s">openssl req -x509 -nodes -newkey rsa:2048 -days 365 -subj &quot;/CN=szerver&quot; \</span>
+<span class="s">    -addext &quot;subjectAltName=DNS:szerver,IP:$IP&quot; \</span>
+<span class="s">    -keyout /etc/ssl/private/vizsga.key -out /etc/ssl/certs/vizsga.crt 2&gt;/dev/null</span>
+<span class="s">chmod 600 /etc/ssl/private/vizsga.key</span>
+
+<span class="c"># 25) X80: http, 80-as port, személyes adatok</span>
+<span class="s">cat &gt; $WWW/80/index.html &lt;&lt;VEGE2</span>
+<span class="s">&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;X80&lt;/title&gt;&lt;/head&gt;&lt;body&gt;</span>
+<span class="s">&lt;h1&gt;$NEV&lt;/h1&gt;&lt;p&gt;Rendszergazda tanuló&lt;/p&gt;&lt;p&gt;Vizsgafeladat: X80 weboldal&lt;/p&gt;</span>
+<span class="s">&lt;/body&gt;&lt;/html&gt;</span>
+<span class="s">VEGE2</span>
+<span class="c"># 26) X443: https, 443-as port, mai órarend táblázatban</span>
+<span class="s">cat &gt; $WWW/443/index.html &lt;&lt;VEGE2</span>
+<span class="s">&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;X443&lt;/title&gt;&lt;/head&gt;&lt;body&gt;</span>
+<span class="s">&lt;h1&gt;Mai órarend&lt;/h1&gt;</span>
+<span class="s">&lt;table border=&quot;1&quot;&gt;&lt;tr&gt;&lt;th&gt;Idő&lt;/th&gt;&lt;th&gt;Tantárgy&lt;/th&gt;&lt;/tr&gt;</span>
+<span class="s">&lt;tr&gt;&lt;td&gt;9:00-12:00&lt;/td&gt;&lt;td&gt;Linux&lt;/td&gt;&lt;/tr&gt;</span>
+<span class="s">&lt;tr&gt;&lt;td&gt;13:00-16:00&lt;/td&gt;&lt;td&gt;Hálózatok&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</span>
+<span class="s">&lt;/body&gt;&lt;/html&gt;</span>
+<span class="s">VEGE2</span>
+<span class="c"># 27) X800: http a 800-as porton + https a 8443-ason</span>
+<span class="s">echo &quot;&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=\&quot;utf-8\&quot;&gt;&lt;/head&gt;&lt;body&gt;&lt;h1&gt;X800 - $NEV&lt;/h1&gt;&lt;/body&gt;&lt;/html&gt;&quot; &gt; $WWW/800/index.html</span>
+
+<span class="c"># Webhelyek (a mappát engedélyezni kell: Require all granted - különben 403 Forbidden)</span>
+<span class="s">cat &gt; /etc/apache2/sites-available/x80.conf &lt;&lt;VEGE2</span>
+<span class="s">&lt;VirtualHost *:80&gt;</span>
+<span class="s">    DocumentRoot $WWW/80</span>
+<span class="s">    &lt;Directory $WWW/80&gt;</span>
+<span class="s">        Require all granted</span>
+<span class="s">    &lt;/Directory&gt;</span>
+<span class="s">&lt;/VirtualHost&gt;</span>
+<span class="s">VEGE2</span>
+<span class="s">cat &gt; /etc/apache2/sites-available/x443.conf &lt;&lt;VEGE2</span>
+<span class="s">&lt;VirtualHost *:443&gt;</span>
+<span class="s">    DocumentRoot $WWW/443</span>
+<span class="s">    SSLEngine on</span>
+<span class="s">    SSLCertificateFile    /etc/ssl/certs/vizsga.crt</span>
+<span class="s">    SSLCertificateKeyFile /etc/ssl/private/vizsga.key</span>
+<span class="s">    &lt;Directory $WWW/443&gt;</span>
+<span class="s">        Require all granted</span>
+<span class="s">    &lt;/Directory&gt;</span>
+<span class="s">&lt;/VirtualHost&gt;</span>
+<span class="s">VEGE2</span>
+<span class="s">cat &gt; /etc/apache2/sites-available/x800.conf &lt;&lt;VEGE2</span>
+<span class="s">&lt;VirtualHost *:800&gt;</span>
+<span class="s">    DocumentRoot $WWW/800</span>
+<span class="s">    &lt;Directory $WWW/800&gt;</span>
+<span class="s">        Require all granted</span>
+<span class="s">    &lt;/Directory&gt;</span>
+<span class="s">&lt;/VirtualHost&gt;</span>
+<span class="s">&lt;VirtualHost *:8443&gt;</span>
+<span class="s">    DocumentRoot $WWW/800</span>
+<span class="s">    SSLEngine on</span>
+<span class="s">    SSLCertificateFile    /etc/ssl/certs/vizsga.crt</span>
+<span class="s">    SSLCertificateKeyFile /etc/ssl/private/vizsga.key</span>
+<span class="s">    &lt;Directory $WWW/800&gt;</span>
+<span class="s">        Require all granted</span>
+<span class="s">    &lt;/Directory&gt;</span>
+<span class="s">&lt;/VirtualHost&gt;</span>
+<span class="s">VEGE2</span>
+
+<span class="c"># Új portok a ports.conf-ba (ha még nincsenek benne)</span>
+<span class="s">grep -q &#x27;^Listen 800$&#x27;  /etc/apache2/ports.conf || echo &#x27;Listen 800&#x27;  &gt;&gt; /etc/apache2/ports.conf</span>
+<span class="s">grep -q &#x27;^Listen 8443$&#x27; /etc/apache2/ports.conf || echo &#x27;Listen 8443&#x27; &gt;&gt; /etc/apache2/ports.conf</span>
+
+<span class="c"># 24) Az alapértelmezett webhely ki, a sajátok be, ssl modul be</span>
+<span class="s">a2dissite -q 000-default</span>
+<span class="s">a2enmod -q ssl</span>
+<span class="s">a2ensite -q x80 x443 x800</span>
+<span class="s">apache2ctl configtest</span>
+<span class="s">systemctl restart apache2</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">ls /etc/apache2/sites-enabled                      </span><span class="c"># x443.conf x80.conf x800.conf</span>
+<span class="s">ss -tlnp | grep apache2                            </span><span class="c"># :80 :443 :800 :8443</span>
+<span class="s">curl -sS http://localhost</span>
+<span class="s">curl -sS -k https://localhost</span>
+<span class="s">curl -sS http://localhost:800</span>
+<span class="s">curl -sS -k https://localhost:8443</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 5_web.sh 2&gt;&amp;1 | tee 5_web.log</span></pre></div>
+<h2>18. FTP: PROFTPD – NÉVTELEN + CSOPORT, TLS, APPARMOR</h2>
+<p>26.04: <b>proftpd-core + proftpd-mod-crypto</b> (mod_tls) · tanúsítvány a <b>/etc/proftpd/ssl/</b> alá · saját mappa az AppArmornak: <b>/etc/apparmor.d/local/proftpd</b> + apparmor_parser -r · az ftp felhasználónak átlépési jog (--x) a szülőmappán. Hiba nyoma: <b>sudo journalctl -k | grep DENIED</b>, <b>sudo tail /var/log/proftpd/proftpd.log</b>, <b>proftpd -t</b>. A ss -tlnp csak sudo-val mutatja a program nevét.</p>
+<div class="blk S"><div class="lab"><span>SZERVER – 6_ftp.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 6_ftp.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 6_ftp.sh - ProFTPD: 21-es port névtelen (csak az Upload írható), 2100-as port csak tanárok, SSL is (28-29. pont)</span>
+<span class="c"># Másodszor is futtatható: a vizsga.conf-ot felülírja.</span>
+<span class="c"># Egy proftpd két &quot;webhellyel&quot;: a fő szerver (21) + egy VirtualHost (2100). Saját beállítás: /etc/proftpd/conf.d/vizsga.conf</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">FTP=&#x27;/mnt/W/FTP&#x27;</span>
+<span class="s">IP=&#x27;192.168.10.1&#x27;</span>
+<span class="s">PASV_TOL=50000                       </span><span class="c"># passzív adatportok</span>
+<span class="s">PASV_IG=50100</span>
+<span class="c"># ====================</span>
+
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">apt-get -q -o DPkg::Lock::Timeout=300 update</span>
+<span class="c"># proftpd-mod-crypto: ebben van a mod_tls (SSL/TLS) - a 26.04-en külön csomag, a proftpd-core nem hozza</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=300 install proftpd-core proftpd-mod-crypto acl curl</span>
+
+<span class="c"># A névtelen belépés felhasználója: ftp (ha a csomag nem hozta létre)</span>
+<span class="s">id ftp &gt;/dev/null 2&gt;&amp;1 || useradd -r -d /srv/ftp -s /usr/sbin/nologin ftp</span>
+
+<span class="c"># Jogok (22. pont folytatása): az ftp felhasználó olvassa a 21Anon-t, az Upload-ba írhat; a tanárok írják a 2100Tanarok-at</span>
+<span class="s">setfacl -R    -m u::rwx,g::rwx,o::---,u:ftp:r-x $FTP/21Anon</span>
+<span class="s">setfacl -R -d -m u::rwx,g::rwx,o::---,u:ftp:r-x $FTP/21Anon</span>
+<span class="s">setfacl       -m u:ftp:rwx $FTP/21Anon/Upload</span>
+<span class="s">setfacl    -d -m u:ftp:rwx $FTP/21Anon/Upload</span>
+<span class="s">setfacl       -m g:tanarok:rwx $FTP/2100Tanarok</span>
+<span class="s">setfacl    -d -m g:tanarok:rwx $FTP/2100Tanarok</span>
+<span class="s">setfacl       -m g:tanarok:--x $FTP                  </span><span class="c"># a tanárok és a névtelen (ftp) átléphetnek az FTP mappán</span>
+<span class="s">setfacl       -m u:ftp:--x     $FTP                  </span><span class="c"># (--x = csak átlépés, listázni nem tudják)</span>
+
+<span class="c"># A tanúsítvány másolata a proftpd saját mappájába: a 26.04-en az AppArmor-profil (/etc/apparmor.d/proftpd)</span>
+<span class="c"># a proftpd-nek csak a /etc/proftpd alól engedi a kulcsot olvasni (a /etc/ssl/private-ból &quot;Permission denied&quot;)</span>
+<span class="s">mkdir -p /etc/proftpd/ssl</span>
+<span class="s">cp /etc/ssl/certs/vizsga.crt /etc/proftpd/ssl/vizsga.crt</span>
+<span class="s">cp /etc/ssl/private/vizsga.key /etc/proftpd/ssl/vizsga.key</span>
+<span class="s">chmod 600 /etc/proftpd/ssl/vizsga.key</span>
+
+<span class="c"># AppArmor: a 26.04-en a proftpd profilja csak a szokásos helyeket engedi (/srv/ftp, saját mappák) -</span>
+<span class="c"># a saját kiegészítés helye /etc/apparmor.d/local/proftpd (a profil beolvassa, frissítés nem írja felül)</span>
+<span class="s">printf &#x27;%s\n&#x27; &quot;$FTP/ r,&quot; &quot;$FTP/** rwkl,&quot; &gt; /etc/apparmor.d/local/proftpd</span>
+<span class="s">apparmor_parser -r /etc/apparmor.d/proftpd</span>
+
+<span class="s">cat &gt; /etc/proftpd/conf.d/vizsga.conf &lt;&lt;VEGE2</span>
+<span class="s">&lt;IfModule !mod_tls.c&gt;</span>
+<span class="s">  LoadModule mod_tls.c</span>
+<span class="s">&lt;/IfModule&gt;</span>
+
+<span class="s">PassivePorts $PASV_TOL $PASV_IG</span>
+
+<span class="c"># 28) FTP21Anon: 21-es port, névtelen, olvasni mindenhol, írni csak az Upload-ba</span>
+<span class="s">&lt;Anonymous $FTP/21Anon&gt;</span>
+<span class="s">  User              ftp</span>
+<span class="s">  Group             nogroup</span>
+<span class="s">  UserAlias         anonymous ftp</span>
+<span class="s">  RequireValidShell off</span>
+<span class="s">  MaxClients        10</span>
+<span class="s">  &lt;Directory *&gt;</span>
+<span class="s">    &lt;Limit WRITE&gt;</span>
+<span class="s">      DenyAll</span>
+<span class="s">    &lt;/Limit&gt;</span>
+<span class="s">  &lt;/Directory&gt;</span>
+<span class="s">  &lt;Directory Upload&gt;</span>
+<span class="s">    &lt;Limit STOR&gt;</span>
+<span class="s">      AllowAll</span>
+<span class="s">    &lt;/Limit&gt;</span>
+<span class="s">  &lt;/Directory&gt;</span>
+<span class="s">&lt;/Anonymous&gt;</span>
+
+<span class="c"># 29) FTP2100Tanarok: 2100-as port, csak a tanarok csoport, a saját mappájukba zárva, SSL is (nem kötelező)</span>
+<span class="s">&lt;VirtualHost $IP&gt;</span>
+<span class="s">  ServerName        &quot;FTP2100Tanarok&quot;</span>
+<span class="s">  Port              2100</span>
+<span class="s">  DefaultRoot       $FTP/2100Tanarok</span>
+<span class="s">  RequireValidShell off</span>
+<span class="s">  AllowOverwrite    on</span>
+<span class="s">  Umask             007 007</span>
+<span class="s">  PassivePorts      $PASV_TOL $PASV_IG</span>
+<span class="s">  &lt;Limit LOGIN&gt;</span>
+<span class="s">    AllowGroup tanarok</span>
+<span class="s">    DenyAll</span>
+<span class="s">  &lt;/Limit&gt;</span>
+<span class="s">  TLSEngine                on</span>
+<span class="s">  TLSRequired              off</span>
+<span class="s">  TLSProtocol              TLSv1.2 TLSv1.3</span>
+<span class="s">  TLSRSACertificateFile    /etc/proftpd/ssl/vizsga.crt</span>
+<span class="s">  TLSRSACertificateKeyFile /etc/proftpd/ssl/vizsga.key</span>
+<span class="s">  TLSOptions               NoSessionReuseRequired</span>
+<span class="s">  TLSLog                   /var/log/proftpd/tls.log</span>
+<span class="s">&lt;/VirtualHost&gt;</span>
+<span class="s">VEGE2</span>
+
+<span class="s">ls -l /etc/proftpd/ssl/                </span><span class="c"># vizsga.crt, vizsga.key</span>
+<span class="s">proftpd -t                           </span><span class="c"># a beállítás ellenőrzése: &quot;Syntax check complete&quot;</span>
+<span class="s">systemctl restart proftpd</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">sleep 2</span>
+<span class="s">ss -tlnp | grep proftpd                                             </span><span class="c"># :21 és :2100</span>
+<span class="s">curl -sS --list-only ftp://localhost/                               </span><span class="c"># Download, Upload</span>
+<span class="s">curl -sS --list-only --user tanar1:Password123 ftp://$IP:2100/      </span><span class="c"># üres lista, hiba nélkül</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 6_ftp.sh 2&gt;&amp;1 | tee 6_ftp.log</span></pre></div>
+<h2>19. KLIENS: SMB-KVÓTA, WEB- ÉS FTP-PRÓBA</h2>
+<div class="blk W"><div class="lab"><span>KLIENS – 7_kliens.sh</span><button type="button">Másolás</button></div><pre><span class="w">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="w">cat &gt; 7_kliens.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 7_kliens.sh - KLIENS: kvóta próba a TanarIr-en tanar2-vel (14.) | weboldalak (25-27.) | FTP (28-29.)</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="w">SZERVER=&#x27;192.168.10.1&#x27;</span>
+<span class="w">JELSZO=&#x27;Password123&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="w">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="w">apt-get -y -q -o DPkg::Lock::Timeout=300 install smbclient curl</span>
+
+<span class="w">cd /tmp</span>
+<span class="w">head -c 5000000 /dev/zero &gt; tanar2_5mb.bin</span>
+<span class="w">head -c 8000000 /dev/zero &gt; tanar2_8mb.bin</span>
+<span class="w">echo proba &gt; feltolt.txt</span>
+
+<span class="w">echo &#x27;== 14) TanarIr: tanar2 - 5 MB sikerül, 8 MB már nem (13 MB &gt; 10 MB) ==&#x27;</span>
+<span class="w">smbclient //$SZERVER/TanarIr -U tanar2%$JELSZO -c &#x27;put tanar2_5mb.bin; put tanar2_8mb.bin; ls&#x27;</span>
+<span class="w">echo &#x27;== TanarIr: diak1 - nem tanár, be sem léphet ==&#x27;</span>
+<span class="w">smbclient //$SZERVER/TanarIr -U diak1%$JELSZO -c &#x27;ls&#x27;</span>
+
+<span class="w">echo &#x27;== 25-27) Weboldalak ==&#x27;</span>
+<span class="w">curl -sS http://$SZERVER                             </span><span class="c"># X80: személyes adatok</span>
+<span class="w">curl -sS -k https://$SZERVER                         </span><span class="c"># X443: órarend (-k: önaláírt tanúsítvány)</span>
+<span class="w">curl -sS http://$SZERVER:800                         </span><span class="c"># X800 http</span>
+<span class="w">curl -sS -k https://$SZERVER:8443                    </span><span class="c"># X800 https</span>
+
+<span class="w">echo &#x27;== 28) FTP21Anon (névtelen) ==&#x27;</span>
+<span class="w">curl -sS --list-only ftp://$SZERVER/                                         </span><span class="c"># Download, Upload</span>
+<span class="w">curl -sS -T feltolt.txt ftp://$SZERVER/Upload/ &amp;&amp; echo &#x27;Upload: OK&#x27;</span>
+<span class="w">curl -sS -T feltolt.txt ftp://$SZERVER/Download/ || echo &#x27;Download: NEM ENGEDI (helyes)&#x27;</span>
+<span class="w">echo &#x27;== 29) FTP2100Tanarok ==&#x27;</span>
+<span class="w">curl -sS -T feltolt.txt --user tanar1:$JELSZO ftp://$SZERVER:2100/ &amp;&amp; echo &#x27;tanar1 feltölt: OK&#x27;</span>
+<span class="w">curl -sS --list-only --ssl-reqd -k --user tanar1:$JELSZO ftp://$SZERVER:2100/   </span><span class="c"># SSL-lel: feltolt.txt</span>
+<span class="w">curl -sS --list-only --user diak1:$JELSZO ftp://$SZERVER:2100/ || echo &#x27;diak1: NEM ENGEDI (helyes)&#x27;</span>
+<span class="w">VEGE</span>
+<span class="w">echo &#x27;Password123&#x27; | sudo -S bash 7_kliens.sh 2&gt;&amp;1 | tee 7_kliens.log</span></pre></div>
+<h2>20. GYAKORI HIBÁK – A LABORBAN ELŐJÖTTEK</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Tünet</th><th>Ok</th><th>Megoldás</th></tr><tr><td>Network is unreachable, 2620:… / 2a06:… címek</td><td>az apt IPv6-on próbálkozik, a Vizsga hálón nincs IPv6</td><td>echo 'Acquire::ForceIPv4 "true";' &gt; /etc/apt/apt.conf.d/99-csak-ipv4</td></tr><tr><td>ping 8.8.8.8 jó, de az apt / curl: connection timed out</td><td>a gazdagép víruskeresője (Avast Webvédelem) eldobja a NAT-olt webforgalmat</td><td>Avast-pajzsok letiltása 10 percre (tálca ikon), vagy második kártya a Default Switch-en</td></tr><tr><td>404 Not Found, régi verziót keres (…3.5)</td><td>nem futott apt-get update</td><td>előbb apt-get update, utána install</td></tr><tr><td>setfacl: command not found</td><td>az acl csomag a 26.04-en nincs fent</td><td>apt-get install acl (a szkript eleje)</td></tr><tr><td>ping a gazdagépre (…254): 0 received</td><td>a Windows tűzfala nem válaszol pingre</td><td>nem hiba – a 8.8.8.8-at pingeld</td></tr><tr><td>Object "adr" is unknown · E: Invalid operation installo</td><td>elütés</td><td>ip addr · install – Enter előtt olvasd vissza</td></tr><tr><td>a felfelé nyíllal visszahozott sor ugyanazt a hibát adja</td><td>a régi, hibás sort futtatod újra</td><td>javítsd a sort, vagy írd be újra</td></tr><tr><td>&gt; jelek, a bash vár</td><td>a here-document nem kapta meg a VEGE sort (csak részben ment át a beillesztés)</td><td>Ctrl+C, és újra az egész blokk (Terminal: „Beillesztés mindenképp”)</td></tr><tr><td>Hyper-V: „A sorozat egynél több elemet tartalmaz”</td><td>több azonos nevű (Vizsga) switch</td><td>00 jegyzet javító blokkja; PowerShellben $sw = $SW (nem kis-nagybetű érzékeny!)</td></tr><tr><td>Waiting for cache lock … (unattended-upgr), órákig</td><td>háttérfrissítés + Avast</td><td>11. pont: unattended-upgrades ki; ne Ctrl+C</td></tr><tr><td>cd: too many arguments</td><td>cd ~/SZK-* – több munkamappa van</td><td>cd "$(ls -d ~/SZK-* | tail -1)"</td></tr><tr><td>setquota/repquota: Cannot stat() mounted device tmpfs</td><td>26.04: a /tmp, /dev/shm kvótával csatolt</td><td>nem hiba (kilépési kód 0); grep -v 'device tmpfs'</td></tr><tr><td>repquota csak a root sorát mutatja</td><td>alapból csak aki már írt</td><td>repquota -v -s (külön, a -sv hibás)</td></tr><tr><td>lsblk: linux_raid_member a törlés után</td><td>az udev régi adata</td><td>wipefs /dev/sdX (üres = tiszta); udevadm trigger --subsystem-match=block --action=change</td></tr><tr><td>RAID: [3/2] [UU_] rögtön a létrehozás után</td><td>RAID5 építés: a paritás a harmadikra recovery-vel kerül</td><td>nem hiba – várd meg: [3/3] [UUU]</td></tr><tr><td>proftpd: unable to load mod_tls.c</td><td>26.04: külön csomag</td><td>apt-get install proftpd-mod-crypto</td></tr><tr><td>proftpd: … does not exist or does not contain a certificate / Permission denied (key)</td><td>AppArmor</td><td>tanúsítvány + kulcs: /etc/proftpd/ssl/</td></tr><tr><td>FTP 530 · Directory … is not accessible · DENIED … /mnt/W/FTP</td><td>AppArmor + az ftp nem léphet át a mappán</td><td>/etc/apparmor.d/local/proftpd; setfacl -m u:ftp:--x</td></tr><tr><td>a szkript a rossz gépen futott</td><td>két terminálfül, rossz volt előtérben</td><td>beillesztés előtt nézd a promptot: vizsga@szerver / vizsga-kliens@kliens</td></tr></table>
 <script>
 document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
  var t=b.closest('.blk').querySelector('pre').innerText;
