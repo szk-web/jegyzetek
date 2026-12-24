@@ -27,11 +27,11 @@ table.t th{background:#f1f3f6}
 code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4px;border-radius:3px}
 </style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">Bash tartalomjegyzék</a></div>
 <h1>TÉMAKÖRÖS ÖSSZEFOGLALÓ – BEVÁLT BASH-BLOKKOK (LINUX)</h1>
-<p>Vizsgán: keresd meg a témát, másold a blokkot, és csak a <b>VÁLTOZÓK</b> részt írd át a feladat szövegéből. Minden blokk <b>kérdés nélkül, egyben lefut</b> – ahol egy parancs kérdezne, ott a blokk tartalmazza a választ. Minden feladat után bővül. Jelenleg: <b>Gyak1, Gyak2, Gyak3, Gyak4</b> – laborban kipróbálva (Ubuntu Server 26.04.1).</p>
+<p>Vizsgán: keresd meg a témát, másold a blokkot, és csak a <b>VÁLTOZÓK</b> részt írd át a feladat szövegéből. Minden blokk <b>kérdés nélkül, egyben lefut</b> – ahol egy parancs kérdezne, ott a blokk tartalmazza a választ. Minden feladat után bővül. Jelenleg: <b>Gyak1, Gyak2, Gyak3, Gyak4, Gyak5</b> – laborban kipróbálva (Ubuntu Server 26.04.1).</p>
 <div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = SZERVER</span><span class="w">■ zöld = KLIENS</span><span class="c">■ szürke = magyarázat</span></div>
 <p>Minden szkriptblokk egy másolás: <b>cat &gt; név.sh &lt;&lt;'VEGE'</b> … <b>VEGE</b> létrehozza a fájlt, az utolsó sor rootként futtatja és naplóz. A szűz gépen sima felhasználó vagy (vizsga), a jelszót a <b>sudo -S</b> a parancsból kapja.</p>
 <h3>TARTALOM (a feladatok szokásos sorrendjében)</h3>
-<p>1. Szűz gép: konzol, kézi IP, SSH-szerver · 2. Munkamappa, szkriptfájl, futtatás · 3. Hálózat, gépnév, időzóna (netplan) · 4. Csomagtelepítés kérdés nélkül · 5. Csoport, felhasználó, jelszó · 6. Mappák, jogok (ACL) · 7. Jogok ellenőrzése a felhasználók nevében · 8. Samba-megosztás · 9. Kliens: tartós cifs-csatolás · 10. Kliens: hálózati próba · 11. Labor: automatikus frissítés ki · 12. Új lemez: partíciók, fstab · 13. Kvóta · 14. Megosztás csak egy csoportnak · 15. RAID (mdadm) · 16. LVM csíkozva · 17. Webszerver (Apache, https) · 18. FTP (ProFTPD, AppArmor) · 19. Kliens: SMB-, web- és FTP-próba · 20. Útválasztó + NAT (nftables) · 21. DNS-szerver (bind9) · 22. Belépési idő (pam_time) · 23. Jelszóházirend, zárolás (pam_faillock) · 24. Megosztás: olvasók, egy író, tiltott fájltípusok · 25. Kliens a belső hálón · 26. Két kártya + adatlemez egyben · 27. DHCP-szerver kizárással · 28. Dolgozók: home külön lemezen, nem módosítható jelszó · 29. Home megosztások ([homes]) kvótával + közös mappa · 30. DHCP-s kliens, H: és K:, minden szabály bizonyítása · 31. Gyakori hibák</p>
+<p>1. Szűz gép: konzol, kézi IP, SSH-szerver · 2. Munkamappa, szkriptfájl, futtatás · 3. Hálózat, gépnév, időzóna (netplan) · 4. Csomagtelepítés kérdés nélkül · 5. Csoport, felhasználó, jelszó · 6. Mappák, jogok (ACL) · 7. Jogok ellenőrzése a felhasználók nevében · 8. Samba-megosztás · 9. Kliens: tartós cifs-csatolás · 10. Kliens: hálózati próba · 11. Labor: automatikus frissítés ki · 12. Új lemez: partíciók, fstab · 13. Kvóta · 14. Megosztás csak egy csoportnak · 15. RAID (mdadm) · 16. LVM csíkozva · 17. Webszerver (Apache, https) · 18. FTP (ProFTPD, AppArmor) · 19. Kliens: SMB-, web- és FTP-próba · 20. Útválasztó + NAT (nftables) · 21. DNS-szerver (bind9) · 22. Belépési idő (pam_time) · 23. Jelszóházirend, zárolás (pam_faillock) · 24. Megosztás: olvasók, egy író, tiltott fájltípusok · 25. Kliens a belső hálón · 26. Két kártya + adatlemez egyben · 27. DHCP-szerver kizárással · 28. Dolgozók: home külön lemezen, nem módosítható jelszó · 29. Home megosztások ([homes]) kvótával + közös mappa · 30. DHCP-s kliens, H: és K:, minden szabály bizonyítása · 31. Külön jelszószabály és zárolás egy csoportnak · 32. Tűzfal (ufw) + böngészés tiltása egy csoportnak · 33. Név alapú webhely + CNAME · 34. NAT tűzfal mellett · 35. Szabályok bizonyítása próbafelhasználókkal · 36. Gyakori hibák</p>
 <h2>1. SZŰZ GÉP: KONZOL, KÉZI IP, SSH-SZERVER</h2>
 <p>A Hyper-V ablakba nem lehet beilleszteni (a „begépeltetés” összekeveri a jeleket) – ide csak ezt írd be kézzel, egyenként. A feladat IP-jével és átjárójával.</p>
 <div class="blk S"><div class="lab"><span>SZERVER / KLIENS – konzol, kézzel</span><button type="button">Másolás</button></div><pre><span class="s">sudo ip link set eth0 up</span>
@@ -1707,8 +1707,492 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">userdel -r proba 2&gt;/dev/null</span>
 <span class="s">VEGE</span>
 <span class="s">echo &#x27;Password123&#x27; | sudo -S bash 7_ellenorzes.sh 2&gt;&amp;1 | tee 7_ellenorzes.log</span></pre></div>
-<h2>31. GYAKORI HIBÁK – A LABORBAN ELŐJÖTTEK</h2>
-<table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Tünet</th><th>Ok</th><th>Megoldás</th></tr><tr><td>Network is unreachable, 2620:… / 2a06:… címek</td><td>az apt IPv6-on próbálkozik, a Vizsga hálón nincs IPv6</td><td>echo 'Acquire::ForceIPv4 "true";' &gt; /etc/apt/apt.conf.d/99-csak-ipv4</td></tr><tr><td>ping 8.8.8.8 jó, de az apt / curl: connection timed out</td><td>a gazdagép víruskeresője (Avast Webvédelem) eldobja a NAT-olt webforgalmat</td><td>Avast-pajzsok letiltása 10 percre (tálca ikon), vagy második kártya a Default Switch-en</td></tr><tr><td>404 Not Found, régi verziót keres (…3.5)</td><td>nem futott apt-get update</td><td>előbb apt-get update, utána install</td></tr><tr><td>setfacl: command not found</td><td>az acl csomag a 26.04-en nincs fent</td><td>apt-get install acl (a szkript eleje)</td></tr><tr><td>ping a gazdagépre (…254): 0 received</td><td>a Windows tűzfala nem válaszol pingre</td><td>nem hiba – a 8.8.8.8-at pingeld</td></tr><tr><td>Object "adr" is unknown · E: Invalid operation installo</td><td>elütés</td><td>ip addr · install – Enter előtt olvasd vissza</td></tr><tr><td>a felfelé nyíllal visszahozott sor ugyanazt a hibát adja</td><td>a régi, hibás sort futtatod újra</td><td>javítsd a sort, vagy írd be újra</td></tr><tr><td>&gt; jelek, a bash vár</td><td>a here-document nem kapta meg a VEGE sort (csak részben ment át a beillesztés)</td><td>Ctrl+C, és újra az egész blokk (Terminal: „Beillesztés mindenképp”)</td></tr><tr><td>Hyper-V: „A sorozat egynél több elemet tartalmaz”</td><td>több azonos nevű (Vizsga) switch</td><td>00 jegyzet javító blokkja; PowerShellben $sw = $SW (nem kis-nagybetű érzékeny!)</td></tr><tr><td>Waiting for cache lock … (unattended-upgr), órákig</td><td>háttérfrissítés + Avast</td><td>11. pont: unattended-upgrades ki; ne Ctrl+C</td></tr><tr><td>cd: too many arguments</td><td>cd ~/SZK-* – több munkamappa van</td><td>cd "$(ls -d ~/SZK-* | tail -1)"</td></tr><tr><td>setquota/repquota: Cannot stat() mounted device tmpfs</td><td>26.04: a /tmp, /dev/shm kvótával csatolt</td><td>nem hiba (kilépési kód 0); grep -v 'device tmpfs'</td></tr><tr><td>repquota csak a root sorát mutatja</td><td>alapból csak aki már írt</td><td>repquota -v -s (külön, a -sv hibás)</td></tr><tr><td>lsblk: linux_raid_member a törlés után</td><td>az udev régi adata</td><td>wipefs /dev/sdX (üres = tiszta); udevadm trigger --subsystem-match=block --action=change</td></tr><tr><td>RAID: [3/2] [UU_] rögtön a létrehozás után</td><td>RAID5 építés: a paritás a harmadikra recovery-vel kerül</td><td>nem hiba – várd meg: [3/3] [UUU]</td></tr><tr><td>proftpd: unable to load mod_tls.c</td><td>26.04: külön csomag</td><td>apt-get install proftpd-mod-crypto</td></tr><tr><td>proftpd: … does not exist or does not contain a certificate / Permission denied (key)</td><td>AppArmor</td><td>tanúsítvány + kulcs: /etc/proftpd/ssl/</td></tr><tr><td>FTP 530 · Directory … is not accessible · DENIED … /mnt/W/FTP</td><td>AppArmor + az ftp nem léphet át a mappán</td><td>/etc/apparmor.d/local/proftpd; setfacl -m u:ftp:--x</td></tr><tr><td>a szkript a rossz gépen futott</td><td>két terminálfül, rossz volt előtérben</td><td>beillesztés előtt nézd a promptot: vizsga@szerver / vizsga-kliens@kliens</td></tr><tr><td>netplan apply után megszakad az SSH (Connection reset)</td><td>a külső kártyának csak kézi, ideiglenes IP-je volt</td><td>előbb 1_alap.sh, csak utána más hálózati szkript</td></tr><tr><td>a netplanban már más DNS van, a gép mégis a régit (8.8.8.8) kérdezi</td><td>a kézzel beírt resolvectl dns erősebb a netplannál</td><td>sudo resolvectl revert eth0</td></tr><tr><td>Failed to parse DNS server address: echo</td><td>két parancs egy sorba került</td><td>minden kézi sor végén Enter</td></tr><tr><td>egy belépés jó jelszóval is Permission denied</td><td>zárolva (faillock) vagy tiltott idő (pam_time)</td><td>sudo faillock --user név · sudo journalctl -t sshd-session | tail</td></tr><tr><td>ssh: Connection refused</td><td>az openssh-server nem települt fel (az Avast közben visszakapcsolt, az apt hibát adott)</td><td>Avast ki 1 órára, a konzolon újra: apt-get update, install openssh-server</td></tr><tr><td>tee: … No such file or directory, de a sor megjelenik a képernyőn</td><td>elütött útvonal: a tee akkor is kiírja a sort, ha a fájlt nem tudta megírni</td><td>/etc/apt/apt.conf.d/… – ellenőrzés: cat a fájlra</td></tr><tr><td>.local végű nevet a kliens nem old fel, pedig a dig @szerver jó</td><td>a .local nevet az Ubuntu csak keresési tartományként kérdezi a DNS-től</td><td>netplan: dhcp4-overrides: use-domains: true (szerveren: search)</td></tr><tr><td>isc-dhcp-server: failed a telepítéskor</td><td>még nincs beállítva a kártya és a tartomány</td><td>nem hiba – a szkript beállítja és újraindítja</td></tr></table>
+<h2>31. KÜLÖN JELSZÓSZABÁLY ÉS ZÁROLÁS EGY CSOPORTNAK (GYAK5)</h2>
+<p>A <b>pam_succeed_if.so … user notingroup g_sales</b> sor <b>[success=1]</b>-gyel átugorja a következő, szigorú sort annál, aki nem tagja a csoportnak (= finomhangolt jelszóházirend, PSO). <b>pam_pwquality</b>: minlen, minclass (karakterfajták). <b>/etc/security/faillock.conf</b>: deny, unlock_time (mp). Az osztály csoportja az elsődleges csoport (<b>useradd -g</b>), a közös csoport a <b>-G</b>. Az első SSH-ablak maradjon nyitva, amíg egy másikban ki nem próbáltad a belépést.</p>
+<div class="blk S"><div class="lab"><span>SZERVER – 3_felhasznalok.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 3_felhasznalok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 3_felhasznalok.sh - SZERVER: g_sales, g_marketing, g_hr csoport, dolgozók, belépés hétköznap 8-22,</span>
+<span class="c"># jelszó: mindenkinek min. 5 karakter; Sales: min. 8 karakter, 3 karakterfajta, 5 hiba után 30 perc zárolás</span>
+<span class="c"># OU helyett: biztosito csoport (mindenki), osztályonként G_ csoport. Home: /mnt/E/Biztosító/&lt;Osztály&gt;/&lt;név&gt;</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">JELSZO=&#x27;A123456a@&#x27;</span>
+<span class="s">GYOKER=&#x27;/mnt/E/Biztosító&#x27;</span>
+<span class="s">OU=&#x27;biztosito&#x27;</span>
+<span class="s">IDO=&#x27;Wk0800-2200&#x27;                    </span><span class="c"># Wk = hétfő-péntek</span>
+<span class="s">MINHOSSZ=5                           </span><span class="c"># mindenkinek</span>
+<span class="s">SZIGORU=&#x27;g_sales&#x27;                    </span><span class="c"># erre a csoportra külön, szigorúbb szabály (a Windowsos PSO)</span>
+<span class="s">SZIGORU_HOSSZ=8</span>
+<span class="s">SZIGORU_FAJTA=3                      </span><span class="c"># kisbetű / nagybetű / szám / írásjel közül legalább ennyi</span>
+<span class="s">HIBA=5</span>
+<span class="s">ZAROLAS_MP=1800                      </span><span class="c"># 30 perc (másodpercben)</span>
+<span class="c"># bejelentkezési név : teljes név : osztály</span>
+<span class="s">DOLGOZOK=&#x27;kiss.attila:Kiss Attila:Sales</span>
+<span class="s">nagy.peter:Nagy Péter:Marketing</span>
+<span class="s">kovacs.eva:Kovács Éva:HR&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">apt-get -q -o DPkg::Lock::Timeout=300 update</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=300 install libpam-pwquality</span>
+
+<span class="c"># PAM-mentés (vissza: sudo sh -c &quot;cp /root/pam-mentes/common-* /etc/pam.d/&quot;), mappák, csoportok</span>
+<span class="s">mkdir -p /root/pam-mentes &quot;$GYOKER&quot;</span>
+<span class="s">cp --update=none /etc/pam.d/sshd /etc/pam.d/login /etc/pam.d/common-* /etc/security/time.conf /root/pam-mentes/</span>
+<span class="s">chmod 711 &quot;$GYOKER&quot;</span>
+<span class="s">groupadd -f $OU</span>
+
+<span class="c"># Jelszószabályok: aki NEM tagja a szigorú csoportnak, annál a pwquality sort átugorja (success=1)</span>
+<span class="s">cat &gt; /etc/pam.d/common-password &lt;&lt;VEGE2</span>
+<span class="c"># mindenkinek min. $MINHOSSZ karakter (pam_unix minlen); $SZIGORU: min. $SZIGORU_HOSSZ karakter, $SZIGORU_FAJTA karakterfajta (pam_pwquality)</span>
+<span class="s">password [success=1 default=ignore] pam_succeed_if.so quiet user notingroup $SZIGORU</span>
+<span class="s">password requisite                  pam_pwquality.so retry=1 minlen=$SZIGORU_HOSSZ minclass=$SZIGORU_FAJTA dictcheck=0</span>
+<span class="s">password [success=1 default=ignore] pam_unix.so minlen=$MINHOSSZ try_first_pass yescrypt</span>
+<span class="s">password requisite                  pam_deny.so</span>
+<span class="s">password required                   pam_permit.so</span>
+<span class="s">VEGE2</span>
+
+<span class="c"># Zárolás a megadott számú rossz jelszó után, csak a szigorú csoportnak (a többieknél a pam_faillock sorokat átugorja)</span>
+<span class="s">cat &gt; /etc/security/faillock.conf &lt;&lt;VEGE2</span>
+<span class="s">deny = $HIBA</span>
+<span class="s">unlock_time = $ZAROLAS_MP</span>
+<span class="s">fail_interval = $ZAROLAS_MP</span>
+<span class="s">VEGE2</span>
+<span class="s">cat &gt; /etc/pam.d/common-auth &lt;&lt;VEGE2</span>
+<span class="s">auth [success=1 default=ignore] pam_succeed_if.so quiet user notingroup $SZIGORU</span>
+<span class="s">auth requisite                  pam_faillock.so preauth</span>
+<span class="s">auth [success=3 default=ignore] pam_unix.so nullok try_first_pass</span>
+<span class="s">auth [success=1 default=ignore] pam_succeed_if.so quiet user notingroup $SZIGORU</span>
+<span class="s">auth [default=die]              pam_faillock.so authfail</span>
+<span class="s">auth requisite                  pam_deny.so</span>
+<span class="s">auth required                   pam_permit.so</span>
+<span class="s">auth optional                   pam_cap.so</span>
+<span class="s">VEGE2</span>
+<span class="s">grep -q pam_faillock /etc/pam.d/common-account || echo &#x27;account required pam_faillock.so&#x27; &gt;&gt; /etc/pam.d/common-account</span>
+
+<span class="c"># Dolgozók</span>
+<span class="s">NEVEK=&#x27;&#x27;</span>
+<span class="s">while IFS=: read -r LOGIN TELJES OSZTALY; do</span>
+<span class="s">    CS=&quot;g_${OSZTALY,,}&quot;              </span><span class="c"># Sales -&gt; g_sales</span>
+<span class="s">    groupadd -f &quot;$CS&quot;</span>
+<span class="s">    mkdir -p &quot;$GYOKER/$OSZTALY&quot;; chmod 711 &quot;$GYOKER/$OSZTALY&quot;</span>
+<span class="c">    # -g: az osztály csoportja az elsődleges csoport (a Sales böngészés-tiltás ez alapján ismeri fel)</span>
+<span class="s">    id &quot;$LOGIN&quot; &gt;/dev/null 2&gt;&amp;1 || useradd -m -d &quot;$GYOKER/$OSZTALY/$LOGIN&quot; -g &quot;$CS&quot; -G $OU -c &quot;$TELJES&quot; -s /bin/bash &quot;$LOGIN&quot;</span>
+<span class="s">    echo &quot;$LOGIN:$JELSZO&quot; | chpasswd</span>
+<span class="s">    chmod 700 &quot;$GYOKER/$OSZTALY/$LOGIN&quot;</span>
+<span class="s">    chage -m 99999 -M -1 &quot;$LOGIN&quot;    </span><span class="c"># jelszó nem módosítható, nem jár le</span>
+<span class="s">    NEVEK=&quot;${NEVEK:+$NEVEK|}$LOGIN&quot;</span>
+<span class="s">done &lt;&lt;&lt; &quot;$DOLGOZOK&quot;</span>
+
+<span class="c"># Belépési idő (pam_time) az SSH-nak és a konzolnak</span>
+<span class="s">for p in sshd login; do</span>
+<span class="s">    grep -q &quot;^$p;\*;$NEVEK;&quot; /etc/security/time.conf || echo &quot;$p;*;$NEVEK;$IDO&quot; &gt;&gt; /etc/security/time.conf</span>
+<span class="s">    grep -q &#x27;^account.*pam_time.so&#x27; /etc/pam.d/$p || \</span>
+<span class="s">        sed -i &#x27;/^@include common-account/i account    required     pam_time.so&#x27; /etc/pam.d/$p</span>
+<span class="s">done</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">getent group $OU g_sales g_marketing g_hr</span>
+<span class="s">getent passwd kiss.attila nagy.peter kovacs.eva    </span><span class="c"># teljes név, /mnt/E/Biztosító/&lt;Osztály&gt;/...</span>
+<span class="s">for f in kiss.attila nagy.peter kovacs.eva; do id $f; done</span>
+<span class="s">chage -l kiss.attila | grep -E &#x27;Password expires|Minimum&#x27;</span>
+<span class="s">grep -v &#x27;^#&#x27; /etc/security/time.conf | grep .      </span><span class="c"># Wk0800-2200</span>
+<span class="s">grep -v &#x27;^#&#x27; /etc/pam.d/common-password | grep .</span>
+<span class="s">cat /etc/security/faillock.conf /etc/pam.d/common-auth</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 3_felhasznalok.sh 2&gt;&amp;1 | tee 3_felhasznalok.log</span></pre></div>
+<div class="blk S"><div class="lab"><span>SZERVER – 4_mappak_kvota.sh (kvóta csak egy csoport tagjainak)</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 4_mappak_kvota.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 4_mappak_kvota.sh - SZERVER: Sales kvóta 150 MB (kemény), H: = [homes], K: = [Kozos] megosztás</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">CSATOL=&#x27;/mnt/E&#x27;</span>
+<span class="s">MINDENKI=&#x27;biztosito&#x27;                 </span><span class="c"># a Közös mappát ők írják</span>
+<span class="s">KVOTAS=&#x27;g_sales&#x27;                     </span><span class="c"># csak ennek a csoportnak van kvótája</span>
+<span class="s">KVOTA_KB=$((150 * 1024))             </span><span class="c"># 150 MB kemény korlát (HARD)</span>
+<span class="s">KOZOS=&#x27;/mnt/E/Közös&#x27;</span>
+<span class="s">MEGOSZT=&#x27;Kozos&#x27;</span>
+<span class="s">JELSZO=&#x27;A123456a@&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">apt-get -q -o DPkg::Lock::Timeout=300 update</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=300 install quota samba smbclient acl</span>
+<span class="s">modprobe quota_v2 2&gt;/dev/null || apt-get -y -q -o DPkg::Lock::Timeout=300 install linux-modules-extra-$(uname -r)</span>
+
+<span class="c"># Kvóta: akinek az elsődleges csoportja a g_sales</span>
+<span class="s">quotaon $CSATOL 2&gt;/dev/null</span>
+<span class="s">GID=$(getent group $KVOTAS | cut -d: -f3)</span>
+<span class="s">for f in $(getent passwd | awk -F: -v g=$GID &#x27;$4 == g {print $1}&#x27;); do</span>
+<span class="s">    setquota -u &quot;$f&quot; 0 $KVOTA_KB 0 0 $CSATOL 2&gt;&amp;1 | grep -v &#x27;device tmpfs&#x27;</span>
+<span class="s">done</span>
+
+<span class="c"># Közös mappa: minden dolgozó írja</span>
+<span class="s">mkdir -p &quot;$KOZOS&quot;</span>
+<span class="s">chown root:$MINDENKI &quot;$KOZOS&quot;</span>
+<span class="s">setfacl    -m u::rwx,g::rwx,o::--- &quot;$KOZOS&quot;</span>
+<span class="s">setfacl -d -m u::rwx,g::rwx,o::--- &quot;$KOZOS&quot;</span>
+<span class="s">chmod g+s &quot;$KOZOS&quot;</span>
+
+<span class="s">grep -q &#x27;^\[homes\]&#x27; /etc/samba/smb.conf || cat &gt;&gt; /etc/samba/smb.conf &lt;&lt;VEGE2</span>
+
+<span class="s">[homes]</span>
+<span class="s">   comment = Home mappak (H:)</span>
+<span class="s">   browseable = no</span>
+<span class="s">   read only = no</span>
+<span class="s">   valid users = %S</span>
+<span class="s">   create mask = 0700</span>
+<span class="s">   directory mask = 0700</span>
+
+<span class="s">[$MEGOSZT]</span>
+<span class="s">   comment = Kozos (K:)</span>
+<span class="s">   path = $KOZOS</span>
+<span class="s">   valid users = @$MINDENKI</span>
+<span class="s">   read only = no</span>
+<span class="s">   inherit acls = yes</span>
+<span class="s">   create mask = 0770</span>
+<span class="s">   directory mask = 0770</span>
+<span class="s">VEGE2</span>
+<span class="s">for f in $(getent group $MINDENKI | cut -d: -f4 | tr &#x27;,&#x27; &#x27; &#x27;); do</span>
+<span class="s">    printf &#x27;%s\n%s\n&#x27; &quot;$JELSZO&quot; &quot;$JELSZO&quot; | smbpasswd -s -a &quot;$f&quot;</span>
+<span class="s">done</span>
+<span class="s">systemctl restart smbd</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">find /mnt/E/Biztosító -maxdepth 2 -type d          </span><span class="c"># Sales/kiss.attila, Marketing/nagy.peter, HR/kovacs.eva</span>
+<span class="s">quotaon -p $CSATOL 2&gt;&amp;1 | grep &#x27;user quota&#x27;        </span><span class="c"># user quota on /mnt/E ... is on</span>
+<span class="s">repquota -v -s $CSATOL 2&gt;&amp;1 | grep -E &#x27;hard|kiss|nagy|kovacs&#x27;   </span><span class="c"># csak kiss.attila: hard 150M</span>
+<span class="s">testparm -s 2&gt;/dev/null | grep -A8 -E &#x27;^\[(homes|Kozos)\]&#x27;</span>
+<span class="s">smbclient -L //localhost -U kiss.attila%$JELSZO 2&gt;/dev/null | grep -E &#x27;Kozos|kiss&#x27;</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 4_mappak_kvota.sh 2&gt;&amp;1 | tee 4_mappak_kvota.log</span></pre></div>
+<h2>32. TŰZFAL (UFW) + BÖNGÉSZÉS TILTÁSA EGY CSOPORTNAK (NFTABLES)</h2>
+<p>Sorrend: <b>előbb ufw allow 22/tcp, utána ufw --force enable</b> (a --force nélkül kérdez). Csak egy kártyán: <b>ufw allow in on eth1 to any port 53</b>. Átmenő forgalom: <b>ufw route allow in on eth1 out on eth0</b>. Felhasználó csoportja szerinti tiltás: <b>meta skgid</b>. Az nftables-t <b>nft -f /etc/nftables.conf</b>-fal töltsd újra; a systemctl restart nftables a tűzfalat is törli (helyreállítás: ufw reload).</p>
+<div class="blk S"><div class="lab"><span>SZERVER – 5_szabalyok.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 5_szabalyok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 5_szabalyok.sh - SZERVER: a három csoportházirend (GPO) megfelelője:</span>
+<span class="c"># 1) tűzfal be (ufw) · 2) Sales nem böngészhet (nftables, elsődleges csoport alapján) · 3) Marketing: számológép az asztalon</span>
+<span class="c"># FONTOS: az nftables-t ne &quot;restart&quot;-tal indítsd újra - az a tűzfal (ufw) szabályait is törölné. Helyette: nft -f /etc/nftables.conf</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">BELSO_IP=&#x27;10.200.20.1&#x27;</span>
+<span class="s">TILTOTT=&#x27;g_sales&#x27;                    </span><span class="c"># ez a csoport nem böngészhet</span>
+<span class="s">ASZTAL=&#x27;g_marketing&#x27;                 </span><span class="c"># ez a csoport kap számológépet</span>
+<span class="c"># ====================</span>
+
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=300 install ufw nftables bc</span>
+<span class="s">KULSO=$(ip route show default | awk &#x27;{print $5; exit}&#x27;)</span>
+<span class="s">BELSO=$(ip -o -4 addr show | awk -v i=&quot;$BELSO_IP/24&quot; &#x27;$4 == i {print $2; exit}&#x27;)</span>
+
+<span class="c"># 2) Sales: a 80/443/8080-as portra kimenő kapcsolat tiltva - a felhasználó csoportja alapján (skgid)</span>
+<span class="s">GID=$(getent group $TILTOTT | cut -d: -f3)</span>
+<span class="s">mkdir -p /etc/nftables.d</span>
+<span class="s">cat &gt; /etc/nftables.conf &lt;&lt;VEGE2</span>
+<span class="c">#!/usr/sbin/nft -f</span>
+<span class="s">include &quot;/etc/nftables.d/*.conf&quot;</span>
+<span class="s">VEGE2</span>
+<span class="s">cat &gt; /etc/nftables.d/sales.conf &lt;&lt;VEGE2</span>
+<span class="s">table inet sales</span>
+<span class="s">delete table inet sales</span>
+<span class="s">table inet sales {</span>
+<span class="s">    chain output {</span>
+<span class="s">        type filter hook output priority filter; policy accept;</span>
+<span class="s">        meta skgid $GID tcp dport { 80, 443, 8080 } reject with tcp reset</span>
+<span class="s">        meta skgid $GID udp dport 443 reject</span>
+<span class="s">    }</span>
+<span class="s">}</span>
+<span class="s">VEGE2</span>
+<span class="s">systemctl enable -q nftables</span>
+<span class="s">systemctl start nftables</span>
+<span class="s">nft -f /etc/nftables.conf</span>
+
+<span class="c"># 1) Tűzfal: alapból minden bejövő tiltva, csak a szükséges szolgáltatások engedélyezve</span>
+<span class="s">ufw allow 22/tcp                                   </span><span class="c"># SSH (előbb engedélyezni, utána bekapcsolni!)</span>
+<span class="s">ufw allow in on $BELSO to any port 53              </span><span class="c"># DNS</span>
+<span class="s">ufw allow in on $BELSO to any port 67 proto udp    </span><span class="c"># DHCP</span>
+<span class="s">ufw allow 80/tcp                                   </span><span class="c"># web (a gazdagép böngészőjéből is: http://192.168.10.1)</span>
+<span class="s">ufw allow in on $BELSO to any port 445 proto tcp   </span><span class="c"># Samba</span>
+<span class="s">ufw route allow in on $BELSO out on $KULSO         </span><span class="c"># a kliens forgalma az internet felé (NAT)</span>
+<span class="s">ufw --force enable                                 </span><span class="c"># --force: nem kérdezi, hogy megszakadhat-e az SSH</span>
+
+<span class="c"># 3) Számológép ikon az asztalra (Desktop mappa) minden marketinges dolgozónak</span>
+<span class="s">GID=$(getent group $ASZTAL | cut -d: -f3)</span>
+<span class="s">getent passwd | awk -F: -v g=$GID &#x27;$4 == g {print $1 &quot;:&quot; $6}&#x27; | while IFS=: read -r F OTTHON; do</span>
+<span class="s">    install -d -o &quot;$F&quot; -g $ASZTAL &quot;$OTTHON/Desktop&quot;</span>
+<span class="s">    cat &gt; &quot;$OTTHON/Desktop/szamologep.desktop&quot; &lt;&lt;VEGE2</span>
+<span class="s">[Desktop Entry]</span>
+<span class="s">Type=Application</span>
+<span class="s">Name=Számológép</span>
+<span class="s">Exec=bc -l</span>
+<span class="s">Terminal=true</span>
+<span class="s">VEGE2</span>
+<span class="s">    chown &quot;$F&quot;:$ASZTAL &quot;$OTTHON/Desktop/szamologep.desktop&quot;</span>
+<span class="s">    chmod 755 &quot;$OTTHON/Desktop/szamologep.desktop&quot;</span>
+<span class="s">done</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">ufw status verbose                                 </span><span class="c"># Status: active, deny (incoming), a szabályok</span>
+<span class="s">nft list table inet sales                          </span><span class="c"># reject sorok</span>
+<span class="s">ls -l /mnt/E/Biztosító/Marketing/*/Desktop         </span><span class="c"># szamologep.desktop</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 5_szabalyok.sh 2&gt;&amp;1 | tee 5_szabalyok.log</span></pre></div>
+<h2>33. NÉV ALAPÚ WEBHELY (APACHE) + CNAME</h2>
+<p>Több oldal egy IP-n, egy porton: a <b>ServerName</b> dönt (= host header). DNS-módosítás után a sorozatszám nőjön.</p>
+<div class="blk S"><div class="lab"><span>SZERVER – 6_web.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 6_web.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 6_web.sh - SZERVER: Apache: alapoldal + marketing.vizsga.local (név alapú webhely, Név;Dátum) + DNS CNAME</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">TARTOMANY=&#x27;vizsga.local&#x27;</span>
+<span class="s">SZERVER=&#x27;vizsga2&#x27;</span>
+<span class="s">OLDAL=&#x27;marketing&#x27;                    </span><span class="c"># marketing.vizsga.local</span>
+<span class="s">MAPPA=&#x27;/var/www/marketingoldal&#x27;</span>
+<span class="s">NEV=&#x27;Szili Kinga&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">apt-get -q -o DPkg::Lock::Timeout=300 update</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=300 install apache2 curl</span>
+
+<span class="c"># A weboldal: Név;Dátum</span>
+<span class="s">mkdir -p $MAPPA</span>
+<span class="s">echo &quot;$NEV;$(date +%Y.%m.%d)&quot; &gt; $MAPPA/index.html</span>
+
+<span class="c"># Név alapú webhely: ugyanaz a 80-as port, a kért név (ServerName) dönti el, melyik oldal jön</span>
+<span class="s">cat &gt; /etc/apache2/sites-available/$OLDAL.conf &lt;&lt;VEGE2</span>
+<span class="s">&lt;VirtualHost *:80&gt;</span>
+<span class="s">    ServerName $OLDAL.$TARTOMANY</span>
+<span class="s">    DocumentRoot $MAPPA</span>
+<span class="s">    &lt;Directory $MAPPA&gt;</span>
+<span class="s">        Require all granted</span>
+<span class="s">    &lt;/Directory&gt;</span>
+<span class="s">&lt;/VirtualHost&gt;</span>
+<span class="s">VEGE2</span>
+<span class="s">echo &quot;ServerName $SZERVER.$TARTOMANY&quot; &gt; /etc/apache2/conf-available/nev.conf</span>
+<span class="s">a2enconf -q nev</span>
+<span class="s">a2ensite -q $OLDAL</span>
+<span class="s">apache2ctl configtest</span>
+<span class="s">systemctl restart apache2</span>
+
+<span class="c"># DNS: CNAME marketing -&gt; vizsga2, és nagyobb sorozatszám (különben a bind9 nem veszi észre a változást)</span>
+<span class="s">ZONA=/etc/bind/db.$TARTOMANY</span>
+<span class="s">grep -q &quot;^$OLDAL &quot; $ZONA || echo &quot;$OLDAL IN CNAME $SZERVER&quot; &gt;&gt; $ZONA</span>
+<span class="s">REGI=$(grep -oE &#x27;[0-9]{10}&#x27; $ZONA | head -1)</span>
+<span class="s">sed -i &quot;s/$REGI/$((REGI + 1))/&quot; $ZONA</span>
+<span class="s">named-checkzone $TARTOMANY $ZONA</span>
+<span class="s">systemctl restart named</span>
+<span class="s">sleep 2</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">ls /etc/apache2/sites-enabled                      </span><span class="c"># 000-default.conf marketing.conf</span>
+<span class="s">dig +short @127.0.0.1 $OLDAL.$TARTOMANY            </span><span class="c"># vizsga2.vizsga.local. + 10.200.20.1</span>
+<span class="s">curl -sS -o /dev/null -w &#x27;localhost: %{http_code}\n&#x27; http://localhost      </span><span class="c"># 200 (alapoldal)</span>
+<span class="s">curl -sS http://$OLDAL.$TARTOMANY                  </span><span class="c"># Szili Kinga;2026.12.24</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 6_web.sh 2&gt;&amp;1 | tee 6_web.log</span></pre></div>
+<h2>34. NAT TŰZFAL (UFW) MELLETT</h2>
+<p>Az ip_forward az ufw saját fájljában is legyen bekapcsolva (/etc/ufw/sysctl.conf), különben újraindításkor visszaállíthatja.</p>
+<div class="blk S"><div class="lab"><span>SZERVER – 7_nat.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 7_nat.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 7_nat.sh - SZERVER: útválasztás + NAT: a kliens a szerveren át éri el az internetet</span>
+<span class="c"># (A DNS-továbbító már a 2. szkriptben, az átengedés a tűzfalon - ufw route allow - az 5.-ben bekerült.)</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">BELSO_HALO=&#x27;10.200.20.0/24&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">KULSO=$(ip route show default | awk &#x27;{print $5; exit}&#x27;)</span>
+
+<span class="c"># A kernel továbbítsa a csomagokat (tartósan). Az ufw saját sysctl-fájlja is van: abban is bekapcsoljuk.</span>
+<span class="s">echo &#x27;net.ipv4.ip_forward = 1&#x27; &gt; /etc/sysctl.d/99-router.conf</span>
+<span class="s">sed -i &#x27;s/^#\?net\/ipv4\/ip_forward=.*/net\/ipv4\/ip_forward=1/&#x27; /etc/ufw/sysctl.conf</span>
+<span class="s">sysctl -q --system</span>
+
+<span class="s">mkdir -p /etc/nftables.d</span>
+<span class="s">cat &gt; /etc/nftables.d/nat.conf &lt;&lt;VEGE2</span>
+<span class="s">table ip belsonat</span>
+<span class="s">delete table ip belsonat</span>
+<span class="s">table ip belsonat {</span>
+<span class="s">    chain postrouting {</span>
+<span class="s">        type nat hook postrouting priority srcnat; policy accept;</span>
+<span class="s">        ip saddr $BELSO_HALO oifname &quot;$KULSO&quot; masquerade</span>
+<span class="s">    }</span>
+<span class="s">}</span>
+<span class="s">VEGE2</span>
+<span class="s">nft -f /etc/nftables.conf            </span><span class="c"># NEM systemctl restart: az a tűzfal szabályait is törölné</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">sysctl net.ipv4.ip_forward           </span><span class="c"># = 1</span>
+<span class="s">nft list table ip belsonat           </span><span class="c"># masquerade sor</span>
+<span class="s">ufw status | grep -E &#x27;Status|FWD&#x27;    </span><span class="c"># active · ALLOW FWD</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 7_nat.sh 2&gt;&amp;1 | tee 7_nat.log</span></pre></div>
+<h2>35. KLIENS + SZABÁLYOK BIZONYÍTÁSA PRÓBAFELHASZNÁLÓKKAL</h2>
+<div class="blk W"><div class="lab"><span>KLIENS – 8_kliens.sh</span><button type="button">Másolás</button></div><pre><span class="w">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="w">cat &gt; 8_kliens.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 8_kliens.sh - KLIENS: DHCP tartósan, gépnév, H: és K: csatolása kiss.attila nevében, minden próba</span>
+<span class="c"># H: = /mnt/H (a home mappája) · K: = /mnt/K (Közös) - fstab, újraindítás után is visszajön</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="w">NEV=&#x27;kliens&#x27;</span>
+<span class="w">TARTOMANY=&#x27;vizsga.local&#x27;</span>
+<span class="w">SZERVER=&quot;vizsga2.$TARTOMANY&quot;</span>
+<span class="w">FELH=&#x27;kiss.attila&#x27;                   </span><span class="c"># Sales: 150 MB kvóta, nem böngészhet</span>
+<span class="w">MASIK=&#x27;nagy.peter&#x27;                   </span><span class="c"># Marketing: böngészhet, számológép az asztalon</span>
+<span class="w">JELSZO=&#x27;A123456a@&#x27;</span>
+<span class="w">HELYI=&#x27;vizsga-kliens&#x27;                </span><span class="c"># neki lesz írható a csatolt mappa</span>
+<span class="c"># ====================</span>
+
+<span class="w">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="w">KARTYA=$(ip route show default | awk &#x27;{print $5; exit}&#x27;)</span>
+
+<span class="c"># Háttérfrissítés ki. Ha éppen fut, szabályosan leáll (a megkezdett csomagot befejezi) - megvárjuk, különben fogja az apt-ot</span>
+<span class="w">systemctl disable --now unattended-upgrades apt-daily.timer apt-daily-upgrade.timer 2&gt;/dev/null</span>
+<span class="w">pkill -TERM unattended-upgr</span>
+<span class="w">for i in $(seq 120); do pgrep unattended-upgr &gt;/dev/null || break; echo &#x27;Háttérfrissítés: még fut, várok...&#x27;; sleep 5; done</span>
+<span class="w">pgrep -a unattended-upgr || echo &#x27;Háttérfrissítés: NEM FUT&#x27;</span>
+
+<span class="c"># DHCP tartósan (a netplan set fájlja helyett egy saját), a cloud-init ne írja vissza a régit</span>
+<span class="w">mkdir -p /root/netplan-mentes /etc/cloud/cloud.cfg.d</span>
+<span class="w">mv /etc/netplan/*.yaml /root/netplan-mentes/ 2&gt;/dev/null</span>
+<span class="w">echo &#x27;network: {config: disabled}&#x27; &gt; /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg</span>
+<span class="w">echo &#x27;preserve_hostname: true&#x27;     &gt; /etc/cloud/cloud.cfg.d/99-vizsga-hostname.cfg</span>
+<span class="c"># use-domains: a DHCP-től kapott tartománynevet is használja - enélkül a .local végű neveket nem a DNS-től kérdezi</span>
+<span class="w">cat &gt; /etc/netplan/01-vizsga.yaml &lt;&lt;VEGE2</span>
+<span class="w">network:</span>
+<span class="w">  version: 2</span>
+<span class="w">  ethernets:</span>
+<span class="w">    $KARTYA:</span>
+<span class="w">      dhcp4: true</span>
+<span class="w">      dhcp4-overrides:</span>
+<span class="w">        use-domains: true</span>
+<span class="w">VEGE2</span>
+<span class="w">chmod 600 /etc/netplan/01-vizsga.yaml</span>
+<span class="w">netplan apply</span>
+<span class="w">sleep 5</span>
+<span class="w">hostnamectl set-hostname $NEV</span>
+<span class="w">sed -i &quot;s/^127.0.1.1.*/127.0.1.1 $NEV/&quot; /etc/hosts</span>
+<span class="w">timedatectl set-timezone Europe/Budapest</span>
+<span class="w">echo &#x27;Acquire::ForceIPv4 &quot;true&quot;;&#x27; &gt; /etc/apt/apt.conf.d/99-csak-ipv4</span>
+
+<span class="w">echo &#x27;== DHCP, DNS, internet ==&#x27;</span>
+<span class="w">ip -4 -br addr show $KARTYA                        </span><span class="c"># 10.200.20.100-150 között, nem .120-.130</span>
+<span class="w">ip route | grep default                            </span><span class="c"># default via 10.200.20.1 ... proto dhcp</span>
+<span class="w">resolvectl status $KARTYA | grep -E &#x27;DNS Servers|DNS Domain&#x27;</span>
+<span class="w">getent hosts $SZERVER                              </span><span class="c"># 10.200.20.1</span>
+<span class="w">getent ahostsv4 bme.hu | head -1                   </span><span class="c"># külső név a továbbítón át</span>
+<span class="w">ping -c 2 -W 2 8.8.8.8</span>
+
+<span class="w">apt-get -q -o DPkg::Lock::Timeout=300 update</span>
+<span class="w">apt-get -y -q -o DPkg::Lock::Timeout=300 install cifs-utils smbclient sshpass curl ufw</span>
+
+<span class="w">echo &#x27;== Tűzfal a kliensen is (a tartományi GPO mindenhol bekapcsolja) ==&#x27;</span>
+<span class="w">ufw allow 22/tcp                                   </span><span class="c"># előbb az SSH engedélyezése, utána a bekapcsolás</span>
+<span class="w">ufw --force enable</span>
+<span class="w">ufw status | grep -E &#x27;Status|ALLOW&#x27;              </span><span class="c"># active · 22/tcp ALLOW</span>
+
+<span class="w">echo &#x27;== Weboldalak ==&#x27;</span>
+<span class="w">curl -s http://$SZERVER | grep -i &#x27;&lt;title&gt;&#x27;        </span><span class="c"># az Apache alapoldala</span>
+<span class="w">curl -s http://marketing.$TARTOMANY                </span><span class="c"># Szili Kinga;2026.12.24</span>
+
+<span class="w">echo &quot;== H: és K: csatolása ($FELH) ==&quot;</span>
+<span class="w">printf &#x27;username=%s\npassword=%s\n&#x27; &quot;$FELH&quot; &quot;$JELSZO&quot; &gt; /root/.smb-dolgozo</span>
+<span class="w">chmod 600 /root/.smb-dolgozo</span>
+<span class="w">mkdir -p /mnt/H /mnt/K</span>
+<span class="w">OPC=&quot;credentials=/root/.smb-dolgozo,uid=$HELYI,gid=$HELYI,iocharset=utf8,_netdev,nofail&quot;</span>
+<span class="w">grep -q &#x27; /mnt/H &#x27; /etc/fstab || echo &quot;//$SZERVER/$FELH /mnt/H cifs $OPC 0 0&quot; &gt;&gt; /etc/fstab</span>
+<span class="w">grep -q &#x27; /mnt/K &#x27; /etc/fstab || echo &quot;//$SZERVER/Kozos /mnt/K cifs $OPC 0 0&quot; &gt;&gt; /etc/fstab</span>
+<span class="w">systemctl daemon-reload</span>
+<span class="w">mount -a</span>
+<span class="w">df -h -t cifs                                      </span><span class="c"># /mnt/H Size 150M (a kvóta!) · /mnt/K</span>
+<span class="w">echo &quot;home $(date)&quot;  &gt; /mnt/H/sajat.txt &amp;&amp; echo &#x27;H: írás OK&#x27;</span>
+<span class="w">echo &quot;kozos $(date)&quot; &gt; /mnt/K/kozos.txt &amp;&amp; echo &#x27;K: írás OK&#x27;</span>
+
+<span class="w">echo &#x27;== Kvóta: 160 MB nem fér a 150 MB-ba ==&#x27;</span>
+<span class="w">dd if=/dev/zero of=/mnt/H/nagy.bin bs=1M count=160 conv=fsync status=none &amp;&amp; echo &#x27;HIBA: engedte&#x27; || echo &#x27;Kvóta: NEM ENGEDI (helyes)&#x27;</span>
+<span class="w">rm -f /mnt/H/nagy.bin</span>
+
+<span class="w">echo &#x27;== Más home mappájába nem léphet be ==&#x27;</span>
+<span class="w">smbclient //$SZERVER/$MASIK -U $FELH%$JELSZO -c &#x27;ls&#x27; 2&gt;&amp;1 | tail -1    </span><span class="c"># NT_STATUS_ACCESS_DENIED</span>
+
+<span class="w">echo &#x27;== Belépés a szerverre (hétköznap 8-22), böngészés ==&#x27;</span>
+<span class="w">SSHO=&#x27;-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o NumberOfPasswordPrompts=1 -o PubkeyAuthentication=no&#x27;</span>
+<span class="w">for f in $FELH $MASIK; do</span>
+<span class="w">    sshpass -p $JELSZO ssh $SSHO $f@$SZERVER &#x27;date &quot;+$USER bent: %A %H:%M&quot;</span>
+<span class="w">        curl -s -o /dev/null -m 5 http://localhost &amp;&amp; echo &quot;böngészés: IGEN&quot; || echo &quot;böngészés: TILTVA&quot;</span>
+<span class="w">        [ -d Desktop ] &amp;&amp; ls Desktop; true&#x27; || echo &quot;$f: NEM léphet be most&quot;</span>
+<span class="w">done</span>
+<span class="w">VEGE</span>
+<span class="w">echo &#x27;Password123&#x27; | sudo -S bash 8_kliens.sh 2&gt;&amp;1 | tee 8_kliens.log</span></pre></div>
+<p>Zárolást <b>su</b>-val próbálj, ne SSH-val: sok hibás SSH-belépés után az OpenSSH maga is büntet (egy ideig minden belépést elutasít arról a címről), és az elrontja a próbát.</p>
+<div class="blk S"><div class="lab"><span>SZERVER – 9_ellenorzes.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 9_ellenorzes.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 9_ellenorzes.sh - SZERVER: DHCP-bérlet, kvóta, tűzfal, belépési idő tiltása, jelszószabályok, zárolás, számológép</span>
+<span class="c"># A belépési időt átmenetileg éjszakára állítja, kipróbálja, majd visszaállítja. A próbafelhasználókat a végén törli.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">FELH=&#x27;nagy.peter&#x27;                    </span><span class="c"># Marketing (nála nincs zárolás, így próbálgatható)</span>
+<span class="s">JELSZO=&#x27;A123456a@&#x27;</span>
+<span class="s">JO_IDO=&#x27;Wk0800-2200&#x27;</span>
+<span class="s">PROBA_IDO=&#x27;Wk0100-0200&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">command -v sshpass &gt;/dev/null || apt-get -y -q -o DPkg::Lock::Timeout=300 install sshpass</span>
+<span class="s">SSHO=&#x27;-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o NumberOfPasswordPrompts=1 -o PubkeyAuthentication=no&#x27;</span>
+<span class="s">belep()  { sshpass -p &quot;$JELSZO&quot; ssh $SSHO &quot;$1@127.0.0.1&quot; &#x27;date &quot;+bent: %A %H:%M&quot;&#x27; 2&gt;/dev/null || echo &#x27;NEM léphet be&#x27;; }</span>
+<span class="s">probal() { echo &quot;$2&quot; | su nobody -s /bin/bash -c &quot;su $1 -c &#x27;echo bent&#x27;&quot; 2&gt;/dev/null || echo &#x27;NEM léphet be&#x27;; }   </span><span class="c"># név, jelszó (su-val, SSH nélkül)</span>
+<span class="s">csere()  { printf &quot;$2\n$3\n$3\n&quot; | su &quot;$1&quot; -c passwd 2&gt;&amp;1 | grep -E &#x27;longer|shorter|classes|success&#x27; | head -1 | sed &#x27;s/.*password: //&#x27;; }   </span><span class="c"># név, régi, új</span>
+
+<span class="s">echo &#x27;== DHCP-bérletek ==&#x27;</span>
+<span class="s">awk &#x27;/^lease/{ip=$2} /binding state active/{a=1} /client-hostname/{h=$2} /^}/{if(a)print ip,h; a=0; h=&quot;&quot;}&#x27; /var/lib/dhcp/dhcpd.leases | tr -d &#x27;&quot;;&#x27; | sort -u</span>
+<span class="s">echo &#x27;== Kvóta ==&#x27;</span>
+<span class="s">repquota -v -s /mnt/E 2&gt;&amp;1 | grep -E &#x27;hard|kiss|nagy|kovacs&#x27;</span>
+<span class="s">echo &#x27;== Tűzfal ==&#x27;</span>
+<span class="s">ufw status | head -1                               </span><span class="c"># Status: active</span>
+<span class="s">echo &#x27;== Belépési idő ==&#x27;</span>
+<span class="s">echo &quot;szabály $JO_IDO, most $(date +%H:%M): $(belep $FELH)&quot;</span>
+<span class="s">sed -i &quot;s/;$JO_IDO/;$PROBA_IDO/&quot; /etc/security/time.conf</span>
+<span class="s">echo &quot;próbaszabály $PROBA_IDO: $(belep $FELH)&quot;</span>
+<span class="s">sed -i &quot;s/;$PROBA_IDO/;$JO_IDO/&quot; /etc/security/time.conf</span>
+<span class="s">grep -v &#x27;^#&#x27; /etc/security/time.conf | grep .      </span><span class="c"># visszaállítva: Wk0800-2200</span>
+
+<span class="s">echo &#x27;== A dolgozó nem módosíthatja a jelszavát ==&#x27;</span>
+<span class="s">csere $FELH &quot;$JELSZO&quot; &#x27;Masik2026@&#x27;                 </span><span class="c"># ... wait longer ... = helyes</span>
+
+<span class="s">echo &#x27;== Jelszószabályok (próbafelhasználókkal) ==&#x27;</span>
+<span class="s">useradd -m proba1 &amp;&amp; echo &quot;proba1:$JELSZO&quot; | chpasswd                 </span><span class="c"># nem Sales</span>
+<span class="s">useradd -m -g g_sales proba2 &amp;&amp; echo &quot;proba2:$JELSZO&quot; | chpasswd      </span><span class="c"># Sales</span>
+<span class="s">echo &quot;nem Sales, 5 számjegy:       $(csere proba1 &quot;$JELSZO&quot; 73915)&quot;       </span><span class="c"># success</span>
+<span class="s">echo &quot;nem Sales, 4 számjegy:       $(csere proba1 73915 7391)&quot;            </span><span class="c"># shorter</span>
+<span class="s">echo &quot;Sales, 5 számjegy:           $(csere proba2 &quot;$JELSZO&quot; 73915)&quot;       </span><span class="c"># shorter</span>
+<span class="s">echo &quot;Sales, 9 betű (1 fajta):     $(csere proba2 &quot;$JELSZO&quot; kutyahaza)&quot;   </span><span class="c"># classes</span>
+<span class="s">echo &quot;Sales, Kutyahaz7 (3 fajta):  $(csere proba2 &quot;$JELSZO&quot; Kutyahaz7)&quot;   </span><span class="c"># success</span>
+
+<span class="s">echo &#x27;== Zárolás: 5 rossz jelszó után 30 percre (csak Sales) ==&#x27;</span>
+<span class="s">for i in 1 2 3 4 5; do probal proba2 rossz &gt;/dev/null; probal proba1 rossz &gt;/dev/null; done</span>
+<span class="s">echo &quot;Sales jó jelszóval:          $(probal proba2 Kutyahaz7 | tr &#x27;\n&#x27; &#x27; &#x27;)&quot;   </span><span class="c"># account is locked ... NEM léphet be</span>
+<span class="s">echo &quot;nem Sales jó jelszóval:      $(probal proba1 73915)&quot;                 </span><span class="c"># bent</span>
+<span class="s">faillock --user proba2 | grep -c &#x27; V$&#x27;              </span><span class="c"># 5 rossz próbálkozás</span>
+<span class="s">faillock --user proba2 --reset                     </span><span class="c"># feloldás kézzel (rendszergazda)</span>
+<span class="s">echo &quot;feloldás után:               $(probal proba2 Kutyahaz7)&quot;             </span><span class="c"># bent</span>
+<span class="s">pkill -u proba1; pkill -u proba2; sleep 1</span>
+<span class="s">userdel -r proba1 2&gt;/dev/null; userdel -r proba2 2&gt;/dev/null</span>
+
+<span class="s">echo &#x27;== Számológép (a marketinges asztalán) ==&#x27;</span>
+<span class="s">su - $FELH -c &#x27;ls Desktop; echo &quot;150*1.27&quot; | $(sed -n &quot;s/^Exec=//p&quot; Desktop/szamologep.desktop)&#x27;    </span><span class="c"># 190.50</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 9_ellenorzes.sh 2&gt;&amp;1 | tee 9_ellenorzes.log</span></pre></div>
+<h2>36. GYAKORI HIBÁK – A LABORBAN ELŐJÖTTEK</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Tünet</th><th>Ok</th><th>Megoldás</th></tr><tr><td>Network is unreachable, 2620:… / 2a06:… címek</td><td>az apt IPv6-on próbálkozik, a Vizsga hálón nincs IPv6</td><td>echo 'Acquire::ForceIPv4 "true";' &gt; /etc/apt/apt.conf.d/99-csak-ipv4</td></tr><tr><td>ping 8.8.8.8 jó, de az apt / curl: connection timed out</td><td>a gazdagép víruskeresője (Avast Webvédelem) eldobja a NAT-olt webforgalmat</td><td>Avast-pajzsok letiltása 10 percre (tálca ikon), vagy második kártya a Default Switch-en</td></tr><tr><td>404 Not Found, régi verziót keres (…3.5)</td><td>nem futott apt-get update</td><td>előbb apt-get update, utána install</td></tr><tr><td>setfacl: command not found</td><td>az acl csomag a 26.04-en nincs fent</td><td>apt-get install acl (a szkript eleje)</td></tr><tr><td>ping a gazdagépre (…254): 0 received</td><td>a Windows tűzfala nem válaszol pingre</td><td>nem hiba – a 8.8.8.8-at pingeld</td></tr><tr><td>Object "adr" is unknown · E: Invalid operation installo</td><td>elütés</td><td>ip addr · install – Enter előtt olvasd vissza</td></tr><tr><td>a felfelé nyíllal visszahozott sor ugyanazt a hibát adja</td><td>a régi, hibás sort futtatod újra</td><td>javítsd a sort, vagy írd be újra</td></tr><tr><td>&gt; jelek, a bash vár</td><td>a here-document nem kapta meg a VEGE sort (csak részben ment át a beillesztés)</td><td>Ctrl+C, és újra az egész blokk (Terminal: „Beillesztés mindenképp”)</td></tr><tr><td>Hyper-V: „A sorozat egynél több elemet tartalmaz”</td><td>több azonos nevű (Vizsga) switch</td><td>00 jegyzet javító blokkja; PowerShellben $sw = $SW (nem kis-nagybetű érzékeny!)</td></tr><tr><td>Waiting for cache lock … (unattended-upgr), órákig</td><td>háttérfrissítés + Avast</td><td>ne Ctrl+C; egy másik ablakból a 11. pont blokkja (a futó frissítést is leállítja). A Gyak5-től a szkriptek maguk intézik</td></tr><tr><td>cd: too many arguments</td><td>cd ~/SZK-* – több munkamappa van</td><td>cd "$(ls -d ~/SZK-* | tail -1)"</td></tr><tr><td>setquota/repquota: Cannot stat() mounted device tmpfs</td><td>26.04: a /tmp, /dev/shm kvótával csatolt</td><td>nem hiba (kilépési kód 0); grep -v 'device tmpfs'</td></tr><tr><td>repquota csak a root sorát mutatja</td><td>alapból csak aki már írt</td><td>repquota -v -s (külön, a -sv hibás)</td></tr><tr><td>lsblk: linux_raid_member a törlés után</td><td>az udev régi adata</td><td>wipefs /dev/sdX (üres = tiszta); udevadm trigger --subsystem-match=block --action=change</td></tr><tr><td>RAID: [3/2] [UU_] rögtön a létrehozás után</td><td>RAID5 építés: a paritás a harmadikra recovery-vel kerül</td><td>nem hiba – várd meg: [3/3] [UUU]</td></tr><tr><td>proftpd: unable to load mod_tls.c</td><td>26.04: külön csomag</td><td>apt-get install proftpd-mod-crypto</td></tr><tr><td>proftpd: … does not exist or does not contain a certificate / Permission denied (key)</td><td>AppArmor</td><td>tanúsítvány + kulcs: /etc/proftpd/ssl/</td></tr><tr><td>FTP 530 · Directory … is not accessible · DENIED … /mnt/W/FTP</td><td>AppArmor + az ftp nem léphet át a mappán</td><td>/etc/apparmor.d/local/proftpd; setfacl -m u:ftp:--x</td></tr><tr><td>a szkript a rossz gépen futott</td><td>két terminálfül, rossz volt előtérben</td><td>beillesztés előtt nézd a promptot: vizsga@szerver / vizsga-kliens@kliens</td></tr><tr><td>netplan apply után megszakad az SSH (Connection reset)</td><td>a külső kártyának csak kézi, ideiglenes IP-je volt</td><td>előbb 1_alap.sh, csak utána más hálózati szkript</td></tr><tr><td>a netplanban már más DNS van, a gép mégis a régit (8.8.8.8) kérdezi</td><td>a kézzel beírt resolvectl dns erősebb a netplannál</td><td>sudo resolvectl revert eth0</td></tr><tr><td>Failed to parse DNS server address: echo</td><td>két parancs egy sorba került</td><td>minden kézi sor végén Enter</td></tr><tr><td>egy belépés jó jelszóval is Permission denied</td><td>zárolva (faillock) vagy tiltott idő (pam_time)</td><td>sudo faillock --user név · sudo journalctl -t sshd-session | tail</td></tr><tr><td>ssh: Connection refused</td><td>az openssh-server nem települt fel (az Avast közben visszakapcsolt, az apt hibát adott)</td><td>Avast ki 1 órára, a konzolon újra: apt-get update, install openssh-server</td></tr><tr><td>tee: … No such file or directory, de a sor megjelenik a képernyőn</td><td>elütött útvonal: a tee akkor is kiírja a sort, ha a fájlt nem tudta megírni</td><td>/etc/apt/apt.conf.d/… – ellenőrzés: cat a fájlra</td></tr><tr><td>.local végű nevet a kliens nem old fel, pedig a dig @szerver jó</td><td>a .local nevet az Ubuntu csak keresési tartományként kérdezi a DNS-től</td><td>netplan: dhcp4-overrides: use-domains: true (szerveren: search)</td></tr><tr><td>isc-dhcp-server: failed a telepítéskor</td><td>még nincs beállítva a kártya és a tartomány</td><td>nem hiba – a szkript beállítja és újraindítja</td></tr></table>
 <script>
 document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
  var t=b.closest('.blk').querySelector('pre').innerText;

@@ -46,8 +46,9 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="h">Get-VM -Name $SRV, $KL | Where-Object State -ne &#x27;Off&#x27; | Stop-VM -TurnOff -Force</span>
 <span class="h">Get-VMSnapshot -VMName $SRV, $KL -Name &#x27;szuz&#x27; | Restore-VMSnapshot -Confirm:$false</span>
 
-<span class="c"># NAT az internethez a Vizsga hálón (a szerver külső kártyája ezen jut ki) - csak ha még nincs</span>
-<span class="h">if (-not (Get-NetNat -ErrorAction SilentlyContinue)) {</span>
+<span class="c"># NAT az internethez a Vizsga hálón (a szerver külső kártyája ezen jut ki) - egyszerre csak egy NAT lehet: ha más háló van benne, lecseréli</span>
+<span class="h">if ((Get-NetNat).InternalIPInterfaceAddressPrefix -ne &#x27;192.168.10.0/24&#x27;) {</span>
+<span class="h">    Get-NetNat | Remove-NetNat -Confirm:$false</span>
 <span class="h">    New-NetIPAddress -InterfaceAlias &#x27;vEthernet (Vizsga)&#x27; -IPAddress &#x27;192.168.10.254&#x27; -PrefixLength 24 -ErrorAction SilentlyContinue</span>
 <span class="h">    New-NetNat -Name &#x27;vizsga-nat&#x27; -InternalIPInterfaceAddressPrefix &#x27;192.168.10.0/24&#x27;</span>
 <span class="h">}</span>
@@ -509,7 +510,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">ls -l /mnt/E/Biztosító/Marketing/*/Desktop         </span><span class="c"># szamologep.desktop</span>
 <span class="s">VEGE</span>
 <span class="s">echo &#x27;Password123&#x27; | sudo -S bash 5_szabalyok.sh 2&gt;&amp;1 | tee 5_szabalyok.log</span></pre></div>
-<p>Elvárt: Status: <b>active</b> · Default: deny (incoming) · 22/tcp, 53 on eth1, 67/udp on eth1, 80/tcp, 445/tcp on eth1 ALLOW IN · Anywhere on eth0 ALLOW FWD Anywhere on eth1 (és ugyanezek v6-tal) · a sales táblában két reject sor · szamologep.desktop nagy.peter mappájában.</p>
+<p>Elvárt: Status: <b>active</b> · Default: deny (incoming), a routed itt még „disabled” (az útválasztást a 7. szkript kapcsolja be) · 22/tcp, 53 on eth1, 67/udp on eth1, 80/tcp, 445/tcp on eth1 ALLOW IN · Anywhere on eth0 ALLOW FWD Anywhere on eth1 (és ugyanezek v6-tal) · a sales táblában két reject sor · szamologep.desktop nagy.peter mappájában.</p>
 <h2>6. 6_WEB.SH – APACHE, MARKETING.VIZSGA.LOCAL</h2>
 <p>Telepít (apache2, curl) – Avast-pajzsok ki.</p>
 <div class="blk S"><div class="lab"><span>SZERVER (vizsga2) – SSH, vizsga felhasználó – 6_web.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
@@ -686,7 +687,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="w">echo &#x27;== Tűzfal a kliensen is (a tartományi GPO mindenhol bekapcsolja) ==&#x27;</span>
 <span class="w">ufw allow 22/tcp                                   </span><span class="c"># előbb az SSH engedélyezése, utána a bekapcsolás</span>
 <span class="w">ufw --force enable</span>
-<span class="w">ufw status | head -4</span>
+<span class="w">ufw status | grep -E &#x27;Status|ALLOW&#x27;              </span><span class="c"># active · 22/tcp ALLOW</span>
 
 <span class="w">echo &#x27;== Weboldalak ==&#x27;</span>
 <span class="w">curl -s http://$SZERVER | grep -i &#x27;&lt;title&gt;&#x27;        </span><span class="c"># az Apache alapoldala</span>
@@ -722,7 +723,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="w">VEGE</span>
 <span class="w">echo &#x27;Password123&#x27; | sudo -S bash 8_kliens.sh 2&gt;&amp;1 | tee 8_kliens.log</span></pre></div>
 <p>Elvárt:</p>
-<p><b>Háttérfrissítés: NEM FUT</b>.<br>Hálózat: ugyanaz az IP, default via 10.200.20.1 … proto dhcp · DNS Servers: 10.200.20.1, DNS Domain: vizsga.local · 10.200.20.1 vizsga2.vizsga.local · egy cím a bme.hu-ra · ping: 2 received.<br>Tűzfal: Status: active.<br>Weboldalak: az Apache2 alapoldal címe (&lt;title&gt;) · <b>Szili Kinga;2026.12.24</b>.<br>H: és K:: a df-ben …/kiss.attila … 150M … /mnt/H és …/Kozos … /mnt/K · <b>H: írás OK</b> · <b>K: írás OK</b>.<br>Kvóta: a dd hibát ír (No space left), utána <b>Kvóta: NEM ENGEDI (helyes)</b>.<br>Más home mappája: <b>NT_STATUS_ACCESS_DENIED</b>.<br>Belépés (hétköznap 8–22): kiss.attila bent, <b>böngészés: TILTVA</b> · nagy.peter bent, <b>böngészés: IGEN</b>, szamologep.desktop.</p>
+<p><b>Háttérfrissítés: NEM FUT</b>.<br>Hálózat: ugyanaz az IP, default via 10.200.20.1 … proto dhcp · DNS Servers: 10.200.20.1, DNS Domain: vizsga.local · 10.200.20.1 vizsga2.vizsga.local · egy cím a bme.hu-ra · ping: 2 received.<br>Tűzfal: Status: active.<br>Weboldalak: az Apache2 alapoldal címe (&lt;title&gt;) · <b>Szili Kinga;2026.12.24</b>.<br>H: és K:: a df-ben …/kiss.attila … 150M … /mnt/H és …/Kozos … /mnt/K, mindkettő mérete 150M (a kvóta az egész lemezre szól) · <b>H: írás OK</b> · <b>K: írás OK</b>.<br>Kvóta: a dd hibát ír (No space left), utána <b>Kvóta: NEM ENGEDI (helyes)</b>.<br>Más home mappája: <b>NT_STATUS_ACCESS_DENIED</b>.<br>Belépés (hétköznap 8–22): kiss.attila bent, <b>böngészés: TILTVA</b> · nagy.peter bent, <b>böngészés: IGEN</b>, szamologep.desktop.</p>
 <h2>9. 9_ELLENORZES.SH – SZERVER: MINDEN SZABÁLY BIZONYÍTÁSA</h2>
 <p>Lépj ki a kliensből:</p>
 <div class="blk W"><div class="lab"><span>KLIENS – SSH, vizsga-kliens felhasználó</span><button type="button">Másolás</button></div><pre><span class="w">exit</span></pre></div>
@@ -786,7 +787,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">su - $FELH -c &#x27;ls Desktop; echo &quot;150*1.27&quot; | $(sed -n &quot;s/^Exec=//p&quot; Desktop/szamologep.desktop)&#x27;    </span><span class="c"># 190.50</span>
 <span class="s">VEGE</span>
 <span class="s">echo &#x27;Password123&#x27; | sudo -S bash 9_ellenorzes.sh 2&gt;&amp;1 | tee 9_ellenorzes.log</span></pre></div>
-<p>Elvárt: 10.200.20.100 ub-kliens (vagy kliens) · kiss.attila hard 150M, a másik kettő 0K · Status: active · szabály Wk0800-2200: <b>bent: …</b> · próbaszabály: <b>NEM léphet be</b> · visszaállítva Wk0800-2200 · <b>You must wait longer to change your password</b> (= nem módosíthatja).<br>Jelszószabályok: nem Sales, 5 számjegy: <b>updated successfully</b> · 4 számjegy: <b>choose a longer password</b> · Sales, 5 számjegy: <b>shorter than 8 characters</b> · 9 betű: <b>less than 3 character classes</b> · Kutyahaz7: <b>updated successfully</b>.<br>Zárolás: Sales jó jelszóval: <b>The account is locked due to 5 failed logins … NEM léphet be</b> · nem Sales: <b>bent</b> · 5 · feloldás után: <b>bent</b>.<br>Számológép: szamologep.desktop · <b>190.50</b> (= 150 × 1,27).</p>
+<p>Elvárt: a kliens címe (pl. 10.200.20.100 vagy .101) ub-kliens · kiss.attila hard 150M, a másik kettő 0K · Status: active · szabály Wk0800-2200: <b>bent: …</b> · próbaszabály: <b>NEM léphet be</b> · visszaállítva Wk0800-2200 · <b>You must wait longer to change your password</b> (= nem módosíthatja).<br>Jelszószabályok: nem Sales, 5 számjegy: <b>updated successfully</b> · 4 számjegy: <b>choose a longer password</b> · Sales, 5 számjegy: <b>shorter than 8 characters</b> · 9 betű: <b>less than 3 character classes</b> · Kutyahaz7: <b>updated successfully</b>.<br>Zárolás: Sales jó jelszóval: <b>The account is locked due to 5 failed logins … NEM léphet be</b> · nem Sales: <b>bent</b> · 5 · feloldás után: <b>bent</b>.<br>Számológép: szamologep.desktop · <b>190.50</b> (= 150 × 1,27).</p>
 <script>
 document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
  var t=b.closest('.blk').querySelector('pre').innerText;

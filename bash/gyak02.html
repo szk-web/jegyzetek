@@ -54,8 +54,9 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="h">Get-VM -Name $SRV, $KL | Where-Object State -ne &#x27;Off&#x27; | Stop-VM -TurnOff -Force</span>
 <span class="h">Get-VMSnapshot -VMName $SRV, $KL -Name &#x27;szuz&#x27; | Restore-VMSnapshot -Confirm:$false</span>
 
-<span class="c"># NAT az internethez (az apt miatt) - csak ha még nincs</span>
-<span class="h">if (-not (Get-NetNat -ErrorAction SilentlyContinue)) {</span>
+<span class="c"># NAT az internethez (az apt miatt) - egyszerre csak egy NAT lehet: ha más háló van benne, lecseréli</span>
+<span class="h">if ((Get-NetNat).InternalIPInterfaceAddressPrefix -ne &#x27;192.168.10.0/24&#x27;) {</span>
+<span class="h">    Get-NetNat | Remove-NetNat -Confirm:$false</span>
 <span class="h">    New-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -IPAddress &#x27;192.168.10.254&#x27; -PrefixLength 24 -ErrorAction SilentlyContinue</span>
 <span class="h">    New-NetNat -Name &#x27;vizsga-nat&#x27; -InternalIPInterfaceAddressPrefix &#x27;192.168.10.0/24&#x27;</span>
 <span class="h">}</span>

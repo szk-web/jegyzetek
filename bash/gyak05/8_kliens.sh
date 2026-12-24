@@ -58,7 +58,7 @@ apt-get -y -q -o DPkg::Lock::Timeout=300 install cifs-utils smbclient sshpass cu
 echo '== Tűzfal a kliensen is (a tartományi GPO mindenhol bekapcsolja) =='
 ufw allow 22/tcp                                   # előbb az SSH engedélyezése, utána a bekapcsolás
 ufw --force enable
-ufw status | head -4
+ufw status | grep -E 'Status|ALLOW'              # active · 22/tcp ALLOW
 
 echo '== Weboldalak =='
 curl -s http://$SZERVER | grep -i '<title>'        # az Apache alapoldala
