@@ -27,11 +27,11 @@ table.t th{background:#f1f3f6}
 code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4px;border-radius:3px}
 </style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">Bash tartalomjegyzék</a></div>
 <h1>TÉMAKÖRÖS ÖSSZEFOGLALÓ – BEVÁLT BASH-BLOKKOK (LINUX)</h1>
-<p>Vizsgán: keresd meg a témát, másold a blokkot, és csak a <b>VÁLTOZÓK</b> részt írd át a feladat szövegéből. Minden blokk <b>kérdés nélkül, egyben lefut</b> – ahol egy parancs kérdezne, ott a blokk tartalmazza a választ. Minden feladat után bővül. Jelenleg: <b>Gyak1, Gyak2</b> – laborban kipróbálva (Ubuntu Server 26.04.1).</p>
+<p>Vizsgán: keresd meg a témát, másold a blokkot, és csak a <b>VÁLTOZÓK</b> részt írd át a feladat szövegéből. Minden blokk <b>kérdés nélkül, egyben lefut</b> – ahol egy parancs kérdezne, ott a blokk tartalmazza a választ. Minden feladat után bővül. Jelenleg: <b>Gyak1, Gyak2, Gyak3</b> – laborban kipróbálva (Ubuntu Server 26.04.1).</p>
 <div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = SZERVER</span><span class="w">■ zöld = KLIENS</span><span class="c">■ szürke = magyarázat</span></div>
 <p>Minden szkriptblokk egy másolás: <b>cat &gt; név.sh &lt;&lt;'VEGE'</b> … <b>VEGE</b> létrehozza a fájlt, az utolsó sor rootként futtatja és naplóz. A szűz gépen sima felhasználó vagy (vizsga), a jelszót a <b>sudo -S</b> a parancsból kapja.</p>
 <h3>TARTALOM (a feladatok szokásos sorrendjében)</h3>
-<p>1. Szűz gép: konzol, kézi IP, SSH-szerver · 2. Munkamappa, szkriptfájl, futtatás · 3. Hálózat, gépnév, időzóna (netplan) · 4. Csomagtelepítés kérdés nélkül · 5. Csoport, felhasználó, jelszó · 6. Mappák, jogok (ACL) · 7. Jogok ellenőrzése a felhasználók nevében · 8. Samba-megosztás · 9. Kliens: tartós cifs-csatolás · 10. Kliens: hálózati próba · 11. Labor: automatikus frissítés ki · 12. Új lemez: partíciók, fstab · 13. Kvóta · 14. Megosztás csak egy csoportnak · 15. RAID (mdadm) · 16. LVM csíkozva · 17. Webszerver (Apache, https) · 18. FTP (ProFTPD, AppArmor) · 19. Kliens: SMB-, web- és FTP-próba · 20. Gyakori hibák</p>
+<p>1. Szűz gép: konzol, kézi IP, SSH-szerver · 2. Munkamappa, szkriptfájl, futtatás · 3. Hálózat, gépnév, időzóna (netplan) · 4. Csomagtelepítés kérdés nélkül · 5. Csoport, felhasználó, jelszó · 6. Mappák, jogok (ACL) · 7. Jogok ellenőrzése a felhasználók nevében · 8. Samba-megosztás · 9. Kliens: tartós cifs-csatolás · 10. Kliens: hálózati próba · 11. Labor: automatikus frissítés ki · 12. Új lemez: partíciók, fstab · 13. Kvóta · 14. Megosztás csak egy csoportnak · 15. RAID (mdadm) · 16. LVM csíkozva · 17. Webszerver (Apache, https) · 18. FTP (ProFTPD, AppArmor) · 19. Kliens: SMB-, web- és FTP-próba · 20. Útválasztó + NAT (nftables) · 21. DNS-szerver (bind9) · 22. Belépési idő (pam_time) · 23. Jelszóházirend, zárolás (pam_faillock) · 24. Megosztás: olvasók, egy író, tiltott fájltípusok · 25. Kliens a belső hálón · 26. Gyakori hibák</p>
 <h2>1. SZŰZ GÉP: KONZOL, KÉZI IP, SSH-SZERVER</h2>
 <p>A Hyper-V ablakba nem lehet beilleszteni (a „begépeltetés” összekeveri a jeleket) – ide csak ezt írd be kézzel, egyenként. A feladat IP-jével és átjárójával.</p>
 <div class="blk S"><div class="lab"><span>SZERVER / KLIENS – konzol, kézzel</span><button type="button">Másolás</button></div><pre><span class="s">sudo ip link set eth0 up</span>
@@ -834,8 +834,423 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="w">curl -sS --list-only --user diak1:$JELSZO ftp://$SZERVER:2100/ || echo &#x27;diak1: NEM ENGEDI (helyes)&#x27;</span>
 <span class="w">VEGE</span>
 <span class="w">echo &#x27;Password123&#x27; | sudo -S bash 7_kliens.sh 2&gt;&amp;1 | tee 7_kliens.log</span></pre></div>
-<h2>20. GYAKORI HIBÁK – A LABORBAN ELŐJÖTTEK</h2>
-<table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Tünet</th><th>Ok</th><th>Megoldás</th></tr><tr><td>Network is unreachable, 2620:… / 2a06:… címek</td><td>az apt IPv6-on próbálkozik, a Vizsga hálón nincs IPv6</td><td>echo 'Acquire::ForceIPv4 "true";' &gt; /etc/apt/apt.conf.d/99-csak-ipv4</td></tr><tr><td>ping 8.8.8.8 jó, de az apt / curl: connection timed out</td><td>a gazdagép víruskeresője (Avast Webvédelem) eldobja a NAT-olt webforgalmat</td><td>Avast-pajzsok letiltása 10 percre (tálca ikon), vagy második kártya a Default Switch-en</td></tr><tr><td>404 Not Found, régi verziót keres (…3.5)</td><td>nem futott apt-get update</td><td>előbb apt-get update, utána install</td></tr><tr><td>setfacl: command not found</td><td>az acl csomag a 26.04-en nincs fent</td><td>apt-get install acl (a szkript eleje)</td></tr><tr><td>ping a gazdagépre (…254): 0 received</td><td>a Windows tűzfala nem válaszol pingre</td><td>nem hiba – a 8.8.8.8-at pingeld</td></tr><tr><td>Object "adr" is unknown · E: Invalid operation installo</td><td>elütés</td><td>ip addr · install – Enter előtt olvasd vissza</td></tr><tr><td>a felfelé nyíllal visszahozott sor ugyanazt a hibát adja</td><td>a régi, hibás sort futtatod újra</td><td>javítsd a sort, vagy írd be újra</td></tr><tr><td>&gt; jelek, a bash vár</td><td>a here-document nem kapta meg a VEGE sort (csak részben ment át a beillesztés)</td><td>Ctrl+C, és újra az egész blokk (Terminal: „Beillesztés mindenképp”)</td></tr><tr><td>Hyper-V: „A sorozat egynél több elemet tartalmaz”</td><td>több azonos nevű (Vizsga) switch</td><td>00 jegyzet javító blokkja; PowerShellben $sw = $SW (nem kis-nagybetű érzékeny!)</td></tr><tr><td>Waiting for cache lock … (unattended-upgr), órákig</td><td>háttérfrissítés + Avast</td><td>11. pont: unattended-upgrades ki; ne Ctrl+C</td></tr><tr><td>cd: too many arguments</td><td>cd ~/SZK-* – több munkamappa van</td><td>cd "$(ls -d ~/SZK-* | tail -1)"</td></tr><tr><td>setquota/repquota: Cannot stat() mounted device tmpfs</td><td>26.04: a /tmp, /dev/shm kvótával csatolt</td><td>nem hiba (kilépési kód 0); grep -v 'device tmpfs'</td></tr><tr><td>repquota csak a root sorát mutatja</td><td>alapból csak aki már írt</td><td>repquota -v -s (külön, a -sv hibás)</td></tr><tr><td>lsblk: linux_raid_member a törlés után</td><td>az udev régi adata</td><td>wipefs /dev/sdX (üres = tiszta); udevadm trigger --subsystem-match=block --action=change</td></tr><tr><td>RAID: [3/2] [UU_] rögtön a létrehozás után</td><td>RAID5 építés: a paritás a harmadikra recovery-vel kerül</td><td>nem hiba – várd meg: [3/3] [UUU]</td></tr><tr><td>proftpd: unable to load mod_tls.c</td><td>26.04: külön csomag</td><td>apt-get install proftpd-mod-crypto</td></tr><tr><td>proftpd: … does not exist or does not contain a certificate / Permission denied (key)</td><td>AppArmor</td><td>tanúsítvány + kulcs: /etc/proftpd/ssl/</td></tr><tr><td>FTP 530 · Directory … is not accessible · DENIED … /mnt/W/FTP</td><td>AppArmor + az ftp nem léphet át a mappán</td><td>/etc/apparmor.d/local/proftpd; setfacl -m u:ftp:--x</td></tr><tr><td>a szkript a rossz gépen futott</td><td>két terminálfül, rossz volt előtérben</td><td>beillesztés előtt nézd a promptot: vizsga@szerver / vizsga-kliens@kliens</td></tr></table>
+<h2>20. ÚTVÁLASZTÓ + NAT (KÉT KÁRTYA, NFTABLES)</h2>
+<p>Előtte az 1_alap.sh kell (3. pont): a külső kártya tartós beállítása nélkül a netplan apply elveszi a kézi IP-t, és megszakad az SSH. Külső kártya = amelyiken az alapértelmezett útvonal megy; a belsőnek nincs átjárója.</p>
+<div class="blk S"><div class="lab"><span>SZERVER – 1_router.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 1_router.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 1_router.sh - SZERVER: gépnév dc-server, második (belső) kártya 172.16.20.1, útválasztás + NAT (1.2, 2.2 pont)</span>
+<span class="c"># A Windowsos &quot;Útválasztás és távelérés - NAT&quot; megfelelője: ip_forward + nftables masquerade.</span>
+<span class="c"># Külső kártya: az eddigi (192.168.10.1, a gazdagép NAT-ján internet) · belső kártya: a Belso switch.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">NEV=&#x27;dc-server&#x27;</span>
+<span class="s">TARTOMANY=&#x27;szk26.hu&#x27;</span>
+<span class="s">BELSO_IP=&#x27;172.16.20.1&#x27;</span>
+<span class="s">BELSO_HALO=&#x27;172.16.20.0/24&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+
+<span class="c"># Előfeltétel: a külső kártya tartós beállítása (1_alap.sh, 0.B lépés) - nélküle a netplan apply elvenné</span>
+<span class="c"># a kézzel adott ideiglenes IP-t, és megszakadna az SSH</span>
+<span class="s">[ -f /etc/netplan/01-vizsga.yaml ] || { echo &quot;HIBA: előbb az 1_alap.sh kell (nincs /etc/netplan/01-vizsga.yaml)&quot;; exit 1; }</span>
+
+<span class="c"># A két kártya: a külső az, amelyiken az alapértelmezett útvonal megy, a belső a másik</span>
+<span class="s">KULSO=$(ip route show default | awk &#x27;{print $5; exit}&#x27;)</span>
+<span class="s">BELSO=$(ip -o link show | awk -F&#x27;: &#x27; -v k=&quot;$KULSO&quot; &#x27;$2 != &quot;lo&quot; &amp;&amp; $2 != k {print $2; exit}&#x27;)</span>
+<span class="s">echo &quot;Külső kártya: $KULSO · belső kártya: $BELSO&quot;</span>
+<span class="s">[ -z &quot;$BELSO&quot; ] &amp;&amp; { echo &#x27;HIBA: nincs második hálókártya (0. lépés a gazdagépen)&#x27;; exit 1; }</span>
+
+<span class="c"># 1.2) Belső kártya: fix IP, átjáró NINCS (az a külsőn van)</span>
+<span class="s">cat &gt; /etc/netplan/02-belso.yaml &lt;&lt;VEGE2</span>
+<span class="s">network:</span>
+<span class="s">  version: 2</span>
+<span class="s">  ethernets:</span>
+<span class="s">    $BELSO:</span>
+<span class="s">      dhcp4: false</span>
+<span class="s">      dhcp6: false</span>
+<span class="s">      addresses: [$BELSO_IP/24]</span>
+<span class="s">VEGE2</span>
+<span class="s">chmod 600 /etc/netplan/02-belso.yaml</span>
+<span class="s">netplan apply</span>
+<span class="s">sleep 3</span>
+
+<span class="c"># Gépnév (a feladatban DC-SERVER) + teljes név a tartományban</span>
+<span class="s">hostnamectl set-hostname $NEV</span>
+<span class="s">sed -i &quot;s/^127.0.1.1.*/127.0.1.1 $NEV.$TARTOMANY $NEV/&quot; /etc/hosts</span>
+
+<span class="c"># 2.2) Útválasztás: a kernel továbbítsa a csomagokat a két kártya között (tartósan)</span>
+<span class="s">echo &#x27;net.ipv4.ip_forward = 1&#x27; &gt; /etc/sysctl.d/99-router.conf</span>
+<span class="s">sysctl -q --system</span>
+
+<span class="c"># NAT: a belső hálóból érkező forgalom a külső kártya címével megy ki (masquerade)</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=300 install nftables</span>
+<span class="s">cat &gt; /etc/nftables.conf &lt;&lt;VEGE2</span>
+<span class="c">#!/usr/sbin/nft -f</span>
+<span class="s">flush ruleset</span>
+
+<span class="s">table ip nat {</span>
+<span class="s">    chain postrouting {</span>
+<span class="s">        type nat hook postrouting priority srcnat; policy accept;</span>
+<span class="s">        ip saddr $BELSO_HALO oifname &quot;$KULSO&quot; masquerade</span>
+<span class="s">    }</span>
+<span class="s">}</span>
+<span class="s">VEGE2</span>
+<span class="s">systemctl enable --now nftables</span>
+<span class="s">nft -f /etc/nftables.conf</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">ip -4 -br addr                       </span><span class="c"># eth0 192.168.10.1/24 · eth1 172.16.20.1/24</span>
+<span class="s">hostnamectl --static                 </span><span class="c"># dc-server</span>
+<span class="s">sysctl net.ipv4.ip_forward           </span><span class="c"># = 1</span>
+<span class="s">nft list ruleset                     </span><span class="c"># masquerade sor</span>
+<span class="s">ping -c 2 -W 2 8.8.8.8               </span><span class="c"># a szerver maga kijut</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 1_router.sh 2&gt;&amp;1 | tee 1_router.log</span></pre></div>
+<h2>21. DNS-SZERVER (BIND9): ZÓNA, TOVÁBBÍTÓK, CNAME</h2>
+<p>Ellenőrzés: <b>named-checkconf</b>, <b>named-checkzone zóna fájl</b>, <b>dig +short @IP név</b>. A név végén a pont = teljes név. Módosításkor a sorozatszám nőjön, utána systemctl restart named.</p>
+<div class="blk S"><div class="lab"><span>SZERVER – 2_dns.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 2_dns.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 2_dns.sh - SZERVER: DNS-szerver (bind9): szk26.hu zóna, csak a belső kártyán figyel, továbbítók, CNAME rekordok (2.3 pont)</span>
+<span class="c"># A Windowsos AD-s DNS helyett: a zóna egy szövegfájl (/etc/bind/db.szk26.hu).</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">TARTOMANY=&#x27;szk26.hu&#x27;</span>
+<span class="s">SZERVER=&#x27;dc-server&#x27;</span>
+<span class="s">SZERVER_IP=&#x27;172.16.20.1&#x27;</span>
+<span class="s">KLIENS=&#x27;kliens&#x27;</span>
+<span class="s">KLIENS_IP=&#x27;172.16.20.120&#x27;</span>
+<span class="s">BELSO_HALO=&#x27;172.16.20.0/24&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">apt-get -q -o DPkg::Lock::Timeout=300 update</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=300 install bind9 bind9-dnsutils</span>
+
+<span class="c"># a) csak a belső kártyán (és a gépen belül, 127.0.0.1) figyel · b) továbbítók: a Google DNS</span>
+<span class="s">cat &gt; /etc/bind/named.conf.options &lt;&lt;VEGE2</span>
+<span class="s">options {</span>
+<span class="s">    directory &quot;/var/cache/bind&quot;;</span>
+<span class="s">    listen-on { 127.0.0.1; $SZERVER_IP; };</span>
+<span class="s">    listen-on-v6 { none; };</span>
+<span class="s">    allow-query { 127.0.0.1; $BELSO_HALO; };</span>
+<span class="s">    recursion yes;</span>
+<span class="s">    allow-recursion { 127.0.0.1; $BELSO_HALO; };</span>
+<span class="s">    forwarders { 8.8.8.8; 8.8.4.4; };</span>
+<span class="s">    dnssec-validation auto;</span>
+<span class="s">};</span>
+<span class="s">VEGE2</span>
+
+<span class="c"># A zóna bejegyzése</span>
+<span class="s">cat &gt; /etc/bind/named.conf.local &lt;&lt;VEGE2</span>
+<span class="s">zone &quot;$TARTOMANY&quot; {</span>
+<span class="s">    type master;</span>
+<span class="s">    file &quot;/etc/bind/db.$TARTOMANY&quot;;</span>
+<span class="s">};</span>
+<span class="s">VEGE2</span>
+
+<span class="c"># A zóna: SOA, NS, A rekordok, c) CNAME (alias): ftp, www, mail -&gt; dc-server</span>
+<span class="c"># A sorozatszám (serial) a mai dátum + 01 - minden módosításkor nőnie kell</span>
+<span class="s">cat &gt; /etc/bind/db.$TARTOMANY &lt;&lt;VEGE2</span>
+<span class="s">\$TTL 3600</span>
+<span class="s">@         IN SOA   $SZERVER.$TARTOMANY. admin.$TARTOMANY. ( $(date +%Y%m%d)01 3600 900 604800 3600 )</span>
+<span class="s">@         IN NS    $SZERVER.$TARTOMANY.</span>
+<span class="s">@         IN A     $SZERVER_IP</span>
+<span class="s">$SZERVER  IN A     $SZERVER_IP</span>
+<span class="s">$KLIENS   IN A     $KLIENS_IP</span>
+<span class="s">ftp       IN CNAME $SZERVER</span>
+<span class="s">www       IN CNAME $SZERVER</span>
+<span class="s">mail      IN CNAME $SZERVER</span>
+<span class="s">VEGE2</span>
+
+<span class="s">named-checkconf &amp;&amp; named-checkzone $TARTOMANY /etc/bind/db.$TARTOMANY</span>
+<span class="s">systemctl restart named</span>
+
+<span class="c"># A szerver maga is ezt a DNS-t használja (a feladatban: 127.0.0.1), keresési tartomány: szk26.hu</span>
+<span class="s">sed -i &#x27;s/addresses: \[8\.8\.8\.8\]/addresses: [127.0.0.1]/&#x27; /etc/netplan/01-vizsga.yaml</span>
+<span class="s">grep -q &#x27;search:&#x27; /etc/netplan/01-vizsga.yaml || sed -i &quot;s/^\( *\)addresses: \[127\.0\.0\.1\]/&amp;\n\1search: [$TARTOMANY]/&quot; /etc/netplan/01-vizsga.yaml</span>
+<span class="s">netplan apply</span>
+<span class="s">sleep 3</span>
+<span class="s">resolvectl revert &quot;$(ip route show default | awk &#x27;{print $5; exit}&#x27;)&quot;   </span><span class="c"># a kézzel beírt DNS törlése: az erősebb, mint a netplan</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">ss -ulnp | grep &#x27;:53 &#x27;                             </span><span class="c"># named csak 127.0.0.1 és 172.16.20.1 (a 127.0.0.53/54 a gép saját feloldója)</span>
+<span class="s">dig +short @127.0.0.1 $SZERVER.$TARTOMANY          </span><span class="c"># 172.16.20.1</span>
+<span class="s">dig +short @$SZERVER_IP www.$TARTOMANY             </span><span class="c"># dc-server.szk26.hu. + 172.16.20.1</span>
+<span class="s">dig +short @$SZERVER_IP microsoft.com              </span><span class="c"># IP-címek: a továbbítón keresztül</span>
+<span class="s">dig +short @192.168.10.1 www.$TARTOMANY            </span><span class="c"># üres / timed out: a külső kártyán nem válaszol</span>
+<span class="s">resolvectl status | grep -E &#x27;DNS Servers|DNS Domain&#x27; | head -3</span>
+<span class="s">getent hosts www.$TARTOMANY archive.ubuntu.com     </span><span class="c"># a gép saját névfeloldása is a bind9-en megy: mindkettőre jön cím</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 2_dns.sh 2&gt;&amp;1 | tee 2_dns.log</span></pre></div>
+<h2>22. BELÉPÉSI IDŐ (PAM_TIME)</h2>
+<p>Formátum: <b>szolgáltatás;terminál;felhasználó;idő</b>. Napok: <b>Mo Tu We Th Fr Sa Su</b>, <b>Wk</b> = hétfő–péntek, <b>Wd</b> = hétvége, <b>Al</b> = minden nap. Több felhasználó: <b>nev1|nev2</b>.</p>
+<div class="blk S"><div class="lab"><span>SZERVER – 4_belepesi_ido.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 4_belepesi_ido.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 4_belepesi_ido.sh - SZERVER: DIAK2 csak munkanapokon 8-15 óra között léphet be (3.1 c)</span>
+<span class="c"># A logonHours megfelelője: pam_time - szabály a /etc/security/time.conf-ban, a modul bekapcsolva az sshd-nek és a konzolnak.</span>
+<span class="c"># Formátum: szolgáltatás;terminál;felhasználó;idő · Wk = munkanap (hétfő-péntek) · 0800-1500 = 8:00-15:00, a szerver helyi ideje</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">FELH=&#x27;diak2&#x27;</span>
+<span class="s">IDO=&#x27;Wk0800-1500&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">mkdir -p /root/pam-mentes &amp;&amp; cp --update=none /etc/pam.d/sshd /etc/pam.d/login /etc/security/time.conf /root/pam-mentes/</span>
+
+<span class="c"># Szabály (ha még nincs benne)</span>
+<span class="s">grep -q &quot;^sshd;\*;$FELH;&quot; /etc/security/time.conf || echo &quot;sshd;*;$FELH;$IDO&quot;  &gt;&gt; /etc/security/time.conf</span>
+<span class="s">grep -q &quot;^login;\*;$FELH;&quot; /etc/security/time.conf || echo &quot;login;*;$FELH;$IDO&quot; &gt;&gt; /etc/security/time.conf</span>
+
+<span class="c"># A pam_time modul a belépés &quot;account&quot; részébe, a közös szabályok (common-account) elé</span>
+<span class="s">for p in sshd login; do</span>
+<span class="s">    grep -q &#x27;^account.*pam_time.so&#x27; /etc/pam.d/$p || \</span>
+<span class="s">        sed -i &#x27;/^@include common-account/i account    required     pam_time.so&#x27; /etc/pam.d/$p</span>
+<span class="s">done</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">grep -v &#x27;^#&#x27; /etc/security/time.conf | grep .      </span><span class="c"># sshd;*;diak2;Wk0800-1500 · login;*;diak2;Wk0800-1500</span>
+<span class="s">grep -n &#x27;^account.*pam_time&#x27; /etc/pam.d/sshd /etc/pam.d/login</span>
+<span class="s">date &#x27;+most: %A %H:%M&#x27;                             </span><span class="c"># a szerver ideje - ehhez méri</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 4_belepesi_ido.sh 2&gt;&amp;1 | tee 4_belepesi_ido.log</span></pre></div>
+<h2>23. JELSZÓHÁZIREND, FIÓKZÁROLÁS (PAM_UNIX, PAM_FAILLOCK)</h2>
+<p>Az első SSH-ablak maradjon nyitva, amíg egy másodikban ki nem próbáltad a belépést. Feloldás: <b>sudo faillock --user név --reset</b>. Visszaállítás: <b>sudo sh -c "cp /root/pam-mentes/common-* /etc/pam.d/"</b>.</p>
+<div class="blk S"><div class="lab"><span>SZERVER – 5_jelszohazirend.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 5_jelszohazirend.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 5_jelszohazirend.sh - SZERVER: jelszó min. 3 karakter, komplexitás ki, 3 rossz jelszó után 30 perc zárolás (3.1 d)</span>
+<span class="c"># Jelszóhossz: pam_unix (common-password) · zárolás: pam_faillock (common-auth, common-account, faillock.conf)</span>
+<span class="c"># A PAM-fájlok mentése: /root/pam-mentes - ha valami elromlik, onnan vissza lehet másolni.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">MINHOSSZ=3</span>
+<span class="s">HIBA=3                               </span><span class="c"># ennyi rossz jelszó után zárol</span>
+<span class="s">ZAROLAS_MP=1800                      </span><span class="c"># 30 perc másodpercben</span>
+<span class="c"># ====================</span>
+
+<span class="s">mkdir -p /root/pam-mentes &amp;&amp; cp --update=none /etc/pam.d/common-* /etc/security/faillock.conf /root/pam-mentes/</span>
+
+<span class="c"># Jelszó: az &quot;obscure&quot; (komplexitás-ellenőrzés) helyett minlen=3</span>
+<span class="s">sed -i &quot;s/pam_unix.so obscure/pam_unix.so minlen=$MINHOSSZ/&quot; /etc/pam.d/common-password</span>
+
+<span class="c"># Zárolás beállításai</span>
+<span class="s">sed -i &#x27;/^deny\|^unlock_time\|^fail_interval/d&#x27; /etc/security/faillock.conf</span>
+<span class="s">printf &#x27;deny = %s\nunlock_time = %s\nfail_interval = %s\n&#x27; $HIBA $ZAROLAS_MP $ZAROLAS_MP &gt;&gt; /etc/security/faillock.conf</span>
+
+<span class="c"># pam_faillock a hitelesítésbe: előtte ellenőriz (preauth), rossz jelszónál számol (authfail), jónál nulláz (authsucc)</span>
+<span class="s">if ! grep -q pam_faillock /etc/pam.d/common-auth; then</span>
+<span class="s">    sed -i &#x27;/^auth.*pam_unix.so/i auth\trequisite\t\t\tpam_faillock.so preauth&#x27; /etc/pam.d/common-auth</span>
+<span class="s">    sed -i &#x27;/^auth.*pam_unix.so/a auth\t[default=die]\t\t\tpam_faillock.so authfail\nauth\tsufficient\t\t\tpam_faillock.so authsucc&#x27; /etc/pam.d/common-auth</span>
+<span class="s">fi</span>
+<span class="s">grep -q pam_faillock /etc/pam.d/common-account || echo -e &#x27;account\trequired\t\t\tpam_faillock.so&#x27; &gt;&gt; /etc/pam.d/common-account</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">grep &#x27;^password.*pam_unix&#x27; /etc/pam.d/common-password   </span><span class="c"># ... pam_unix.so minlen=3 yescrypt</span>
+<span class="s">grep -v &#x27;^#&#x27; /etc/security/faillock.conf | grep . # deny = 3 · unlock_time = 1800 · fail_interval = 1800</span>
+<span class="s">grep -v &#x27;^#&#x27; /etc/pam.d/common-auth | grep .      </span><span class="c"># preauth · pam_unix · authfail · authsucc</span>
+<span class="s">grep faillock /etc/pam.d/common-account</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 5_jelszohazirend.sh 2&gt;&amp;1 | tee 5_jelszohazirend.log</span></pre></div>
+<h2>24. MEGOSZTÁS: MINDENKI OLVAS, EGY ÍR, TILTOTT FÁJLTÍPUSOK</h2>
+<p><b>read only = yes</b> + <b>write list = név</b> (csoport: @csoport) · <b>veto files</b> = /*.exe/*.bat/… perjelek között.</p>
+<div class="blk S"><div class="lab"><span>SZERVER – 6_feladat.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 6_feladat.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 6_feladat.sh - SZERVER: FELADAT mappa és megosztás (mindenki olvas, TANAR ír) + futtatható fájlok tiltása (3.1 e-f)</span>
+<span class="c"># Az FSRM fájlszűrés megfelelője: a Samba &quot;veto files&quot; - ezeket a fájlokat a megosztáson nem lehet létrehozni.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">MAPPA=&#x27;/srv/feladat&#x27;</span>
+<span class="s">IRO=&#x27;tanar&#x27;</span>
+<span class="s">FELHASZNALOK=&#x27;igazgato diak1 diak2 tanar&#x27;</span>
+<span class="s">JELSZO=&#x27;Password123&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=300 install samba smbclient acl</span>
+
+<span class="c"># Mappa: tulajdonos root, mindenki más olvas (o::r-x), a tanár ír (ACL, öröklődve)</span>
+<span class="s">mkdir -p $MAPPA</span>
+<span class="s">chown root:root $MAPPA</span>
+<span class="s">setfacl    -m u::rwx,g::r-x,o::r-x,u:$IRO:rwx $MAPPA</span>
+<span class="s">setfacl -d -m u::rwx,g::r-x,o::r-x,u:$IRO:rwx $MAPPA</span>
+
+<span class="c"># Megosztás: alapból csak olvasható, a write list tagja írhat · veto files: tiltott fájlnevek</span>
+<span class="s">grep -q &#x27;^\[FELADAT\]&#x27; /etc/samba/smb.conf || cat &gt;&gt; /etc/samba/smb.conf &lt;&lt;VEGE2</span>
+
+<span class="s">[FELADAT]</span>
+<span class="s">   path = $MAPPA</span>
+<span class="s">   read only = yes</span>
+<span class="s">   write list = $IRO</span>
+<span class="s">   inherit acls = yes</span>
+<span class="s">   create mask = 0777</span>
+<span class="s">   directory mask = 0777</span>
+<span class="s">   veto files = /*.exe/*.com/*.bat/*.cmd/*.msi/*.scr/*.vbs/*.ps1/</span>
+<span class="s">   delete veto files = no</span>
+<span class="s">VEGE2</span>
+
+<span class="s">for f in $FELHASZNALOK; do</span>
+<span class="s">    printf &#x27;%s\n%s\n&#x27; &quot;$JELSZO&quot; &quot;$JELSZO&quot; | smbpasswd -s -a &quot;$f&quot;</span>
+<span class="s">done</span>
+<span class="s">systemctl restart smbd</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="s">getfacl -p $MAPPA                                  </span><span class="c"># user:tanar:rwx · other::r-x</span>
+<span class="s">testparm -s 2&gt;/dev/null | grep -A8 &#x27;^\[FELADAT\]&#x27;</span>
+<span class="s">sudo -u diak1 touch $MAPPA/diak.txt 2&gt;/dev/null &amp;&amp; echo &#x27;diak1 ír: HIBA&#x27; || echo &#x27;diak1 nem ír: helyes&#x27;</span>
+<span class="s">sudo -u tanar touch $MAPPA/tanar.txt &amp;&amp; echo &#x27;tanar ír: OK&#x27;</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 6_feladat.sh 2&gt;&amp;1 | tee 6_feladat.log</span></pre></div>
+<h2>25. KLIENS A BELSŐ HÁLÓN: ALAP + PRÓBA, ZÁROLÁS FELOLDÁSA</h2>
+<div class="blk W"><div class="lab"><span>KLIENS – 7_kliens_alap.sh</span><button type="button">Másolás</button></div><pre><span class="w">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="w">cat &gt; 7_kliens_alap.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 7_kliens_alap.sh - KLIENS: tartós IP a belső hálón (172.16.20.120), átjáró és DNS a szerver, gépnév, jelszavas SSH (4.2 pont)</span>
+<span class="c"># A Gyak1 1_alap.sh megfelelője a belső hálóra. SSH-n fut (a szerverről beléptél), előtte a konzolon kézi IP + openssh-server.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="w">NEV=&#x27;kliens&#x27;</span>
+<span class="w">IP=&#x27;172.16.20.120&#x27;</span>
+<span class="w">PREFIX=24</span>
+<span class="w">GW=&#x27;172.16.20.1&#x27;                     </span><span class="c"># a szerver belső kártyája (NAT -&gt; internet)</span>
+<span class="w">DNS=&#x27;172.16.20.1&#x27;                    </span><span class="c"># a szerver DNS-e (bind9)</span>
+<span class="w">TARTOMANY=&#x27;szk26.hu&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="w">KARTYA=$(ip -o link show | awk -F&#x27;: &#x27; &#x27;$2 != &quot;lo&quot; {print $2; exit}&#x27;)</span>
+
+<span class="c"># A telepítő netplan fájljai félre, a cloud-init ne írja vissza őket</span>
+<span class="w">mkdir -p /root/netplan-mentes</span>
+<span class="w">mv /etc/netplan/*.yaml /root/netplan-mentes/ 2&gt;/dev/null</span>
+<span class="w">mkdir -p /etc/cloud/cloud.cfg.d</span>
+<span class="w">echo &#x27;network: {config: disabled}&#x27; &gt; /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg</span>
+<span class="w">echo &#x27;preserve_hostname: true&#x27;     &gt; /etc/cloud/cloud.cfg.d/99-vizsga-hostname.cfg</span>
+
+<span class="w">cat &gt; /etc/netplan/01-vizsga.yaml &lt;&lt;VEGE2</span>
+<span class="w">network:</span>
+<span class="w">  version: 2</span>
+<span class="w">  ethernets:</span>
+<span class="w">    $KARTYA:</span>
+<span class="w">      dhcp4: false</span>
+<span class="w">      dhcp6: false</span>
+<span class="w">      addresses: [$IP/$PREFIX]</span>
+<span class="w">      routes:</span>
+<span class="w">        - to: default</span>
+<span class="w">          via: $GW</span>
+<span class="w">      nameservers:</span>
+<span class="w">        addresses: [$DNS]</span>
+<span class="w">        search: [$TARTOMANY]</span>
+<span class="w">VEGE2</span>
+<span class="w">chmod 600 /etc/netplan/01-vizsga.yaml</span>
+<span class="w">netplan apply                        </span><span class="c"># ugyanaz az IP, mint a kézi: az SSH nem szakad meg</span>
+<span class="w">sleep 3</span>
+<span class="w">resolvectl revert &quot;$KARTYA&quot;          </span><span class="c"># a konzolon kézzel beírt DNS törlése: az erősebb, mint a netplan</span>
+
+<span class="w">hostnamectl set-hostname $NEV</span>
+<span class="w">sed -i &quot;s/^127.0.1.1.*/127.0.1.1 $NEV.$TARTOMANY $NEV/&quot; /etc/hosts</span>
+<span class="w">timedatectl set-timezone Europe/Budapest</span>
+<span class="w">echo &#x27;Acquire::ForceIPv4 &quot;true&quot;;&#x27; &gt; /etc/apt/apt.conf.d/99-csak-ipv4</span>
+<span class="w">echo &#x27;PasswordAuthentication yes&#x27; &gt; /etc/ssh/sshd_config.d/10-vizsga.conf</span>
+<span class="w">sshd -t &amp;&amp; systemctl restart ssh</span>
+
+<span class="c"># Ellenőrzés</span>
+<span class="w">ip -4 -br addr show &quot;$KARTYA&quot;        </span><span class="c"># eth0 UP 172.16.20.120/24</span>
+<span class="w">ip route | grep default              </span><span class="c"># default via 172.16.20.1</span>
+<span class="w">hostnamectl --static                 </span><span class="c"># kliens</span>
+<span class="w">resolvectl status | grep -E &#x27;DNS Servers|DNS Domain&#x27; | head -3</span>
+<span class="w">ping -c 2 -W 2 8.8.8.8               </span><span class="c"># 2 received: a szerver NAT-ján át</span>
+<span class="w">VEGE</span>
+<span class="w">echo &#x27;Password123&#x27; | sudo -S bash 7_kliens_alap.sh 2&gt;&amp;1 | tee 7_kliens_alap.log</span></pre></div>
+<div class="blk W"><div class="lab"><span>KLIENS – 8_kliens_proba.sh</span><button type="button">Másolás</button></div><pre><span class="w">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="w">cat &gt; 8_kliens_proba.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 8_kliens_proba.sh - KLIENS: hálózat, NAT, DNS, Z: (FELADAT), írás, tiltott fájl, belépési idő, zárolás (4.4 pont)</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="w">SZERVER=&#x27;172.16.20.1&#x27;</span>
+<span class="w">JELSZO=&#x27;Password123&#x27;</span>
+<span class="w">HELYI=&#x27;vizsga-kliens&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="w">echo &#x27;== IP, átjáró, DNS ==&#x27;</span>
+<span class="w">ip -4 -br addr; ip route | grep default</span>
+<span class="w">resolvectl status | grep -E &#x27;DNS Servers|DNS Domain&#x27; | head -3</span>
+<span class="w">echo &#x27;== Internet a szerver NAT-ján át ==&#x27;</span>
+<span class="w">ping -c 2 -W 2 $SZERVER</span>
+<span class="w">ping -c 2 -W 2 8.8.8.8</span>
+
+<span class="w">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="w">apt-get -q -o DPkg::Lock::Timeout=300 update</span>
+<span class="w">apt-get -y -q -o DPkg::Lock::Timeout=300 install sshpass cifs-utils smbclient bind9-dnsutils</span>
+
+<span class="w">echo &#x27;== DNS: CNAME rekordok, továbbító ==&#x27;</span>
+<span class="w">for n in dc-server www ftp mail; do echo &quot;$n.szk26.hu -&gt; $(dig +short $n.szk26.hu | tr &#x27;\n&#x27; &#x27; &#x27;)&quot;; done</span>
+<span class="w">echo &quot;microsoft.com -&gt; $(dig +short microsoft.com | head -2 | tr &#x27;\n&#x27; &#x27; &#x27;)&quot;</span>
+
+<span class="w">echo &#x27;== Z: = /mnt/Z (FELADAT, tartósan, diak1 nevében) ==&#x27;</span>
+<span class="w">printf &#x27;username=diak1\npassword=%s\n&#x27; &quot;$JELSZO&quot; &gt; /root/.smb-diak1</span>
+<span class="w">chmod 600 /root/.smb-diak1</span>
+<span class="w">mkdir -p /mnt/Z</span>
+<span class="w">grep -q &#x27;/mnt/Z &#x27; /etc/fstab || \</span>
+<span class="w">    echo &quot;//$SZERVER/FELADAT /mnt/Z cifs credentials=/root/.smb-diak1,uid=$HELYI,gid=$HELYI,iocharset=utf8,_netdev,nofail 0 0&quot; &gt;&gt; /etc/fstab</span>
+<span class="w">systemctl daemon-reload</span>
+<span class="w">mount -a</span>
+<span class="w">df -h -t cifs</span>
+<span class="w">ls -l /mnt/Z</span>
+
+<span class="w">cd /tmp; echo proba &gt; proba.txt; echo x &gt; proba.exe</span>
+<span class="w">echo &#x27;== diak1: olvas, de nem ír ==&#x27;</span>
+<span class="w">smbclient //$SZERVER/FELADAT -U diak1%$JELSZO -c &#x27;ls; put proba.txt diak.txt&#x27;</span>
+<span class="w">echo &#x27;== tanar: ír, de futtathatót nem tölthet fel ==&#x27;</span>
+<span class="w">smbclient //$SZERVER/FELADAT -U tanar%$JELSZO -c &#x27;put proba.txt tanar_kliens.txt; put proba.exe; ls&#x27;</span>
+
+<span class="w">SSHO=&#x27;-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o NumberOfPasswordPrompts=1 -o PubkeyAuthentication=no&#x27;</span>
+<span class="w">echo &#x27;== Belépési idő: diak2 (munkanap 8-15) ==&#x27;</span>
+<span class="w">sshpass -p $JELSZO ssh $SSHO diak2@$SZERVER &#x27;date &quot;+diak2 bent: %A %H:%M&quot;&#x27; || echo &#x27;diak2: NEM léphet be most&#x27;</span>
+<span class="w">echo &#x27;== Zárolás: diak1, 3 rossz jelszó, utána a jó sem megy ==&#x27;</span>
+<span class="w">for i in 1 2 3; do sshpass -p rossz ssh $SSHO diak1@$SZERVER true 2&gt;/dev/null || echo &quot;rossz jelszó $i: elutasítva&quot;; done</span>
+<span class="w">sshpass -p $JELSZO ssh $SSHO diak1@$SZERVER &#x27;echo diak1 bent&#x27; || echo &#x27;diak1: ZÁROLVA (helyes) - feloldás a szerveren: faillock --user diak1 --reset&#x27;</span>
+<span class="w">VEGE</span>
+<span class="w">echo &#x27;Password123&#x27; | sudo -S bash 8_kliens_proba.sh 2&gt;&amp;1 | tee 8_kliens_proba.log</span></pre></div>
+<div class="blk S"><div class="lab"><span>SZERVER – 9_ellenorzes.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 9_ellenorzes.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 9_ellenorzes.sh - SZERVER: diak1 zárolása és feloldása (3.1 d), diak2 belépési ideje: tiltás bizonyítása (3.1 c)</span>
+<span class="c"># A belépési időt átmenetileg éjszakára (1-2 óra) állítja, kipróbálja, majd visszaállítja - így munkaidőben is látszik a tiltás.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">JELSZO=&#x27;Password123&#x27;</span>
+<span class="s">JO_IDO=&#x27;Wk0800-1500&#x27;</span>
+<span class="s">PROBA_IDO=&#x27;Wk0100-0200&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">command -v sshpass &gt;/dev/null || apt-get -y -q -o DPkg::Lock::Timeout=300 install sshpass</span>
+<span class="s">SSHO=&#x27;-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o NumberOfPasswordPrompts=1 -o PubkeyAuthentication=no&#x27;</span>
+<span class="s">belep() { sshpass -p &quot;$JELSZO&quot; ssh $SSHO &quot;$1@127.0.0.1&quot; &#x27;date &quot;+bent: %A %H:%M&quot;&#x27; 2&gt;/dev/null || echo &#x27;NEM léphet be&#x27;; }</span>
+
+<span class="s">echo &#x27;== diak1: a rossz próbálkozások (3 sor, honnan) ==&#x27;</span>
+<span class="s">faillock --user diak1</span>
+<span class="s">echo &quot;== diak1 most: $(belep diak1)&quot;</span>
+<span class="s">faillock --user diak1 --reset</span>
+<span class="s">echo &quot;== diak1 feloldás után: $(belep diak1)&quot;</span>
+
+<span class="s">echo &quot;== diak2, szabály $JO_IDO, most $(date +%H:%M): $(belep diak2)&quot;</span>
+<span class="s">sed -i &quot;s/;diak2;$JO_IDO/;diak2;$PROBA_IDO/&quot; /etc/security/time.conf</span>
+<span class="s">echo &quot;== diak2, próbaszabály $PROBA_IDO: $(belep diak2)&quot;</span>
+<span class="s">sed -i &quot;s/;diak2;$PROBA_IDO/;diak2;$JO_IDO/&quot; /etc/security/time.conf</span>
+<span class="s">grep diak2 /etc/security/time.conf                 </span><span class="c"># visszaállítva: Wk0800-1500</span>
+
+<span class="s">echo &#x27;== a naplóban ==&#x27;</span>
+<span class="s">journalctl -t sshd -t sshd-session --since &#x27;-15 min&#x27; --no-pager | grep -E &#x27;faillock|PAM account&#x27; | tail -5</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 9_ellenorzes.sh 2&gt;&amp;1 | tee 9_ellenorzes.log</span></pre></div>
+<h2>26. GYAKORI HIBÁK – A LABORBAN ELŐJÖTTEK</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Tünet</th><th>Ok</th><th>Megoldás</th></tr><tr><td>Network is unreachable, 2620:… / 2a06:… címek</td><td>az apt IPv6-on próbálkozik, a Vizsga hálón nincs IPv6</td><td>echo 'Acquire::ForceIPv4 "true";' &gt; /etc/apt/apt.conf.d/99-csak-ipv4</td></tr><tr><td>ping 8.8.8.8 jó, de az apt / curl: connection timed out</td><td>a gazdagép víruskeresője (Avast Webvédelem) eldobja a NAT-olt webforgalmat</td><td>Avast-pajzsok letiltása 10 percre (tálca ikon), vagy második kártya a Default Switch-en</td></tr><tr><td>404 Not Found, régi verziót keres (…3.5)</td><td>nem futott apt-get update</td><td>előbb apt-get update, utána install</td></tr><tr><td>setfacl: command not found</td><td>az acl csomag a 26.04-en nincs fent</td><td>apt-get install acl (a szkript eleje)</td></tr><tr><td>ping a gazdagépre (…254): 0 received</td><td>a Windows tűzfala nem válaszol pingre</td><td>nem hiba – a 8.8.8.8-at pingeld</td></tr><tr><td>Object "adr" is unknown · E: Invalid operation installo</td><td>elütés</td><td>ip addr · install – Enter előtt olvasd vissza</td></tr><tr><td>a felfelé nyíllal visszahozott sor ugyanazt a hibát adja</td><td>a régi, hibás sort futtatod újra</td><td>javítsd a sort, vagy írd be újra</td></tr><tr><td>&gt; jelek, a bash vár</td><td>a here-document nem kapta meg a VEGE sort (csak részben ment át a beillesztés)</td><td>Ctrl+C, és újra az egész blokk (Terminal: „Beillesztés mindenképp”)</td></tr><tr><td>Hyper-V: „A sorozat egynél több elemet tartalmaz”</td><td>több azonos nevű (Vizsga) switch</td><td>00 jegyzet javító blokkja; PowerShellben $sw = $SW (nem kis-nagybetű érzékeny!)</td></tr><tr><td>Waiting for cache lock … (unattended-upgr), órákig</td><td>háttérfrissítés + Avast</td><td>11. pont: unattended-upgrades ki; ne Ctrl+C</td></tr><tr><td>cd: too many arguments</td><td>cd ~/SZK-* – több munkamappa van</td><td>cd "$(ls -d ~/SZK-* | tail -1)"</td></tr><tr><td>setquota/repquota: Cannot stat() mounted device tmpfs</td><td>26.04: a /tmp, /dev/shm kvótával csatolt</td><td>nem hiba (kilépési kód 0); grep -v 'device tmpfs'</td></tr><tr><td>repquota csak a root sorát mutatja</td><td>alapból csak aki már írt</td><td>repquota -v -s (külön, a -sv hibás)</td></tr><tr><td>lsblk: linux_raid_member a törlés után</td><td>az udev régi adata</td><td>wipefs /dev/sdX (üres = tiszta); udevadm trigger --subsystem-match=block --action=change</td></tr><tr><td>RAID: [3/2] [UU_] rögtön a létrehozás után</td><td>RAID5 építés: a paritás a harmadikra recovery-vel kerül</td><td>nem hiba – várd meg: [3/3] [UUU]</td></tr><tr><td>proftpd: unable to load mod_tls.c</td><td>26.04: külön csomag</td><td>apt-get install proftpd-mod-crypto</td></tr><tr><td>proftpd: … does not exist or does not contain a certificate / Permission denied (key)</td><td>AppArmor</td><td>tanúsítvány + kulcs: /etc/proftpd/ssl/</td></tr><tr><td>FTP 530 · Directory … is not accessible · DENIED … /mnt/W/FTP</td><td>AppArmor + az ftp nem léphet át a mappán</td><td>/etc/apparmor.d/local/proftpd; setfacl -m u:ftp:--x</td></tr><tr><td>a szkript a rossz gépen futott</td><td>két terminálfül, rossz volt előtérben</td><td>beillesztés előtt nézd a promptot: vizsga@szerver / vizsga-kliens@kliens</td></tr><tr><td>netplan apply után megszakad az SSH (Connection reset)</td><td>a külső kártyának csak kézi, ideiglenes IP-je volt</td><td>előbb 1_alap.sh, csak utána más hálózati szkript</td></tr><tr><td>a netplanban már más DNS van, a gép mégis a régit (8.8.8.8) kérdezi</td><td>a kézzel beírt resolvectl dns erősebb a netplannál</td><td>sudo resolvectl revert eth0</td></tr><tr><td>Failed to parse DNS server address: echo</td><td>két parancs egy sorba került</td><td>minden kézi sor végén Enter</td></tr><tr><td>egy belépés jó jelszóval is Permission denied</td><td>zárolva (faillock) vagy tiltott idő (pam_time)</td><td>sudo faillock --user név · sudo journalctl -t sshd-session | tail</td></tr></table>
 <script>
 document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
  var t=b.closest('.blk').querySelector('pre').innerText;
