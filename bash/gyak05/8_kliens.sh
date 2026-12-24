@@ -15,6 +15,12 @@ HELYI='vizsga-kliens'                # neki lesz írható a csatolt mappa
 export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
 KARTYA=$(ip route show default | awk '{print $5; exit}')
 
+# Háttérfrissítés ki. Ha éppen fut, szabályosan leáll (a megkezdett csomagot befejezi) - megvárjuk, különben fogja az apt-ot
+systemctl disable --now unattended-upgrades apt-daily.timer apt-daily-upgrade.timer 2>/dev/null
+pkill -TERM unattended-upgr
+for i in $(seq 120); do pgrep unattended-upgr >/dev/null || break; echo 'Háttérfrissítés: még fut, várok...'; sleep 5; done
+pgrep -a unattended-upgr || echo 'Háttérfrissítés: NEM FUT'
+
 # DHCP tartósan (a netplan set fájlja helyett egy saját), a cloud-init ne írja vissza a régit
 mkdir -p /root/netplan-mentes /etc/cloud/cloud.cfg.d
 mv /etc/netplan/*.yaml /root/netplan-mentes/ 2>/dev/null

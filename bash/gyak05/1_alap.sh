@@ -21,6 +21,12 @@ BELSO=$(ip -o link show | awk -F': ' '{sub(/@.*/,"",$2); print $2}' | grep -vx -
 echo "Külső kártya: $KULSO · belső kártya: $BELSO"
 [ -z "$KULSO" ] || [ -z "$BELSO" ] && { echo 'HIBA: két kártya kell (0. lépés), és a kézi konzolsorok'; exit 1; }
 
+# Háttérfrissítés ki. Ha éppen fut, szabályosan leáll (a megkezdett csomagot befejezi) - megvárjuk, különben fogja az apt-ot
+systemctl disable --now unattended-upgrades apt-daily.timer apt-daily-upgrade.timer 2>/dev/null
+pkill -TERM unattended-upgr
+for i in $(seq 120); do pgrep unattended-upgr >/dev/null || break; echo 'Háttérfrissítés: még fut, várok...'; sleep 5; done
+pgrep -a unattended-upgr || echo 'Háttérfrissítés: NEM FUT'
+
 # A telepítő netplan fájljai félre, a cloud-init ne írja vissza őket
 mkdir -p /root/netplan-mentes /etc/cloud/cloud.cfg.d
 mv /etc/netplan/*.yaml /root/netplan-mentes/ 2>/dev/null

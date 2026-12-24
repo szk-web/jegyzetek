@@ -347,7 +347,8 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <h2>11. LABOR: AUTOMATIKUS FRISSÍTÉS KI (EGYSZER, MINDKÉT GÉPEN)</h2>
 <p>„Waiting for cache lock … unattended-upgr”: újraindítás után a háttérfrissítés fogja az apt-ot; ha közben az Avast visszakapcsol, órákig beragad. A laborgépen kapcsold ki. Ha mégis vár: <b>ne nyomj Ctrl+C-t</b> – a szkript legfeljebb 5 percet vár (DPkg::Lock::Timeout=300).</p>
 <div class="blk S"><div class="lab"><span>SZERVER / KLIENS – SSH</span><button type="button">Másolás</button></div><pre><span class="s">echo &#x27;Password123&#x27; | sudo -S systemctl disable --now unattended-upgrades apt-daily.timer apt-daily-upgrade.timer</span>
-<span class="s">sudo pkill -TERM -f unattended-upgr; sleep 15</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S pkill -TERM unattended-upgr</span>
+<span class="s">for i in $(seq 120); do pgrep unattended-upgr &gt;/dev/null || break; echo &#x27;még fut, várok…&#x27;; sleep 5; done</span>
 <span class="s">pgrep -af &#x27;unattended|apt|dpkg&#x27; || echo &#x27;NEM FUT SEMMI&#x27;</span>
 <span class="s">sudo dpkg --configure -a                   </span><span class="c"># ha egy telepítés félbemaradt, befejezi</span></pre></div>
 <h2>12. ÚJ LEMEZ: MBR, KITERJESZTETT + LOGIKAI PARTÍCIÓK, EXT4, FSTAB</h2>

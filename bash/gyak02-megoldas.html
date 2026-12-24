@@ -66,6 +66,8 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga-kliens@192.168.10.10</span></pre></div>
 <div class="blk S"><div class="lab"><span>SZERVER – SSH – frissítés ki</span><button type="button">Másolás</button></div><pre><span class="s">echo &#x27;Password123&#x27; | sudo -S systemctl disable --now unattended-upgrades apt-daily.timer apt-daily-upgrade.timer</span>
 <span class="s">sudo pkill -TERM -f unattended-upgr; sleep 15</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S pkill -TERM unattended-upgr</span>
+<span class="s">for i in $(seq 120); do pgrep unattended-upgr &gt;/dev/null || break; echo &#x27;még fut, várok…&#x27;; sleep 5; done</span>
 <span class="s">pgrep -af &#x27;unattended|apt|dpkg&#x27; || echo &#x27;NEM FUT SEMMI&#x27;</span>
 <span class="s">sudo dpkg --configure -a                   </span><span class="c"># ha egy telepítés félbemaradt, befejezi</span></pre></div>
 <div class="blk S"><div class="lab"><span>SZERVER – SSH – munkamappa + 1_alap.sh</span><button type="button">Másolás</button></div><pre><span class="s">mkdir -p ~/SZK-$(date +%Y%m%d)</span>
@@ -140,6 +142,8 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">echo &#x27;Password123&#x27; | sudo -S bash 1_alap.sh 2&gt;&amp;1 | tee 1_alap.log</span></pre></div>
 <div class="blk W"><div class="lab"><span>KLIENS – SSH – frissítés ki</span><button type="button">Másolás</button></div><pre><span class="w">echo &#x27;Password123&#x27; | sudo -S systemctl disable --now unattended-upgrades apt-daily.timer apt-daily-upgrade.timer</span>
 <span class="w">sudo pkill -TERM -f unattended-upgr; sleep 15</span>
+<span class="w">echo &#x27;Password123&#x27; | sudo -S pkill -TERM unattended-upgr</span>
+<span class="w">for i in $(seq 120); do pgrep unattended-upgr &gt;/dev/null || break; echo &#x27;még fut, várok…&#x27;; sleep 5; done</span>
 <span class="w">pgrep -af &#x27;unattended|apt|dpkg&#x27; || echo &#x27;NEM FUT SEMMI&#x27;</span>
 <span class="w">sudo dpkg --configure -a                   </span><span class="c"># ha egy telepítés félbemaradt, befejezi</span></pre></div>
 <div class="blk W"><div class="lab"><span>KLIENS – SSH – munkamappa + 1_alap.sh</span><button type="button">Másolás</button></div><pre><span class="w">mkdir -p ~/SZK-$(date +%Y%m%d)</span>
