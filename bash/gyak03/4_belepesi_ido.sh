@@ -8,7 +8,7 @@ FELH='diak2'
 IDO='Wk0800-1500'
 # ====================
 
-mkdir -p /root/pam-mentes && cp -n /etc/pam.d/sshd /etc/pam.d/login /etc/security/time.conf /root/pam-mentes/
+mkdir -p /root/pam-mentes && cp --update=none /etc/pam.d/sshd /etc/pam.d/login /etc/security/time.conf /root/pam-mentes/
 
 # Szabály (ha még nincs benne)
 grep -q "^sshd;\*;$FELH;" /etc/security/time.conf || echo "sshd;*;$FELH;$IDO"  >> /etc/security/time.conf
@@ -22,5 +22,5 @@ done
 
 # Ellenőrzés
 grep -v '^#' /etc/security/time.conf | grep .      # sshd;*;diak2;Wk0800-1500 · login;*;diak2;Wk0800-1500
-grep -n 'pam_time' /etc/pam.d/sshd /etc/pam.d/login
+grep -n '^account.*pam_time' /etc/pam.d/sshd /etc/pam.d/login
 date '+most: %A %H:%M'                             # a szerver ideje - ehhez méri

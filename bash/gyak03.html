@@ -41,7 +41,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <p><b>Zárolás</b>: a pam_faillock a sikertelen belépéseket számolja (SSH, konzol, sudo). A root-ot nem zárolja. Ha a vizsga felhasználó háromszor elrontja a sudo jelszavát, ő is 30 percre zárolódik – feloldás: <b>faillock --user név --reset</b> (rootként). A PAM-fájlokat kézzel módosítjuk; a szkript előtte menti őket a /root/pam-mentes mappába.</p>
 <p><b>Futtatható fájlok</b>: az FSRM a gépen helyben is tilt, a veto files csak a megosztáson keresztül. Helyben a mappa jogai védenek (csak a tanar és a root írhat).</p>
 <h2>A FOLYAMAT</h2>
-<p>0. gazdagép: szűz gépek, Belso switch, második kártya a szerverbe, a kliens a Belso-ra · 0.B szerver alap: kézi IP + SSH, frissítés ki, 1_alap · 1. 1_router · 2. 2_dns · 3. 3_felhasznalok · 4. 4_belepesi_ido · 5. 5_jelszohazirend · 6. 6_feladat · 7. kliens alap: kézi IP + SSH (a szerver NAT-ján), belépés a szerverről, frissítés ki, 7_kliens_alap · 8. 8_kliens_proba · 9. zárolás feloldása a szerveren</p>
+<p>0. gazdagép: szűz gépek, Belso switch, második kártya a szerverbe, a kliens a Belso-ra · 0.B szerver alap: kézi IP + SSH, frissítés ki, 1_alap · 1. 1_router · 2. 2_dns · 3. 3_felhasznalok · 4. 4_belepesi_ido · 5. 5_jelszohazirend · 6. 6_feladat · 7. kliens alap: kézi IP + SSH (a szerver NAT-ján), belépés a szerverről, frissítés ki, 7_kliens_alap · 8. 8_kliens_proba · 9. 9_ellenorzes (szerver)</p>
 <h2>0. GAZDAGÉP: SZŰZ GÉPEK, BELSO SWITCH, KÁRTYÁK</h2>
 <p>Mindkét gép leáll és visszaáll a „szuz” ellenőrzőpontra (a telepítés utáni állapot). Utána: Belso (Private) switch – csak a virtuális gépeket köti össze, a gazdagép sem látja –, a szerver kap egy második kártyát a Belso-n, a kliens kártyája átkerül a Belso-ra. A kártyákat a visszaállítás <b>után</b> kell beállítani (az ellenőrzőpont a régi beállítást hozza vissza). Csak a szerver indul; a kliens a 7. lépésben.</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – rendszergazdai PowerShell</span><button type="button">Másolás</button></div><pre><span class="h">$SRV = &#x27;UBU-SRV&#x27;; $KL = &#x27;UBU-KLIENS&#x27;; $BELSO = &#x27;Belso&#x27;</span>
@@ -309,9 +309,10 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">dig +short @$SZERVER_IP microsoft.com              </span><span class="c"># IP-címek: a továbbítón keresztül</span>
 <span class="s">dig +short @192.168.10.1 www.$TARTOMANY            </span><span class="c"># üres / timed out: a külső kártyán nem válaszol</span>
 <span class="s">resolvectl status | grep -E &#x27;DNS Servers|DNS Domain&#x27; | head -3</span>
+<span class="s">getent hosts www.$TARTOMANY archive.ubuntu.com     </span><span class="c"># a gép saját névfeloldása is a bind9-en megy: mindkettőre jön cím</span>
 <span class="s">VEGE</span>
 <span class="s">echo &#x27;Password123&#x27; | sudo -S bash 2_dns.sh 2&gt;&amp;1 | tee 2_dns.log</span></pre></div>
-<p>Elvárt: a named-checkzone: „zone szk26.hu/IN: loaded serial … OK” · az ss-ben named a <b>127.0.0.1:53</b> és <b>172.16.20.1:53</b> címen (a 127.0.0.53 és 127.0.0.54 a systemd-resolved, az nem a bind) · dc-server → 172.16.20.1 · www → <b>dc-server.szk26.hu.</b> és 172.16.20.1 · microsoft.com → IP-címek · a 192.168.10.1-es kérdésre: „connection refused” vagy „timed out” – helyes, ott nem figyel · a resolvectl-ben DNS Servers: 127.0.0.1, DNS Domain: szk26.hu.</p>
+<p>Elvárt: a named-checkzone: „zone szk26.hu/IN: loaded serial … OK” · az ss-ben named a <b>127.0.0.1:53</b> és <b>172.16.20.1:53</b> címen (a 127.0.0.53 és 127.0.0.54 a systemd-resolved, az nem a bind) · dc-server → 172.16.20.1 · www → <b>dc-server.szk26.hu.</b> és 172.16.20.1 · microsoft.com → IP-címek · a 192.168.10.1-es kérdésre: „connection refused” vagy „timed out” – helyes, ott nem figyel · a resolvectl-ben DNS Servers: 127.0.0.1, DNS Domain: szk26.hu · az utolsó sorban a www.szk26.hu-ra és az archive.ubuntu.com-ra is jön cím. Az ss több egyforma named sort ír (szálanként egyet) – nem hiba.</p>
 <p>Zónafájl: <b>@</b> = maga a tartomány (szk26.hu) · a pont a név végén (dc-server.szk26.hu<b>.</b>) = teljes név, nélküle a zóna neve hozzáadódik · <b>CNAME</b> = álnév, egy másik névre mutat.</p>
 <h2>3. 3_FELHASZNALOK.SH – SULI, DIAKOK, FELHASZNÁLÓK (3.1 A–B)</h2>
 <div class="blk S"><div class="lab"><span>SZERVER (dc-server) – SSH, vizsga felhasználó – 3_felhasznalok.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
@@ -353,7 +354,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">IDO=&#x27;Wk0800-1500&#x27;</span>
 <span class="c"># ====================</span>
 
-<span class="s">mkdir -p /root/pam-mentes &amp;&amp; cp -n /etc/pam.d/sshd /etc/pam.d/login /etc/security/time.conf /root/pam-mentes/</span>
+<span class="s">mkdir -p /root/pam-mentes &amp;&amp; cp --update=none /etc/pam.d/sshd /etc/pam.d/login /etc/security/time.conf /root/pam-mentes/</span>
 
 <span class="c"># Szabály (ha még nincs benne)</span>
 <span class="s">grep -q &quot;^sshd;\*;$FELH;&quot; /etc/security/time.conf || echo &quot;sshd;*;$FELH;$IDO&quot;  &gt;&gt; /etc/security/time.conf</span>
@@ -367,7 +368,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 
 <span class="c"># Ellenőrzés</span>
 <span class="s">grep -v &#x27;^#&#x27; /etc/security/time.conf | grep .      </span><span class="c"># sshd;*;diak2;Wk0800-1500 · login;*;diak2;Wk0800-1500</span>
-<span class="s">grep -n &#x27;pam_time&#x27; /etc/pam.d/sshd /etc/pam.d/login</span>
+<span class="s">grep -n &#x27;^account.*pam_time&#x27; /etc/pam.d/sshd /etc/pam.d/login</span>
 <span class="s">date &#x27;+most: %A %H:%M&#x27;                             </span><span class="c"># a szerver ideje - ehhez méri</span>
 <span class="s">VEGE</span>
 <span class="s">echo &#x27;Password123&#x27; | sudo -S bash 4_belepesi_ido.sh 2&gt;&amp;1 | tee 4_belepesi_ido.log</span></pre></div>
@@ -387,7 +388,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">ZAROLAS_MP=1800                      </span><span class="c"># 30 perc másodpercben</span>
 <span class="c"># ====================</span>
 
-<span class="s">mkdir -p /root/pam-mentes &amp;&amp; cp -n /etc/pam.d/common-* /etc/security/faillock.conf /root/pam-mentes/</span>
+<span class="s">mkdir -p /root/pam-mentes &amp;&amp; cp --update=none /etc/pam.d/common-* /etc/security/faillock.conf /root/pam-mentes/</span>
 
 <span class="c"># Jelszó: az &quot;obscure&quot; (komplexitás-ellenőrzés) helyett minlen=3</span>
 <span class="s">sed -i &quot;s/pam_unix.so obscure/pam_unix.so minlen=$MINHOSSZ/&quot; /etc/pam.d/common-password</span>
@@ -404,7 +405,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">grep -q pam_faillock /etc/pam.d/common-account || echo -e &#x27;account\trequired\t\t\tpam_faillock.so&#x27; &gt;&gt; /etc/pam.d/common-account</span>
 
 <span class="c"># Ellenőrzés</span>
-<span class="s">grep pam_unix /etc/pam.d/common-password          </span><span class="c"># ... pam_unix.so minlen=3 yescrypt</span>
+<span class="s">grep &#x27;^password.*pam_unix&#x27; /etc/pam.d/common-password   </span><span class="c"># ... pam_unix.so minlen=3 yescrypt</span>
 <span class="s">grep -v &#x27;^#&#x27; /etc/security/faillock.conf | grep . # deny = 3 · unlock_time = 1800 · fail_interval = 1800</span>
 <span class="s">grep -v &#x27;^#&#x27; /etc/pam.d/common-auth | grep .      </span><span class="c"># preauth · pam_unix · authfail · authsucc</span>
 <span class="s">grep faillock /etc/pam.d/common-account</span>
@@ -413,7 +414,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <p>Elvárt: <b>pam_unix.so minlen=3 yescrypt</b> · deny = 3, unlock_time = 1800, fail_interval = 1800 · a common-auth-ban sorrendben: <b>pam_faillock.so preauth</b>, pam_unix.so, <b>pam_faillock.so authfail</b>, <b>pam_faillock.so authsucc</b>, … · a common-account végén <b>pam_faillock.so</b>.</p>
 <p>Próba, hogy a belépés továbbra is működik – egy <b>második</b> gazdagép-fülben lépj be a szerverre (az első maradjon nyitva):</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – Terminal, második fül</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga@192.168.10.1</span></pre></div>
-<p>Ha belépett: jó, ezt a fület bezárhatod (exit). Ha nem: az első fülben a mentés visszamásolása: <b>sudo cp /root/pam-mentes/common-* /etc/pam.d/</b>, és szólj.</p>
+<p>Ha belépett: jó, ezt a fület bezárhatod (exit). Ha nem: az első fülben a mentés visszamásolása: <b>sudo sh -c "cp /root/pam-mentes/common-* /etc/pam.d/"</b>, és szólj.</p>
 <p>A 3 karakteres jelszó kézi próbája (kérdez – ez nem szkript, csak ellenőrzés): <b>sudo -u diak1 passwd</b> → jelenlegi: Password123, új: abc, újra: abc → „password updated successfully”. Utána vissza: <b>echo 'diak1:Password123' | sudo chpasswd</b>.</p>
 <h2>6. 6_FELADAT.SH – FELADAT MEGOSZTÁS + FUTTATHATÓK TILTÁSA (3.1 E–F)</h2>
 <div class="blk S"><div class="lab"><span>SZERVER (dc-server) – SSH, vizsga felhasználó – 6_feladat.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
@@ -464,7 +465,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">sudo -u tanar touch $MAPPA/tanar.txt &amp;&amp; echo &#x27;tanar ír: OK&#x27;</span>
 <span class="s">VEGE</span>
 <span class="s">echo &#x27;Password123&#x27; | sudo -S bash 6_feladat.sh 2&gt;&amp;1 | tee 6_feladat.log</span></pre></div>
-<p>Elvárt: a getfacl-ban <b>user:tanar:rwx</b>, <b>other::r-x</b> · a testparm-ban [FELADAT], read only = Yes, write list = tanar, veto files = /*.exe/… · <b>diak1 nem ír: helyes</b> · <b>tanar ír: OK</b>.</p>
+<p>Elvárt: a getfacl-ban <b>user:tanar:rwx</b>, <b>other::r-x</b> · a testparm-ban [FELADAT], write list = tanar, veto files = /*.exe/… · <b>diak1 nem ír: helyes</b> · <b>tanar ír: OK</b>.</p>
 <h2>7. KLIENS ALAP: KÉZI IP + SSH A SZERVER NAT-JÁN, BELÉPÉS A SZERVERRŐL, 7_KLIENS_ALAP.SH (4.2 PONT)</h2>
 <p>A kliens kártyája már a Belso-n van (0. lépés), szűz állapotban. A belső hálón a szerver az átjáró és a DNS – az openssh-server telepítése már a szerver NAT-ján és DNS-én megy: ez az első próbájuk.</p>
 <p><b>7.1 Indítás a gazdagépen</b>:</p>
@@ -604,14 +605,45 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="w">VEGE</span>
 <span class="w">echo &#x27;Password123&#x27; | sudo -S bash 8_kliens_proba.sh 2&gt;&amp;1 | tee 8_kliens_proba.log</span></pre></div>
 <p>Elvárt:</p>
-<p>Hálózat: <b>172.16.20.120/24</b> · default via 172.16.20.1 · DNS Servers: 172.16.20.1, DNS Domain: szk26.hu · mindkét ping 2 received (a 8.8.8.8 = a NAT működik) · az apt telepít (szintén a NAT-on át).<br>DNS: dc-server → 172.16.20.1 · www, ftp, mail → dc-server.szk26.hu. 172.16.20.1 · microsoft.com → IP-címek (továbbító).<br>Z: a df-ben <b>//172.16.20.1/FELADAT … /mnt/Z</b>, az ls-ben tanar.txt.<br>diak1: az ls listáz, a put hibát ad (<b>NT_STATUS_ACCESS_DENIED</b> vagy MEDIA_WRITE_PROTECTED).<br>tanar: a tanar_kliens.txt feltöltődik, a <b>proba.exe hibát ad</b> (NT_STATUS_… – a veto files tiltja), az ls-ben nincs proba.exe.<br>Belépési idő: hétköznap 8–15 között „diak2 bent: …”, egyébként <b>diak2: NEM léphet be most</b>.<br>Zárolás: „rossz jelszó 1, 2, 3: elutasítva”, utána a jó jelszóval is <b>diak1: ZÁROLVA (helyes)</b>.</p>
-<h2>9. SZERVER: ZÁROLÁS ELLENŐRZÉSE ÉS FELOLDÁSA, BELÉPÉSI IDŐ A NAPLÓBAN</h2>
-<p>Lépj ki a kliensből (<b>exit</b>), a prompt újra vizsga@dc-server:</p>
-<div class="blk S"><div class="lab"><span>SZERVER (dc-server) – SSH, vizsga felhasználó</span><button type="button">Másolás</button></div><pre><span class="s">echo &#x27;Password123&#x27; | sudo -S faillock --user diak1          </span><span class="c"># 3 sor: a rossz próbálkozások ideje, honnan (172.16.20.120)</span>
-<span class="s">sudo journalctl -u ssh --since &#x27;-15 min&#x27; | grep -E &#x27;faillock|pam_time|diak2&#x27; | tail -5</span>
-<span class="s">sudo faillock --user diak1 --reset                          </span><span class="c"># feloldás a 30 perc letelte előtt</span>
-<span class="s">sudo faillock --user diak1                                  </span><span class="c"># üres: nincs több hiba</span></pre></div>
-<p>Elvárt: a faillock 3 sort ír (When, Type RHOST, Source 172.16.20.120, Valid V) · a naplóban „pam_faillock … Consecutive login failures for user diak1 account temporarily locked” és diak2-nél pam_time tiltás („Permission denied” / „access denied”) · a reset után üres lista.</p>
+<p>Hálózat: <b>172.16.20.120/24</b> · default via 172.16.20.1 · DNS Servers: 172.16.20.1, DNS Domain: szk26.hu · mindkét ping 2 received (a 8.8.8.8 = a NAT működik) · az apt telepít (szintén a NAT-on át).<br>DNS: dc-server → 172.16.20.1 · www, ftp, mail → dc-server.szk26.hu. 172.16.20.1 · microsoft.com → IP-címek (továbbító).<br>Z: a df-ben <b>//172.16.20.1/FELADAT … /mnt/Z</b>, az ls-ben tanar.txt.<br>diak1: az ls listáz, a put hibát ad (<b>NT_STATUS_ACCESS_DENIED</b>).<br>tanar: a tanar_kliens.txt feltöltődik, a <b>proba.exe hibát ad</b> (<b>NT_STATUS_OBJECT_NAME_NOT_FOUND</b> – a veto files tiltja), az ls-ben nincs proba.exe.<br>Belépési idő: hétköznap 8–15 között „diak2 bent: …”, egyébként <b>diak2: NEM léphet be most</b>.<br>Zárolás: „rossz jelszó 1, 2, 3: elutasítva”, utána a jó jelszóval is <b>diak1: ZÁROLVA (helyes)</b>.</p>
+<h2>9. 9_ELLENORZES.SH – SZERVER: ZÁROLÁS FELOLDÁSA, BELÉPÉSI IDŐ BIZONYÍTÁSA (3.1 C–D)</h2>
+<p>Lépj ki a kliensből:</p>
+<div class="blk W"><div class="lab"><span>KLIENS – SSH, vizsga-kliens felhasználó</span><button type="button">Másolás</button></div><pre><span class="w">exit</span></pre></div>
+<p>A prompt újra <b>vizsga@dc-server</b>. Telepít (sshpass) – Avast-pajzsok ki. A szkript a diak2 belépési idejét egy próba erejéig éjszakára állítja, hogy a tiltás munkaidőben is látszódjon, utána visszaállítja.</p>
+<div class="blk S"><div class="lab"><span>SZERVER (dc-server) – SSH, vizsga felhasználó – 9_ellenorzes.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 9_ellenorzes.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 9_ellenorzes.sh - SZERVER: diak1 zárolása és feloldása (3.1 d), diak2 belépési ideje: tiltás bizonyítása (3.1 c)</span>
+<span class="c"># A belépési időt átmenetileg éjszakára (1-2 óra) állítja, kipróbálja, majd visszaállítja - így munkaidőben is látszik a tiltás.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">JELSZO=&#x27;Password123&#x27;</span>
+<span class="s">JO_IDO=&#x27;Wk0800-1500&#x27;</span>
+<span class="s">PROBA_IDO=&#x27;Wk0100-0200&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">command -v sshpass &gt;/dev/null || apt-get -y -q -o DPkg::Lock::Timeout=300 install sshpass</span>
+<span class="s">SSHO=&#x27;-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o NumberOfPasswordPrompts=1 -o PubkeyAuthentication=no&#x27;</span>
+<span class="s">belep() { sshpass -p &quot;$JELSZO&quot; ssh $SSHO &quot;$1@127.0.0.1&quot; &#x27;date &quot;+bent: %A %H:%M&quot;&#x27; 2&gt;/dev/null || echo &#x27;NEM léphet be&#x27;; }</span>
+
+<span class="s">echo &#x27;== diak1: a rossz próbálkozások (3 sor, honnan) ==&#x27;</span>
+<span class="s">faillock --user diak1</span>
+<span class="s">echo &quot;== diak1 most: $(belep diak1)&quot;</span>
+<span class="s">faillock --user diak1 --reset</span>
+<span class="s">echo &quot;== diak1 feloldás után: $(belep diak1)&quot;</span>
+
+<span class="s">echo &quot;== diak2, szabály $JO_IDO, most $(date +%H:%M): $(belep diak2)&quot;</span>
+<span class="s">sed -i &quot;s/;diak2;$JO_IDO/;diak2;$PROBA_IDO/&quot; /etc/security/time.conf</span>
+<span class="s">echo &quot;== diak2, próbaszabály $PROBA_IDO: $(belep diak2)&quot;</span>
+<span class="s">sed -i &quot;s/;diak2;$PROBA_IDO/;diak2;$JO_IDO/&quot; /etc/security/time.conf</span>
+<span class="s">grep diak2 /etc/security/time.conf                 </span><span class="c"># visszaállítva: Wk0800-1500</span>
+
+<span class="s">echo &#x27;== a naplóban ==&#x27;</span>
+<span class="s">journalctl -t sshd -t sshd-session --since &#x27;-15 min&#x27; --no-pager | grep -E &#x27;faillock|PAM account&#x27; | tail -5</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 9_ellenorzes.sh 2&gt;&amp;1 | tee 9_ellenorzes.log</span></pre></div>
+<p>Elvárt: diak1-nél 3 sor (RHOST, 172.16.20.120, V) · <b>diak1 most: NEM léphet be</b> · <b>diak1 feloldás után: bent: …</b> · diak2 a rendes szabállyal hétköznap 8–15 között <b>bent: …</b> (egyébként NEM léphet be) · <b>diak2, próbaszabály Wk0100-0200: NEM léphet be</b> · a végén a két sor újra Wk0800-1500 · a naplóban „Consecutive login failures for user diak1 account temporarily locked” és „Access denied for user diak2 by PAM account configuration”.</p>
 <script>
 document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
  var t=b.closest('.blk').querySelector('pre').innerText;

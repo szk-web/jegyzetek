@@ -67,3 +67,4 @@ dig +short @$SZERVER_IP www.$TARTOMANY             # dc-server.szk26.hu. + 172.1
 dig +short @$SZERVER_IP microsoft.com              # IP-címek: a továbbítón keresztül
 dig +short @192.168.10.1 www.$TARTOMANY            # üres / timed out: a külső kártyán nem válaszol
 resolvectl status | grep -E 'DNS Servers|DNS Domain' | head -3
+getent hosts www.$TARTOMANY archive.ubuntu.com     # a gép saját névfeloldása is a bind9-en megy: mindkettőre jön cím

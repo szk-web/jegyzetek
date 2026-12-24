@@ -9,7 +9,7 @@ HIBA=3                               # ennyi rossz jelszó után zárol
 ZAROLAS_MP=1800                      # 30 perc másodpercben
 # ====================
 
-mkdir -p /root/pam-mentes && cp -n /etc/pam.d/common-* /etc/security/faillock.conf /root/pam-mentes/
+mkdir -p /root/pam-mentes && cp --update=none /etc/pam.d/common-* /etc/security/faillock.conf /root/pam-mentes/
 
 # Jelszó: az "obscure" (komplexitás-ellenőrzés) helyett minlen=3
 sed -i "s/pam_unix.so obscure/pam_unix.so minlen=$MINHOSSZ/" /etc/pam.d/common-password
@@ -26,7 +26,7 @@ fi
 grep -q pam_faillock /etc/pam.d/common-account || echo -e 'account\trequired\t\t\tpam_faillock.so' >> /etc/pam.d/common-account
 
 # Ellenőrzés
-grep pam_unix /etc/pam.d/common-password          # ... pam_unix.so minlen=3 yescrypt
+grep '^password.*pam_unix' /etc/pam.d/common-password   # ... pam_unix.so minlen=3 yescrypt
 grep -v '^#' /etc/security/faillock.conf | grep . # deny = 3 · unlock_time = 1800 · fail_interval = 1800
 grep -v '^#' /etc/pam.d/common-auth | grep .      # preauth · pam_unix · authfail · authsucc
 grep faillock /etc/pam.d/common-account
