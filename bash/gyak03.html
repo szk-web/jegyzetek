@@ -79,6 +79,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">apt-get update</span>
 <span class="s">NEEDRESTART_MODE=a apt-get install -y openssh-server</span>
 <span class="s">exit</span></pre></div>
+<p><b>Ha az install sor „Could not get lock … (unattended-upgr)” hibát ír</b>: a háttérfrissítés fogja a telepítőt. Két sor, a második magától megvárja: <b>sudo pkill unattended-upgr</b>, majd <b>sudo NEEDRESTART_MODE=a apt-get -o DPkg::Lock::Timeout=600 install -y openssh-server</b>. Végleges megoldás a laborgépeken: a 00 jegyzet 7. lépése (egyszer kell megcsinálni).</p>
 <p>Elvárt: az echo visszaírja az Acquire sort · az install végén „Setting up openssh-server” · az exit után a prompt újra vizsga@ubu-srv. Ha bizonytalan vagy: <b>ip -br addr show eth0</b> → UP 192.168.10.1/24, <b>ip route</b> → default via 192.168.10.254.</p>
 <p><b>0.B/2. SSH a gazdagépről</b>:</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – Terminal, első fül</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga@192.168.10.1</span></pre></div>
@@ -486,6 +487,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="w">apt-get update</span>
 <span class="w">NEEDRESTART_MODE=a apt-get install -y openssh-server</span>
 <span class="w">exit</span></pre></div>
+<p><b>Ha az install sor „Could not get lock … (unattended-upgr)” hibát ír</b>: a háttérfrissítés fogja a telepítőt. Két sor, a második magától megvárja: <b>sudo pkill unattended-upgr</b>, majd <b>sudo NEEDRESTART_MODE=a apt-get -o DPkg::Lock::Timeout=600 install -y openssh-server</b>. Végleges megoldás a laborgépeken: a 00 jegyzet 7. lépése (egyszer kell megcsinálni).</p>
 <p>Elvárt: az update „Get: … archive.ubuntu.com” sorokat ír (a név feloldása a szerver DNS-én, a letöltés a szerver NAT-ján át) · „Setting up openssh-server”. Ha az update „Temporary failure resolving” hibát ad: a szerveren nem fut a DNS (2. lépés) – ha „Connection timed out”: a NAT (1. lépés) vagy az Avast.</p>
 <p><b>7.3 Belépés a szerverről</b> – az <b>első</b> fülben (vizsga@dc-server):</p>
 <div class="blk S"><div class="lab"><span>SZERVER (dc-server) – SSH, vizsga felhasználó – innen tovább a kliensre</span><button type="button">Másolás</button></div><pre><span class="s">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR vizsga-kliens@172.16.20.120</span></pre></div>

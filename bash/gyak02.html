@@ -85,6 +85,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">apt-get update</span>
 <span class="s">NEEDRESTART_MODE=a apt-get install -y openssh-server</span>
 <span class="s">exit</span></pre></div>
+<p><b>Ha az install sor „Could not get lock … (unattended-upgr)” hibát ír</b>: a háttérfrissítés fogja a telepítőt. Két sor, a második magától megvárja: <b>sudo pkill unattended-upgr</b>, majd <b>sudo NEEDRESTART_MODE=a apt-get -o DPkg::Lock::Timeout=600 install -y openssh-server</b>. Végleges megoldás a laborgépeken: a 00 jegyzet 7. lépése (egyszer kell megcsinálni).</p>
 <p>Elvárt: az echo visszaírja az Acquire sort · „Setting up openssh-server” · az exit után a prompt újra vizsga@ubu-srv.</p>
 <p><b>0.B/2. SSH a gazdagépről</b> (első fül):</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden – Terminal, első fül</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga@192.168.10.1</span></pre></div>
@@ -885,6 +886,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="w">apt-get update</span>
 <span class="w">NEEDRESTART_MODE=a apt-get install -y openssh-server</span>
 <span class="w">exit</span></pre></div>
+<p><b>Ha az install sor „Could not get lock … (unattended-upgr)” hibát ír</b>: a háttérfrissítés fogja a telepítőt. Két sor, a második magától megvárja: <b>sudo pkill unattended-upgr</b>, majd <b>sudo NEEDRESTART_MODE=a apt-get -o DPkg::Lock::Timeout=600 install -y openssh-server</b>. Végleges megoldás a laborgépeken: a 00 jegyzet 7. lépése (egyszer kell megcsinálni).</p>
 <p><b>SSH a gazdagépről</b> (második terminálfül):</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden – Terminal, második fül</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga-kliens@192.168.10.10</span></pre></div>
 <p><b>Automatikus frissítés ki</b>:</p>

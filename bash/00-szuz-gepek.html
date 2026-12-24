@@ -87,7 +87,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="h">    Set-VMFirmware -VMName $vm -FirstBootDevice (Get-VMHardDiskDrive -VMName $vm | Select-Object -First 1)</span>
 <span class="h">}</span>
 <span class="h">Get-VMDvdDrive -VMName $SRV, $KL | Select-Object VMName, DvdMediaType   </span><span class="c"># DvdMediaType: None</span></pre></div>
-<p>A VM-ben <b>Enter</b> → újraindul → <b>ubu-srv login:</b> felirat. Lépj be: <b>vizsga</b> / <b>Password123</b> – így látod, hogy a telepítés jó. Utána kézzel: <b>sudo poweroff</b> (jelszó: Password123). A kliensen ugyanígy.</p>
+<p>A VM-ben <b>Enter</b> → újraindul → <b>ubu-srv login:</b> felirat. Lépj be: <b>vizsga</b> / <b>Password123</b> – így látod, hogy a telepítés jó. Utána kézzel két sor (jelszó: Password123): <b>sudo systemctl disable --now unattended-upgrades apt-daily.timer apt-daily-upgrade.timer</b> (a háttérfrissítés végleg ki, különben a feladatok elején fogja az apt-ot), majd <b>sudo poweroff</b>. A kliensen ugyanígy.</p>
 <h2>5. SZUZ ELLENŐRZŐPONT</h2>
 <p>Kikapcsolt állapotban mentjük, így a visszaállítás után tiszta indulás lesz.</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden (rendszergazdai PowerShell)</span><button type="button">Másolás</button></div><pre><span class="h">Get-VM -Name $SRV, $KL | Select-Object Name, State            </span><span class="c"># Off, Off (ha még Running: várj)</span>
@@ -129,6 +129,26 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="c"># jelszó: Password123</span></pre></div>
 <p>Miért a három -o? A szűz gépeket minden feladatnál visszaállítod, és ugyanazt az IP-t egyszer a szerver, máskor a kliens kapja: az ssh ilyenkor „REMOTE HOST IDENTIFICATION HAS CHANGED” hibával megtagadná a belépést. Így nem jegyzi meg a gépeket, és az első belépéskor sem kérdez vissza (yes/no).</p>
 <p>A vizsga sima felhasználó, aki sudo-val rootként futtathat. A feladatok szkriptjei így indulnak: <b>echo 'Password123' | sudo -S bash név.sh</b> – a -S miatt a sudo a jelszót a bemenetről olvassa, nem kérdez.</p>
+<h2>7. HA A SZUZ MÁR MEGVAN: HÁTTÉRFRISSÍTÉS VÉGLEG KI (EGYSZER KELL)</h2>
+<p>„Could not get lock … unattended-upgr”: a szűz gép az első indulás után magától frissíteni kezd, és közben fogja a telepítőt. Ezt egyszer kikapcsoljuk, és új szuz ellenőrzőpontot mentünk. A régi megmarad <b>szuz-regi</b> néven. <b>Csak két feladat között csináld</b>, mert a gépek futó állapota elvész.</p>
+<p><b>7.1 Gazdagép</b>: vissza a szűz állapotba, indítás:</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden (rendszergazdai PowerShell)</span><button type="button">Másolás</button></div><pre><span class="h">$SRV = &#x27;UBU-SRV&#x27;; $KL = &#x27;UBU-KLIENS&#x27;</span>
+<span class="h">Get-VM -Name $SRV, $KL | Where-Object State -ne &#x27;Off&#x27; | Stop-VM -TurnOff -Force</span>
+<span class="h">Get-VMSnapshot -VMName $SRV, $KL -Name &#x27;szuz&#x27; | Restore-VMSnapshot -Confirm:$false</span>
+<span class="h">Start-VM -Name $SRV, $KL</span>
+<span class="h">vmconnect.exe localhost $SRV</span>
+<span class="h">vmconnect.exe localhost $KL</span></pre></div>
+<p><b>7.2 Mindkét gép konzolján, kézzel</b> (vizsga, illetve vizsga-kliens / Password123):</p>
+<div class="blk S"><div class="lab"><span>SZERVER és KLIENS – konzol, kézzel</span><button type="button">Másolás</button></div><pre><span class="s">sudo systemctl disable --now unattended-upgrades apt-daily.timer apt-daily-upgrade.timer</span>
+<span class="s">sudo poweroff</span></pre></div>
+<p>Elvárt: három „Removed …” sor, majd a gép leáll.</p>
+<p><b>7.3 Gazdagép</b>: ha mindkettő Off, új szuz mentése:</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden (rendszergazdai PowerShell)</span><button type="button">Másolás</button></div><pre><span class="h">if (Get-VM -Name $SRV, $KL | Where-Object State -ne &#x27;Off&#x27;) { &#x27;Még fut valamelyik gép: várj, és futtasd újra&#x27; } else {</span>
+<span class="h">    Get-VMSnapshot -VMName $SRV, $KL -Name &#x27;szuz&#x27; | Rename-VMSnapshot -NewName &#x27;szuz-regi&#x27;</span>
+<span class="h">    Checkpoint-VM -Name $SRV, $KL -SnapshotName &#x27;szuz&#x27;</span>
+<span class="h">}</span>
+<span class="h">Get-VMSnapshot -VMName $SRV, $KL | Select-Object VMName, Name, CreationTime</span></pre></div>
+<p>Elvárt: gépenként egy <b>szuz</b> (mai dátummal) és egy <b>szuz-regi</b>. A jegyzetek 0. blokkjai ezután változtatás nélkül az újat használják.</p>
 <p>Megjegyzés: a Get-NetNat | Remove-NetNat minden NAT-ot töröl (a PowerShell-es feladatokét is) – ott a jegyzetben leírt New-NetNat sorral visszaállítható.</p>
 <script>
 document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){

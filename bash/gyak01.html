@@ -73,6 +73,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">echo &#x27;Acquire::ForceIPv4 &quot;true&quot;;&#x27; | sudo tee /etc/apt/apt.conf.d/99-csak-ipv4</span>
 <span class="s">sudo apt-get update</span>
 <span class="s">sudo NEEDRESTART_MODE=a apt-get install -y openssh-server</span></pre></div>
+<p><b>Ha az install sor „Could not get lock … (unattended-upgr)” hibát ír</b>: a háttérfrissítés fogja a telepítőt. Két sor, a második magától megvárja: <b>sudo pkill unattended-upgr</b>, majd <b>sudo NEEDRESTART_MODE=a apt-get -o DPkg::Lock::Timeout=600 install -y openssh-server</b>. Végleges megoldás a laborgépeken: a 00 jegyzet 7. lépése (egyszer kell megcsinálni).</p>
 <p>Az első sudo kéri a jelszót (Password123). Az IP egyelőre ideiglenes (újraindításkor elveszne) – a tartós beállítást a 2. lépésben az 1_alap.sh végzi. Az utolsó sor maga az <b>SSH-szerver telepítése</b> kérdés nélkül (-y, NEEDRESTART_MODE=a). Az <b>Acquire::ForceIPv4</b> sor azért kell, mert a Vizsga hálón nincs IPv6, az apt pedig enélkül IPv6 címeken próbálkozik („Network is unreachable”). Az <b>update</b> nélkül a telepítés 404-gyel áll le. Egyenként írd be, a nyilakkal ne hozz vissza régi sort. Ha az apt „Connecting…”-nél áll: az Avast Webvédelme blokkol – pajzsok letiltása 10 percre. Ha az apt-get update „Temporary failure resolving” hibát ír: a gazdagépen nincs meg a 192.168.10.254 vagy a NAT (0. lépés).</p>
 <h2>2. BELÉPÉS SSH-VAL, 1_ALAP.SH – TARTÓS IP, GÉPNÉV, IDŐZÓNA</h2>
 <p>Innentől minden a gazdagép termináljából megy (beillesztés: jobb klikk vagy Ctrl+Shift+V). Egy új Terminal / PowerShell ablak, nem kell rendszergazdai:</p>
@@ -335,6 +336,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="w">echo &#x27;Acquire::ForceIPv4 &quot;true&quot;;&#x27; | sudo tee /etc/apt/apt.conf.d/99-csak-ipv4</span>
 <span class="w">sudo apt-get update</span>
 <span class="w">sudo NEEDRESTART_MODE=a apt-get install -y openssh-server</span></pre></div>
+<p><b>Ha az install sor „Could not get lock … (unattended-upgr)” hibát ír</b>: a háttérfrissítés fogja a telepítőt. Két sor, a második magától megvárja: <b>sudo pkill unattended-upgr</b>, majd <b>sudo NEEDRESTART_MODE=a apt-get -o DPkg::Lock::Timeout=600 install -y openssh-server</b>. Végleges megoldás a laborgépeken: a 00 jegyzet 7. lépése (egyszer kell megcsinálni).</p>
 <p>Utána a gazdagépen egy <b>második</b> terminálfül (a szerveres maradhat):</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden – Terminal, második fül</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga-kliens@192.168.10.10</span></pre></div>
 <div class="blk W"><div class="lab"><span>KLIENS – SSH (vizsga-kliens felhasználó) – munkamappa + 1_alap.sh (NEV=kliens, IP=192.168.10.10)</span><button type="button">Másolás</button></div><pre><span class="w">mkdir -p ~/SZK-$(date +%Y%m%d)</span>
