@@ -30,9 +30,10 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <p>Lemezek, partíciók, kvóta, TanarIr, RAID0/1/5, LVM, Apache (X80, X443, X800), ProFTPD (21 névtelen, 2100 tanárok). Laborban kipróbálva: Ubuntu Server 26.04.1, 2026-12-23.</p>
 <p>Vizsgán: csak a <b>VÁLTOZÓK</b> részt igazítsd a feladathoz. Minden szkriptblokk egy másolás. Beillesztés előtt nézd a promptot: <b>vizsga@szerver</b> vagy <b>vizsga-kliens@kliens</b>.</p>
 <div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = SZERVER</span><span class="w">■ zöld = KLIENS</span><span class="c">■ szürke = magyarázat</span></div>
-<h2>0. GAZDAGÉP: LEMEZEK · SZERVER/KLIENS: FRISSÍTÉS KI</h2>
+<h2>0. GAZDAGÉP: SZŰZ GÉPEK + LEMEZEK</h2>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – rendszergazdai PowerShell</span><button type="button">Másolás</button></div><pre><span class="h">$ROOT = &#x27;C:\HyperV&#x27;; $SRV = &#x27;UBU-SRV&#x27;; $KL = &#x27;UBU-KLIENS&#x27;</span>
-<span class="h">Get-VM -Name $SRV, $KL | Where-Object State -eq &#x27;Running&#x27; | Stop-VM -Force</span>
+<span class="h">Get-VM -Name $SRV, $KL | Where-Object State -ne &#x27;Off&#x27; | Stop-VM -TurnOff -Force</span>
+<span class="h">Get-VMSnapshot -VMName $SRV, $KL -Name &#x27;szuz&#x27; | Restore-VMSnapshot -Confirm:$false</span>
 <span class="h">$Lemezek = @{ &#x27;Adat20&#x27; = 20GB; &#x27;Raid1&#x27; = 10GB; &#x27;Raid2&#x27; = 10GB; &#x27;Raid3&#x27; = 10GB; &#x27;Web1&#x27; = 1GB; &#x27;Web2&#x27; = 1GB }</span>
 <span class="h">foreach ($n in $Lemezek.Keys) {</span>
 <span class="h">    $p = &quot;$ROOT\$SRV\$n.vhdx&quot;</span>
@@ -42,10 +43,173 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="h">    Add-VMHardDiskDrive -VMName $SRV -Path $p</span>
 <span class="h">}</span>
 <span class="h">Start-VM -Name $SRV, $KL</span></pre></div>
-<div class="blk S"><div class="lab"><span>SZERVER és KLIENS – SSH, egyszer</span><button type="button">Másolás</button></div><pre><span class="s">echo &#x27;Password123&#x27; | sudo -S systemctl disable --now unattended-upgrades apt-daily.timer apt-daily-upgrade.timer</span>
+<h2>0.B ALAPBEÁLLÍTÁS: SZERVER, KLIENS</h2>
+<div class="blk S"><div class="lab"><span>SZERVER – konzol, kézzel</span><button type="button">Másolás</button></div><pre><span class="s">sudo -s</span>
+<span class="s">ip link set eth0 up</span>
+<span class="s">ip addr add 192.168.10.1/24 dev eth0</span>
+<span class="s">ip route add default via 192.168.10.254</span>
+<span class="s">resolvectl dns eth0 8.8.8.8</span>
+<span class="s">echo &#x27;Acquire::ForceIPv4 &quot;true&quot;;&#x27; | tee /etc/apt/apt.conf.d/99-csak-ipv4</span>
+<span class="s">apt-get update</span>
+<span class="s">NEEDRESTART_MODE=a apt-get install -y openssh-server</span>
+<span class="s">exit</span></pre></div>
+<div class="blk W"><div class="lab"><span>KLIENS – konzol, kézzel</span><button type="button">Másolás</button></div><pre><span class="w">sudo -s</span>
+<span class="w">ip link set eth0 up</span>
+<span class="w">ip addr add 192.168.10.10/24 dev eth0</span>
+<span class="w">ip route add default via 192.168.10.254</span>
+<span class="w">resolvectl dns eth0 8.8.8.8</span>
+<span class="w">echo &#x27;Acquire::ForceIPv4 &quot;true&quot;;&#x27; | tee /etc/apt/apt.conf.d/99-csak-ipv4</span>
+<span class="w">apt-get update</span>
+<span class="w">NEEDRESTART_MODE=a apt-get install -y openssh-server</span>
+<span class="w">exit</span></pre></div>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – két terminálfül</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga@192.168.10.1</span>
+<span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga-kliens@192.168.10.10</span></pre></div>
+<div class="blk S"><div class="lab"><span>SZERVER – SSH – frissítés ki</span><button type="button">Másolás</button></div><pre><span class="s">echo &#x27;Password123&#x27; | sudo -S systemctl disable --now unattended-upgrades apt-daily.timer apt-daily-upgrade.timer</span>
 <span class="s">sudo pkill -TERM -f unattended-upgr; sleep 15</span>
 <span class="s">pgrep -af &#x27;unattended|apt|dpkg&#x27; || echo &#x27;NEM FUT SEMMI&#x27;</span>
-<span class="s">sudo dpkg --configure -a</span></pre></div>
+<span class="s">sudo dpkg --configure -a                   </span><span class="c"># ha egy telepítés félbemaradt, befejezi</span></pre></div>
+<div class="blk S"><div class="lab"><span>SZERVER – SSH – munkamappa + 1_alap.sh</span><button type="button">Másolás</button></div><pre><span class="s">mkdir -p ~/SZK-$(date +%Y%m%d)</span>
+<span class="s">cd ~/SZK-$(date +%Y%m%d)</span>
+<span class="s">cat &gt; 1_alap.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 1_alap.sh - IP cim, atjaro, DNS, gepnev, idozona, SSH-szerver (a szerver ES a kliens is ezt hasznalja)</span>
+<span class="c"># SSH-n fut: elotte a konzolban kezzel ideiglenes IP + openssh-server (lasd a jegyzet 1. lepeset).</span>
+<span class="c"># Ez teszi mindezt tartossa (netplan), es beallitja a gepnevet, az idozonat es az SSH-t.</span>
+
+<span class="c"># ===== VALTOZOK =====</span>
+<span class="s">NEV=&#x27;szerver&#x27;                 </span><span class="c"># a kliensen: kliens</span>
+<span class="s">IP=&#x27;192.168.10.1&#x27;             </span><span class="c"># a kliensen: 192.168.10.10</span>
+<span class="s">PREFIX=24</span>
+<span class="s">GW=&#x27;192.168.10.254&#x27;           </span><span class="c"># a gazdagep cime a Vizsga halon (NAT -&gt; internet az apt-hoz)</span>
+<span class="s">DNS=&#x27;8.8.8.8&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="c"># Az elso nem-loopback halokartya neve (Hyper-V alatt altalaban eth0)</span>
+<span class="s">KARTYA=$(ip -o link show | awk -F&#x27;: &#x27; &#x27;$2 != &quot;lo&quot; {print $2; exit}&#x27;)</span>
+
+<span class="c"># A telepito altal irt (DHCP-s) netplan fajlok felre, es a cloud-init ne irja vissza oket</span>
+<span class="s">mkdir -p /root/netplan-mentes</span>
+<span class="s">mv /etc/netplan/*.yaml /root/netplan-mentes/ 2&gt;/dev/null</span>
+<span class="s">mkdir -p /etc/cloud/cloud.cfg.d</span>
+<span class="s">echo &#x27;network: {config: disabled}&#x27; &gt; /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg</span>
+<span class="s">echo &#x27;preserve_hostname: true&#x27;     &gt; /etc/cloud/cloud.cfg.d/99-vizsga-hostname.cfg</span>
+
+<span class="c"># Statikus IP a netplan-nal (Linuxon ez a New-NetIPAddress megfeleloje)</span>
+<span class="s">cat &gt; /etc/netplan/01-vizsga.yaml &lt;&lt;EOF</span>
+<span class="s">network:</span>
+<span class="s">  version: 2</span>
+<span class="s">  ethernets:</span>
+<span class="s">    $KARTYA:</span>
+<span class="s">      dhcp4: false</span>
+<span class="s">      dhcp6: false</span>
+<span class="s">      addresses: [$IP/$PREFIX]</span>
+<span class="s">      routes:</span>
+<span class="s">        - to: default</span>
+<span class="s">          via: $GW</span>
+<span class="s">      nameservers:</span>
+<span class="s">        addresses: [$DNS]</span>
+<span class="s">EOF</span>
+<span class="s">chmod 600 /etc/netplan/01-vizsga.yaml       </span><span class="c"># kulonben a netplan figyelmeztet, hogy masok is olvassak</span>
+<span class="s">netplan apply                               </span><span class="c"># NEM netplan try: az visszakerdez (Enter-t var)</span>
+<span class="s">sleep 3                                     </span><span class="c"># a halozat feleledesere var (az apt-nak mar kell)</span>
+
+<span class="c"># Gepnev + a sajat nev feloldasa (kulonben a sudo minden futasnal &quot;unable to resolve host&quot;-ot ir)</span>
+<span class="s">hostnamectl set-hostname &quot;$NEV&quot;</span>
+<span class="s">sed -i &quot;s/^127.0.1.1.*/127.0.1.1 $NEV/&quot; /etc/hosts</span>
+<span class="s">timedatectl set-timezone Europe/Budapest</span>
+
+<span class="c"># Az apt csak IPv4-en menjen (a Vizsga halon nincs IPv6, kulonben &quot;Network is unreachable&quot;)</span>
+<span class="s">echo &#x27;Acquire::ForceIPv4 &quot;true&quot;;&#x27; &gt; /etc/apt/apt.conf.d/99-csak-ipv4</span>
+
+<span class="c"># SSH-szerver telepitese, kerdes nelkul (a szuz gepen nincs fent - gyakoroljuk)</span>
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=300 update</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=300 install openssh-server</span>
+<span class="c"># Jelszavas belepes engedelyezve (a sshd_config.d-ben az elso talalat szamit, ezert 10-es)</span>
+<span class="s">echo &#x27;PasswordAuthentication yes&#x27; &gt; /etc/ssh/sshd_config.d/10-vizsga.conf</span>
+<span class="s">sshd -t &amp;&amp; systemctl restart ssh            </span><span class="c"># sshd -t: szintaxis-ellenorzes, csak hibatlan config utan indul ujra</span>
+
+<span class="c"># Ellenorzes</span>
+<span class="s">ip -4 -br addr show &quot;$KARTYA&quot;               </span><span class="c"># eth0 UP 192.168.10.1/24</span>
+<span class="s">ip route | grep default                     </span><span class="c"># default via 192.168.10.254</span>
+<span class="s">hostnamectl --static                        </span><span class="c"># szerver</span>
+<span class="s">ping -c 2 -W 2 8.8.8.8                      </span><span class="c"># 2 received (van internet a NAT-on at; a gazdagep a tuzfala miatt nem valaszol pingre)</span>
+<span class="s">ss -tlnp | grep &#x27;:22 &#x27;                       </span><span class="c"># LISTEN 0.0.0.0:22 (az ssh figyel)</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 1_alap.sh 2&gt;&amp;1 | tee 1_alap.log</span></pre></div>
+<div class="blk W"><div class="lab"><span>KLIENS – SSH – frissítés ki</span><button type="button">Másolás</button></div><pre><span class="w">echo &#x27;Password123&#x27; | sudo -S systemctl disable --now unattended-upgrades apt-daily.timer apt-daily-upgrade.timer</span>
+<span class="w">sudo pkill -TERM -f unattended-upgr; sleep 15</span>
+<span class="w">pgrep -af &#x27;unattended|apt|dpkg&#x27; || echo &#x27;NEM FUT SEMMI&#x27;</span>
+<span class="w">sudo dpkg --configure -a                   </span><span class="c"># ha egy telepítés félbemaradt, befejezi</span></pre></div>
+<div class="blk W"><div class="lab"><span>KLIENS – SSH – munkamappa + 1_alap.sh</span><button type="button">Másolás</button></div><pre><span class="w">mkdir -p ~/SZK-$(date +%Y%m%d)</span>
+<span class="w">cd ~/SZK-$(date +%Y%m%d)</span>
+<span class="w">cat &gt; 1_alap.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 1_alap.sh - IP cim, atjaro, DNS, gepnev, idozona, SSH-szerver (a szerver ES a kliens is ezt hasznalja)</span>
+<span class="c"># SSH-n fut: elotte a konzolban kezzel ideiglenes IP + openssh-server (lasd a jegyzet 1. lepeset).</span>
+<span class="c"># Ez teszi mindezt tartossa (netplan), es beallitja a gepnevet, az idozonat es az SSH-t.</span>
+
+<span class="c"># ===== VALTOZOK =====</span>
+<span class="w">NEV=&#x27;kliens&#x27;</span>
+<span class="w">IP=&#x27;192.168.10.10&#x27;</span>
+<span class="w">PREFIX=24</span>
+<span class="w">GW=&#x27;192.168.10.254&#x27;           </span><span class="c"># a gazdagep cime a Vizsga halon (NAT -&gt; internet az apt-hoz)</span>
+<span class="w">DNS=&#x27;8.8.8.8&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="c"># Az elso nem-loopback halokartya neve (Hyper-V alatt altalaban eth0)</span>
+<span class="w">KARTYA=$(ip -o link show | awk -F&#x27;: &#x27; &#x27;$2 != &quot;lo&quot; {print $2; exit}&#x27;)</span>
+
+<span class="c"># A telepito altal irt (DHCP-s) netplan fajlok felre, es a cloud-init ne irja vissza oket</span>
+<span class="w">mkdir -p /root/netplan-mentes</span>
+<span class="w">mv /etc/netplan/*.yaml /root/netplan-mentes/ 2&gt;/dev/null</span>
+<span class="w">mkdir -p /etc/cloud/cloud.cfg.d</span>
+<span class="w">echo &#x27;network: {config: disabled}&#x27; &gt; /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg</span>
+<span class="w">echo &#x27;preserve_hostname: true&#x27;     &gt; /etc/cloud/cloud.cfg.d/99-vizsga-hostname.cfg</span>
+
+<span class="c"># Statikus IP a netplan-nal (Linuxon ez a New-NetIPAddress megfeleloje)</span>
+<span class="w">cat &gt; /etc/netplan/01-vizsga.yaml &lt;&lt;EOF</span>
+<span class="w">network:</span>
+<span class="w">  version: 2</span>
+<span class="w">  ethernets:</span>
+<span class="w">    $KARTYA:</span>
+<span class="w">      dhcp4: false</span>
+<span class="w">      dhcp6: false</span>
+<span class="w">      addresses: [$IP/$PREFIX]</span>
+<span class="w">      routes:</span>
+<span class="w">        - to: default</span>
+<span class="w">          via: $GW</span>
+<span class="w">      nameservers:</span>
+<span class="w">        addresses: [$DNS]</span>
+<span class="w">EOF</span>
+<span class="w">chmod 600 /etc/netplan/01-vizsga.yaml       </span><span class="c"># kulonben a netplan figyelmeztet, hogy masok is olvassak</span>
+<span class="w">netplan apply                               </span><span class="c"># NEM netplan try: az visszakerdez (Enter-t var)</span>
+<span class="w">sleep 3                                     </span><span class="c"># a halozat feleledesere var (az apt-nak mar kell)</span>
+
+<span class="c"># Gepnev + a sajat nev feloldasa (kulonben a sudo minden futasnal &quot;unable to resolve host&quot;-ot ir)</span>
+<span class="w">hostnamectl set-hostname &quot;$NEV&quot;</span>
+<span class="w">sed -i &quot;s/^127.0.1.1.*/127.0.1.1 $NEV/&quot; /etc/hosts</span>
+<span class="w">timedatectl set-timezone Europe/Budapest</span>
+
+<span class="c"># Az apt csak IPv4-en menjen (a Vizsga halon nincs IPv6, kulonben &quot;Network is unreachable&quot;)</span>
+<span class="w">echo &#x27;Acquire::ForceIPv4 &quot;true&quot;;&#x27; &gt; /etc/apt/apt.conf.d/99-csak-ipv4</span>
+
+<span class="c"># SSH-szerver telepitese, kerdes nelkul (a szuz gepen nincs fent - gyakoroljuk)</span>
+<span class="w">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="w">apt-get -y -q -o DPkg::Lock::Timeout=300 update</span>
+<span class="w">apt-get -y -q -o DPkg::Lock::Timeout=300 install openssh-server</span>
+<span class="c"># Jelszavas belepes engedelyezve (a sshd_config.d-ben az elso talalat szamit, ezert 10-es)</span>
+<span class="w">echo &#x27;PasswordAuthentication yes&#x27; &gt; /etc/ssh/sshd_config.d/10-vizsga.conf</span>
+<span class="w">sshd -t &amp;&amp; systemctl restart ssh            </span><span class="c"># sshd -t: szintaxis-ellenorzes, csak hibatlan config utan indul ujra</span>
+
+<span class="c"># Ellenorzes</span>
+<span class="w">ip -4 -br addr show &quot;$KARTYA&quot;               </span><span class="c"># eth0 UP 192.168.10.1/24</span>
+<span class="w">ip route | grep default                     </span><span class="c"># default via 192.168.10.254</span>
+<span class="w">hostnamectl --static                        </span><span class="c"># szerver</span>
+<span class="w">ping -c 2 -W 2 8.8.8.8                      </span><span class="c"># 2 received (van internet a NAT-on at; a gazdagep a tuzfala miatt nem valaszol pingre)</span>
+<span class="w">ss -tlnp | grep &#x27;:22 &#x27;                       </span><span class="c"># LISTEN 0.0.0.0:22 (az ssh figyel)</span>
+<span class="w">VEGE</span>
+<span class="w">echo &#x27;Password123&#x27; | sudo -S bash 1_alap.sh 2&gt;&amp;1 | tee 1_alap.log</span></pre></div>
 <h2>1. SZERVER: FELHASZNÁLÓK, MAPPÁK, PARTÍCIÓK, KVÓTA</h2>
 <div class="blk S"><div class="lab"><span>SZERVER – munkamappa + 1_felhasznalok_mappak.sh</span><button type="button">Másolás</button></div><pre><span class="s">mkdir -p ~/SZK-$(date +%Y%m%d)</span>
 <span class="s">cd ~/SZK-$(date +%Y%m%d)</span>
