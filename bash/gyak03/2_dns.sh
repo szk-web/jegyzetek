@@ -59,6 +59,7 @@ sed -i 's/addresses: \[8\.8\.8\.8\]/addresses: [127.0.0.1]/' /etc/netplan/01-viz
 grep -q 'search:' /etc/netplan/01-vizsga.yaml || sed -i "s/^\( *\)addresses: \[127\.0\.0\.1\]/&\n\1search: [$TARTOMANY]/" /etc/netplan/01-vizsga.yaml
 netplan apply
 sleep 3
+resolvectl revert "$(ip route show default | awk '{print $5; exit}')"   # a kézzel beírt DNS törlése: az erősebb, mint a netplan
 
 # Ellenőrzés
 ss -ulnp | grep ':53 '                             # named csak 127.0.0.1 és 172.16.20.1 (a 127.0.0.53/54 a gép saját feloldója)

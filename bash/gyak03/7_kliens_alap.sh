@@ -38,6 +38,7 @@ VEGE2
 chmod 600 /etc/netplan/01-vizsga.yaml
 netplan apply                        # ugyanaz az IP, mint a kézi: az SSH nem szakad meg
 sleep 3
+resolvectl revert "$KARTYA"          # a konzolon kézzel beírt DNS törlése: az erősebb, mint a netplan
 
 hostnamectl set-hostname $NEV
 sed -i "s/^127.0.1.1.*/127.0.1.1 $NEV.$TARTOMANY $NEV/" /etc/hosts

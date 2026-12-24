@@ -112,6 +112,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">chmod 600 /etc/netplan/01-vizsga.yaml       </span><span class="c"># kulonben a netplan figyelmeztet, hogy masok is olvassak</span>
 <span class="s">netplan apply                               </span><span class="c"># NEM netplan try: az visszakerdez (Enter-t var)</span>
 <span class="s">sleep 3                                     </span><span class="c"># a halozat feleledesere var (az apt-nak mar kell)</span>
+<span class="s">resolvectl revert &quot;$KARTYA&quot;                 </span><span class="c"># a konzolon kezzel beirt DNS torlese: az erosebb, mint a netplan</span>
 
 <span class="c"># Gepnev + a sajat nev feloldasa (kulonben a sudo minden futasnal &quot;unable to resolve host&quot;-ot ir)</span>
 <span class="s">hostnamectl set-hostname &quot;$NEV&quot;</span>
@@ -185,6 +186,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="w">chmod 600 /etc/netplan/01-vizsga.yaml       </span><span class="c"># kulonben a netplan figyelmeztet, hogy masok is olvassak</span>
 <span class="w">netplan apply                               </span><span class="c"># NEM netplan try: az visszakerdez (Enter-t var)</span>
 <span class="w">sleep 3                                     </span><span class="c"># a halozat feleledesere var (az apt-nak mar kell)</span>
+<span class="w">resolvectl revert &quot;$KARTYA&quot;                 </span><span class="c"># a konzolon kezzel beirt DNS torlese: az erosebb, mint a netplan</span>
 
 <span class="c"># Gepnev + a sajat nev feloldasa (kulonben a sudo minden futasnal &quot;unable to resolve host&quot;-ot ir)</span>
 <span class="w">hostnamectl set-hostname &quot;$NEV&quot;</span>

@@ -130,6 +130,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">chmod 600 /etc/netplan/01-vizsga.yaml       </span><span class="c"># kulonben a netplan figyelmeztet, hogy masok is olvassak</span>
 <span class="s">netplan apply                               </span><span class="c"># NEM netplan try: az visszakerdez (Enter-t var)</span>
 <span class="s">sleep 3                                     </span><span class="c"># a halozat feleledesere var (az apt-nak mar kell)</span>
+<span class="s">resolvectl revert &quot;$KARTYA&quot;                 </span><span class="c"># a konzolon kezzel beirt DNS torlese: az erosebb, mint a netplan</span>
 
 <span class="c"># Gepnev + a sajat nev feloldasa (kulonben a sudo minden futasnal &quot;unable to resolve host&quot;-ot ir)</span>
 <span class="s">hostnamectl set-hostname &quot;$NEV&quot;</span>
@@ -301,6 +302,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">grep -q &#x27;search:&#x27; /etc/netplan/01-vizsga.yaml || sed -i &quot;s/^\( *\)addresses: \[127\.0\.0\.1\]/&amp;\n\1search: [$TARTOMANY]/&quot; /etc/netplan/01-vizsga.yaml</span>
 <span class="s">netplan apply</span>
 <span class="s">sleep 3</span>
+<span class="s">resolvectl revert &quot;$(ip route show default | awk &#x27;{print $5; exit}&#x27;)&quot;   </span><span class="c"># a kézzel beírt DNS törlése: az erősebb, mint a netplan</span>
 
 <span class="c"># Ellenőrzés</span>
 <span class="s">ss -ulnp | grep &#x27;:53 &#x27;                             </span><span class="c"># named csak 127.0.0.1 és 172.16.20.1 (a 127.0.0.53/54 a gép saját feloldója)</span>
@@ -533,6 +535,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="w">chmod 600 /etc/netplan/01-vizsga.yaml</span>
 <span class="w">netplan apply                        </span><span class="c"># ugyanaz az IP, mint a kézi: az SSH nem szakad meg</span>
 <span class="w">sleep 3</span>
+<span class="w">resolvectl revert &quot;$KARTYA&quot;          </span><span class="c"># a konzolon kézzel beírt DNS törlése: az erősebb, mint a netplan</span>
 
 <span class="w">hostnamectl set-hostname $NEV</span>
 <span class="w">sed -i &quot;s/^127.0.1.1.*/127.0.1.1 $NEV.$TARTOMANY $NEV/&quot; /etc/hosts</span>

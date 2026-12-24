@@ -39,6 +39,7 @@ EOF
 chmod 600 /etc/netplan/01-vizsga.yaml       # kulonben a netplan figyelmeztet, hogy masok is olvassak
 netplan apply                               # NEM netplan try: az visszakerdez (Enter-t var)
 sleep 3                                     # a halozat feleledesere var (az apt-nak mar kell)
+resolvectl revert "$KARTYA"                 # a konzolon kezzel beirt DNS torlese: az erosebb, mint a netplan
 
 # Gepnev + a sajat nev feloldasa (kulonben a sudo minden futasnal "unable to resolve host"-ot ir)
 hostnamectl set-hostname "$NEV"
