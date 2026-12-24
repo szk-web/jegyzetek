@@ -12,6 +12,10 @@ BELSO_HALO='172.16.20.0/24'
 
 export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
 
+# Előfeltétel: a külső kártya tartós beállítása (Gyak1 1_alap.sh) - nélküle a netplan apply elvenné
+# a kézzel adott ideiglenes IP-t, és megszakadna az SSH
+[ -f /etc/netplan/01-vizsga.yaml ] || { echo 'HIBA: előbb a Gyak1 1_alap.sh kell (nincs /etc/netplan/01-vizsga.yaml)'; exit 1; }
+
 # A két kártya: a külső az, amelyiken az alapértelmezett útvonal megy, a belső a másik
 KULSO=$(ip route show default | awk '{print $5; exit}')
 BELSO=$(ip -o link show | awk -F': ' -v k="$KULSO" '$2 != "lo" && $2 != k {print $2; exit}')
