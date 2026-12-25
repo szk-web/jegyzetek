@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Terv – vizsgafelkészülés</title><style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:30px auto;padding:0 16px;color:#1f2937;line-height:1.5}
+h1{font-size:26px;margin-bottom:4px}.al{color:#6b7280;margin-top:0}
+h2{font-size:18px;margin-top:28px;border-bottom:2px solid #e5e7eb;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+td,th{border:1px solid #e5e7eb;padding:7px 10px;text-align:left;vertical-align:top}th{background:#f3f4f6}
+a{color:#2563eb;text-decoration:none}td:first-child{white-space:nowrap}
+.jel{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#dcfce7;color:#166534;white-space:nowrap}
+.most{background:#dbeafe;color:#1e40af}.var{background:#f3f4f6;color:#4b5563}.ha{background:#fef9c3;color:#854d0e}
+.kt{overflow-x:auto}</style></head><body>
+<p><a href="index.html">← Főoldal (témakörök)</a></p><h1>Terv</h1><p class="al">Mi van még hátra, és mennyi idő – frissítve: 2026-12-25. Az idők becslések.</p>
+<h2>Hol tartunk?</h2>
+<div class="kt"><table><tr><th>Jegyzet</th><th>Kész?</th><th>Miért?</th></tr><tr><td>Bash</td><td><span class="jel">kész</span></td><td>22 blokk, és egy kivétellel minden lehetősége lefutott Ubuntu 26.04-en. A kivétel: magyar nyelv és teljes frissítés (ehhez internet kell, ami a tesztgépemen nincs)</td></tr><tr><td>PowerShell</td><td><span class="jel most">most ez jön</span></td><td>26 blokk. A parancsok nagy része a Gyak1–10-ben már bevált, de az új sablonok egyben, Windowson még egyszer sem futottak</td></tr></table></div>
+<h2>1. Windowsos próbák – ezt csak te tudod lefuttatni</h2>
+<div class="kt"><table><tr><th>Próba</th><th>Mit csinálsz?</th><th>A te időd</th><th>Magától fut</th><th></th></tr><tr><td>1. Próbakör</td><td>Egy beillesztés a gazdagépen, a végén egy fájlt küldesz: <a href="powershell/proba.html">próbaoldal</a></td><td>10 perc</td><td>1–1,5 óra</td><td><span class="jel most">most ez jön</span></td></tr><tr><td>2. Javítás után</td><td>Ugyanaz, de csak a hibás blokkokkal. Várhatóan 1–2 kör</td><td>5 perc / kör</td><td>10–30 perc / kör</td><td><span class="jel var">vár</span></td></tr><tr><td>3. Kézi próba</td><td>Két felhasználóval belépsz a kliensre: meghajtók, tiltások</td><td>15 perc</td><td>–</td><td><span class="jel var">vár</span></td></tr><tr><td>4. Éles próba</td><td>Egy rövid feladat az új jegyzetből, kézzel, beillesztéssel – úgy, ahogy a vizsgán</td><td>40 perc</td><td>–</td><td><span class="jel var">vár</span></td></tr><tr><td>+ Második szerver</td><td>Második tartományvezérlő, DHCP-feladatátvétel – csak ha a vizsgakövetelményben szerepel</td><td>40 perc</td><td>–</td><td><span class="jel ha">csak ha kell</span></td></tr></table></div>
+<p><b>Összesen kb. 1 óra 15 perc a te idődből</b>, és 1,5–2,5 óra, ami magától fut. A Gyak11–13-at külön nem kell lefuttatni: a próbakörben minden elemük benne van.</p>
+<p>Linuxból egy apróság maradt: magyar nyelv + teljes frissítés, egy beillesztés (5 perc, és kb. 15 perc magától).</p>
+<h2>2. Utána: gyakorlás a jegyzetből</h2>
+<div class="kt"><table><tr><th>Mi?</th><th>Hogyan?</th><th>Idő</th><th></th></tr><tr><td>3 linuxos feladat</td><td>Csak a feladat leírását kapod, és a jegyzet alapján oldod meg. Hét feladatlap már készen van, a vizsgakövetelményhez igazítom őket</td><td>45–60 perc / db</td><td><span class="jel var">vár</span></td></tr><tr><td>5 kombinált feladat</td><td>PowerShell-lel kezdődik, Bashsel folytatódik, az írásbeli felépítése szerint</td><td>a követelmény után pontosítom</td><td><span class="jel var">vár</span></td></tr><tr><td>Elmélet</td><td>Kvízkérdések, a gyakorlati rész után</td><td>később</td><td><span class="jel var">vár</span></td></tr></table></div>
+<h2>3. Javasolt beosztás</h2>
+<div class="kt"><table><tr><th>Alkalom</th><th>Mi?</th><th>A te időd</th></tr><tr><td>1.</td><td>Próbakör elindítása, a fájl elküldése</td><td>10 perc</td></tr><tr><td>2.</td><td>Javított blokkok, kézi próba, éles próba → kész a PowerShell-jegyzet</td><td>1–1,5 óra</td></tr><tr><td>3–5.</td><td>Alkalmanként egy linuxos feladat</td><td>1 óra / alkalom</td></tr><tr><td>6–10.</td><td>Alkalmanként egy kombinált feladat</td><td>1,5–2 óra / alkalom</td></tr><tr><td>Utána</td><td>Elmélet, kvíz</td><td>–</td></tr></table></div>
+</body></html>

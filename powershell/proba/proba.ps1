@@ -2,6 +2,8 @@
 # A GAZDAGÉPEN fusson, rendszergazdai PowerShellben. Nem kérdez semmit, kb. egy óra.
 # Mit csinál: leállítja a futó virtuális gépeket, a VIZSGA-SRV és a VIZSGA-KLIENS gépet visszaállítja a 'szuz' ellenőrzőpontra,
 # a szervernek ideiglenes lemezeket és egy második kártyát ad, sorban lefuttat bennük minden sablont, és a végén OK / HIBA listát ír.
+# Javítás után nem kell az egész: C:\HyperV\proba.ps1 -Csak s07_mappak, 92_szerver  (a gépek mostani állapotában, visszaállítás nélkül)
+param([string[]]$Csak)
 $SRV = 'VIZSGA-SRV'; $KL = 'VIZSGA-KLIENS'; $SW = 'Vizsga'
 $ROOT = 'C:\HyperV'; $LEMEZEK = "$ROOT\proba-lemezek"; $FAJL = "$ROOT\proba-eredmeny.txt"; $JSZ = 'Password123'
 $ProgressPreference = 'SilentlyContinue'
@@ -2534,7 +2536,17 @@ function ment {                                    # az eredmény fájlba (minde
     foreach ($e in $EREDMENY) { $s += '', "################ $($e.Gep) $($e.Nev)", $e.Naplo.TrimEnd(); if ($e.Hibak.Count) { $s += '   ---- hibak'; $s += $e.Hibak } }
     $s | Out-File $FAJL -Encoding UTF8
 }
-$GEPINFO = ''; $VERZIO = '2026-12-25 / 1'
+function osszegzes {                               # a végeredmény a képernyőre, és az eredményfájl megmutatása
+    ment
+    $rossz = @($EREDMENY | Where-Object { -not $_.Jo }); $ph = @($PROBAK | Where-Object { $_ -like 'HIBA*' })
+    Write-Host ''
+    ki "KESZ, $([int]((Get-Date) - $KEZDET).TotalMinutes) perc alatt. Blokkok: $($EREDMENY.Count), hibas: $($rossz.Count). Probak: $(@($PROBAK | Where-Object { $_ -like 'OK*' }).Count) OK, $($ph.Count) HIBA." Cyan
+    $ph | ForEach-Object { Write-Host "   $_" -ForegroundColor Red }
+    Write-Host ''
+    Write-Host "   Ezt a fajlt huzd be a chatbe:  $FAJL" -ForegroundColor Yellow
+    explorer.exe "/select,$FAJL"
+}
+$GEPINFO = ''; $VERZIO = '2026-12-25 / 2'
 
 # ---------- előfeltételek
 if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { ki 'Rendszergazdai PowerShell kell (Start gomb, jobb klikk, Terminal (Admin)).' Red; return }
@@ -2542,6 +2554,22 @@ foreach ($g in $SRV, $KL) { if (-not (Get-VMSnapshot -VMName $g -Name 'szuz' -Er
 foreach ($s in $SW, 'Default Switch') { if (-not (Get-VMSwitch -Name $s -ErrorAction SilentlyContinue)) { ki "Nincs '$s' nevu virtualis kapcsolo." Red; return } }
 $SZABAD = [math]::Round((Get-PSDrive ($ROOT.Substring(0, 1))).Free / 1GB)
 if ($SZABAD -lt 20) { ki "Csak $SZABAD GB szabad hely van a lemezen, legalabb 20 kell." Red; return }
+
+# ---------- javítás utáni kör: csak a megadott blokkok, visszaállítás nélkül
+if ($Csak) {
+    $FAJL = "$ROOT\proba-eredmeny-javitas.txt"
+    foreach ($g in $SRV, $KL) { if ("$((Get-VM -Name $g).State)" -ne 'Running') { Start-VM -Name $g } }
+    foreach ($g in $SRV, $KL) {
+        $helyi = $BELEPO[$g]; $jo = $false; $vege = (Get-Date).AddMinutes(15)
+        while (-not $jo -and (Get-Date) -lt $vege) {
+            foreach ($b in (belepo 'CEG\Administrator'), $helyi) { $BELEPO[$g] = $b; if (bootido $g) { $jo = $true; break } }
+            if (-not $jo) { Start-Sleep 5 }
+        }
+        if (-not $jo) { ki "A(z) $g nem valaszol." Red; return }
+    }
+    foreach ($n in $Csak) { if ($SZKRIPT.Contains($n)) { futtat $(if ($n -match '^k|kliens') { $KL } else { $SRV }) $n 40 } else { ki "Nincs ilyen blokk: $n" Red } }
+    osszegzes; return
+}
 
 # ---------- 0. gépek
 ki 'Futo gepek leallitasa, a ket vizsgagep vissza a szuz allapotba...'
@@ -2632,12 +2660,4 @@ futtat $SRV 's10_rras' 20
 futtat $SRV '95_rras_szerver'
 futtat $KL '95_rras_kliens'
 
-# ---------- összesítés
-ment
-$rossz = @($EREDMENY | Where-Object { -not $_.Jo }); $ph = @($PROBAK | Where-Object { $_ -like 'HIBA*' })
-Write-Host ''
-ki "KESZ, $([int]((Get-Date) - $KEZDET).TotalMinutes) perc alatt. Blokkok: $($EREDMENY.Count), hibas: $($rossz.Count). Probak: $(@($PROBAK | Where-Object { $_ -like 'OK*' }).Count) OK, $($ph.Count) HIBA." Cyan
-$ph | ForEach-Object { Write-Host "   $_" -ForegroundColor Red }
-Write-Host ''
-Write-Host "   Ezt a fajlt huzd be a chatbe:  $FAJL" -ForegroundColor Yellow
-explorer.exe "/select,$FAJL"
+osszegzes
