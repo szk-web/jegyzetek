@@ -1,0 +1,412 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gyakfeladat 8 (Linux) – megoldás</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+
+.g1 .s,.g1 .w,.g1 .h,p .g1{color:#b58900} .g2 .s,.g2 .w,.g2 .h,p .g2{color:#8b4513}
+.g3 .s,.g3 .w,.g3 .h,p .g3{color:#c2255c} .g4 .s,.g4 .w,.g4 .h,p .g4{color:#7048e8}
+p .g1,p .g2,p .g3,p .g4{font-weight:700}
+.c b{color:#b42318;font-style:normal}
+table.t{border-collapse:collapse;margin:8px 0;font-size:14px}
+table.t td,table.t th{border:1px solid #d7dbe0;padding:4px 10px;text-align:left;vertical-align:top}
+table.t th{background:#f1f3f6}
+code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4px;border-radius:3px}
+</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">Bash tartalomjegyzék</a></div>
+<h1>GYAKFELADAT 8 (LINUX) – MEGOLDÁS (CSAK A SZKRIPTEK)</h1>
+<p>Dolgozók CSV-ből részlegenkénti csoportba, két DNS-zóna, állapotfigyelő parancs, tűzfal, távoli kezelés SSH-kulccsal. Laborban kipróbálva: Ubuntu Server 26.04.1, 2026-12-25.</p>
+<p>Vizsgán: csak a <b>VÁLTOZÓK</b> részt igazítsd a feladathoz. Minden szkriptblokk egy másolás. Beillesztés előtt nézd a promptot: <b>vizsga@…</b> vagy <b>vizsga-kliens@…</b>. Telepítés előtt Avast-pajzsok ki.</p>
+<div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = SZERVER</span><span class="w">■ zöld = KLIENS</span><span class="c">■ szürke = magyarázat</span></div>
+<h2>0. GAZDAGÉP: SZŰZ GÉPEK, ÁTJÁRÓ, NAT</h2>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – rendszergazdai PowerShell</span><button type="button">Másolás</button></div><pre><span class="h">$SRV = &#x27;UBU-SRV&#x27;; $KL = &#x27;UBU-KLIENS&#x27;; $SW = &#x27;Vizsga&#x27;; $GW = &#x27;10.10.10.254&#x27;; $HALO = &#x27;10.10.10.0/24&#x27;</span>
+<span class="h">Get-VM -Name $SRV, $KL | Where-Object State -ne &#x27;Off&#x27; | Stop-VM -TurnOff -Force</span>
+<span class="h">Get-VMSnapshot -VMName $SRV, $KL -Name &#x27;szuz&#x27; | Restore-VMSnapshot -Confirm:$false</span>
+<span class="h">Get-VMNetworkAdapter -VMName $SRV, $KL | Connect-VMNetworkAdapter -SwitchName $SW</span>
+
+<span class="c"># Átjáró: a gazdagép a feladat átjárócímét is megkapja a Vizsga hálón</span>
+<span class="h">if (-not (Get-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -IPAddress $GW -ErrorAction SilentlyContinue)) {</span>
+<span class="h">    New-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -IPAddress $GW -PrefixLength 24 | Out-Null</span>
+<span class="h">}</span>
+
+<span class="c"># NAT a 10.10.10.0/24 hálónak - egyszerre csak egy NAT lehet: ha más háló van benne, lecseréli</span>
+<span class="h">if ((Get-NetNat).InternalIPInterfaceAddressPrefix -ne $HALO) {</span>
+<span class="h">    Get-NetNat | Remove-NetNat -Confirm:$false</span>
+<span class="h">    New-NetNat -Name &#x27;iroda-nat&#x27; -InternalIPInterfaceAddressPrefix $HALO | Out-Null</span>
+<span class="h">}</span>
+
+<span class="h">Get-VMNetworkAdapter -VMName $SRV, $KL | Select-Object VMName, SwitchName                        </span><span class="c"># mindkettő: Vizsga</span>
+<span class="h">Get-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -AddressFamily IPv4 | Select-Object IPAddress  </span><span class="c"># köztük: 10.10.10.254</span>
+<span class="h">Get-NetNat | Select-Object Name, InternalIPInterfaceAddressPrefix, Active                         </span><span class="c"># 10.10.10.0/24, True</span>
+<span class="h">Start-VM -Name $SRV</span>
+<span class="h">vmconnect.exe localhost $SRV</span></pre></div>
+<h2>1. SZERVER</h2>
+<div class="blk S"><div class="lab"><span>SZERVER – konzol, kézzel</span><button type="button">Másolás</button></div><pre><span class="s">sudo -s</span>
+<span class="s">ip link set eth0 up</span>
+<span class="s">ip addr add 10.10.10.1/24 dev eth0</span>
+<span class="s">ip route add default via 10.10.10.254</span>
+<span class="s">resolvectl dns eth0 8.8.8.8</span>
+<span class="s">echo &#x27;Acquire::ForceIPv4 &quot;true&quot;;&#x27; | tee /etc/apt/apt.conf.d/99-csak-ipv4</span>
+<span class="s">apt-get update</span>
+<span class="s">NEEDRESTART_MODE=a apt-get install -y openssh-server</span>
+<span class="s">exit</span></pre></div>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – Terminal</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga@10.10.10.1</span></pre></div>
+<div class="blk S"><div class="lab"><span>SZERVER (dc-core-01) – SSH, vizsga felhasználó – munkamappa + 1_alap.sh</span><button type="button">Másolás</button></div><pre><span class="s">mkdir -p ~/SZK-$(date +%Y%m%d)</span>
+<span class="s">cd ~/SZK-$(date +%Y%m%d)</span>
+<span class="s">cat &gt; 1_alap.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 1_alap.sh - SZERVER (dc-core-01): statikus IP, gépnév, időzóna</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">NEV=&#x27;dc-core-01&#x27;</span>
+<span class="s">TARTOMANY=&#x27;iroda.local&#x27;</span>
+<span class="s">IP=&#x27;10.10.10.1/24&#x27;</span>
+<span class="s">ATJARO=&#x27;10.10.10.254&#x27;</span>
+<span class="s">DNS=&#x27;8.8.8.8&#x27;                    </span><span class="c"># a 3. lépés átállítja a saját DNS-re</span>
+<span class="s">KERESES=&#x27;iroda.local&#x27;  </span><span class="c"># ezekben a tartományokban keres (a .local nevekhez kell)</span>
+<span class="s">IDOZONA=&#x27;Europe/Budapest&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="c"># Háttérfrissítés ki (különben fogja az apt-ot): ha éppen fut, megvárjuk</span>
+<span class="s">systemctl disable --now unattended-upgrades apt-daily.timer apt-daily-upgrade.timer 2&gt;/dev/null</span>
+<span class="s">pkill -TERM unattended-upgr</span>
+<span class="s">while pgrep unattended-upgr &gt;/dev/null; do echo &#x27;Háttérfrissítés: még fut, várok...&#x27;; sleep 5; done</span>
+
+<span class="c"># Gépnév, időzóna, apt csak IPv4-en, SSH jelszóval is</span>
+<span class="s">mkdir -p /etc/cloud/cloud.cfg.d /root/netplan-mentes</span>
+<span class="s">echo &#x27;preserve_hostname: true&#x27; &gt; /etc/cloud/cloud.cfg.d/99-vizsga-hostname.cfg</span>
+<span class="s">hostnamectl set-hostname &quot;$NEV&quot;</span>
+<span class="s">sed -i &#x27;/^127\.0\.1\.1/d&#x27; /etc/hosts</span>
+<span class="s">echo &quot;127.0.1.1 $NEV.$TARTOMANY $NEV&quot; &gt;&gt; /etc/hosts</span>
+<span class="s">timedatectl set-timezone &quot;$IDOZONA&quot;</span>
+<span class="s">echo &#x27;Acquire::ForceIPv4 &quot;true&quot;;&#x27; &gt; /etc/apt/apt.conf.d/99-csak-ipv4</span>
+<span class="s">echo &#x27;PasswordAuthentication yes&#x27; &gt; /etc/ssh/sshd_config.d/10-vizsga.conf</span>
+
+<span class="c"># Statikus IP tartósan (netplan); a telepítő régi fájljai félre</span>
+<span class="s">KARTYA=$(ip route show default | awk &#x27;{print $5; exit}&#x27;)</span>
+<span class="s">echo &#x27;network: {config: disabled}&#x27; &gt; /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg</span>
+<span class="s">mv /etc/netplan/*.yaml /root/netplan-mentes/ 2&gt;/dev/null</span>
+<span class="s">cat &gt; /etc/netplan/01-vizsga.yaml &lt;&lt;VEGE2</span>
+<span class="s">network:</span>
+<span class="s">  version: 2</span>
+<span class="s">  ethernets:</span>
+<span class="s">    $KARTYA:</span>
+<span class="s">      dhcp4: false</span>
+<span class="s">      addresses: [$IP]</span>
+<span class="s">      routes: [{to: default, via: $ATJARO}]</span>
+<span class="s">      nameservers:</span>
+<span class="s">        addresses: [$DNS]</span>
+<span class="s">        search: [$KERESES]</span>
+<span class="s">VEGE2</span>
+<span class="s">chmod 600 /etc/netplan/01-vizsga.yaml</span>
+<span class="s">netplan apply</span>
+<span class="s">sleep 5</span>
+<span class="s">resolvectl revert &quot;$KARTYA&quot;           </span><span class="c"># a konzolon kézzel beírt DNS törlése</span>
+<span class="s">sshd -t &amp;&amp; systemctl restart ssh</span>
+
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">hostname -f                           </span><span class="c"># a gép teljes neve</span>
+<span class="s">ip -4 -br addr show &quot;$KARTYA&quot;         </span><span class="c"># a cím</span>
+<span class="s">ip route | grep default               </span><span class="c"># az átjáró</span>
+<span class="s">resolvectl dns &quot;$KARTYA&quot;              </span><span class="c"># a DNS</span>
+<span class="s">timedatectl | grep &#x27;Time zone&#x27;</span>
+<span class="s">ping -c 2 -W 2 8.8.8.8 | grep received     </span><span class="c"># 2 received</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 1_alap.sh 2&gt;&amp;1 | tee 1_alap.log</span></pre></div>
+<div class="blk S"><div class="lab"><span>SZERVER (dc-core-01) – SSH, vizsga felhasználó – 2_csv_import.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 2_csv_import.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 2_csv_import.sh - SZERVER: dolgozók felvétele CSV-ből, részlegenként csoporttal. Újra is futtatható.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">CSV=&#x27;/root/dolgozok.csv&#x27;</span>
+<span class="s">JELSZO=&#x27;Iroda2026!&#x27;</span>
+<span class="s">ELOTAG=&#x27;g_&#x27;                           </span><span class="c"># a csoport neve: g_ + részleg kisbetűvel (HR -&gt; g_hr)</span>
+<span class="c"># ====================</span>
+
+<span class="c"># 1) A CSV elkészítése</span>
+<span class="s">cat &gt; &quot;$CSV&quot; &lt;&lt;&#x27;VEGE2&#x27;</span>
+<span class="s">Vezeteknev,Keresztnev,Reszleg,Felhasznalonev</span>
+<span class="s">Kovacs,Janos,HR,kovacs.janos</span>
+<span class="s">Szabo,Eszter,IT,szabo.eszter</span>
+<span class="s">Toth,Gabor,Sales,toth.gabor</span>
+<span class="s">Horvath,Zsofia,IT,horvath.zsofia</span>
+<span class="s">VEGE2</span>
+
+<span class="c"># 2) Soronként beolvasás (a fejléc kimarad): csoport, felhasználó, teljes név, jelszó, tagság</span>
+<span class="s">while IFS=, read -r VEZETEK KERESZT RESZLEG LOGIN; do</span>
+<span class="s">    CS=&quot;$ELOTAG${RESZLEG,,}&quot;          </span><span class="c"># ,, = kisbetűsre</span>
+<span class="s">    groupadd -f &quot;$CS&quot;</span>
+<span class="s">    id &quot;$LOGIN&quot; &gt;/dev/null 2&gt;&amp;1 || useradd -m -s /bin/bash &quot;$LOGIN&quot;</span>
+<span class="s">    usermod -c &quot;$VEZETEK $KERESZT&quot; -aG &quot;$CS&quot; &quot;$LOGIN&quot;</span>
+<span class="s">    echo &quot;$LOGIN:$JELSZO&quot; | chpasswd</span>
+<span class="s">done &lt; &lt;(tail -n +2 &quot;$CSV&quot;)</span>
+
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">getent group | grep &quot;^$ELOTAG&quot;        </span><span class="c"># g_hr, g_it, g_sales a tagokkal</span>
+<span class="s">while IFS=, read -r _ _ _ LOGIN; do getent passwd &quot;$LOGIN&quot;; done &lt; &lt;(tail -n +2 &quot;$CSV&quot;)      </span><span class="c"># teljes név, home mappa</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 2_csv_import.sh 2&gt;&amp;1 | tee 2_csv_import.log</span></pre></div>
+<div class="blk S"><div class="lab"><span>SZERVER (dc-core-01) – SSH, vizsga felhasználó – 3_dns.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 3_dns.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 3_dns.sh - SZERVER: DNS (bind9): iroda.local és intranet.local zóna, fordított zóna. Újra is futtatható.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">SZERVER=&#x27;dc-core-01.iroda.local&#x27;</span>
+<span class="s">TOVABBITO=&#x27;8.8.8.8&#x27;                   </span><span class="c"># innen tudja a külső neveket</span>
+<span class="s">REVZONA=&#x27;10.10.10.in-addr.arpa&#x27;       </span><span class="c"># a hálózat első 3 száma fordítva</span>
+<span class="c"># ====================</span>
+
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=600 update</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=600 install bind9 bind9-utils bind9-dnsutils</span>
+
+<span class="c"># Beállítások: csak a saját gép és a közvetlenül kapcsolódó háló kérdezheti</span>
+<span class="s">cat &gt; /etc/bind/named.conf.options &lt;&lt;VEGE2</span>
+<span class="s">options {</span>
+<span class="s">    directory &quot;/var/cache/bind&quot;;</span>
+<span class="s">    listen-on-v6 { none; };</span>
+<span class="s">    allow-query { 127.0.0.1; localnets; };</span>
+<span class="s">    allow-recursion { 127.0.0.1; localnets; };</span>
+<span class="s">    forwarders { $TOVABBITO; };</span>
+<span class="s">    dnssec-validation auto;</span>
+<span class="s">};</span>
+<span class="s">VEGE2</span>
+
+<span class="c"># A három zóna; mindegyik fájl eleje: SOA + NS (a sorozatszám dátum + idő, így minden futáskor nő)</span>
+<span class="s">: &gt; /etc/bind/named.conf.local</span>
+<span class="s">for z in iroda.local intranet.local $REVZONA; do</span>
+<span class="s">    printf &#x27;zone &quot;%s&quot; { type master; file &quot;/etc/bind/db.%s&quot;; };\n&#x27; $z $z &gt;&gt; /etc/bind/named.conf.local</span>
+<span class="s">    printf &#x27;$TTL 3600\n@ IN SOA %s. admin.iroda.local. ( %s 3600 900 604800 3600 )\n@ IN NS %s.\n&#x27; $SZERVER $(date +%y%m%d%H%M) $SZERVER &gt; /etc/bind/db.$z</span>
+<span class="s">done</span>
+
+<span class="c"># Rekordok</span>
+<span class="s">cat &gt;&gt; /etc/bind/db.iroda.local &lt;&lt;&#x27;VEGE2&#x27;</span>
+<span class="s">dc-core-01  IN A  10.10.10.1</span>
+<span class="s">admin-pc    IN A  10.10.10.10</span>
+<span class="s">VEGE2</span>
+<span class="s">cat &gt;&gt; /etc/bind/db.intranet.local &lt;&lt;&#x27;VEGE2&#x27;</span>
+<span class="s">portal      IN A  10.10.10.50</span>
+<span class="s">wiki        IN A  10.10.10.51</span>
+<span class="s">VEGE2</span>
+<span class="s">cat &gt;&gt; /etc/bind/db.$REVZONA &lt;&lt;&#x27;VEGE2&#x27;</span>
+<span class="s">1   IN PTR  dc-core-01.iroda.local.</span>
+<span class="s">10  IN PTR  admin-pc.iroda.local.</span>
+<span class="s">50  IN PTR  portal.intranet.local.</span>
+<span class="s">51  IN PTR  wiki.intranet.local.</span>
+<span class="s">VEGE2</span>
+<span class="s">named-checkconf</span>
+<span class="s">for z in iroda.local intranet.local $REVZONA; do named-checkzone $z /etc/bind/db.$z; done</span>
+<span class="s">systemctl restart named</span>
+
+<span class="c"># A szerver is a saját DNS-ét használja</span>
+<span class="s">sed -i &#x27;s/addresses: \[8.8.8.8\]/addresses: [127.0.0.1]/; s/search: .*/search: [iroda.local, intranet.local]/&#x27; /etc/netplan/01-vizsga.yaml</span>
+<span class="s">netplan apply</span>
+<span class="s">sleep 3</span>
+
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">systemctl is-active named</span>
+<span class="s">for n in dc-core-01.iroda.local admin-pc.iroda.local portal.intranet.local wiki.intranet.local; do echo &quot;$n -&gt; $(dig +short @127.0.0.1 $n)&quot;; done</span>
+<span class="s">echo &quot;10.10.10.1 -&gt; $(dig +short @127.0.0.1 -x 10.10.10.1)&quot;</span>
+<span class="s">echo &quot;ubuntu.com -&gt; $(dig +short @127.0.0.1 ubuntu.com | grep -v &#x27;;;&#x27; | head -1)&quot;</span>
+<span class="s">resolvectl dns                        </span><span class="c"># 127.0.0.1</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 3_dns.sh 2&gt;&amp;1 | tee 3_dns.log</span></pre></div>
+<div class="blk S"><div class="lab"><span>SZERVER (dc-core-01) – SSH, vizsga felhasználó – 4_allapot.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 4_allapot.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 4_allapot.sh - SZERVER: állapotfigyelő függvény, szerver-allapot néven bárhonnan futtatható</span>
+
+<span class="c"># &#x27;VEGE2&#x27; aposztrófban: a $ jelek szó szerint kerülnek a fájlba</span>
+<span class="s">cat &gt; /usr/local/bin/szerver-allapot &lt;&lt;&#x27;VEGE2&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="s">SZOLGALTATASOK=&#x27;ssh named ufw&#x27;</span>
+<span class="s">szerver_allapot() {</span>
+<span class="s">    echo &quot;== $(hostname) - $(date &#x27;+%F %T&#x27;) ==&quot;</span>
+<span class="s">    echo &quot;CPU terhelés: $(vmstat 1 2 | tail -1 | awk &#x27;{print 100 - $15}&#x27;) %&quot;      </span><span class="c"># 100 - üresjárat (vmstat 15. oszlopa)</span>
+<span class="s">    echo &quot;Szabad memória: $(free -m | awk &#x27;/^Mem/ {print $7}&#x27;) MB&quot;</span>
+<span class="s">    for s in $SZOLGALTATASOK; do printf &#x27;%-10s %s\n&#x27; &quot;$s&quot; &quot;$(systemctl is-active $s)&quot;; done</span>
+<span class="s">}</span>
+<span class="s">szerver_allapot</span>
+<span class="s">VEGE2</span>
+<span class="s">chmod 755 /usr/local/bin/szerver-allapot</span>
+
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">szerver-allapot</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 4_allapot.sh 2&gt;&amp;1 | tee 4_allapot.log</span></pre></div>
+<div class="blk S"><div class="lab"><span>SZERVER (dc-core-01) – SSH, vizsga felhasználó – 5_tuzfal.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 5_tuzfal.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 5_tuzfal.sh - SZERVER: távoli kezelés (SSH) és DNS csak a belső hálóról, minden más bejövő tiltva. Újra is futtatható.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">HALO=&#x27;10.10.10.0/24&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=600 install ufw</span>
+<span class="s">ufw --force reset &gt;/dev/null          </span><span class="c"># tiszta lap; --force: nem kérdez</span>
+<span class="s">ufw default deny incoming</span>
+<span class="s">ufw allow from $HALO to any port 22 proto tcp      </span><span class="c"># előbb az engedély, utána a bekapcsolás</span>
+<span class="s">ufw allow from $HALO to any port 53</span>
+<span class="s">ufw --force enable</span>
+
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">ufw status verbose</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 5_tuzfal.sh 2&gt;&amp;1 | tee 5_tuzfal.log</span></pre></div>
+<h2>2. KLIENS</h2>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – rendszergazdai PowerShell</span><button type="button">Másolás</button></div><pre><span class="h">Start-VM -Name &#x27;UBU-KLIENS&#x27;</span>
+<span class="h">vmconnect.exe localhost &#x27;UBU-KLIENS&#x27;</span></pre></div>
+<div class="blk W"><div class="lab"><span>KLIENS – konzol, kézzel</span><button type="button">Másolás</button></div><pre><span class="w">sudo -s</span>
+<span class="w">ip link set eth0 up</span>
+<span class="w">ip addr add 10.10.10.10/24 dev eth0</span>
+<span class="w">ip route add default via 10.10.10.254</span>
+<span class="w">resolvectl dns eth0 10.10.10.1</span>
+<span class="w">echo &#x27;Acquire::ForceIPv4 &quot;true&quot;;&#x27; | tee /etc/apt/apt.conf.d/99-csak-ipv4</span>
+<span class="w">apt-get update</span>
+<span class="w">NEEDRESTART_MODE=a apt-get install -y openssh-server</span>
+<span class="w">exit</span></pre></div>
+<p>Elírt cím javítása: <b>ip addr del ROSSZCÍM/24 dev eth0</b>, utána a jó cím és az útvonal újra. Elírt átjáró: <b>ip route replace default via 10.10.10.254</b>.</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – Terminal, új fül</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga-kliens@10.10.10.10</span></pre></div>
+<div class="blk W"><div class="lab"><span>KLIENS (admin-pc) – SSH, vizsga-kliens felhasználó – munkamappa + 6_kliens_alap.sh</span><button type="button">Másolás</button></div><pre><span class="w">mkdir -p ~/SZK-$(date +%Y%m%d)</span>
+<span class="w">cd ~/SZK-$(date +%Y%m%d)</span>
+<span class="w">cat &gt; 6_kliens_alap.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 6_kliens_alap.sh - KLIENS (admin-pc): statikus IP, gépnév, időzóna</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="w">NEV=&#x27;admin-pc&#x27;</span>
+<span class="w">TARTOMANY=&#x27;iroda.local&#x27;</span>
+<span class="w">IP=&#x27;10.10.10.10/24&#x27;</span>
+<span class="w">ATJARO=&#x27;10.10.10.254&#x27;</span>
+<span class="w">DNS=&#x27;10.10.10.1&#x27;                    </span><span class="c"># a szerver</span>
+<span class="w">KERESES=&#x27;iroda.local, intranet.local&#x27;  </span><span class="c"># ezekben a tartományokban keres (a .local nevekhez kell)</span>
+<span class="w">IDOZONA=&#x27;Europe/Budapest&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="c"># Háttérfrissítés ki (különben fogja az apt-ot): ha éppen fut, megvárjuk</span>
+<span class="w">systemctl disable --now unattended-upgrades apt-daily.timer apt-daily-upgrade.timer 2&gt;/dev/null</span>
+<span class="w">pkill -TERM unattended-upgr</span>
+<span class="w">while pgrep unattended-upgr &gt;/dev/null; do echo &#x27;Háttérfrissítés: még fut, várok...&#x27;; sleep 5; done</span>
+
+<span class="c"># Gépnév, időzóna, apt csak IPv4-en, SSH jelszóval is</span>
+<span class="w">mkdir -p /etc/cloud/cloud.cfg.d /root/netplan-mentes</span>
+<span class="w">echo &#x27;preserve_hostname: true&#x27; &gt; /etc/cloud/cloud.cfg.d/99-vizsga-hostname.cfg</span>
+<span class="w">hostnamectl set-hostname &quot;$NEV&quot;</span>
+<span class="w">sed -i &#x27;/^127\.0\.1\.1/d&#x27; /etc/hosts</span>
+<span class="w">echo &quot;127.0.1.1 $NEV.$TARTOMANY $NEV&quot; &gt;&gt; /etc/hosts</span>
+<span class="w">timedatectl set-timezone &quot;$IDOZONA&quot;</span>
+<span class="w">echo &#x27;Acquire::ForceIPv4 &quot;true&quot;;&#x27; &gt; /etc/apt/apt.conf.d/99-csak-ipv4</span>
+<span class="w">echo &#x27;PasswordAuthentication yes&#x27; &gt; /etc/ssh/sshd_config.d/10-vizsga.conf</span>
+
+<span class="c"># Statikus IP tartósan (netplan); a telepítő régi fájljai félre</span>
+<span class="w">KARTYA=$(ip route show default | awk &#x27;{print $5; exit}&#x27;)</span>
+<span class="w">echo &#x27;network: {config: disabled}&#x27; &gt; /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg</span>
+<span class="w">mv /etc/netplan/*.yaml /root/netplan-mentes/ 2&gt;/dev/null</span>
+<span class="w">cat &gt; /etc/netplan/01-vizsga.yaml &lt;&lt;VEGE2</span>
+<span class="w">network:</span>
+<span class="w">  version: 2</span>
+<span class="w">  ethernets:</span>
+<span class="w">    $KARTYA:</span>
+<span class="w">      dhcp4: false</span>
+<span class="w">      addresses: [$IP]</span>
+<span class="w">      routes: [{to: default, via: $ATJARO}]</span>
+<span class="w">      nameservers:</span>
+<span class="w">        addresses: [$DNS]</span>
+<span class="w">        search: [$KERESES]</span>
+<span class="w">VEGE2</span>
+<span class="w">chmod 600 /etc/netplan/01-vizsga.yaml</span>
+<span class="w">netplan apply</span>
+<span class="w">sleep 5</span>
+<span class="w">resolvectl revert &quot;$KARTYA&quot;           </span><span class="c"># a konzolon kézzel beírt DNS törlése</span>
+<span class="w">sshd -t &amp;&amp; systemctl restart ssh</span>
+
+<span class="w">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="w">hostname -f                           </span><span class="c"># a gép teljes neve</span>
+<span class="w">ip -4 -br addr show &quot;$KARTYA&quot;         </span><span class="c"># a cím</span>
+<span class="w">ip route | grep default               </span><span class="c"># az átjáró</span>
+<span class="w">resolvectl dns &quot;$KARTYA&quot;              </span><span class="c"># a DNS</span>
+<span class="w">timedatectl | grep &#x27;Time zone&#x27;</span>
+<span class="w">ping -c 2 -W 2 8.8.8.8 | grep received     </span><span class="c"># 2 received</span>
+<span class="w">VEGE</span>
+<span class="w">echo &#x27;Password123&#x27; | sudo -S bash 6_kliens_alap.sh 2&gt;&amp;1 | tee 6_kliens_alap.log</span></pre></div>
+<div class="blk W"><div class="lab"><span>KLIENS (admin-pc) – SSH, vizsga-kliens felhasználó – 7_tavoli_kezeles.sh</span><button type="button">Másolás</button></div><pre><span class="w">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="w">cat &gt; 7_tavoli_kezeles.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 7_tavoli_kezeles.sh - KLIENS: SSH-kulcs, majd lekérdezés a szerverről jelszó nélkül (az Invoke-Command megfelelője)</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="w">SZERVER=&#x27;dc-core-01.iroda.local&#x27;</span>
+<span class="w">FELH=&#x27;vizsga&#x27;</span>
+<span class="w">JELSZO=&#x27;Password123&#x27;</span>
+<span class="w">KIMENET=&quot;/home/$SUDO_USER/szerver_jelentes.txt&quot;</span>
+<span class="c"># ====================</span>
+
+<span class="w">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="w">apt-get -y -q -o DPkg::Lock::Timeout=600 update</span>
+<span class="w">apt-get -y -q -o DPkg::Lock::Timeout=600 install sshpass</span>
+
+<span class="c"># Kulcs a saját felhasználónak (-N &#x27;&#x27;: nem kér jelszót), átmásolás a szerverre</span>
+<span class="w">en() { runuser -u &quot;$SUDO_USER&quot; -- &quot;$@&quot;; }          </span><span class="c"># a saját felhasználód nevében, nem rootként</span>
+<span class="w">[ -f &quot;/home/$SUDO_USER/.ssh/id_ed25519&quot; ] || en ssh-keygen -q -t ed25519 -N &#x27;&#x27; -f &quot;/home/$SUDO_USER/.ssh/id_ed25519&quot;</span>
+<span class="w">en sshpass -p &quot;$JELSZO&quot; ssh-copy-id -o StrictHostKeyChecking=accept-new &quot;$FELH@$SZERVER&quot; 2&gt;&amp;1 | grep -E &#x27;Number of|already exist&#x27;</span>
+
+<span class="c"># Parancsok a szerveren - innentől jelszó nélkül (BatchMode: ha mégis kérdezne, hibát ad, nem vár)</span>
+<span class="w">en ssh -o BatchMode=yes &quot;$FELH@$SZERVER&quot; bash -s &lt;&lt;VEGE2 | tee &quot;$KIMENET&quot;</span>
+<span class="w">hostname</span>
+<span class="w">echo &#x27;-- szabad hely:&#x27;; df -h / | tail -1</span>
+<span class="w">echo &#x27;-- a rendszernapló utolsó 10 sora:&#x27;; echo &#x27;$JELSZO&#x27; | sudo -S -p &#x27;&#x27; journalctl -n 10 --no-pager -o short-iso</span>
+<span class="w">echo &#x27;-- állapot:&#x27;; szerver-allapot</span>
+<span class="w">VEGE2</span>
+
+<span class="w">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="w">ls -l &quot;$KIMENET&quot;</span>
+<span class="w">VEGE</span>
+<span class="w">echo &#x27;Password123&#x27; | sudo -S bash 7_tavoli_kezeles.sh 2&gt;&amp;1 | tee 7_tavoli_kezeles.log</span></pre></div>
+<div class="blk W"><div class="lab"><span>KLIENS (admin-pc) – SSH, vizsga-kliens felhasználó – 8_ellenorzes.sh</span><button type="button">Másolás</button></div><pre><span class="w">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="w">cat &gt; 8_ellenorzes.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 8_ellenorzes.sh - KLIENS: DNS, tűzfal, távoli elérés próbája OK / HIBA sorokkal</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="w">SZERVER=&#x27;10.10.10.1&#x27;</span>
+<span class="w">NEVEK=&#x27;dc-core-01.iroda.local portal.intranet.local wiki.intranet.local&#x27;</span>
+<span class="w">NYITVA=&#x27;22 53&#x27;                        </span><span class="c"># ezeknek a portoknak elérhetőnek kell lenniük</span>
+<span class="w">ZARVA=&#x27;80 445&#x27;                        </span><span class="c"># ezeknek nem</span>
+<span class="c"># ====================</span>
+
+<span class="w">jo()  { [ &quot;$1&quot; = 0 ] &amp;&amp; echo &quot;OK    $2&quot; || echo &quot;HIBA  $2&quot;; }</span>
+<span class="w">nem() { [ &quot;$1&quot; != 0 ] &amp;&amp; echo &quot;OK    $2&quot; || echo &quot;HIBA  $2&quot;; }</span>
+<span class="w">port() { timeout 4 bash -c &quot;&lt;/dev/tcp/$SZERVER/$1&quot; 2&gt;/dev/null; }</span>
+
+<span class="w">ping -c 1 -W 2 $SZERVER &gt;/dev/null; jo $? &quot;ping $SZERVER&quot;</span>
+<span class="w">ping -c 1 -W 2 8.8.8.8 &gt;/dev/null;  jo $? &#x27;internet&#x27;</span>
+<span class="w">for n in $NEVEK; do C=$(getent ahostsv4 $n | awk &#x27;{print $1; exit}&#x27;); [ -n &quot;$C&quot; ]; jo $? &quot;DNS: $n -&gt; $C&quot;; done</span>
+<span class="w">for p in $NYITVA; do port $p; jo $? &quot;port nyitva: $p&quot;; done</span>
+<span class="w">for p in $ZARVA; do port $p; nem $? &quot;port zárva: $p&quot;; done</span>
+<span class="w">runuser -u &quot;$SUDO_USER&quot; -- ssh -o BatchMode=yes vizsga@dc-core-01.iroda.local true; jo $? &#x27;belépés kulccsal, jelszó nélkül&#x27;</span>
+<span class="w">VEGE</span>
+<span class="w">echo &#x27;Password123&#x27; | sudo -S bash 8_ellenorzes.sh 2&gt;&amp;1 | tee 8_ellenorzes.log</span></pre></div>
+<script>
+document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.blk').querySelector('pre').innerText;
+ function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var r=document.createRange();r.selectNodeContents(b.closest('.blk').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+})});
+</script></body></html>
