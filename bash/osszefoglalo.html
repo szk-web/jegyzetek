@@ -28,7 +28,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 </style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">Bash tartalomjegyzék</a></div>
 <h1>TÉMAKÖRÖS ÖSSZEFOGLALÓ – BEVÁLT BASH-BLOKKOK (LINUX)</h1>
 <p>Vizsgán: keresd meg a témát, másold a blokkot, és csak a <b>VÁLTOZÓK</b> részt írd át a feladat szövegéből. Minden blokk <b>kérdés nélkül, egyben lefut</b> – ahol egy parancs kérdezne, ott a blokk tartalmazza a választ. Minden feladat után bővül. Jelenleg: <b>Gyak1, Gyak2, Gyak3, Gyak4, Gyak5, Gyak6</b> – laborban kipróbálva (Ubuntu Server 26.04.1).</p>
-<div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = SZERVER</span><span class="w">■ zöld = KLIENS</span><span class="c">■ szürke = magyarázat</span></div>
+<div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = SZERVER</span><span class="w">■ zöld = KLIENS</span><span class="c">■ szürke = magyarázat</span><span class="g3"><span class="h">■ pink = példa, ha több van belőle</span></span></div>
 <p>Minden szkriptblokk egy másolás: <b>cat &gt; név.sh &lt;&lt;'VEGE'</b> … <b>VEGE</b> létrehozza a fájlt, az utolsó sor rootként futtatja és naplóz. A szűz gépen sima felhasználó vagy (vizsga), a jelszót a <b>sudo -S</b> a parancsból kapja.</p>
 <h3>TARTALOM (a feladatok szokásos sorrendjében)</h3>
 <p>1. Szűz gép: konzol, kézi IP, SSH-szerver · 2. Munkamappa, szkriptfájl, futtatás · 3. Hálózat, gépnév, időzóna (netplan) · 4. Csomagtelepítés kérdés nélkül · 5. Csoport, felhasználó, jelszó · 6. Mappák, jogok (ACL) · 7. Jogok ellenőrzése a felhasználók nevében · 8. Samba-megosztás · 9. Kliens: tartós cifs-csatolás · 10. Kliens: hálózati próba · 11. Labor: automatikus frissítés ki · 12. Új lemez: partíciók, fstab · 13. Kvóta · 14. Megosztás csak egy csoportnak · 15. RAID (mdadm) · 16. LVM csíkozva · 17. Webszerver (Apache, https) · 18. FTP (ProFTPD, AppArmor) · 19. Kliens: SMB-, web- és FTP-próba · 20. Útválasztó + NAT (nftables) · 21. DNS-szerver (bind9) · 22. Belépési idő (pam_time) · 23. Jelszóházirend, zárolás (pam_faillock) · 24. Megosztás: olvasók, egy író, tiltott fájltípusok · 25. Kliens a belső hálón · 26. Két kártya + adatlemez egyben · 27. DHCP-szerver kizárással · 28. Dolgozók: home külön lemezen, nem módosítható jelszó · 29. Home megosztások ([homes]) kvótával + közös mappa · 30. DHCP-s kliens, H: és K:, minden szabály bizonyítása · 31. Külön jelszószabály és zárolás egy csoportnak · 32. Tűzfal (ufw) + böngészés tiltása egy csoportnak · 33. Név alapú webhely + CNAME · 34. NAT tűzfal mellett · 35. Szabályok bizonyítása próbafelhasználókkal · 36. Felhasználók ciklussal, kötelező jelszócsere · 37. Jelszócsere próbája kérdés nélkül (expect) · 38. Gyakori hibák</p>
@@ -166,6 +166,20 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">done</span>
 <span class="s">VEGE</span>
 <span class="s">echo &#x27;Password123&#x27; | sudo -S bash 2_felhasznalok.sh 2&gt;&amp;1 | tee 2_felhasznalok.log</span></pre></div>
+<p><b class="g3">Ha több csoport van</b>: egy változóba (CSOPORTOK) összevonva az összeset, és a közös utasítások (létrehozás, tiltás, ellenőrzés) ezen mennek végig ciklussal. Ha csak egy csoport van, a CSOPORT2 és a TAGOK2 sor elhagyható.</p>
+<div class="blk S"><div class="lab"><span>SZERVER – PÉLDA: több csoport (rootként, szkriptben)</span><button type="button">Másolás</button></div><pre><span class="g3"><span class="s">CSOPORT=&#x27;g_penzugy&#x27;</span>
+<span class="s">FELHASZNALOK=&#x27;kiss.anna nagy.bela&#x27;</span>
+<span class="s">CSOPORT2=&#x27;g_logisztika&#x27;                      </span><span class="h"># második csoport - ha nincs, ezt a két sort hagyd ki</span>
+<span class="s">TAGOK2=&#x27;nagy.bela&#x27;                           </span><span class="h"># a tagjai szóközzel; a FELHASZNALOK között is szerepeljenek</span>
+<span class="s">CSOPORTOK=&quot;$CSOPORT $CSOPORT2&quot;               </span><span class="h"># az összes csoport együtt: a közös utasítások ezen mennek végig</span>
+
+<span class="s">for cs in $CSOPORTOK; do groupadd -f &quot;$cs&quot;; done</span>
+<span class="s">for f in $FELHASZNALOK; do</span>
+<span class="s">    id &quot;$f&quot; &gt;/dev/null 2&gt;&amp;1 || useradd -m -s /bin/bash &quot;$f&quot;</span>
+<span class="s">    usermod -aG &quot;$CSOPORT&quot; &quot;$f&quot;</span>
+<span class="s">done</span>
+<span class="s">for f in $TAGOK2; do usermod -aG &quot;$CSOPORT2&quot; &quot;$f&quot;; done</span>
+<span class="s">getent group $CSOPORTOK                      </span><span class="h"># g_penzugy:...:kiss.anna,nagy.bela · g_logisztika:...:nagy.bela</span></span></pre></div>
 <p>Kérdező parancsok helyett: <b>adduser</b> → useradd -m -s /bin/bash · <b>passwd</b> → echo "név:jelszó" | chpasswd · soronkénti usermod helyett <b>gpasswd -M</b> (teljes taglista). Nevek: kisbetű, ékezet nélkül.</p>
 <h2>6. MAPPÁK, JOGOK (ACL, ÖRÖKLŐDÉSSEL)</h2>
 <p>Minta: tulajdonos root, csoport = a teljes jogú csoport (chown), minden más ACL. Egy mappa = két setfacl sor (-m most, -d -m öröklődve az új fájlokra) – csak a jogokat írd át: <b>u:név:</b> egy felhasználó, <b>g:csoport:</b> egy csoport, <b>o::</b> mindenki más · <b>rwx</b> = F, <b>r-x</b> = RX, <b>---</b> = semmi.</p>
