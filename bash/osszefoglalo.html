@@ -131,6 +131,7 @@ ol.lep li{margin:4px 0} @media print{#ker,.fel{display:none}.kt{max-height:none}
 <tr data-k="ha egy mappa mérete korlátozott - mappa:mb (a mappa a 4-6. blokk kötetén legyen) kvota_mappa fsrm mappakvóta"><td class="be">ha EGY MAPPA mérete korlátozott</td><td><a href="#b7" style="text-decoration:none"><span class="p o7">7. blokk, G: KVOTA_MAPPA</span></a></td></tr>
 <tr data-k="ha felhasználónként van korlát - kötet:ki:figyelmeztetés mb:korlát mb kvota_felh lemezkvóta"><td class="be">ha FELHASZNÁLÓNKÉNT van korlát</td><td><a href="#b7" style="text-decoration:none"><span class="p o8">7. blokk, H: KVOTA_FELH</span></a></td></tr>
 <tr data-k="ha a csoport együtt kap korlátot - mappa:csoport:mb kvota_csoport "><td class="be">ha a CSOPORT együtt kap korlátot</td><td><a href="#b7" style="text-decoration:none"><span class="p o1">7. blokk, I: KVOTA_CSOPORT</span></a></td></tr>
+<tr data-k="ha a jogokat a felhasználók nevében kell kipróbálni, belépés nélkül - kik (eredmény: /root/jogteszt.txt) jogproba jogok kipróbálása nevében teszt"><td class="be">ha a jogokat a felhasználók nevében kell kipróbálni, belépés nélkül</td><td><a href="#b7" style="text-decoration:none"><span class="p o2">7. blokk, J: JOGPROBA</span></a></td></tr>
 <tr class="fo" data-k="dns dns zóna rekord cname alias mx ptr reverz fordított továbbító aaaa bind tartomány"><td><a href="#b8">8. DNS</a></td><td class="vS">TARTOMANY, GEPEK, TOVABBITO</td></tr>
 <tr data-k="fordított (reverz) zóna, ptr rekord gepek magától elkészül"><td class="be">fordított (reverz) zóna, PTR rekord</td><td><a href="#b8" style="text-decoration:none"><span class="p alap">8. blokk: GEPEK</span></a> <span class="hogy">magától elkészül</span></td></tr>
 <tr data-k="több továbbító (forwarder) tovabbito &#x27;8.8.8.8 1.1.1.1&#x27;"><td class="be">több továbbító (forwarder)</td><td><a href="#b8" style="text-decoration:none"><span class="p alap">8. blokk: TOVABBITO</span></a> <span class="hogy">&#x27;8.8.8.8 1.1.1.1&#x27;</span></td></tr>
@@ -214,7 +215,22 @@ ol.lep li{margin:4px 0} @media print{#ker,.fel{display:none}.kt{max-height:none}
 <tr data-k="ha van tűzfal - ezeknek a portoknak elérhetőnek kell lenniük port_nyitva "><td class="be">ha van tűzfal</td><td><a href="#b21" style="text-decoration:none"><span class="p o1">21. blokk, I: PORT_NYITVA</span></a></td></tr>
 <tr data-k="- ezeknek nem port_zarva "><td class="be">ezeknek nem</td><td><a href="#b21" style="text-decoration:none"><span class="p o2">21. blokk, J: PORT_ZARVA</span></a></td></tr>
 <tr data-k="ha a kliens a szervertől veszi az időt ido "><td class="be">ha a kliens a szervertől veszi az időt</td><td><a href="#b21" style="text-decoration:none"><span class="p o3">21. blokk, K: IDO</span></a></td></tr>
-<tr class="fo" data-k="szerver: minden egy képernyőn ellenőrzés áttekintés"><td><a href="#b22">22. SZERVER: MINDEN EGY KÉPERNYŐN</a></td><td class="vS">nincs mit kitölteni</td></tr></tbody></table></div>
+<tr class="fo" data-k="szerver: minden egy képernyőn ellenőrzés áttekintés"><td><a href="#b22">22. SZERVER: MINDEN EGY KÉPERNYŐN</a></td><td class="vS">nincs mit kitölteni</td></tr>
+<tr class="fo" data-k="rendszerinformációk szkripttel rendszerinformáció információ gép processzor cpu memória ram lemez hálózat folyamat szolgáltatás felhasználó napló port program frissítés riport html csv txt szkript megjelenít kiír"><td><a href="#b23">23. RENDSZERINFORMÁCIÓK SZKRIPTTEL</a></td><td class="vS">CIM</td></tr>
+<tr data-k="ha a gép neve, rendszere, verziója, bekapcsolási ideje kell gep gépnév verzió operációs rendszer uptime"><td class="be">ha a gép neve, rendszere, verziója, bekapcsolási ideje kell</td><td><a href="#b23" style="text-decoration:none"><span class="p o1">23. blokk, A: GEP</span></a></td></tr>
+<tr data-k="ha a processzor típusa, magjai, terhelése kell processzor "><td class="be">ha a processzor típusa, magjai, terhelése kell</td><td><a href="#b23" style="text-decoration:none"><span class="p o2">23. blokk, B: PROCESSZOR</span></a></td></tr>
+<tr data-k="ha a memória mérete és szabad része kell memoria "><td class="be">ha a memória mérete és szabad része kell</td><td><a href="#b23" style="text-decoration:none"><span class="p o3">23. blokk, C: MEMORIA</span></a></td></tr>
+<tr data-k="ha a lemezek mérete, szabad helye kell - ennyi % fölött figyelem lemez "><td class="be">ha a lemezek mérete, szabad helye kell</td><td><a href="#b23" style="text-decoration:none"><span class="p o4">23. blokk, D: LEMEZ</span></a></td></tr>
+<tr data-k="ha az ip-cím, maszk, mac-cím, átjáró, dns kell halozat ip cím mac átjáró dns"><td class="be">ha az IP-cím, maszk, MAC-cím, átjáró, DNS kell</td><td><a href="#b23" style="text-decoration:none"><span class="p o5">23. blokk, E: HALOZAT</span></a></td></tr>
+<tr data-k="ha a legtöbbet használó folyamatok kellenek - hány darab folyamatok "><td class="be">ha a legtöbbet használó folyamatok kellenek</td><td><a href="#b23" style="text-decoration:none"><span class="p o6">23. blokk, F: FOLYAMATOK</span></a></td></tr>
+<tr data-k="ha a szolgáltatások állapota kell - nevek (a hibásakat mindig kiírja) szolgaltatasok "><td class="be">ha a szolgáltatások állapota kell</td><td><a href="#b23" style="text-decoration:none"><span class="p o7">23. blokk, G: SZOLGALTATASOK</span></a></td></tr>
+<tr data-k="ha a felhasználók, a rendszergazdák és a most belépettek kellenek felhasznalok "><td class="be">ha a felhasználók, a rendszergazdák és a most belépettek kellenek</td><td><a href="#b23" style="text-decoration:none"><span class="p o8">23. blokk, H: FELHASZNALOK</span></a></td></tr>
+<tr data-k="ha a rendszernapló utolsó hibái kellenek - hány sor naplo "><td class="be">ha a rendszernapló utolsó hibái kellenek</td><td><a href="#b23" style="text-decoration:none"><span class="p o1">23. blokk, I: NAPLO</span></a></td></tr>
+<tr data-k="ha a figyelt (nyitott) portok kellenek portok "><td class="be">ha a figyelt</td><td><a href="#b23" style="text-decoration:none"><span class="p o2">23. blokk, J: PORTOK</span></a></td></tr>
+<tr data-k="ha a telepített csomagok és a frissítések kellenek programok "><td class="be">ha a telepített csomagok és a frissítések kellenek</td><td><a href="#b23" style="text-decoration:none"><span class="p o3">23. blokk, K: PROGRAMOK</span></a></td></tr>
+<tr data-k="ha szövegfájlba is kell - fájl txt "><td class="be">ha szövegfájlba is kell</td><td><a href="#b23" style="text-decoration:none"><span class="p o4">23. blokk, L: TXT</span></a></td></tr>
+<tr data-k="ha csv-fájl kell (név;érték soronként) - fájl csv "><td class="be">ha CSV-fájl kell</td><td><a href="#b23" style="text-decoration:none"><span class="p o5">23. blokk, M: CSV</span></a></td></tr>
+<tr data-k="ha weboldalként is kell - fájl html "><td class="be">ha weboldalként is kell</td><td><a href="#b23" style="text-decoration:none"><span class="p o6">23. blokk, N: HTML</span></a></td></tr></tbody></table></div>
 <h2>SORREND VIZSGÁN (30 PERC)</h2>
 <p><b>Szerver:</b> konzol + SSH → <a href="#b1">1. alap</a> → <a href="#b2">2. felhasználók</a> → <a href="#b3">3. szabályok</a> → <a href="#b4">4–6. lemez</a> → <a href="#b7">7. mappák</a> → <a href="#b8">8. DNS</a> → <a href="#b9">9. DHCP</a> → <a href="#b10">10. NAT</a> → <a href="#b11">11–14. web, FTP, idő, SSH</a> → <a href="#b16">16–18. mentés, riport</a> → <b><a href="#b15">15. tűzfal utoljára</a></b> → <a href="#b22">22. ellenőrzés</a><br><b>Kliens:</b> konzol + SSH → <a href="#b1">1. alap</a> → <a href="#b19">19. meghajtók</a> → <a href="#b20">20. távoli</a> → <a href="#b21">21. minden próba</a></p>
 <h2>0. A LEGELEJE: KÉZI IP, SSH, MUNKAMAPPA</h2>
@@ -780,7 +796,8 @@ echo &#x27;Password123&#x27; | sudo -S bash 06_lvm.sh 2&gt;&amp;1 | tee 06_lvm.l
 <button type="button" class="kap o6" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">F</button><span class="o6 ki">#KULON_JELSZO=&#x27;kiss.anna:Titok2026!&#x27;<span class="c">  # ha valakinek más a megosztás-jelszava - soronként felhasználó:jelszó</span></span>
 <button type="button" class="kap o7" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">G</button><span class="o7 ki">#KVOTA_MAPPA=&#x27;/mnt/F/Penzugy:500&#x27;<span class="c">     # ha EGY MAPPA mérete korlátozott - mappa:MB (a mappa a 4-6. blokk kötetén legyen)</span></span>
 <button type="button" class="kap o8" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">H</button><span class="o8 ki">#KVOTA_FELH=&#x27;/mnt/F:mindenki:7:10&#x27;<span class="c">    # ha FELHASZNÁLÓNKÉNT van korlát - kötet:KI:figyelmeztetés MB:korlát MB</span></span>
-<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">I</button><span class="o1 ki">#KVOTA_CSOPORT=&#x27;/mnt/F/Penzugy:g_penzugy:100&#x27; # ha a CSOPORT együtt kap korlátot - mappa:csoport:MB</span></span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">I</button><span class="o1 ki">#KVOTA_CSOPORT=&#x27;/mnt/F/Penzugy:g_penzugy:100&#x27; # ha a CSOPORT együtt kap korlátot - mappa:csoport:MB</span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">J</button><span class="o2 ki">#JOGPROBA=&#x27;kiss.anna toth.cili&#x27;<span class="c">       # ha a jogokat a felhasználók nevében kell kipróbálni, belépés nélkül - KIK (eredmény: /root/jogteszt.txt)</span></span></span>
 <span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
 <span class="c fej"># [-] Telepítés</span>
 <span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
@@ -867,10 +884,24 @@ echo &#x27;Password123&#x27; | sudo -S bash 06_lvm.sh 2&gt;&amp;1 | tee 06_lvm.l
 <span class="jel o1">I</span><span class="o1">    setquota -g &quot;$CS&quot; 0 $((MB * 1024)) 0 0 &quot;$K&quot; 2&gt;&amp;1 | grep -v tmpfs</span>
 <span class="jel o1">I</span><span class="o1">    repquota -g -v -s &quot;$K&quot; 2&gt;&amp;1 | grep -E &quot;hard|^$CS&quot;</span>
 <span class="jel o1">I</span><span class="o1">done &lt;&lt;&lt; &quot;$KVOTA_CSOPORT&quot;</span>
+<span class="jel o2">J</span><span class="o2"># [JOGPROBA] Belépés nélkül, az ő nevükben olvas és ír minden mappában</span>
+<span class="jel o2">J</span><span class="o2">if [ -n &quot;$JOGPROBA&quot; ]; then</span>
+<span class="jel o2">J</span><span class="o2">    printf &#x27;%-20s %-26s %-8s %s\n&#x27; NEV MAPPA OLVAS IR &gt; /root/jogteszt.txt</span>
+<span class="jel o2">J</span><span class="o2">    for f in $(kik &quot;$JOGPROBA&quot;); do</span>
+<span class="jel o2">J</span><span class="o2">        for m in $(echo &quot;$MAPPAK&quot; | cut -d&#x27;|&#x27; -f1); do</span>
+<span class="jel o2">J</span><span class="o2">            OLV=nem; IRHAT=nem</span>
+<span class="jel o2">J</span><span class="o2">            sudo -u &quot;$f&quot; ls &quot;$m&quot; &gt;/dev/null 2&gt;&amp;1 &amp;&amp; OLV=igen</span>
+<span class="jel o2">J</span><span class="o2">            sudo -u &quot;$f&quot; touch &quot;$m/.proba&quot; 2&gt;/dev/null &amp;&amp; IRHAT=igen &amp;&amp; rm -f &quot;$m/.proba&quot;</span>
+<span class="jel o2">J</span><span class="o2">            printf &#x27;%-20s %-26s %-8s %s\n&#x27; &quot;$f&quot; &quot;$m&quot; &quot;$OLV&quot; &quot;$IRHAT&quot; &gt;&gt; /root/jogteszt.txt</span>
+<span class="jel o2">J</span><span class="o2">        done</span>
+<span class="jel o2">J</span><span class="o2">    done</span>
+<span class="jel o2">J</span><span class="o2">fi</span>
 <span class="c fej"># [-] Ellenőrzés</span>
 <span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
 <span class="s">echo &quot;$MAPPAK&quot; | cut -d&#x27;|&#x27; -f1 | while read -r m; do echo &quot;$m · $(getfacl -cp &quot;$m&quot; | grep -v default | grep . | xargs)&quot;; done</span>
 <span class="s">testparm -s 2&gt;/dev/null | sed -n &#x27;/^\[print\$\]/,$p&#x27; | sed &#x27;1,/^$/d&#x27;</span>
+<span class="jel o2">J</span><span class="o2">[ -n &quot;$JOGPROBA&quot; ] &amp;&amp; cat /root/jogteszt.txt</span>
+<span class="s">true</span>
 <span class="s">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 07_mappak.sh 2&gt;&amp;1 | tee 07_mappak.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): mappánként a jogok (user::, group:csoport:, other::) · a megosztások beállításai.</p>
@@ -1637,7 +1668,129 @@ echo &#x27;Password123&#x27; | sudo -S bash 21_kliens_ellenorzes.sh 2&gt;&amp;1 
 <span class="s">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 22_szerver_ellenorzes.sh 2&gt;&amp;1 | tee 22_szerver_ellenorzes.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a hibás szolgáltatások listája üres.</p>
-<h2 id="b23">23. GYAKORI HIBÁK – A LABORBAN ELŐJÖTTEK<a class="fel" href="#kereso">↑ kereső</a></h2>
+<h2 id="b23">23. RENDSZERINFORMÁCIÓK SZKRIPTTEL<a class="fel" href="#kereso">↑ kereső</a></h2><p><b>A vizsga két helyi shell-feladatának mintája</b>: egy szkript, ami megjeleníti a gép fő adatait. A szerveren és a kliensen is fut. Kapcsold be, amit a feladat kér, a többit hagyd ki. Az egyes parancsok külön is: <a href="../nyelvek.html#r7">a két nyelv egymás mellett</a>.</p>
+<div class="blk sab S"><div class="lab"><span>SZERVER / KLIENS – 23_rendszerinfo.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 23_rendszerinfo.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 23_rendszerinfo.sh - A gép fő adatai a képernyőre, és ha kell, fájlba. Semmit nem állít át, bármikor futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">CIM=&#x27;Rendszerinformációk&#x27;</span><span class="c">             # a riport címe</span>
+<span class="c"># csak azt kapcsold be, ami a feladatban van</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#GEP=&#x27;igen&#x27;<span class="c">                           # ha a gép neve, rendszere, verziója, bekapcsolási ideje kell</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#PROCESSZOR=&#x27;igen&#x27;<span class="c">                    # ha a processzor típusa, magjai, terhelése kell</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#MEMORIA=&#x27;igen&#x27;<span class="c">                       # ha a memória mérete és szabad része kell</span></span>
+<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#LEMEZ=&#x27;80&#x27;<span class="c">                           # ha a lemezek mérete, szabad helye kell - ennyi % fölött FIGYELEM</span></span>
+<button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">E</button><span class="o5 ki">#HALOZAT=&#x27;igen&#x27;<span class="c">                       # ha az IP-cím, maszk, MAC-cím, átjáró, DNS kell</span></span>
+<button type="button" class="kap o6" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">F</button><span class="o6 ki">#FOLYAMATOK=&#x27;5&#x27;<span class="c">                       # ha a legtöbbet használó folyamatok kellenek - hány darab</span></span>
+<button type="button" class="kap o7" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">G</button><span class="o7 ki">#SZOLGALTATASOK=&#x27;ssh cron&#x27;<span class="c">            # ha a szolgáltatások állapota kell - nevek (a hibásakat mindig kiírja)</span></span>
+<button type="button" class="kap o8" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">H</button><span class="o8 ki">#FELHASZNALOK=&#x27;igen&#x27;<span class="c">                  # ha a felhasználók, a rendszergazdák és a most belépettek kellenek</span></span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">I</button><span class="o1 ki">#NAPLO=&#x27;10&#x27;<span class="c">                           # ha a rendszernapló utolsó hibái kellenek - hány sor</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">J</button><span class="o2 ki">#PORTOK=&#x27;igen&#x27;<span class="c">                        # ha a figyelt (nyitott) portok kellenek</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">K</button><span class="o3 ki">#PROGRAMOK=&#x27;igen&#x27;<span class="c">                     # ha a telepített csomagok és a frissítések kellenek</span></span>
+<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">L</button><span class="o4 ki">#TXT=&#x27;/root/rendszerinfo.txt&#x27;<span class="c">         # ha szövegfájlba is kell - fájl</span></span>
+<button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">M</button><span class="o5 ki">#CSV=&#x27;/root/rendszerinfo.csv&#x27;<span class="c">         # ha CSV-fájl kell (név;érték soronként) - fájl</span></span>
+<button type="button" class="kap o6" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">N</button><span class="o6 ki">#HTML=&#x27;/root/rendszerinfo.html&#x27;<span class="c">       # ha weboldalként is kell - fájl</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="c fej"># [-] Kiírás: sor = név és érték, lista = több sor; közben gyűjti a CSV és a HTML tartalmát</span>
+<span class="s">A=$(mktemp); O=$(mktemp)</span>
+<span class="s">fej()   { printf &#x27;\n== %s ==\n&#x27; &quot;$1&quot;; echo &quot;&lt;h2&gt;$1&lt;/h2&gt;&quot; &gt;&gt; &quot;$O&quot;; }</span>
+<span class="s">sor()   { printf &#x27;%s:%*s%s\n&#x27; &quot;$1&quot; $((24 - ${#1})) &#x27;&#x27; &quot;$2&quot;; echo &quot;$1;$2&quot; &gt;&gt; &quot;$A&quot;; echo &quot;&lt;p&gt;&lt;b&gt;$1:&lt;/b&gt; $2&lt;/p&gt;&quot; &gt;&gt; &quot;$O&quot;; }</span>
+<span class="s">lista() { printf &#x27;%s:\n%s\n&#x27; &quot;$1&quot; &quot;${2:-(nincs)}&quot;; echo &quot;&lt;p&gt;&lt;b&gt;$1:&lt;/b&gt;&lt;/p&gt;&lt;pre&gt;$(echo &quot;${2:-(nincs)}&quot; | sed &#x27;s/&amp;/\&amp;amp;/g; s/&lt;/\&amp;lt;/g&#x27;)&lt;/pre&gt;&quot; &gt;&gt; &quot;$O&quot;; }</span>
+<span class="s">riport() {</span>
+<span class="s">    echo &quot;$CIM - $(hostname) - $(date &#x27;+%F %T&#x27;)&quot;</span>
+<span class="jel o1">A</span><span class="o1">    # [GEP] A gép és a rendszer</span>
+<span class="jel o1">A</span><span class="o1">    if [ -n &quot;$GEP&quot; ]; then</span>
+<span class="jel o1">A</span><span class="o1">        fej &#x27;GÉP&#x27;</span>
+<span class="jel o1">A</span><span class="o1">        sor &#x27;Gépnév&#x27; &quot;$(hostname -f)&quot;</span>
+<span class="jel o1">A</span><span class="o1">        sor &#x27;Rendszer&#x27; &quot;$(. /etc/os-release; echo &quot;$PRETTY_NAME&quot;)&quot;</span>
+<span class="jel o1">A</span><span class="o1">        sor &#x27;Kernel&#x27; &quot;$(uname -r)&quot;</span>
+<span class="jel o1">A</span><span class="o1">        sor &#x27;Gyártó, típus&#x27; &quot;$(cat /sys/class/dmi/id/sys_vendor /sys/class/dmi/id/product_name 2&gt;/dev/null | xargs)&quot;</span>
+<span class="jel o1">A</span><span class="o1">        sor &#x27;Bekapcsolva&#x27; &quot;$(uptime -s) óta ($(uptime -p | sed &#x27;s/^up //&#x27;))&quot;</span>
+<span class="jel o1">A</span><span class="o1">        sor &#x27;Időzóna&#x27; &quot;$(timedatectl show -p Timezone --value)&quot;</span>
+<span class="jel o1">A</span><span class="o1">    fi</span>
+<span class="jel o2">B</span><span class="o2">    # [PROCESSZOR] Processzor: a terhelés = 100 - üresjárat (vmstat 15. oszlopa)</span>
+<span class="jel o2">B</span><span class="o2">    if [ -n &quot;$PROCESSZOR&quot; ]; then</span>
+<span class="jel o2">B</span><span class="o2">        fej &#x27;PROCESSZOR&#x27;</span>
+<span class="jel o2">B</span><span class="o2">        sor &#x27;Típus&#x27; &quot;$(LC_ALL=C lscpu | sed -n &#x27;s/^Model name: *//p&#x27;)&quot;</span>
+<span class="jel o2">B</span><span class="o2">        sor &#x27;Processzormagok&#x27; &quot;$(nproc)&quot;</span>
+<span class="jel o2">B</span><span class="o2">        sor &#x27;Terhelés most&#x27; &quot;$(vmstat 1 2 | tail -1 | awk &#x27;{print 100 - $15}&#x27;) %&quot;</span>
+<span class="jel o2">B</span><span class="o2">        sor &#x27;Terhelés 1/5/15 perc&#x27; &quot;$(cut -d&#x27; &#x27; -f1-3 /proc/loadavg)&quot;</span>
+<span class="jel o2">B</span><span class="o2">    fi</span>
+<span class="jel o3">C</span><span class="o3">    # [MEMORIA] Memória: /proc/meminfo, kilobájtban</span>
+<span class="jel o3">C</span><span class="o3">    if [ -n &quot;$MEMORIA&quot; ]; then</span>
+<span class="jel o3">C</span><span class="o3">        fej &#x27;MEMÓRIA&#x27;</span>
+<span class="jel o3">C</span><span class="o3">        read -r M_OSSZ M_SZAB M_SZAZ &lt;&lt;&lt; &quot;$(awk &#x27;/^MemTotal/ {t = $2} /^MemAvailable/ {a = $2} END {printf &quot;%d %d %d&quot;, t / 1024, a / 1024, (t - a) * 100 / t}&#x27; /proc/meminfo)&quot;</span>
+<span class="jel o3">C</span><span class="o3">        sor &#x27;Összes memória&#x27; &quot;$M_OSSZ MB&quot;</span>
+<span class="jel o3">C</span><span class="o3">        sor &#x27;Szabad memória&#x27; &quot;$M_SZAB MB&quot;</span>
+<span class="jel o3">C</span><span class="o3">        sor &#x27;Foglalt&#x27; &quot;$M_SZAZ %&quot;</span>
+<span class="jel o3">C</span><span class="o3">    fi</span>
+<span class="jel o4">D</span><span class="o4">    # [LEMEZ] Fájlrendszerek és lemezek</span>
+<span class="jel o4">D</span><span class="o4">    if [ -n &quot;$LEMEZ&quot; ]; then</span>
+<span class="jel o4">D</span><span class="o4">        fej &#x27;LEMEZ&#x27;</span>
+<span class="jel o4">D</span><span class="o4">        lista &#x27;Fájlrendszerek&#x27; &quot;$(df -h -x tmpfs -x devtmpfs -x efivarfs)&quot;</span>
+<span class="jel o4">D</span><span class="o4">        while read -r P M; do [ &quot;$P&quot; -gt &quot;$LEMEZ&quot; ] &amp;&amp; sor &#x27;FIGYELEM&#x27; &quot;$M $P% foglalt&quot;; done &lt;&lt;&lt; &quot;$(df -x tmpfs -x devtmpfs -x efivarfs --output=pcent,target | tail -n +2 | tr -d %)&quot;</span>
+<span class="jel o4">D</span><span class="o4">        lista &#x27;Lemezek, partíciók&#x27; &quot;$(lsblk -e 7,11 -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS)&quot;</span>
+<span class="jel o4">D</span><span class="o4">    fi</span>
+<span class="jel o5">E</span><span class="o5">    # [HALOZAT] Kártyánként IP-cím, maszk, MAC-cím; átjáró, DNS, internet</span>
+<span class="jel o5">E</span><span class="o5">    if [ -n &quot;$HALOZAT&quot; ]; then</span>
+<span class="jel o5">E</span><span class="o5">        fej &#x27;HÁLÓZAT&#x27;</span>
+<span class="jel o5">E</span><span class="o5">        while read -r K IP; do sor &quot;Kártya $K&quot; &quot;IP: ${IP%/*} · maszk: /${IP#*/} · MAC: $(cat &quot;/sys/class/net/$K/address&quot;)&quot;; done &lt;&lt;&lt; &quot;$(ip -o -4 addr show scope global | awk &#x27;{print $2, $4}&#x27;)&quot;</span>
+<span class="jel o5">E</span><span class="o5">        sor &#x27;Átjáró&#x27; &quot;$(ip route | awk &#x27;/^default/ {print $3; exit}&#x27;)&quot;</span>
+<span class="jel o5">E</span><span class="o5">        sor &#x27;DNS&#x27; &quot;$(resolvectl dns | sed &#x27;s/^[^:]*: *//&#x27; | xargs)&quot;</span>
+<span class="jel o5">E</span><span class="o5">        sor &#x27;Internet&#x27; &quot;$(ping -c 1 -W 2 8.8.8.8 &gt;/dev/null 2&gt;&amp;1 &amp;&amp; echo elérhető || echo &#x27;nem elérhető&#x27;)&quot;</span>
+<span class="jel o5">E</span><span class="o5">    fi</span>
+<span class="jel o6">F</span><span class="o6">    # [FOLYAMATOK] A legtöbb memóriát és processzort használó folyamatok</span>
+<span class="jel o6">F</span><span class="o6">    if [ -n &quot;$FOLYAMATOK&quot; ]; then</span>
+<span class="jel o6">F</span><span class="o6">        fej &#x27;FOLYAMATOK&#x27;</span>
+<span class="jel o6">F</span><span class="o6">        sor &#x27;Futó folyamatok&#x27; &quot;$(ps -e --no-headers | wc -l)&quot;</span>
+<span class="jel o6">F</span><span class="o6">        lista &quot;Memória szerint az első $FOLYAMATOK&quot; &quot;$(ps -eo pid,user,%mem,rss,comm --sort=-rss | head -$((FOLYAMATOK + 1)))&quot;</span>
+<span class="jel o6">F</span><span class="o6">        lista &quot;Processzor szerint az első $FOLYAMATOK&quot; &quot;$(ps -eo pid,user,%cpu,comm --sort=-%cpu | head -$((FOLYAMATOK + 1)))&quot;</span>
+<span class="jel o6">F</span><span class="o6">    fi</span>
+<span class="jel o7">G</span><span class="o7">    # [SZOLGALTATASOK] Fut-e, elindul-e magától</span>
+<span class="jel o7">G</span><span class="o7">    if [ -n &quot;$SZOLGALTATASOK&quot; ]; then</span>
+<span class="jel o7">G</span><span class="o7">        fej &#x27;SZOLGÁLTATÁSOK&#x27;</span>
+<span class="jel o7">G</span><span class="o7">        for s in $SZOLGALTATASOK; do sor &quot;$s&quot; &quot;$(systemctl is-active &quot;$s&quot;), indulás magától: $(systemctl is-enabled &quot;$s&quot; 2&gt;/dev/null)&quot;; done</span>
+<span class="jel o7">G</span><span class="o7">        lista &#x27;Hibás szolgáltatások&#x27; &quot;$(systemctl --failed --no-legend --plain)&quot;</span>
+<span class="jel o7">G</span><span class="o7">    fi</span>
+<span class="jel o8">H</span><span class="o8">    # [FELHASZNALOK] Felhasználók, rendszergazdák, ki van bent</span>
+<span class="jel o8">H</span><span class="o8">    if [ -n &quot;$FELHASZNALOK&quot; ]; then</span>
+<span class="jel o8">H</span><span class="o8">        fej &#x27;FELHASZNÁLÓK&#x27;</span>
+<span class="jel o8">H</span><span class="o8">        lista &#x27;Felhasználók (név, home mappa, héj)&#x27; &quot;$(awk -F: &#x27;$3 &gt;= 1000 &amp;&amp; $3 &lt; 60000 {print $1, $6, $7}&#x27; /etc/passwd)&quot;</span>
+<span class="jel o8">H</span><span class="o8">        sor &#x27;Rendszergazdák (sudo)&#x27; &quot;$(getent group sudo | cut -d: -f4)&quot;</span>
+<span class="jel o8">H</span><span class="o8">        lista &#x27;Most belépve&#x27; &quot;$(who)&quot;</span>
+<span class="jel o8">H</span><span class="o8">    fi</span>
+<span class="jel o1">I</span><span class="o1">    # [NAPLO] A rendszernapló utolsó hibái</span>
+<span class="jel o1">I</span><span class="o1">    if [ -n &quot;$NAPLO&quot; ]; then</span>
+<span class="jel o1">I</span><span class="o1">        fej &#x27;NAPLÓ&#x27;</span>
+<span class="jel o1">I</span><span class="o1">        lista &quot;Az utolsó $NAPLO hiba&quot; &quot;$(journalctl -q -p err -n &quot;$NAPLO&quot; --no-pager -o short-iso)&quot;</span>
+<span class="jel o1">I</span><span class="o1">    fi</span>
+<span class="jel o2">J</span><span class="o2">    # [PORTOK] Melyik porton melyik program figyel</span>
+<span class="jel o2">J</span><span class="o2">    if [ -n &quot;$PORTOK&quot; ]; then</span>
+<span class="jel o2">J</span><span class="o2">        fej &#x27;FIGYELT PORTOK&#x27;</span>
+<span class="jel o2">J</span><span class="o2">        lista &#x27;Protokoll, port, program&#x27; &quot;$(ss -tulnpH | awk &#x27;{n = split($5, a, &quot;:&quot;); split($7, p, &quot;\&quot;&quot;); print $1, a[n], p[2]}&#x27; | sort -u -k1,1 -k2,2n)&quot;</span>
+<span class="jel o2">J</span><span class="o2">    fi</span>
+<span class="jel o3">K</span><span class="o3">    # [PROGRAMOK] Csomagok és frissítések</span>
+<span class="jel o3">K</span><span class="o3">    if [ -n &quot;$PROGRAMOK&quot; ]; then</span>
+<span class="jel o3">K</span><span class="o3">        fej &#x27;PROGRAMOK&#x27;</span>
+<span class="jel o3">K</span><span class="o3">        sor &#x27;Telepített csomagok&#x27; &quot;$(dpkg-query -W -f &#x27;.\n&#x27; | wc -l)&quot;</span>
+<span class="jel o3">K</span><span class="o3">        sor &#x27;Frissíthető csomagok&#x27; &quot;$(apt list --upgradable 2&gt;/dev/null | grep -c /)&quot;</span>
+<span class="jel o3">K</span><span class="o3">        lista &#x27;Utoljára telepítve&#x27; &quot;$(grep -h &#x27; install &#x27; /var/log/dpkg.log | tail -5 | awk &#x27;{print $1, $4, $6}&#x27;)&quot;</span>
+<span class="jel o3">K</span><span class="o3">    fi</span>
+<span class="s">}</span>
+<span class="jel o4">L</span><span class="o4"># [TXT] Képernyőre, és ha kell, szövegfájlba is</span>
+<span class="jel o4">L</span><span class="o4">riport | tee &quot;${TXT:-/dev/null}&quot;</span>
+<span class="jel o5">M</span><span class="o5"># [CSV] Név;érték soronként</span>
+<span class="jel o5">M</span><span class="o5">if [ -n &quot;$CSV&quot; ]; then { echo &#x27;nev;ertek&#x27;; cat &quot;$A&quot;; } &gt; &quot;$CSV&quot;; fi</span>
+<span class="jel o6">N</span><span class="o6"># [HTML] Weboldal</span>
+<span class="jel o6">N</span><span class="o6">if [ -n &quot;$HTML&quot; ]; then { echo &quot;&lt;!DOCTYPE html&gt;&lt;html lang=\&quot;hu\&quot;&gt;&lt;head&gt;&lt;meta charset=\&quot;utf-8\&quot;&gt;&lt;title&gt;$CIM&lt;/title&gt;&lt;/head&gt;&lt;body&gt;&lt;h1&gt;$CIM - $(hostname) - $(date &#x27;+%F %T&#x27;)&lt;/h1&gt;&quot;; cat &quot;$O&quot;; echo &#x27;&lt;/body&gt;&lt;/html&gt;&#x27;; } &gt; &quot;$HTML&quot;; fi</span>
+<span class="jel o6">N</span><span class="o6">rm -f &quot;$A&quot; &quot;$O&quot;</span>
+<span class="c fej"># [-] Ellenőrzés: a kért fájlok</span>
+<span class="s">printf &#x27;\n== ELLENŐRZÉS ==\n&#x27;</span>
+<span class="jel o4">L</span><span class="s">for f in &quot;<span class="tok o4">$TXT</span>&quot; &quot;<span class="tok o5">$CSV</span>&quot; &quot;<span class="tok o6">$HTML</span>&quot;; do [ -n &quot;$f&quot; ] &amp;&amp; ls -l &quot;$f&quot;; done</span>
+<span class="s">true</span>
+<span class="s">VEGE
+echo &#x27;Password123&#x27; | sudo -S bash 23_rendszerinfo.sh 2&gt;&amp;1 | tee 23_rendszerinfo.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a kért részek egymás alatt · a végén a kért fájlok neve és mérete.</p>
+<h2 id="hibak">24. GYAKORI HIBÁK – A LABORBAN ELŐJÖTTEK<a class="fel" href="#kereso">↑ kereső</a></h2>
 <table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Tünet</th><th>Ok</th><th>Megoldás</th></tr><tr><td>Network is unreachable, 2620:… / 2a06:… címek</td><td>az apt IPv6-on próbálkozik, a Vizsga hálón nincs IPv6</td><td>echo 'Acquire::ForceIPv4 "true";' &gt; /etc/apt/apt.conf.d/99-csak-ipv4</td></tr><tr><td>ping 8.8.8.8 jó, de az apt / curl: connection timed out</td><td>a gazdagép víruskeresője (Avast Webvédelem) eldobja a NAT-olt webforgalmat</td><td>Avast-pajzsok letiltása 10 percre (tálca ikon), vagy második kártya a Default Switch-en</td></tr><tr><td>404 Not Found, régi verziót keres (…3.5)</td><td>nem futott apt-get update</td><td>előbb apt-get update, utána install</td></tr><tr><td>setfacl: command not found</td><td>az acl csomag a 26.04-en nincs fent</td><td>apt-get install acl (a szkript eleje)</td></tr><tr><td>ping a gazdagépre (…254): 0 received</td><td>a Windows tűzfala nem válaszol pingre</td><td>nem hiba – a 8.8.8.8-at pingeld</td></tr><tr><td>Object "adr" is unknown · E: Invalid operation installo</td><td>elütés</td><td>ip addr · install – Enter előtt olvasd vissza</td></tr><tr><td>a felfelé nyíllal visszahozott sor ugyanazt a hibát adja</td><td>a régi, hibás sort futtatod újra</td><td>javítsd a sort, vagy írd be újra</td></tr><tr><td>&gt; jelek, a bash vár</td><td>a here-document nem kapta meg a VEGE sort (csak részben ment át a beillesztés)</td><td>Ctrl+C, és újra az egész blokk (Terminal: „Beillesztés mindenképp”)</td></tr><tr><td>Hyper-V: „A sorozat egynél több elemet tartalmaz”</td><td>több azonos nevű (Vizsga) switch</td><td>00 jegyzet javító blokkja; PowerShellben $sw = $SW (nem kis-nagybetű érzékeny!)</td></tr><tr><td>Waiting for cache lock … (unattended-upgr), órákig</td><td>háttérfrissítés + Avast</td><td>ne Ctrl+C; egy másik ablakból: <b>sudo pkill -TERM unattended-upgr</b>. Az 1. blokk magától is kikapcsolja és megvárja</td></tr><tr><td>cd: too many arguments</td><td>cd ~/SZK-* – több munkamappa van</td><td>cd "$(ls -d ~/SZK-* | tail -1)"</td></tr><tr><td>setquota/repquota: Cannot stat() mounted device tmpfs</td><td>26.04: a /tmp, /dev/shm kvótával csatolt</td><td>nem hiba (kilépési kód 0); grep -v 'device tmpfs'</td></tr><tr><td>repquota csak a root sorát mutatja</td><td>alapból csak aki már írt</td><td>repquota -v -s (külön, a -sv hibás)</td></tr><tr><td>lsblk: linux_raid_member a törlés után</td><td>az udev régi adata</td><td>wipefs /dev/sdX (üres = tiszta); udevadm trigger --subsystem-match=block --action=change</td></tr><tr><td>RAID: [3/2] [UU_] rögtön a létrehozás után</td><td>RAID5 építés: a paritás a harmadikra recovery-vel kerül</td><td>nem hiba – várd meg: [3/3] [UUU]</td></tr><tr><td>proftpd: unable to load mod_tls.c</td><td>26.04: külön csomag</td><td>apt-get install proftpd-mod-crypto</td></tr><tr><td>proftpd: … does not exist or does not contain a certificate / Permission denied (key)</td><td>AppArmor</td><td>tanúsítvány + kulcs: /etc/proftpd/ssl/</td></tr><tr><td>FTP 530 · Directory … is not accessible · DENIED … /mnt/W/FTP</td><td>AppArmor + az ftp nem léphet át a mappán</td><td>/etc/apparmor.d/local/proftpd; setfacl -m u:ftp:--x</td></tr><tr><td>a szkript a rossz gépen futott</td><td>két terminálfül, rossz volt előtérben</td><td>beillesztés előtt nézd a promptot: vizsga@szerver / vizsga-kliens@kliens</td></tr><tr><td>netplan apply után megszakad az SSH (Connection reset)</td><td>a külső kártyának csak kézi, ideiglenes IP-je volt</td><td>előbb 1_alap.sh, csak utána más hálózati szkript</td></tr><tr><td>a netplanban már más DNS van, a gép mégis a régit (8.8.8.8) kérdezi</td><td>a kézzel beírt resolvectl dns erősebb a netplannál</td><td>sudo resolvectl revert eth0</td></tr><tr><td>Failed to parse DNS server address: echo</td><td>két parancs egy sorba került</td><td>minden kézi sor végén Enter</td></tr><tr><td>egy belépés jó jelszóval is Permission denied</td><td>zárolva (faillock) vagy tiltott idő (pam_time)</td><td>sudo faillock --user név · sudo journalctl -t sshd-session | tail</td></tr><tr><td>ssh: Connection refused</td><td>az openssh-server nem települt fel (az Avast közben visszakapcsolt, az apt hibát adott)</td><td>Avast ki 1 órára, a konzolon újra: apt-get update, install openssh-server</td></tr><tr><td>tee: … No such file or directory, de a sor megjelenik a képernyőn</td><td>elütött útvonal: a tee akkor is kiírja a sort, ha a fájlt nem tudta megírni</td><td>/etc/apt/apt.conf.d/… – ellenőrzés: cat a fájlra</td></tr><tr><td>.local végű nevet a kliens nem old fel, pedig a dig @szerver jó</td><td>a .local nevet az Ubuntu csak keresési tartományként kérdezi a DNS-től</td><td>netplan: dhcp4-overrides: use-domains: true (szerveren: search)</td></tr><tr><td>isc-dhcp-server: failed a telepítéskor</td><td>még nincs beállítva a kártya és a tartomány</td><td>nem hiba – a szkript beállítja és újraindítja</td></tr><tr><td>Could not get lock … (unattended-upgr) a konzolon</td><td>háttérfrissítés</td><td>sudo pkill unattended-upgr, majd az install sor -o DPkg::Lock::Timeout=600 kapcsolóval (megvárja); végleg: 00 jegyzet 7. lépés</td></tr><tr><td>Unit unnattended-upgrades.service not loaded</td><td>elütés: dupla n</td><td>unattended-upgrades (un + attended)</td></tr><tr><td>NT_STATUS_PASSWORD_MUST_CHANGE</td><td>kötelező jelszócsere van a felhasználón</td><td>előbb SSH-n jelszócsere (vagy chage -d $(date +%F) név)</td></tr><tr><td>egyik NAT-os feladat után a másik háló nem éri el az internetet</td><td>a Windows egyszerre egy NAT-ot kezel</td><td>a feladat 0. blokkja lecseréli (Get-NetNat | Remove-NetNat, New-NetNat)</td></tr><tr><td><b>ip route add … File exists</b></td><td>már van alapértelmezett útvonal (például elírt átjáróval)</td><td>ip route replace default via JÓCÍM</td></tr><tr><td><b>ssh: Connection timed out</b></td><td>rossz a gép címe (például .0-ra végződik), vagy a gazdagépnek nincs címe ebben a hálóban</td><td>konzolon: ip -br a; ip addr del ROSSZCÍM/24 dev eth0, utána a jó cím és az útvonal újra · a gazdagépen a 0. lépés</td></tr></table>
 <script>
 (function(){

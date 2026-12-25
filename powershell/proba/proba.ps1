@@ -513,6 +513,7 @@ $KVOTA_FELH='F:gazd1 it1:7:10'     # ha FELHASZNÁLÓNKÉNT van korlát egy megh
 #$MEGHAJTO_CIMKE='Közös'              # - ha a meghajtónak saját neve is legyen a Fájlkezelőben
 #$VANDORPROFIL='C:\Profilok'          # ha a felhasználók profilja a szerveren legyen (roaming) - mappa
 #$ARNYEK='E'                          # ha árnyékmásolat (korábbi verziók) kell egy meghajtóra - betű
+$JOGPROBA='gazd1:Password123 it1:Password123'       # ha a jogokat a felhasználók nevében kell kipróbálni, belépés nélkül - felhasználó:jelszó (több is szóközzel)
 # ===== PARANCSOK - nem kell átírni =====
 # [-] Segédek
 function sorok($s) { $s -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ } }
@@ -619,6 +620,23 @@ if ($VANDORPROFIL) {
 }
 # [ARNYEK] Árnyékmásolat: hely (a meghajtó 10%-a) és egy másolat most
 if ($ARNYEK) { vssadmin add shadowstorage "/for=${ARNYEK}:" "/on=${ARNYEK}:" /maxsize=10%; vssadmin create shadow "/for=${ARNYEK}:" }
+# [JOGPROBA] A megosztásokat az ő nevükben nyitja meg: olvas és ír (eredmény: C:\jogteszt.csv)
+if ($JOGPROBA) {
+    $sz = 1; $ER = @(); $dom = if ($TARTOMANYI) { $env:USERDOMAIN } else { $env:COMPUTERNAME }      # mindenkihez más 127.0.0.x cím: egy géphez egyszerre csak egy néven lehet kapcsolódni
+    foreach ($fj in szavak $JOGPROBA) {
+        $f, $j = $fj -split ':', 2; $sz++; $g = "127.0.0.$sz"
+        net use "\\$g\IPC$" "/user:$dom\$f" $j | Out-Null
+        foreach ($s in sorok $MAPPAK) {
+            $n = ($s -split '\|')[2].Trim(); if (-not $n -or $n -eq '-') { continue }
+            $olv = $ir = 'nem'
+            try { Get-ChildItem "\\$g\$n" -ErrorAction Stop | Out-Null; $olv = 'igen' } catch { }
+            try { 'x' | Out-File "\\$g\$n\jogproba.tmp" -ErrorAction Stop; Remove-Item "\\$g\$n\jogproba.tmp" -Force; $ir = 'igen' } catch { }
+            $ER += [pscustomobject]@{ Nev = $f; Megosztas = $n; Olvas = $olv; Ir = $ir }
+        }
+        net use "\\$g\IPC$" /delete /y | Out-Null
+    }
+    $ER | Export-Csv C:\jogteszt.csv -Delimiter ';' -NoTypeInformation -Encoding UTF8
+}
 # [-] Ellenőrzés
 '== ELLENORZES =='
 foreach ($s in sorok $MAPPAK) { icacls ($s -split '\|')[0].Trim() }
@@ -629,6 +647,7 @@ if ((Get-WindowsFeature FS-Resource-Manager).Installed) {
     Get-FsrmFileScreen | Format-Table Path, IncludeGroup, Active -AutoSize
 }
 if ($TARTOMANYI) { Get-ADUser -Filter * -Properties HomeDrive, HomeDirectory, ScriptPath | Where-Object { $_.HomeDrive -or $_.ScriptPath } | Format-Table SamAccountName, HomeDrive, HomeDirectory, ScriptPath -AutoSize }
+if ($JOGPROBA) { $ER | Format-Table -AutoSize }
 '@
 $SZKRIPT['k19_mcs'] = @'
 # 19_kliens_meghajtok.ps1 - KLIENS: hálózati meghajtók. A FELHASZNÁLÓKÉNT belépve, SIMA (nem rendszergazdai) PowerShellben futtasd!
@@ -987,6 +1006,7 @@ $MEGHAJTO='K:Kozos'                  # ha egy megosztás belépéskor mindenkin�
 $MEGHAJTO_CIMKE='Közös'              # - ha a meghajtónak saját neve is legyen a Fájlkezelőben
 $VANDORPROFIL='F:\Profilok'          # ha a felhasználók profilja a szerveren legyen (roaming) - mappa
 $ARNYEK='F'                          # ha árnyékmásolat (korábbi verziók) kell egy meghajtóra - betű
+#$JOGPROBA='kiss.anna:Ceg2026!'       # ha a jogokat a felhasználók nevében kell kipróbálni, belépés nélkül - felhasználó:jelszó (több is szóközzel)
 # ===== PARANCSOK - nem kell átírni =====
 # [-] Segédek
 function sorok($s) { $s -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ } }
@@ -1093,6 +1113,23 @@ if ($VANDORPROFIL) {
 }
 # [ARNYEK] Árnyékmásolat: hely (a meghajtó 10%-a) és egy másolat most
 if ($ARNYEK) { vssadmin add shadowstorage "/for=${ARNYEK}:" "/on=${ARNYEK}:" /maxsize=10%; vssadmin create shadow "/for=${ARNYEK}:" }
+# [JOGPROBA] A megosztásokat az ő nevükben nyitja meg: olvas és ír (eredmény: C:\jogteszt.csv)
+if ($JOGPROBA) {
+    $sz = 1; $ER = @(); $dom = if ($TARTOMANYI) { $env:USERDOMAIN } else { $env:COMPUTERNAME }      # mindenkihez más 127.0.0.x cím: egy géphez egyszerre csak egy néven lehet kapcsolódni
+    foreach ($fj in szavak $JOGPROBA) {
+        $f, $j = $fj -split ':', 2; $sz++; $g = "127.0.0.$sz"
+        net use "\\$g\IPC$" "/user:$dom\$f" $j | Out-Null
+        foreach ($s in sorok $MAPPAK) {
+            $n = ($s -split '\|')[2].Trim(); if (-not $n -or $n -eq '-') { continue }
+            $olv = $ir = 'nem'
+            try { Get-ChildItem "\\$g\$n" -ErrorAction Stop | Out-Null; $olv = 'igen' } catch { }
+            try { 'x' | Out-File "\\$g\$n\jogproba.tmp" -ErrorAction Stop; Remove-Item "\\$g\$n\jogproba.tmp" -Force; $ir = 'igen' } catch { }
+            $ER += [pscustomobject]@{ Nev = $f; Megosztas = $n; Olvas = $olv; Ir = $ir }
+        }
+        net use "\\$g\IPC$" /delete /y | Out-Null
+    }
+    $ER | Export-Csv C:\jogteszt.csv -Delimiter ';' -NoTypeInformation -Encoding UTF8
+}
 # [-] Ellenőrzés
 '== ELLENORZES =='
 foreach ($s in sorok $MAPPAK) { icacls ($s -split '\|')[0].Trim() }
@@ -1103,6 +1140,7 @@ if ((Get-WindowsFeature FS-Resource-Manager).Installed) {
     Get-FsrmFileScreen | Format-Table Path, IncludeGroup, Active -AutoSize
 }
 if ($TARTOMANYI) { Get-ADUser -Filter * -Properties HomeDrive, HomeDirectory, ScriptPath | Where-Object { $_.HomeDrive -or $_.ScriptPath } | Format-Table SamAccountName, HomeDrive, HomeDirectory, ScriptPath -AutoSize }
+if ($JOGPROBA) { $ER | Format-Table -AutoSize }
 '@
 $SZKRIPT['s07_mappak_acl'] = @'
 # 07_mappak.ps1 - SZERVER: mappák, NTFS-jogok, megosztás, kvóta, fájlszűrés, meghajtók. Újra is futtatható.
@@ -1125,6 +1163,7 @@ $ACL_MOD='igen'                      # ha a feladat kifejezetten Get-Acl / Set-A
 #$MEGHAJTO_CIMKE='Közös'              # - ha a meghajtónak saját neve is legyen a Fájlkezelőben
 #$VANDORPROFIL='C:\Profilok'          # ha a felhasználók profilja a szerveren legyen (roaming) - mappa
 #$ARNYEK='E'                          # ha árnyékmásolat (korábbi verziók) kell egy meghajtóra - betű
+$JOGPROBA='kiss.anna:Titok2026! toth.adam:Ceg2026!'       # ha a jogokat a felhasználók nevében kell kipróbálni, belépés nélkül - felhasználó:jelszó (több is szóközzel)
 # ===== PARANCSOK - nem kell átírni =====
 # [-] Segédek
 function sorok($s) { $s -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ } }
@@ -1231,6 +1270,23 @@ if ($VANDORPROFIL) {
 }
 # [ARNYEK] Árnyékmásolat: hely (a meghajtó 10%-a) és egy másolat most
 if ($ARNYEK) { vssadmin add shadowstorage "/for=${ARNYEK}:" "/on=${ARNYEK}:" /maxsize=10%; vssadmin create shadow "/for=${ARNYEK}:" }
+# [JOGPROBA] A megosztásokat az ő nevükben nyitja meg: olvas és ír (eredmény: C:\jogteszt.csv)
+if ($JOGPROBA) {
+    $sz = 1; $ER = @(); $dom = if ($TARTOMANYI) { $env:USERDOMAIN } else { $env:COMPUTERNAME }      # mindenkihez más 127.0.0.x cím: egy géphez egyszerre csak egy néven lehet kapcsolódni
+    foreach ($fj in szavak $JOGPROBA) {
+        $f, $j = $fj -split ':', 2; $sz++; $g = "127.0.0.$sz"
+        net use "\\$g\IPC$" "/user:$dom\$f" $j | Out-Null
+        foreach ($s in sorok $MAPPAK) {
+            $n = ($s -split '\|')[2].Trim(); if (-not $n -or $n -eq '-') { continue }
+            $olv = $ir = 'nem'
+            try { Get-ChildItem "\\$g\$n" -ErrorAction Stop | Out-Null; $olv = 'igen' } catch { }
+            try { 'x' | Out-File "\\$g\$n\jogproba.tmp" -ErrorAction Stop; Remove-Item "\\$g\$n\jogproba.tmp" -Force; $ir = 'igen' } catch { }
+            $ER += [pscustomobject]@{ Nev = $f; Megosztas = $n; Olvas = $olv; Ir = $ir }
+        }
+        net use "\\$g\IPC$" /delete /y | Out-Null
+    }
+    $ER | Export-Csv C:\jogteszt.csv -Delimiter ';' -NoTypeInformation -Encoding UTF8
+}
 # [-] Ellenőrzés
 '== ELLENORZES =='
 foreach ($s in sorok $MAPPAK) { icacls ($s -split '\|')[0].Trim() }
@@ -1241,6 +1297,7 @@ if ((Get-WindowsFeature FS-Resource-Manager).Installed) {
     Get-FsrmFileScreen | Format-Table Path, IncludeGroup, Active -AutoSize
 }
 if ($TARTOMANYI) { Get-ADUser -Filter * -Properties HomeDrive, HomeDirectory, ScriptPath | Where-Object { $_.HomeDrive -or $_.ScriptPath } | Format-Table SamAccountName, HomeDrive, HomeDirectory, ScriptPath -AutoSize }
+if ($JOGPROBA) { $ER | Format-Table -AutoSize }
 '@
 $SZKRIPT['s08_dns'] = @'
 # 08_dns.ps1 - SZERVER: DNS-zóna, rekordok, fordított zóna, továbbítók. Újra is futtatható.
@@ -1870,6 +1927,137 @@ Get-ScheduledTask -TaskPath '\' | Format-Table TaskName, State -AutoSize
 cim 'LEALLT AUTOMATIKUS SZOLGALTATASOK'
 Get-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' } | Format-Table Name, Status -AutoSize
 '@
+$SZKRIPT['s23_rendszerinfo'] = @'
+# 23_rendszerinfo.ps1 - A gép fő adatai a képernyőre, és ha kell, fájlba. Semmit nem állít át, bármikor futtatható.
+# ===== VÁLTOZÓK =====
+$CIM='Rendszerinformacio'             # a riport címe
+# csak azt kapcsold be, ami a feladatban van
+$GEP='igen'                          # ha a gép neve, rendszere, verziója, bekapcsolási ideje kell
+$PROCESSZOR='igen'                   # ha a processzor típusa, magjai, terhelése kell
+$MEMORIA='igen'                      # ha a memória mérete és szabad része kell
+$LEMEZ=1                            # ha a lemezek mérete, szabad helye kell - ennyi % fölött FIGYELEM
+$HALOZAT='igen'                      # ha az IP-cím, maszk, MAC-cím, átjáró, DNS kell
+$FOLYAMATOK=5                        # ha a legtöbbet használó folyamatok kellenek - hány darab
+$SZOLGALTATASOK='W32Time LanmanServer'  # ha a szolgáltatások állapota kell - nevek (a leállt automatikusakat mindig kiírja)
+$FELHASZNALOK='igen'                 # ha a felhasználók, a rendszergazdák és a most belépettek kellenek
+$NAPLO=10                            # ha a rendszernapló utolsó hibái kellenek - hány darab
+$PORTOK='igen'                       # ha a figyelt (nyitott) portok kellenek
+$PROGRAMOK='igen'                    # ha a telepített programok, frissítések, szerepkörök kellenek
+$TXT='C:\Riport\rendszerinfo.txt'    # ha szövegfájlba is kell - fájl
+$CSV='C:\Riport\rendszerinfo.csv'    # ha CSV-fájl kell (Nev;Ertek soronként) - fájl
+$HTML='C:\Riport\rendszerinfo.html'  # ha weboldalként is kell - fájl
+# ===== PARANCSOK - nem kell átírni =====
+# [-] Kiírás: sor = név és érték, lista = táblázat; közben gyűjti a CSV és a HTML tartalmát
+$script:ADAT = @(); $script:OLDAL = @()
+function fej($C) { "`r`n== $C =="; $script:OLDAL += "<h2>$C</h2>" }
+function sor($N, $E) { '{0,-24} {1}' -f "${N}:", $E; $script:ADAT += [pscustomobject]@{ Nev = $N; Ertek = "$E" }; $script:OLDAL += "<p><b>${N}:</b> $E</p>" }
+function lista($N, $L) {
+    "${N}:"; $script:OLDAL += "<p><b>${N}:</b></p>"
+    if ($L) { ($L | Format-Table -AutoSize | Out-String -Width 160).Trim(); $script:OLDAL += $L | ConvertTo-Html -Fragment } else { '(nincs)'; $script:OLDAL += '<p>(nincs)</p>' }
+}
+$OS = Get-CimInstance Win32_OperatingSystem; $PC = Get-CimInstance Win32_ComputerSystem
+function riport {
+    "$CIM - $env:COMPUTERNAME - $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+    # [GEP] A gép és a rendszer
+    if ($GEP) {
+        fej 'GEP'
+        sor 'Gepnev' $env:COMPUTERNAME
+        sor 'Rendszer' "$($OS.Caption), $($OS.Version)"
+        sor 'Gyarto, tipus' "$($PC.Manufacturer) $($PC.Model)"
+        sor 'Tartomany' $(if ($PC.PartOfDomain) { $PC.Domain } else { "nincs, munkacsoport: $($PC.Workgroup)" })
+        $fut = (Get-Date) - $OS.LastBootUpTime
+        sor 'Bekapcsolva' "$($OS.LastBootUpTime.ToString('yyyy-MM-dd HH:mm:ss')) ota ($($fut.Days) nap $($fut.Hours) ora $($fut.Minutes) perc)"
+        sor 'Idozona' (Get-TimeZone).Id
+    }
+    # [PROCESSZOR] Processzor
+    if ($PROCESSZOR) {
+        fej 'PROCESSZOR'
+        $cpu = @(Get-CimInstance Win32_Processor)
+        sor 'Tipus' $cpu[0].Name
+        sor 'Processzormagok' ($cpu | Measure-Object NumberOfCores -Sum).Sum
+        sor 'Logikai processzorok' ($cpu | Measure-Object NumberOfLogicalProcessors -Sum).Sum
+        sor 'Terheles most' "$([math]::Round(($cpu | Measure-Object LoadPercentage -Average).Average)) %"
+    }
+    # [MEMORIA] Memória: a két érték kilobájtban van, / 1KB = megabájt
+    if ($MEMORIA) {
+        fej 'MEMORIA'
+        sor 'Osszes memoria' "$([math]::Round($OS.TotalVisibleMemorySize / 1KB)) MB"
+        sor 'Szabad memoria' "$([math]::Round($OS.FreePhysicalMemory / 1KB)) MB"
+        sor 'Foglalt' "$([math]::Round(100 - 100 * $OS.FreePhysicalMemory / $OS.TotalVisibleMemorySize)) %"
+    }
+    # [LEMEZ] Meghajtók (DriveType 3 = helyi lemez) és fizikai lemezek
+    if ($LEMEZ) {
+        fej 'LEMEZ'
+        $meg = Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | Where-Object Size | ForEach-Object {
+            [pscustomobject]@{ Meghajto = $_.DeviceID; Cimke = $_.VolumeName; GB = [math]::Round($_.Size / 1GB, 1); SzabadGB = [math]::Round($_.FreeSpace / 1GB, 1); FoglaltSzazalek = [math]::Round(100 - 100 * $_.FreeSpace / $_.Size) }
+        }
+        lista 'Meghajtok' $meg
+        foreach ($m in $meg) { if ($m.FoglaltSzazalek -gt $LEMEZ) { sor 'FIGYELEM' "$($m.Meghajto) $($m.FoglaltSzazalek)% foglalt" } }
+        lista 'Fizikai lemezek' (Get-Disk | Sort-Object Number | Select-Object Number, FriendlyName, @{n='GB'; e={[math]::Round($_.Size / 1GB, 1)}}, PartitionStyle, OperationalStatus)
+    }
+    # [HALOZAT] Kártyánként IP-cím, maszk, MAC-cím; átjáró, DNS, internet
+    if ($HALOZAT) {
+        fej 'HALOZAT'
+        foreach ($k in Get-NetIPConfiguration | Where-Object IPv4Address) {
+            sor "Kartya $($k.InterfaceAlias)" "IP: $(@($k.IPv4Address)[0].IPAddress), maszk: /$(@($k.IPv4Address)[0].PrefixLength), MAC: $($k.NetAdapter.MacAddress)"
+        }
+        sor 'Atjaro' "$((Get-NetRoute -DestinationPrefix 0.0.0.0/0 -ErrorAction SilentlyContinue).NextHop)"
+        sor 'DNS' "$((Get-DnsClientServerAddress -AddressFamily IPv4).ServerAddresses | Select-Object -Unique)"
+        sor 'Internet' $(if (Test-Connection 8.8.8.8 -Count 1 -Quiet) { 'elerheto' } else { 'nem erheto el' })
+    }
+    # [FOLYAMATOK] A legtöbb memóriát és processzoridőt használó folyamatok
+    if ($FOLYAMATOK) {
+        fej 'FOLYAMATOK'
+        $f = Get-Process; sor 'Futo folyamatok' $f.Count
+        lista "Memoria szerint az elso $FOLYAMATOK" ($f | Sort-Object WorkingSet64 -Descending | Select-Object -First $FOLYAMATOK Id, Name, @{n='MB'; e={[math]::Round($_.WorkingSet64 / 1MB)}})
+        lista "Processzorido szerint az elso $FOLYAMATOK" ($f | Sort-Object CPU -Descending | Select-Object -First $FOLYAMATOK Id, Name, @{n='Masodperc'; e={[math]::Round($_.CPU)}})
+    }
+    # [SZOLGALTATASOK] Fut-e, elindul-e magától
+    if ($SZOLGALTATASOK) {
+        fej 'SZOLGALTATASOK'
+        foreach ($s in $SZOLGALTATASOK -split '\s+') { $x = Get-Service $s -ErrorAction SilentlyContinue; sor $s $(if ($x) { "$($x.Status), inditas: $($x.StartType)" } else { 'nincs ilyen szolgaltatas' }) }
+        lista 'Leallt, pedig automatikus' (Get-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' } | Select-Object Name, DisplayName)
+    }
+    # [FELHASZNALOK] Felhasználók (tartományvezérlőn a tartományé), rendszergazdák, ki van bent
+    if ($FELHASZNALOK) {
+        fej 'FELHASZNALOK'
+        if ($PC.DomainRole -ge 4) { lista 'Tartomanyi felhasznalok' (Get-ADUser -Filter * | Select-Object SamAccountName, Name, Enabled) }
+        else { lista 'Helyi felhasznalok' (Get-LocalUser | Select-Object Name, Enabled, LastLogon) }
+        $cs = ([System.Security.Principal.SecurityIdentifier]'S-1-5-32-544').Translate([System.Security.Principal.NTAccount]).Value.Split('\')[1]
+        sor 'Rendszergazdak' (@(net localgroup $cs | Select-Object -Skip 6 | Where-Object { $_ } | Select-Object -SkipLast 1) -join ', ')
+        lista 'Most belepve' (Get-CimInstance Win32_Process -Filter "Name='explorer.exe'" | ForEach-Object { $g = Invoke-CimMethod -InputObject $_ -MethodName GetOwner; [pscustomobject]@{ Felhasznalo = "$($g.Domain)\$($g.User)"; Mikortol = $_.CreationDate } })
+    }
+    # [NAPLO] A rendszernapló utolsó hibái (Level 1 = kritikus, 2 = hiba)
+    if ($NAPLO) {
+        fej 'NAPLO'
+        lista "Az utolso $NAPLO hiba" (Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 1, 2 } -MaxEvents $NAPLO -ErrorAction SilentlyContinue | Select-Object TimeCreated, Id, ProviderName, @{n='Uzenet'; e={("$($_.Message)" -split '\r?\n')[0]}})
+    }
+    # [PORTOK] Melyik porton melyik program figyel
+    if ($PORTOK) {
+        fej 'FIGYELT PORTOK'
+        lista 'TCP-portok' (Get-NetTCPConnection -State Listen | Sort-Object LocalPort -Unique | Select-Object LocalPort, @{n='Program'; e={(Get-Process -Id $_.OwningProcess).Name}})
+    }
+    # [PROGRAMOK] Programok, frissítések, szerveren a szerepkörök
+    if ($PROGRAMOK) {
+        fej 'PROGRAMOK'
+        $R = 'Microsoft\Windows\CurrentVersion\Uninstall\*'
+        lista 'Telepitett programok' (Get-ItemProperty "HKLM:\SOFTWARE\$R", "HKLM:\SOFTWARE\WOW6432Node\$R" -ErrorAction SilentlyContinue | Where-Object DisplayName | Sort-Object DisplayName | Select-Object DisplayName, DisplayVersion)
+        lista 'Utolso frissitesek' (Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 5 HotFixID, Description, InstalledOn)
+        if ($PC.DomainRole -ge 2) { lista 'Szerepkorok' (Get-WindowsFeature | Where-Object { $_.Installed -and $_.FeatureType -eq 'Role' } | Select-Object Name, DisplayName) }
+    }
+}
+foreach ($u in $TXT, $CSV, $HTML) { if ($u) { New-Item -ItemType Directory -Path (Split-Path $u) -Force | Out-Null } }
+$KI = riport; $KI
+# [TXT] Szövegfájlba is
+if ($TXT) { $KI | Out-File $TXT -Encoding UTF8 }
+# [CSV] Nev;Ertek soronként
+if ($CSV) { $script:ADAT | Export-Csv $CSV -Delimiter ';' -NoTypeInformation -Encoding UTF8 }
+# [HTML] Weboldal
+if ($HTML) { ConvertTo-Html -Title $CIM -Body ("<h1>$CIM - $env:COMPUTERNAME - $(Get-Date -Format 'yyyy-MM-dd HH:mm')</h1>" + ($script:OLDAL -join "`r`n")) | Out-File $HTML -Encoding UTF8 }
+# [-] Ellenőrzés: a kért fájlok
+"`r`n== ELLENORZES =="
+foreach ($u in $TXT, $CSV, $HTML) { if ($u) { Get-Item $u | Select-Object FullName, Length } }
+'@
 $SZKRIPT['k01_dhcp'] = @'
 # 01_alap.ps1 - SZERVER vagy KLIENS: időzóna, IP-cím, DNS, gépnév. A végén újraindul.
 # ===== VÁLTOZÓK =====
@@ -2218,6 +2406,137 @@ $ki
 w32tm /query /source
 w32tm /query /status
 '@
+$SZKRIPT['k23_rendszerinfo'] = @'
+# 23_rendszerinfo.ps1 - A gép fő adatai a képernyőre, és ha kell, fájlba. Semmit nem állít át, bármikor futtatható.
+# ===== VÁLTOZÓK =====
+$CIM='Rendszerinformacio'             # a riport címe
+# csak azt kapcsold be, ami a feladatban van
+$GEP='igen'                          # ha a gép neve, rendszere, verziója, bekapcsolási ideje kell
+$PROCESSZOR='igen'                   # ha a processzor típusa, magjai, terhelése kell
+$MEMORIA='igen'                      # ha a memória mérete és szabad része kell
+$LEMEZ=1                            # ha a lemezek mérete, szabad helye kell - ennyi % fölött FIGYELEM
+$HALOZAT='igen'                      # ha az IP-cím, maszk, MAC-cím, átjáró, DNS kell
+$FOLYAMATOK=5                        # ha a legtöbbet használó folyamatok kellenek - hány darab
+$SZOLGALTATASOK='W32Time LanmanServer'  # ha a szolgáltatások állapota kell - nevek (a leállt automatikusakat mindig kiírja)
+$FELHASZNALOK='igen'                 # ha a felhasználók, a rendszergazdák és a most belépettek kellenek
+$NAPLO=10                            # ha a rendszernapló utolsó hibái kellenek - hány darab
+$PORTOK='igen'                       # ha a figyelt (nyitott) portok kellenek
+$PROGRAMOK='igen'                    # ha a telepített programok, frissítések, szerepkörök kellenek
+$TXT='C:\Riport\rendszerinfo.txt'    # ha szövegfájlba is kell - fájl
+$CSV='C:\Riport\rendszerinfo.csv'    # ha CSV-fájl kell (Nev;Ertek soronként) - fájl
+$HTML='C:\Riport\rendszerinfo.html'  # ha weboldalként is kell - fájl
+# ===== PARANCSOK - nem kell átírni =====
+# [-] Kiírás: sor = név és érték, lista = táblázat; közben gyűjti a CSV és a HTML tartalmát
+$script:ADAT = @(); $script:OLDAL = @()
+function fej($C) { "`r`n== $C =="; $script:OLDAL += "<h2>$C</h2>" }
+function sor($N, $E) { '{0,-24} {1}' -f "${N}:", $E; $script:ADAT += [pscustomobject]@{ Nev = $N; Ertek = "$E" }; $script:OLDAL += "<p><b>${N}:</b> $E</p>" }
+function lista($N, $L) {
+    "${N}:"; $script:OLDAL += "<p><b>${N}:</b></p>"
+    if ($L) { ($L | Format-Table -AutoSize | Out-String -Width 160).Trim(); $script:OLDAL += $L | ConvertTo-Html -Fragment } else { '(nincs)'; $script:OLDAL += '<p>(nincs)</p>' }
+}
+$OS = Get-CimInstance Win32_OperatingSystem; $PC = Get-CimInstance Win32_ComputerSystem
+function riport {
+    "$CIM - $env:COMPUTERNAME - $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+    # [GEP] A gép és a rendszer
+    if ($GEP) {
+        fej 'GEP'
+        sor 'Gepnev' $env:COMPUTERNAME
+        sor 'Rendszer' "$($OS.Caption), $($OS.Version)"
+        sor 'Gyarto, tipus' "$($PC.Manufacturer) $($PC.Model)"
+        sor 'Tartomany' $(if ($PC.PartOfDomain) { $PC.Domain } else { "nincs, munkacsoport: $($PC.Workgroup)" })
+        $fut = (Get-Date) - $OS.LastBootUpTime
+        sor 'Bekapcsolva' "$($OS.LastBootUpTime.ToString('yyyy-MM-dd HH:mm:ss')) ota ($($fut.Days) nap $($fut.Hours) ora $($fut.Minutes) perc)"
+        sor 'Idozona' (Get-TimeZone).Id
+    }
+    # [PROCESSZOR] Processzor
+    if ($PROCESSZOR) {
+        fej 'PROCESSZOR'
+        $cpu = @(Get-CimInstance Win32_Processor)
+        sor 'Tipus' $cpu[0].Name
+        sor 'Processzormagok' ($cpu | Measure-Object NumberOfCores -Sum).Sum
+        sor 'Logikai processzorok' ($cpu | Measure-Object NumberOfLogicalProcessors -Sum).Sum
+        sor 'Terheles most' "$([math]::Round(($cpu | Measure-Object LoadPercentage -Average).Average)) %"
+    }
+    # [MEMORIA] Memória: a két érték kilobájtban van, / 1KB = megabájt
+    if ($MEMORIA) {
+        fej 'MEMORIA'
+        sor 'Osszes memoria' "$([math]::Round($OS.TotalVisibleMemorySize / 1KB)) MB"
+        sor 'Szabad memoria' "$([math]::Round($OS.FreePhysicalMemory / 1KB)) MB"
+        sor 'Foglalt' "$([math]::Round(100 - 100 * $OS.FreePhysicalMemory / $OS.TotalVisibleMemorySize)) %"
+    }
+    # [LEMEZ] Meghajtók (DriveType 3 = helyi lemez) és fizikai lemezek
+    if ($LEMEZ) {
+        fej 'LEMEZ'
+        $meg = Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | Where-Object Size | ForEach-Object {
+            [pscustomobject]@{ Meghajto = $_.DeviceID; Cimke = $_.VolumeName; GB = [math]::Round($_.Size / 1GB, 1); SzabadGB = [math]::Round($_.FreeSpace / 1GB, 1); FoglaltSzazalek = [math]::Round(100 - 100 * $_.FreeSpace / $_.Size) }
+        }
+        lista 'Meghajtok' $meg
+        foreach ($m in $meg) { if ($m.FoglaltSzazalek -gt $LEMEZ) { sor 'FIGYELEM' "$($m.Meghajto) $($m.FoglaltSzazalek)% foglalt" } }
+        lista 'Fizikai lemezek' (Get-Disk | Sort-Object Number | Select-Object Number, FriendlyName, @{n='GB'; e={[math]::Round($_.Size / 1GB, 1)}}, PartitionStyle, OperationalStatus)
+    }
+    # [HALOZAT] Kártyánként IP-cím, maszk, MAC-cím; átjáró, DNS, internet
+    if ($HALOZAT) {
+        fej 'HALOZAT'
+        foreach ($k in Get-NetIPConfiguration | Where-Object IPv4Address) {
+            sor "Kartya $($k.InterfaceAlias)" "IP: $(@($k.IPv4Address)[0].IPAddress), maszk: /$(@($k.IPv4Address)[0].PrefixLength), MAC: $($k.NetAdapter.MacAddress)"
+        }
+        sor 'Atjaro' "$((Get-NetRoute -DestinationPrefix 0.0.0.0/0 -ErrorAction SilentlyContinue).NextHop)"
+        sor 'DNS' "$((Get-DnsClientServerAddress -AddressFamily IPv4).ServerAddresses | Select-Object -Unique)"
+        sor 'Internet' $(if (Test-Connection 8.8.8.8 -Count 1 -Quiet) { 'elerheto' } else { 'nem erheto el' })
+    }
+    # [FOLYAMATOK] A legtöbb memóriát és processzoridőt használó folyamatok
+    if ($FOLYAMATOK) {
+        fej 'FOLYAMATOK'
+        $f = Get-Process; sor 'Futo folyamatok' $f.Count
+        lista "Memoria szerint az elso $FOLYAMATOK" ($f | Sort-Object WorkingSet64 -Descending | Select-Object -First $FOLYAMATOK Id, Name, @{n='MB'; e={[math]::Round($_.WorkingSet64 / 1MB)}})
+        lista "Processzorido szerint az elso $FOLYAMATOK" ($f | Sort-Object CPU -Descending | Select-Object -First $FOLYAMATOK Id, Name, @{n='Masodperc'; e={[math]::Round($_.CPU)}})
+    }
+    # [SZOLGALTATASOK] Fut-e, elindul-e magától
+    if ($SZOLGALTATASOK) {
+        fej 'SZOLGALTATASOK'
+        foreach ($s in $SZOLGALTATASOK -split '\s+') { $x = Get-Service $s -ErrorAction SilentlyContinue; sor $s $(if ($x) { "$($x.Status), inditas: $($x.StartType)" } else { 'nincs ilyen szolgaltatas' }) }
+        lista 'Leallt, pedig automatikus' (Get-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' } | Select-Object Name, DisplayName)
+    }
+    # [FELHASZNALOK] Felhasználók (tartományvezérlőn a tartományé), rendszergazdák, ki van bent
+    if ($FELHASZNALOK) {
+        fej 'FELHASZNALOK'
+        if ($PC.DomainRole -ge 4) { lista 'Tartomanyi felhasznalok' (Get-ADUser -Filter * | Select-Object SamAccountName, Name, Enabled) }
+        else { lista 'Helyi felhasznalok' (Get-LocalUser | Select-Object Name, Enabled, LastLogon) }
+        $cs = ([System.Security.Principal.SecurityIdentifier]'S-1-5-32-544').Translate([System.Security.Principal.NTAccount]).Value.Split('\')[1]
+        sor 'Rendszergazdak' (@(net localgroup $cs | Select-Object -Skip 6 | Where-Object { $_ } | Select-Object -SkipLast 1) -join ', ')
+        lista 'Most belepve' (Get-CimInstance Win32_Process -Filter "Name='explorer.exe'" | ForEach-Object { $g = Invoke-CimMethod -InputObject $_ -MethodName GetOwner; [pscustomobject]@{ Felhasznalo = "$($g.Domain)\$($g.User)"; Mikortol = $_.CreationDate } })
+    }
+    # [NAPLO] A rendszernapló utolsó hibái (Level 1 = kritikus, 2 = hiba)
+    if ($NAPLO) {
+        fej 'NAPLO'
+        lista "Az utolso $NAPLO hiba" (Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 1, 2 } -MaxEvents $NAPLO -ErrorAction SilentlyContinue | Select-Object TimeCreated, Id, ProviderName, @{n='Uzenet'; e={("$($_.Message)" -split '\r?\n')[0]}})
+    }
+    # [PORTOK] Melyik porton melyik program figyel
+    if ($PORTOK) {
+        fej 'FIGYELT PORTOK'
+        lista 'TCP-portok' (Get-NetTCPConnection -State Listen | Sort-Object LocalPort -Unique | Select-Object LocalPort, @{n='Program'; e={(Get-Process -Id $_.OwningProcess).Name}})
+    }
+    # [PROGRAMOK] Programok, frissítések, szerveren a szerepkörök
+    if ($PROGRAMOK) {
+        fej 'PROGRAMOK'
+        $R = 'Microsoft\Windows\CurrentVersion\Uninstall\*'
+        lista 'Telepitett programok' (Get-ItemProperty "HKLM:\SOFTWARE\$R", "HKLM:\SOFTWARE\WOW6432Node\$R" -ErrorAction SilentlyContinue | Where-Object DisplayName | Sort-Object DisplayName | Select-Object DisplayName, DisplayVersion)
+        lista 'Utolso frissitesek' (Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 5 HotFixID, Description, InstalledOn)
+        if ($PC.DomainRole -ge 2) { lista 'Szerepkorok' (Get-WindowsFeature | Where-Object { $_.Installed -and $_.FeatureType -eq 'Role' } | Select-Object Name, DisplayName) }
+    }
+}
+foreach ($u in $TXT, $CSV, $HTML) { if ($u) { New-Item -ItemType Directory -Path (Split-Path $u) -Force | Out-Null } }
+$KI = riport; $KI
+# [TXT] Szövegfájlba is
+if ($TXT) { $KI | Out-File $TXT -Encoding UTF8 }
+# [CSV] Nev;Ertek soronként
+if ($CSV) { $script:ADAT | Export-Csv $CSV -Delimiter ';' -NoTypeInformation -Encoding UTF8 }
+# [HTML] Weboldal
+if ($HTML) { ConvertTo-Html -Title $CIM -Body ("<h1>$CIM - $env:COMPUTERNAME - $(Get-Date -Format 'yyyy-MM-dd HH:mm')</h1>" + ($script:OLDAL -join "`r`n")) | Out-File $HTML -Encoding UTF8 }
+# [-] Ellenőrzés: a kért fájlok
+"`r`n== ELLENORZES =="
+foreach ($u in $TXT, $CSV, $HTML) { if ($u) { Get-Item $u | Select-Object FullName, Length } }
+'@
 $SZKRIPT['k15_tuzfal'] = @'
 # 15_tuzfal.ps1 - SZERVER vagy KLIENS: tűzfalszabályok. Újra is futtatható.
 # ===== VÁLTOZÓK =====
@@ -2285,6 +2604,7 @@ p '7 (munkacsoport): jogok' { $a = (Get-Acl F:\Munka\Gazdasagi).Access; "$(($a |
 p '7 (munkacsoport): mindenki csak olvas' { "$(((Get-Acl F:\Munka\Kozos).Access | Where-Object { $_.IdentityReference.Value -eq 'BUILTIN\Users' }).FileSystemRights)" -match 'ReadAndExecute' }
 p '7 (munkacsoport): rejtett megosztás' { (Get-SmbShare -Name 'IT$').Path -eq 'F:\Munka\IT' }
 p '7: lemezkvóta felhasználónként' { (fsutil quota query F: | Out-String) -match 'gazd1' }
+p '7 (munkacsoport): jogpróba a felhasználók nevében' { $t = @(Import-Csv C:\jogteszt.csv -Delimiter ';' | ForEach-Object { "$($_.Nev)/$($_.Megosztas)/$($_.Olvas)/$($_.Ir)" }); $t -contains 'gazd1/Gazdasagi/igen/igen' -and $t -contains 'gazd1/IT$/nem/nem' -and $t -contains 'gazd1/Kozos/igen/nem' -and $t -contains 'it1/IT$/igen/igen' }
 '@
 $SZKRIPT['91_mcs_takarit'] = @'
 foreach ($n in 'Gazdasagi', 'IT$', 'Kozos') { Remove-SmbShare -Name $n -Force }
@@ -2407,6 +2727,8 @@ p '17: az ütemezett feladat hiba nélkül lefutott' { (Get-ScheduledTaskInfo -T
 p '17: három időzítő: hétfő+péntek, induláskor, belépéskor' { @((Get-ScheduledTask -TaskName NapiRiport).Triggers).Count -eq 3 }
 p '17: négy riportfájl, ékezetes névvel is jó' { @(Get-ChildItem C:\Riportok).Count -eq 4 -and @(Import-Csv C:\Riportok\aktiv_felhasznalok.csv -Encoding UTF8 | ForEach-Object Name) -contains 'Kovács Éva' }
 p '18: a függvény új ablakból is fut' { $k = powershell.exe -NoProfile -ExecutionPolicy Bypass -Command Get-SzerverAllapot | Out-String; $k -match 'CPU terheles: \d+' -and $k -match 'NTDS' -and $k -match 'FIGYELEM' }
+p '7: jogpróba tartományi felhasználók nevében' { $t = @(Import-Csv C:\jogteszt.csv -Delimiter ';' | ForEach-Object { "$($_.Nev)/$($_.Megosztas)/$($_.Olvas)/$($_.Ir)" }); $t -contains 'kiss.anna/Acl/nem/nem' -and $t -contains 'toth.adam/Acl/igen/igen' }
+p '23: rendszerinformáció: szöveg, CSV, weboldal' { $t = Import-Csv C:\Riport\rendszerinfo.csv -Delimiter ';' -Encoding UTF8; ($t | Where-Object Nev -eq 'Gepnev').Ertek -eq 'CEG-SRV' -and @($t | Where-Object Nev -eq 'FIGYELEM').Count -ge 1 -and (Get-Content C:\Riport\rendszerinfo.txt | Out-String) -match 'Szerepkorok' -and (Get-Content C:\Riport\rendszerinfo.html | Out-String) -match '<table>' }
 '@
 $SZKRIPT['93_kliens'] = @'
 function p($Mit, [scriptblock]$B) { try { $r = & $B; if ($r) { "OK    $Mit" } else { "HIBA  $Mit" } } catch { "HIBA  $Mit  -> $($_.Exception.Message)" } }
@@ -2546,7 +2868,7 @@ function osszegzes {                               # a végeredmény a képerny�
     Write-Host "   Ezt a fajlt huzd be a chatbe:  $FAJL" -ForegroundColor Yellow
     explorer.exe "/select,$FAJL"
 }
-$GEPINFO = ''; $VERZIO = '2026-12-25 / 2'
+$GEPINFO = ''; $VERZIO = '2026-12-25 / 3'
 
 # ---------- előfeltételek
 if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { ki 'Rendszergazdai PowerShell kell (Start gomb, jobb klikk, Terminal (Admin)).' Red; return }
@@ -2628,6 +2950,7 @@ futtat $SRV 's17_utemezes'
 futtat $SRV 's18_allapot'
 futtat $SRV 's15_tuzfal'
 futtat $SRV 's22_ellenorzes'
+futtat $SRV 's23_rendszerinfo'
 
 # ---------- 3. kliens a tartományban
 futtat $KL 'k01_dhcp' 10 -Ujraindul
@@ -2650,6 +2973,7 @@ foreach ($n in 's02_felhasznalok', 's03_szabalyok', 's04_lemez_a', 's07_mappak',
 }
 futtat $SRV '92_szerver' 10
 futtat $KL '93_kliens' 10
+futtat $KL 'k23_rendszerinfo'
 futtat $KL 'k13_ido'
 futtat $KL 'k15_tuzfal'
 futtat $KL 'k19b_proxy_ki'

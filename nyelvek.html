@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PowerShell és Bash egymás mellett</title><style>:root{--p:#012456;--b:#5b1245;--c:#6b7280;--v:#d7dbe0}
+body{font:16px/1.5 Segoe UI,system-ui,sans-serif;max-width:1180px;margin:20px auto;padding:0 16px;color:#1f2430;background:#fff}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px;margin:.4em 0}
+h2{font-size:1.15rem;margin:2.2em 0 .6em;background:#f1f3f6;padding:6px 10px;border-radius:6px;scroll-margin-top:64px}
+p{margin:.4em 0}a{color:#1747c7}
+.nav{font-size:14px}.nav a{text-decoration:none}
+.fix{position:sticky;top:0;background:#fff;padding:8px 0;z-index:2}
+#ker{width:100%;box-sizing:border-box;font:16px Segoe UI,sans-serif;padding:9px 12px;border:2px solid #1747c7;border-radius:6px}
+.tj{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;font-size:14px}
+.par{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--v);border-radius:6px;margin:10px 0;overflow:hidden}
+.par h3{grid-column:1/-1;margin:0;font-size:15px;padding:5px 10px;background:#f6f7f9;border-bottom:1px solid var(--v)}
+.ny{position:relative;min-width:0}.ny+.ny{border-left:1px solid var(--v)}
+.ny .f{display:flex;justify-content:space-between;align-items:center;padding:2px 6px 2px 10px;font:600 12px Segoe UI,sans-serif;color:#fff}
+.ny.p .f{background:var(--p)}.ny.b .f{background:var(--b)}
+.ny button{font:12px Segoe UI,sans-serif;border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:4px;padding:2px 8px;cursor:pointer}
+.ny button:hover{background:rgba(255,255,255,.3)}.ny button:focus-visible{outline:2px solid #ffd84d}
+pre{margin:0;padding:8px 10px;font:13.5px/1.5 Consolas,'Cascadia Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.jegy{grid-column:1/-1;border-top:1px solid var(--v);padding:4px 10px;font-size:14px;color:#374151;background:#fffbea}
+.jegy b,td code{font:600 13px Consolas,monospace;color:#8a3300;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}td,th{border:1px solid var(--v);padding:5px 10px;text-align:left;vertical-align:top}th{background:#f1f3f6}
+td.r code{color:#b42318}td.j code{color:#11803a}.kt{overflow-x:auto}
+.rejt{display:none!important}
+@media(max-width:760px){.par{grid-template-columns:1fr}.ny+.ny{border-left:0;border-top:1px solid var(--v)}}
+@media print{.fix,.ny button{display:none}.par{break-inside:avoid}h2{break-after:avoid}}</style></head><body>
+<p class="nav"><a href="index.html">← Főoldal</a> · <a href="powershell/osszefoglalo-uj.html">PowerShell-összefoglaló</a> · <a href="bash/osszefoglalo.html">Bash-összefoglaló</a></p>
+<h1>POWERSHELL ÉS BASH EGYMÁS MELLETT</h1>
+<p>Ugyanaz a feladat két nyelven: az írásbeli 10 shell-kérdéséhez és a két helyi shell-feladathoz. Kattints a <b>Másolás</b> gombra, és írd át az értékeket.</p>
+<div class="fix"><input id="ker" type="search" placeholder="Írd be, mit keresel: ciklus, csv, paraméter, dátum, memória, port…" autocomplete="off"></div>
+<div class="tj"><a href="#r1">1. VÁLTOZÓ, SZÖVEG, SZÁM</a><a href="#r2">2. ELÁGAZÁS</a><a href="#r3">3. CIKLUS</a><a href="#r4">4. PARAMÉTER, FÜGGVÉNY, HIBA</a><a href="#r5">5. KERESÉS, SZŰRÉS, SZÁMOLÁS SZÖVEGBEN</a><a href="#r6">6. FÁJLOK: ÍRÁS, MÁSOLÁS, TÖMÖRÍTÉS, LINKEK</a><a href="#r7">7. RENDSZERADATOK: EGY-EGY PARANCS</a><a href="#minta">8. EGY TELJES SZKRIPT MINDKÉT NYELVEN</a><a href="#jelek">9. KÜLÖNLEGES JELEK</a><a href="#hibak">10. TIPIKUS HIBÁK: PAPÍRON IS ISMERD FEL</a></div>
+<section><h2 id="r1">1. VÁLTOZÓ, SZÖVEG, SZÁM</h2>
+<div class="par" data-k="változó szöveg szám értékadás"><h3>Értékadás, kiírás</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>$Nev = &#x27;Kinga&#x27;
+&quot;Szia $Nev&quot;</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>NEV=&#x27;Kinga&#x27;
+echo &quot;Szia $NEV&quot;</pre></div><div class="jegy">Bashben <b>nincs szóköz</b> az = körül, és értékadásnál nincs $</div></div>
+<div class="par" data-k="változó szöveg szám értékadás"><h3>Változó közvetlenül más szöveg mellett</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>$Nev = &#x27;Kinga&#x27;
+&quot;${Nev}_mentes&quot;</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>NEV=&#x27;Kinga&#x27;
+echo &quot;${NEV}_mentes&quot;</pre></div><div class="jegy">kapcsos zárójel nélkül a Nev_mentes nevű változót keresné</div></div>
+<div class="par" data-k="változó szöveg szám értékadás"><h3>Szó szerint, behelyettesítés nélkül</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>&#x27;Az ára $5&#x27;</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>echo &#x27;Az ára $5&#x27;</pre></div><div class="jegy">aposztróf: mindkettőben szó szerinti</div></div>
+<div class="par" data-k="változó szöveg szám értékadás"><h3>Objektum tulajdonsága szövegben</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>$d = [datetime]&#x27;2026-12-25&#x27;
+&quot;Az év: $($d.Year)&quot;</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>D=&#x27;2026-12-25&#x27;
+echo &quot;Az év: ${D%%-*}&quot;</pre></div><div class="jegy">PowerShellben <b>$( )</b> kell köré; Bashben nincs objektum, a szövegből vágunk</div></div>
+<div class="par" data-k="változó szöveg szám értékadás"><h3>Parancs eredménye változóba</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>$Db = (1..4).Count
+&quot;$Db darab&quot;</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>DB=$(seq 4 | wc -l)
+echo &quot;$DB darab&quot;</pre></div><div class="jegy">Bash: <b>$( )</b></div></div>
+<div class="par" data-k="változó szöveg szám értékadás"><h3>Számolás</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>$A = 7
+$A * 2 + 1</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>A=7
+echo $((A * 2 + 1))</pre></div><div class="jegy">Bash: <b>$(( ))</b>, csak egész szám</div></div>
+<div class="par" data-k="változó szöveg szám értékadás"><h3>Növelés eggyel</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>$I = 1
+$I++
+$I</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>I=1
+I=$((I + 1))
+echo $I</pre></div></div>
+<div class="par" data-k="változó szöveg szám értékadás"><h3>Hossz, kisbetű</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>$Nev = &#x27;Kinga&#x27;
+$Nev.Length
+$Nev.ToLower()</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>NEV=&#x27;Kinga&#x27;
+echo ${#NEV}
+echo ${NEV,,}</pre></div></div>
+<div class="par" data-k="változó szöveg szám értékadás"><h3>Csere a szövegben</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>&#x27;Kiss Anna&#x27; -replace &#x27; &#x27;, &#x27;.&#x27;</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>X=&#x27;Kiss Anna&#x27;
+echo &quot;${X/ /.}&quot;</pre></div></div>
+<div class="par" data-k="változó szöveg szám értékadás"><h3>Szétvágás elválasztónál</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>$Fel, $Jel = &#x27;anna:Titok1&#x27; -split &#x27;:&#x27;
+$Fel
+$Jel</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>IFS=: read -r FEL JEL &lt;&lt;&lt; &#x27;anna:Titok1&#x27;
+echo $FEL
+echo $JEL</pre></div></div>
+<div class="par" data-k="változó szöveg szám értékadás"><h3>Lista: első elem, hozzáadás, darabszám</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>$T = &#x27;anna&#x27;, &#x27;bela&#x27;
+$T += &#x27;csaba&#x27;
+$T[0]
+$T.Count</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>T=(anna bela)
+T+=(csaba)
+echo ${T[0]}
+echo ${#T[@]}</pre></div><div class="jegy">mindkettőben 0 az első sorszám · Bash: az egész lista <b>"${T[@]}"</b></div></div>
+<div class="par" data-k="változó szöveg szám értékadás"><h3>Mai dátum, például fájlnévhez</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-Date -Format &#x27;yyyy-MM-dd&#x27;</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>date +%F</pre></div><div class="jegy">időponttal: <b>yyyy-MM-dd_HHmm</b> ↔ <b>%F_%H%M</b></div></div>
+<div class="par" data-k="változó szöveg szám értékadás"><h3>Táblázatos kiírás, oszlopba igazítva</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>&#x27;{0,-12} {1,5}&#x27; -f &#x27;anna&#x27;, 12</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>printf &#x27;%-12s %5s\n&#x27; anna 12</pre></div><div class="jegy">mínusz = balra igazítva, a szám = az oszlop szélessége</div></div>
+</section>
+<section><h2 id="r2">2. ELÁGAZÁS</h2>
+<div class="par" data-k="elágazás feltétel if"><h3>Ha, különben ha, különben</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>$Pont = 62
+if ($Pont -ge 80) { &#x27;jeles&#x27; }
+elseif ($Pont -ge 60) { &#x27;megfelelt&#x27; }
+else { &#x27;nem felelt meg&#x27; }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>PONT=62
+if [ &quot;$PONT&quot; -ge 80 ]; then echo jeles
+elif [ &quot;$PONT&quot; -ge 60 ]; then echo megfelelt
+else echo &#x27;nem felelt meg&#x27;
+fi</pre></div><div class="jegy">Bash: szóköz a [ ] körül, <b>; then</b>, a végén <b>fi</b></div></div>
+<div class="par" data-k="elágazás feltétel if"><h3>Szám összehasonlítása</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>if (5 -gt 3) { &#x27;nagyobb&#x27; }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>if [ 5 -gt 3 ]; then echo nagyobb; fi</pre></div><div class="jegy">mindkettőben: -eq -ne -gt -ge -lt -le</div></div>
+<div class="par" data-k="elágazás feltétel if"><h3>Szöveg összehasonlítása</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>$Nev = &#x27;Kinga&#x27;
+if ($Nev -eq &#x27;Kinga&#x27;) { &#x27;egyezik&#x27; }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>NEV=&#x27;Kinga&#x27;
+if [ &quot;$NEV&quot; = &#x27;Kinga&#x27; ]; then echo egyezik; fi</pre></div><div class="jegy">Bashben szövegre <b>=</b> és <b>!=</b> (a -eq csak számra jó)</div></div>
+<div class="par" data-k="elágazás feltétel if"><h3>Mintára illik-e</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>if (&#x27;riport.csv&#x27; -like &#x27;*.csv&#x27;) { &#x27;csv&#x27; }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>if [[ riport.csv == *.csv ]]; then echo csv; fi</pre></div><div class="jegy">Bashben ehhez <b>[[ ]]</b> kell, a minta idézőjel nélkül</div></div>
+<div class="par" data-k="elágazás feltétel if"><h3>És, vagy, nem</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>$A = 7
+if ($A -gt 5 -and $A -lt 10) { &#x27;közte&#x27; }
+if (-not ($A -eq 8 -or $A -eq 9)) { &#x27;egyik sem&#x27; }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>A=7
+if [ $A -gt 5 ] &amp;&amp; [ $A -lt 10 ]; then echo közte; fi
+if ! { [ $A -eq 8 ] || [ $A -eq 9 ]; }; then echo &#x27;egyik sem&#x27;; fi</pre></div><div class="jegy">-and -or -not ↔ && || !</div></div>
+<div class="par" data-k="elágazás feltétel if"><h3>Létezik-e a fájl, mappa</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>if (Test-Path nevek.txt) { &#x27;van&#x27; }
+if (-not (Test-Path nincs.txt)) { &#x27;nincs&#x27; }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>if [ -f nevek.txt ]; then echo van; fi
+if [ ! -f nincs.txt ]; then echo nincs; fi</pre></div><div class="jegy">Bash: <b>-f</b> fájl, <b>-d</b> mappa, <b>-e</b> bármi</div></div>
+<div class="par" data-k="elágazás feltétel if"><h3>Üres-e a változó</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>$Ures = &#x27;&#x27;
+if (-not $Ures) { &#x27;üres&#x27; }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>URES=&#x27;&#x27;
+if [ -z &quot;$URES&quot; ]; then echo üres; fi</pre></div><div class="jegy">Bash: <b>-z</b> üres, <b>-n</b> nem üres</div></div>
+<div class="par" data-k="elágazás feltétel if"><h3>Több eset közül egy</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>$Mit = &#x27;stop&#x27;
+switch ($Mit) {
+    &#x27;start&#x27; { &#x27;indul&#x27; }
+    &#x27;stop&#x27;  { &#x27;leáll&#x27; }
+    default { &#x27;start vagy stop kell&#x27; }
+}</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>MIT=&#x27;stop&#x27;
+case &quot;$MIT&quot; in
+    start) echo indul ;;
+    stop)  echo leáll ;;
+    *)     echo &#x27;start vagy stop kell&#x27; ;;
+esac</pre></div></div>
+</section>
+<section><h2 id="r3">3. CIKLUS</h2>
+<div class="par" data-k="ciklus for foreach while ismétlés"><h3>Lista bejárása</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>foreach ($n in &#x27;anna&#x27;, &#x27;bela&#x27;) { &quot;mappa: $n&quot; }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>for n in anna bela; do echo &quot;mappa: $n&quot;; done</pre></div><div class="jegy">PowerShell: vessző a lista elemei között · Bash: szóköz</div></div>
+<div class="par" data-k="ciklus for foreach while ismétlés"><h3>Számsor</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>foreach ($i in 1..3) { $i }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>for i in {1..3}; do echo $i; done</pre></div><div class="jegy">Bashben a kapcsos zárójel is kell</div></div>
+<div class="par" data-k="ciklus for foreach while ismétlés"><h3>Sorszámozott nevek (diak01…)</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>foreach ($i in 1..3) { &#x27;diak{0:00}&#x27; -f $i }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>for i in {01..03}; do echo diak$i; done</pre></div></div>
+<div class="par" data-k="ciklus for foreach while ismétlés"><h3>Amíg igaz</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>$i = 0
+while ($i -lt 3) { $i++; $i }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>i=0
+while [ $i -lt 3 ]; do i=$((i + 1)); echo $i; done</pre></div></div>
+<div class="par" data-k="ciklus for foreach while ismétlés"><h3>Egy lépés kihagyása, kilépés</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>foreach ($i in 1..9) {
+    if ($i -eq 2) { continue }
+    if ($i -eq 5) { break }
+    $i
+}</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>for i in {1..9}; do
+    [ $i -eq 2 ] &amp;&amp; continue
+    [ $i -eq 5 ] &amp;&amp; break
+    echo $i
+done</pre></div></div>
+<div class="par" data-k="ciklus for foreach while ismétlés"><h3>Fájl soronként</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>foreach ($sor in Get-Content nevek.txt) { &quot;-&gt; $sor&quot; }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>while read -r sor; do echo &quot;-&gt; $sor&quot;; done &lt; nevek.txt</pre></div></div>
+<div class="par" data-k="ciklus for foreach while ismétlés"><h3>CSV-fájl (pontosvesszős, fejléccel)</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Import-Csv dolgozok.csv -Delimiter &#x27;;&#x27; |
+    ForEach-Object { &quot;$($_.nev) - $($_.csoport)&quot; }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>tail -n +2 dolgozok.csv | while IFS=&#x27;;&#x27; read -r NEV CSOP; do
+    echo &quot;$NEV - $CSOP&quot;
+done</pre></div><div class="jegy">Bash: a <b>tail -n +2</b> hagyja ki a fejlécet</div></div>
+<div class="par" data-k="ciklus for foreach while ismétlés"><h3>Mappa fájljain végig</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>foreach ($f in Get-ChildItem *.txt) { $f.Name }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>for f in *.txt; do echo &quot;$f&quot;; done</pre></div></div>
+</section>
+<section><h2 id="r4">4. PARAMÉTER, FÜGGVÉNY, HIBA</h2>
+<div class="par" data-k="paraméter argumentum függvény hiba"><h3>Függvény paraméterrel</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>function Koszont($Kit) { &quot;Szia $Kit&quot; }
+Koszont &#x27;Anna&#x27;</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>koszont() { echo &quot;Szia $1&quot;; }
+koszont Anna</pre></div><div class="jegy">hívásnál egyikben sincs zárójel és vessző</div></div>
+<div class="par" data-k="paraméter argumentum függvény hiba"><h3>A szkript paramétere, alapértékkel</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>param([int]$Kuszob = 80)
+&quot;küszöb: $Kuszob&quot;</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>KUSZOB=${1:-80}
+echo &quot;küszöb: $KUSZOB&quot;</pre></div><div class="jegy">param: a szkript legelső sora · futtatás: <b>.\figyelo.ps1 90</b> ↔ <b>bash figyelo.sh 90</b></div></div>
+<div class="par" data-k="paraméter argumentum függvény hiba"><h3>Szám-e? Ha nem, kilépés hibakóddal</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>$K = &#x27;abc&#x27;
+if ($K -notmatch &#x27;^\d+$&#x27;) { &#x27;nem szám&#x27;; exit 1 }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>K=&#x27;abc&#x27;
+if ! [[ $K =~ ^[0-9]+$ ]]; then echo &#x27;nem szám&#x27;; exit 1; fi</pre></div><div class="jegy">a 0 = siker, minden más hiba</div></div>
+<div class="par" data-k="paraméter argumentum függvény hiba"><h3>Kötelező paraméter hiányzik</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>if ($args.Count -eq 0) { &#x27;Használat: szkript fájl&#x27;; exit 1 }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>if [ $# -eq 0 ]; then echo &#x27;Használat: szkript fájl&#x27;; exit 1; fi</pre></div></div>
+<div class="par" data-k="paraméter argumentum függvény hiba"><h3>Sikerült-e az előző parancs</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-Item nevek.txt | Out-Null
+if ($?) { &#x27;sikerült&#x27; }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>ls nevek.txt &gt;/dev/null
+if [ $? -eq 0 ]; then echo sikerült; fi</pre></div><div class="jegy">külső programnál PowerShellben: <b>$LASTEXITCODE -eq 0</b></div></div>
+<div class="par" data-k="paraméter argumentum függvény hiba"><h3>Ha nem sikerül, mást csinál</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>try { Get-Item nincs.txt -ErrorAction Stop }
+catch { &#x27;nincs ilyen fájl&#x27; }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>ls nincs.txt 2&gt;/dev/null || echo &#x27;nincs ilyen fájl&#x27;</pre></div><div class="jegy">try/catch csak <b>-ErrorAction Stop</b>-pal fogja el</div></div>
+<div class="par" data-k="paraméter argumentum függvény hiba"><h3>Hibaüzenet elrejtése</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-Item nincs.txt -ErrorAction SilentlyContinue
+&#x27;tovább&#x27;</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>ls nincs.txt 2&gt;/dev/null
+echo tovább</pre></div></div>
+</section>
+<section><h2 id="r5">5. KERESÉS, SZŰRÉS, SZÁMOLÁS SZÖVEGBEN</h2>
+<div class="par" data-k="keresés szűrés oszlop sor"><h3>Sorok, amelyekben benne van</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Select-String &#x27;HIBA&#x27; naplo.txt | ForEach-Object Line</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>grep &#x27;HIBA&#x27; naplo.txt</pre></div></div>
+<div class="par" data-k="keresés szűrés oszlop sor"><h3>Sorok, amelyekben NINCS benne</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-Content naplo.txt | Where-Object { $_ -notmatch &#x27;HIBA&#x27; }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>grep -v &#x27;HIBA&#x27; naplo.txt</pre></div></div>
+<div class="par" data-k="keresés szűrés oszlop sor"><h3>Második oszlop (szóközzel tagolt)</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-Content naplo.txt | ForEach-Object { ($_ -split &#x27;\s+&#x27;)[1] }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>awk &#x27;{print $2}&#x27; naplo.txt</pre></div><div class="jegy">PowerShell 0-tól számol, az awk 1-től</div></div>
+<div class="par" data-k="keresés szűrés oszlop sor"><h3>Oszlop más elválasztóval</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-Content dolgozok.csv | ForEach-Object { ($_ -split &#x27;;&#x27;)[0] }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>cut -d&#x27;;&#x27; -f1 dolgozok.csv</pre></div></div>
+<div class="par" data-k="keresés szűrés oszlop sor"><h3>Egy szó utáni érték</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>&#x27;user=anna ip=10.0.0.5&#x27; -match &#x27;ip=(\S+)&#x27; | Out-Null
+$Matches[1]</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>echo &#x27;user=anna ip=10.0.0.5&#x27; | grep -oP &#x27;ip=\K\S+&#x27;</pre></div></div>
+<div class="par" data-k="keresés szűrés oszlop sor"><h3>Egy oszlop összege</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>(Get-Content meret.txt | ForEach-Object { [int]($_ -split &#x27; &#x27;)[1] } | Measure-Object -Sum).Sum</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>awk &#x27;{s += $2} END {print s}&#x27; meret.txt</pre></div><div class="jegy">átlag: <b>-Average</b> ↔ <b>s / NR</b></div></div>
+<div class="par" data-k="keresés szűrés oszlop sor"><h3>Rendezés a 2. oszlop száma szerint, első kettő</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-Content meret.txt | Sort-Object { [int]($_ -split &#x27; &#x27;)[1] } -Descending | Select-Object -First 2</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>sort -k2 -rn meret.txt | head -2</pre></div></div>
+<div class="par" data-k="keresés szűrés oszlop sor"><h3>Ismétlődések nélkül</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-Content dupla.txt | Sort-Object -Unique</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>sort -u dupla.txt</pre></div></div>
+<div class="par" data-k="keresés szűrés oszlop sor"><h3>Hány sor?</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>(Get-Content naplo.txt).Count</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>wc -l &lt; naplo.txt</pre></div></div>
+<div class="par" data-k="keresés szűrés oszlop sor"><h3>Első kettő, utolsó egy</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-Content naplo.txt -TotalCount 2
+Get-Content naplo.txt -Tail 1</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>head -2 naplo.txt
+tail -1 naplo.txt</pre></div></div>
+<div class="par" data-k="keresés szűrés oszlop sor"><h3>Melyik hányszor szerepel, csökkenő sorrendben</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-Content naplo.txt | ForEach-Object { ($_ -split &#x27;\s+&#x27;)[1] } | Group-Object |
+    Sort-Object Count -Descending | ForEach-Object { &quot;$($_.Count) $($_.Name)&quot; }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>awk &#x27;{print $2}&#x27; naplo.txt | sort | uniq -c | sort -rn | awk &#x27;{print $1, $2}&#x27;</pre></div><div class="jegy">a <b>uniq -c</b> előtt mindig <b>sort</b></div></div>
+<div class="par" data-k="keresés szűrés oszlop sor"><h3>Csere egy fájlban</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>(Get-Content beall.txt) -replace &#x27;Port 22&#x27;, &#x27;Port 2222&#x27; | Set-Content beall.txt
+Get-Content beall.txt</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>sed -i &#x27;s/Port 22/Port 2222/&#x27; beall.txt
+cat beall.txt</pre></div><div class="jegy">szerkesztő nélkül, kérdés nélkül</div></div>
+</section>
+<section><h2 id="r6">6. FÁJLOK: ÍRÁS, MÁSOLÁS, TÖMÖRÍTÉS, LINKEK</h2>
+<div class="par" data-k="fájl mappa"><h3>Felülír, hozzáfűz</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>&#x27;első&#x27; | Out-File uj.txt -Encoding UTF8
+&#x27;második&#x27; | Out-File uj.txt -Append -Encoding UTF8
+Get-Content uj.txt</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>echo első &gt; uj.txt
+echo második &gt;&gt; uj.txt
+cat uj.txt</pre></div></div>
+<div class="par" data-k="fájl mappa"><h3>Több sor egyszerre, változóval</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>$Nev = &#x27;Kinga&#x27;
+@&quot;
+név: $Nev
+hely: Ceg
+&quot;@ | Out-File adat.txt -Encoding UTF8
+Get-Content adat.txt</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>NEV=&#x27;Kinga&#x27;
+cat &gt; adat.txt &lt;&lt;VEGE
+név: $NEV
+hely: Ceg
+VEGE
+cat adat.txt</pre></div><div class="jegy">a záró <b>"@</b> és a <b>VEGE</b> a sor legelején álljon · változó nélkül: <b>@\' … \'@</b> ↔ <b>&lt;&lt;\'VEGE\'</b></div></div>
+<div class="par" data-k="fájl mappa"><h3>Képernyőre és fájlba is</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>&#x27;kész&#x27; | Tee-Object futas.log</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>echo kész | tee futas.log</pre></div></div>
+<div class="par" data-k="fájl mappa"><h3>Mappa létrehozása a szülőkkel együtt</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>New-Item -ItemType Directory -Path a/b/c -Force | Out-Null</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>mkdir -p a/b/c</pre></div><div class="jegy">ha már megvan, egyik sem ír hibát</div></div>
+<div class="par" data-k="fájl mappa"><h3>Másolás, átnevezés, törlés kérdés nélkül</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Copy-Item nevek.txt masolat.txt -Force
+Move-Item masolat.txt uj_nev.txt -Force
+Remove-Item regi -Recurse -Force</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>cp nevek.txt masolat.txt
+mv masolat.txt uj_nev.txt
+rm -rf regi</pre></div><div class="jegy">mappa másolása: <b>-Recurse</b> ↔ <b>cp -r</b></div></div>
+<div class="par" data-k="fájl mappa"><h3>Tömörítés, a fájlnévben dátum</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Compress-Archive -Path nevek.txt -DestinationPath &quot;mentes_$(Get-Date -Format yyyy-MM-dd).zip&quot; -Force</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>tar -czf &quot;mentes_$(date +%F).tar.gz&quot; nevek.txt</pre></div><div class="jegy">kibontás: <b>Expand-Archive x.zip -DestinationPath mappa -Force</b> ↔ <b>tar -xzf x.tar.gz -C mappa</b></div></div>
+<div class="par" data-k="fájl mappa"><h3>14 napnál régebbi fájlok törlése</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-ChildItem regi -File | Where-Object LastWriteTime -lt (Get-Date).AddDays(-14) | Remove-Item -Force</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>find regi -type f -mtime +14 -delete</pre></div></div>
+<div class="par" data-k="fájl mappa"><h3>Szimbolikus link és hard link</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>New-Item -ItemType SymbolicLink -Path link.txt -Target nevek.txt | Out-Null
+New-Item -ItemType HardLink -Path kemeny.txt -Target nevek.txt | Out-Null</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>ln -s nevek.txt link.txt
+ln nevek.txt kemeny.txt</pre></div><div class="jegy">a hard link ugyanaz a fájl másik néven; mappára és másik meghajtóra nem lehet</div></div>
+</section>
+<section><h2 id="r7">7. RENDSZERADATOK: EGY-EGY PARANCS</h2>
+<p>A vizsga két helyi shell-feladata „a rendszer főbb információit” jeleníti meg. Ha többet kér egyszerre, a 23. blokk kész szkript: <a href="powershell/osszefoglalo-uj.html#b23">PowerShell</a> · <a href="bash/osszefoglalo.html#b23">Bash</a>.</p>
+<div class="par" data-k="rendszeradat információ"><h3>Gépnév</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>$env:COMPUTERNAME</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>hostname</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Operációs rendszer, verzió</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>. /etc/os-release; echo &quot;$PRETTY_NAME&quot;
+uname -r</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Mióta megy a gép</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>(Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>uptime -p</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Processzor típusa, magok</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>lscpu | grep &#x27;Model name&#x27;
+nproc</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Processzor terhelése (%)</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>(Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>vmstat 1 2 | tail -1 | awk &#x27;{print 100 - $15}&#x27;</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Memória: összes, szabad</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-CimInstance Win32_OperatingSystem | ForEach-Object {
+    &#x27;{0:N0} MB, szabad: {1:N0} MB&#x27; -f ($_.TotalVisibleMemorySize / 1KB), ($_.FreePhysicalMemory / 1KB) }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>free -m | awk &#x27;/^Mem/ {print $2 &quot; MB, szabad: &quot; $7 &quot; MB&quot;}&#x27;</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Meghajtók: méret, szabad hely</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-Volume | Where-Object DriveLetter | Select-Object DriveLetter,
+    @{n=&#x27;GB&#x27;; e={[math]::Round($_.Size / 1GB, 1)}}, @{n=&#x27;Szabad&#x27;; e={[math]::Round($_.SizeRemaining / 1GB, 1)}}</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>df -h -x tmpfs -x devtmpfs</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Figyelmeztetés 80% fölött</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-Volume | Where-Object { $_.Size -and $_.SizeRemaining / $_.Size -lt 0.2 } |
+    ForEach-Object { &quot;FIGYELEM: $($_.DriveLetter):&quot; }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>df -P -x tmpfs -x devtmpfs | awk &#x27;NR &gt; 1 &amp;&amp; $5 + 0 &gt; 80 {print &quot;FIGYELEM: &quot; $6, $5}&#x27;</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Fizikai lemezek</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-Disk | Select-Object Number, FriendlyName, Size, PartitionStyle</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Kártya, IP-cím, maszk</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-NetIPAddress -AddressFamily IPv4 | Where-Object InterfaceAlias -notlike &#x27;Loopback*&#x27; |
+    Select-Object InterfaceAlias, IPAddress, PrefixLength</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>ip -o -4 addr show | awk &#x27;$2 != &quot;lo&quot; {split($4, a, &quot;/&quot;); print $2, a[1], a[2]}&#x27;</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>MAC-cím</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-NetAdapter | Select-Object Name, MacAddress, Status</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>ip -br link</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Átjáró, DNS-szerver</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>(Get-NetRoute -DestinationPrefix 0.0.0.0/0).NextHop
+(Get-DnsClientServerAddress -AddressFamily IPv4).ServerAddresses</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>ip route | awk &#x27;/^default/ {print $3}&#x27;
+resolvectl dns</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Elérhető-e egy gép, nyitva van-e egy port</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Test-Connection 8.8.8.8 -Count 1 -Quiet
+(Test-NetConnection ceg-srv -Port 445).TcpTestSucceeded</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>ping -c 1 -W 2 8.8.8.8 &gt;/dev/null &amp;&amp; echo igen
+timeout 3 bash -c &#x27;&lt;/dev/tcp/ceg-srv/445&#x27; &amp;&amp; echo nyitva</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Figyelt portok, melyik programé</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-NetTCPConnection -State Listen | Sort-Object LocalPort -Unique |
+    Select-Object LocalPort, @{n=&#x27;Program&#x27;; e={(Get-Process -Id $_.OwningProcess).Name}}</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>ss -tulnp</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Az 5 legtöbb memóriát használó folyamat</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-Process | Sort-Object WorkingSet64 -Descending |
+    Select-Object -First 5 Name, Id, @{n=&#x27;MB&#x27;; e={[math]::Round($_.WorkingSet64 / 1MB)}}</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>ps -eo comm,pid,rss --sort=-rss | head -6</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Az 5 legtöbb processzort használó folyamat</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-Process | Sort-Object CPU -Descending | Select-Object -First 5 Name, Id, CPU</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>ps -eo comm,pid,%cpu --sort=-%cpu | head -6</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Folyamat leállítása név szerint</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Stop-Process -Name notepad -Force</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>pkill nano</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Futó szolgáltatások</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-Service | Where-Object Status -eq &#x27;Running&#x27;</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>systemctl list-units --type=service --state=running --no-pager</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Fut-e egy szolgáltatás</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>if ((Get-Service DNS).Status -eq &#x27;Running&#x27;) { &#x27;fut&#x27; }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>if systemctl is-active -q named; then echo fut; fi</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Újraindítás, indulás magától</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Restart-Service DNS -Force
+Set-Service DNS -StartupType Automatic</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>systemctl restart named
+systemctl enable named</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Hibás vagy leállt szolgáltatások</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-Service | Where-Object { $_.StartType -eq &#x27;Automatic&#x27; -and $_.Status -ne &#x27;Running&#x27; }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>systemctl --failed --no-pager</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Felhasználók</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-LocalUser | Select-Object Name, Enabled, LastLogon
+Get-ADUser -Filter * | Select-Object SamAccountName, Name, Enabled</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>awk -F: &#x27;$3 &gt;= 1000 &amp;&amp; $3 &lt; 60000 {print $1, $6, $7}&#x27; /etc/passwd</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Rendszergazdák</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-LocalGroupMember Administrators</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>getent group sudo | cut -d: -f4</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Létezik-e a felhasználó</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>if (Get-LocalUser anna -ErrorAction SilentlyContinue) { &#x27;van&#x27; }
+if (Get-ADUser -Filter &quot;SamAccountName -eq &#x27;anna&#x27;&quot;) { &#x27;van a tartományban&#x27; }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>if id anna &amp;&gt;/dev/null; then echo van; fi</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Ki van most belépve</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>quser</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>who</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Az utolsó sikertelen belépések</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-WinEvent -FilterHashtable @{ LogName = &#x27;Security&#x27;; Id = 4625 } -MaxEvents 10</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>journalctl -u ssh --no-pager | grep &#x27;Failed password&#x27; | tail -10</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>A rendszernapló utolsó hibái</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-WinEvent -FilterHashtable @{ LogName = &#x27;System&#x27;; Level = 1, 2 } -MaxEvents 5</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>journalctl -p err -n 5 --no-pager</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Egy szolgáltatás naplója</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-WinEvent -LogName &#x27;DNS Server&#x27; -MaxEvents 10</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>journalctl -u named -n 10 --no-pager</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Telepített programok</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* |
+    Where-Object DisplayName | Select-Object DisplayName, DisplayVersion</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>dpkg-query -W -f &#x27;${Package} ${Version}\n&#x27;</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Az utolsó frissítések</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 5</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>grep -h &#x27; upgrade &#x27; /var/log/dpkg.log | tail -5</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Megosztások</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-SmbShare</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>testparm -s</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Ütemezett feladatok</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-ScheduledTask -TaskPath &#x27;\&#x27;</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>ls /etc/cron.d
+systemctl list-timers --no-pager</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Időzóna, pontos idő</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-TimeZone
+Get-Date</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>timedatectl</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Rendszergazdaként fut-e a szkript</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>$En = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
+if ($En.IsInRole(&#x27;Administrators&#x27;)) { &#x27;igen&#x27; }</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>if [ &quot;$(id -u)&quot; -eq 0 ]; then echo igen; fi</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Eredmény szövegfájlba</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-Process | Out-File folyamatok.txt -Encoding UTF8</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>ps aux &gt; folyamatok.txt</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Eredmény CSV-fájlba</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-Process | Select-Object Name, Id |
+    Export-Csv folyamatok.csv -Delimiter &#x27;;&#x27; -NoTypeInformation -Encoding UTF8</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>ps -eo comm,pid --no-headers | awk &#x27;BEGIN {print &quot;nev;pid&quot;} {print $1 &quot;;&quot; $2}&#x27; &gt; folyamatok.csv</pre></div></div>
+<div class="par" data-k="rendszeradat információ"><h3>Eredmény weboldalként</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>Get-Service | ConvertTo-Html -Property Name, Status -Title &#x27;Riport&#x27; | Out-File riport.html</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>{ echo &#x27;&lt;h1&gt;Riport&lt;/h1&gt;&lt;pre&gt;&#x27;; systemctl --no-pager; echo &#x27;&lt;/pre&gt;&#x27;; } &gt; riport.html</pre></div></div>
+</section>
+<section><h2 id="minta">8. EGY TELJES SZKRIPT MINDKÉT NYELVEN</h2><p>Mappát készít minden névnek egy fájlból, a meglévőket kihagyja, a végén kiírja, hány új lett. Van benne paraméter alapértékkel, ellenőrzés, ciklus, feltétel, számláló, hibakód.</p>
+<div class="par" data-k=""><h3>Mappák egy névlistából</h3><div class="ny p"><div class="f"><span>PowerShell</span><button type="button">Másolás</button></div><pre>param([string]$Fajl = &#x27;nevek.txt&#x27;)
+# mappat keszit minden nevnek a fajlbol; ami mar van, azt kihagyja
+if (-not (Test-Path $Fajl)) { &quot;HIBA: nincs ilyen fájl: $Fajl&quot;; exit 1 }
+$Uj = 0
+foreach ($Nev in Get-Content $Fajl) {
+    if (-not $Nev.Trim()) { continue }                       # üres sor
+    if (Test-Path &quot;mappak/$Nev&quot;) { &quot;kihagyva: $Nev&quot;; continue }
+    New-Item -ItemType Directory -Path &quot;mappak/$Nev&quot; -Force | Out-Null
+    $Uj++
+}
+&quot;új mappa: $Uj&quot;</pre></div><div class="ny b"><div class="f"><span>Bash</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# mappát készít minden névnek a fájlból; ami már van, azt kihagyja
+FAJL=${1:-nevek.txt}
+if [ ! -f &quot;$FAJL&quot; ]; then echo &quot;HIBA: nincs ilyen fájl: $FAJL&quot;; exit 1; fi
+UJ=0
+while read -r NEV; do
+    [ -z &quot;$NEV&quot; ] &amp;&amp; continue                                # üres sor
+    if [ -d &quot;mappak/$NEV&quot; ]; then echo &quot;kihagyva: $NEV&quot;; continue; fi
+    mkdir -p &quot;mappak/$NEV&quot;
+    UJ=$((UJ + 1))
+done &lt; &quot;$FAJL&quot;
+echo &quot;új mappa: $UJ&quot;</pre></div><div class="jegy">futtatás: <b>.\mappak.ps1 nevek.txt</b> ↔ <b>bash mappak.sh nevek.txt</b> · ha a PowerShell nem engedi: <b>Set-ExecutionPolicy Bypass -Scope Process -Force</b></div></div></section>
+<section><h2 id="jelek">9. KÜLÖNLEGES JELEK</h2><div class="kt"><table><tr><th>Jel</th><th>Bash</th><th>PowerShell</th></tr><tr data-k="jel"><td><code>$?</code></td><td>az előző parancs kilépési kódja: 0 = siker</td><td>True vagy False: sikerült-e az előző parancs</td></tr><tr data-k="jel"><td><code>$1, $2</code></td><td>a szkript 1., 2. paramétere</td><td>nincs; itt param(…) vagy $args[0], $args[1]</td></tr><tr data-k="jel"><td><code>$#</code></td><td>a paraméterek száma</td><td>$args.Count</td></tr><tr data-k="jel"><td><code>&quot;$@&quot;</code></td><td>az összes paraméter</td><td>$args</td></tr><tr data-k="jel"><td><code>$0</code></td><td>a szkript neve</td><td>$PSCommandPath</td></tr><tr data-k="jel"><td><code>$_</code></td><td>(ritkán kell)</td><td>a csővezeték éppen feldolgozott eleme</td></tr><tr data-k="jel"><td><code>|</code></td><td><b>szöveget</b> ad tovább a következő parancsnak</td><td><b>objektumot</b> ad tovább</td></tr><tr data-k="jel"><td><code>&gt;  és  &gt;&gt;</code></td><td>fájlba ír: felülírja · hozzáfűzi</td><td>ugyanaz</td></tr><tr data-k="jel"><td><code>2&gt;</code></td><td>a hibaüzenet fájlba; eldobás: 2&gt;/dev/null</td><td>eldobás: 2&gt;$null</td></tr><tr data-k="jel"><td><code>&amp;&amp;  és  ||</code></td><td>a következő csak akkor fut, ha az előző sikerült · ha nem sikerült</td><td>csak PowerShell 7-ben; 5.1-ben: if ($?) { … }</td></tr><tr data-k="jel"><td><code>;</code></td><td>két parancs egy sorban</td><td>ugyanaz</td></tr><tr data-k="jel"><td><code>&amp;</code></td><td>a sor végén: a parancs háttérben fut</td><td>a sor elején: futtatja, ami utána szövegként áll</td></tr><tr data-k="jel"><td><code>sor folytatása</code></td><td>a sor végén \</td><td>a sor végén ` (vagy | után csak új sor)</td></tr><tr data-k="jel"><td><code>új sor szövegben</code></td><td>printf &#x27;egy\nketto\n&#x27;</td><td>&quot;egy`nketto&quot;</td></tr><tr data-k="jel"><td><code>*  és  ?</code></td><td>bármennyi karakter · pontosan egy karakter</td><td>ugyanaz</td></tr><tr data-k="jel"><td><code>~</code></td><td>a saját home mappa</td><td>ugyanaz</td></tr><tr data-k="jel"><td><code>$( )</code></td><td>a benne lévő parancs eredménye</td><td>ugyanaz, szövegen belül is</td></tr><tr data-k="jel"><td><code>$(( ))</code></td><td>számolás</td><td>nem kell: $A + 1</td></tr><tr data-k="jel"><td><code>@( )  és  @{ }</code></td><td>nincs; a lista: ( … )</td><td>lista · kulcs = érték tábla</td></tr><tr data-k="jel"><td><code># …</code></td><td>megjegyzés</td><td>megjegyzés; többsoros: &lt;# … #&gt;</td></tr></table></div></section>
+<section><h2 id="hibak">10. TIPIKUS HIBÁK: PAPÍRON IS ISMERD FEL</h2><h3 style="font-size:1rem">PowerShell</h3><div class="kt"><table><tr><th>Hibás</th><th>Javítva</th><th>Miért hibás?</th></tr><tr data-k="hiba"><td class="r"><code>if ($a = 5) { }</code></td><td class="j"><code>if ($a -eq 5) { }</code></td><td>az = értékadás, ezért mindig igaz lesz</td></tr><tr data-k="hiba"><td class="r"><code>if ($a &gt; 5) { }</code></td><td class="j"><code>if ($a -gt 5) { }</code></td><td>a &gt; fájlba ír: létrejön egy 5 nevű fájl</td></tr><tr data-k="hiba"><td class="r"><code>if $a -eq 5 { }</code></td><td class="j"><code>if ($a -eq 5) { }</code></td><td>a feltétel köré zárójel kell</td></tr><tr data-k="hiba"><td class="r"><code>&#x27;Szia $Nev&#x27;</code></td><td class="j"><code>&quot;Szia $Nev&quot;</code></td><td>aposztróf között nincs behelyettesítés</td></tr><tr data-k="hiba"><td class="r"><code>&quot;Neve: $u.Name&quot;</code></td><td class="j"><code>&quot;Neve: $($u.Name)&quot;</code></td><td>csak a $u-t helyettesíti be, a .Name szövegként marad ott</td></tr><tr data-k="hiba"><td class="r"><code>foreach ($i in 1-5)</code></td><td class="j"><code>foreach ($i in 1..5)</code></td><td>1-5 = kivonás, vagyis -4</td></tr><tr data-k="hiba"><td class="r"><code>Koszont(&#x27;Anna&#x27;, &#x27;Bela&#x27;)</code></td><td class="j"><code>Koszont &#x27;Anna&#x27; &#x27;Bela&#x27;</code></td><td>zárójellel és vesszővel egyetlen listát kap</td></tr><tr data-k="hiba"><td class="r"><code>cd C:\Program Files</code></td><td class="j"><code>cd &#x27;C:\Program Files&#x27;</code></td><td>szóköz az útvonalban: idézőjel kell</td></tr><tr data-k="hiba"><td class="r"><code>$nevek = &#x27;anna&#x27; &#x27;bela&#x27;</code></td><td class="j"><code>$nevek = &#x27;anna&#x27;, &#x27;bela&#x27;</code></td><td>a lista elemei közé vessző kell</td></tr><tr data-k="hiba"><td class="r"><code>Get-ADUser -Filter Name -eq &#x27;Anna&#x27;</code></td><td class="j"><code>Get-ADUser -Filter &quot;Name -eq &#x27;Anna&#x27;&quot;</code></td><td>a szűrő egyetlen szöveg</td></tr></table></div><h3 style="font-size:1rem">Bash</h3><div class="kt"><table><tr><th>Hibás</th><th>Javítva</th><th>Miért hibás?</th></tr><tr data-k="hiba"><td class="r"><code>NEV = &#x27;Kinga&#x27;</code></td><td class="j"><code>NEV=&#x27;Kinga&#x27;</code></td><td>a szóköz miatt a NEV-et parancsnak hiszi: command not found</td></tr><tr data-k="hiba"><td class="r"><code>$NEV=&#x27;Kinga&#x27;</code></td><td class="j"><code>NEV=&#x27;Kinga&#x27;</code></td><td>értékadásnál nincs $</td></tr><tr data-k="hiba"><td class="r"><code>if [$a -eq 5]; then</code></td><td class="j"><code>if [ $a -eq 5 ]; then</code></td><td>a [ egy parancs: szóköz kell utána, és a ] elé is</td></tr><tr data-k="hiba"><td class="r"><code>if [ $a -eq 5 ] then</code></td><td class="j"><code>if [ $a -eq 5 ]; then</code></td><td>egy sorban a then elé ; kell (a do elé is)</td></tr><tr data-k="hiba"><td class="r"><code>[ $nev = Kinga ]</code></td><td class="j"><code>[ &quot;$nev&quot; = Kinga ]</code></td><td>üres változónál „unary operator expected” – mindig idézőjel</td></tr><tr data-k="hiba"><td class="r"><code>[ &quot;$a&quot; -eq &quot;abc&quot; ]</code></td><td class="j"><code>[ &quot;$a&quot; = &quot;abc&quot; ]</code></td><td>az -eq csak számot hasonlít</td></tr><tr data-k="hiba"><td class="r"><code>[ $a &gt; 5 ]</code></td><td class="j"><code>[ $a -gt 5 ]</code></td><td>a &gt; fájlba ír: létrejön egy 5 nevű fájl</td></tr><tr data-k="hiba"><td class="r"><code>echo &#x27;$NEV&#x27;</code></td><td class="j"><code>echo &quot;$NEV&quot;</code></td><td>aposztróf között nincs behelyettesítés</td></tr><tr data-k="hiba"><td class="r"><code>for i in 1..5; do</code></td><td class="j"><code>for i in {1..5}; do</code></td><td>kapcsos zárójel nélkül egyetlen szöveg: „1..5”</td></tr><tr data-k="hiba"><td class="r"><code>X=$(( $i + 1 )</code></td><td class="j"><code>X=$(( $i + 1 ))</code></td><td>két záró zárójel kell</td></tr><tr data-k="hiba"><td class="r"><code>#!/bin/sh</code></td><td class="j"><code>#!/bin/bash</code></td><td>az sh nem ismeri a [[ ]], {1..5}, &lt;&lt;&lt; alakokat</td></tr><tr data-k="hiba"><td class="r"><code>hiányzó fi, done, esac</code></td><td class="j"><code>if … fi · for … done · case … esac</code></td><td>„syntax error: unexpected end of file”</td></tr></table></div></section>
+<script>(function(){
+document.querySelectorAll('.ny button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.ny').querySelector('pre').textContent;function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ function fb(){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()}
+ try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}})});
+var N=function(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')},i=document.getElementById('ker');
+var K=[].slice.call(document.querySelectorAll('.par,tr[data-k]')).map(function(x){return[x,N((x.getAttribute('data-k')||'')+' '+x.textContent)]});
+i.addEventListener('input',function(){var w=N(i.value).split(/\s+/).filter(Boolean);
+ K.forEach(function(k){k[0].classList.toggle('rejt',!w.every(function(q){return k[1].indexOf(q)>=0}))});
+ document.querySelectorAll('section').forEach(function(s){s.classList.toggle('rejt',w.length>0&&!s.querySelector('.par:not(.rejt),tr[data-k]:not(.rejt)'))})})
+})();</script>
+</body></html>

@@ -139,6 +139,7 @@ ol.lep li{margin:4px 0} @media print{#ker,.fel{display:none}.kt{max-height:none}
 <tr data-k="ha a meghajtónak saját neve is legyen a fájlkezelőben meghajto_cimke "><td class="be">ha a meghajtónak saját neve is legyen a Fájlkezelőben</td><td><a href="#b7" style="text-decoration:none"><span class="p o2">7. blokk, J: MEGHAJTO_CIMKE</span></a></td></tr>
 <tr data-k="ha a felhasználók profilja a szerveren legyen (roaming) - mappa vandorprofil roaming vándorló"><td class="be">ha a felhasználók profilja a szerveren legyen</td><td><a href="#b7" style="text-decoration:none"><span class="p o3">7. blokk, K: VANDORPROFIL</span></a></td></tr>
 <tr data-k="ha árnyékmásolat (korábbi verziók) kell egy meghajtóra - betű arnyek árnyékmásolat korábbi verziók"><td class="be">ha árnyékmásolat</td><td><a href="#b7" style="text-decoration:none"><span class="p o4">7. blokk, L: ARNYEK</span></a></td></tr>
+<tr data-k="ha a jogokat a felhasználók nevében kell kipróbálni, belépés nélkül - felhasználó:jelszó (több is szóközzel) jogproba jogok kipróbálása nevében teszt"><td class="be">ha a jogokat a felhasználók nevében kell kipróbálni, belépés nélkül</td><td><a href="#b7" style="text-decoration:none"><span class="p o5">7. blokk, M: JOGPROBA</span></a></td></tr>
 <tr class="fo" data-k="dns dns zóna rekord cname alias mx ptr reverz fordított továbbító aaaa"><td><a href="#b8">8. DNS</a></td><td class="vS">TARTOMANY, GEPEK, TOVABBITO</td></tr>
 <tr data-k="fordított (reverz) zóna, ptr rekord gepek magától elkészül"><td class="be">fordított (reverz) zóna, PTR rekord</td><td><a href="#b8" style="text-decoration:none"><span class="p alap">8. blokk: GEPEK</span></a> <span class="hogy">magától elkészül</span></td></tr>
 <tr data-k="több továbbító (forwarder) tovabbito &#x27;8.8.8.8 1.1.1.1&#x27;"><td class="be">több továbbító (forwarder)</td><td><a href="#b8" style="text-decoration:none"><span class="p alap">8. blokk: TOVABBITO</span></a> <span class="hogy">&#x27;8.8.8.8 1.1.1.1&#x27;</span></td></tr>
@@ -225,7 +226,22 @@ ol.lep li{margin:4px 0} @media print{#ker,.fel{display:none}.kt{max-height:none}
 <tr data-k="ezt meg se szabad nyitnia nem_lephet_be "><td class="be">ezt meg se szabad nyitnia</td><td><a href="#b21" style="text-decoration:none"><span class="p o8">21. blokk, H: NEM_LEPHET_BE</span></a></td></tr>
 <tr data-k="ha a portokat is meg kell nézni - ezeknek elérhetőnek kell lenniük port_nyitva "><td class="be">ha a portokat is meg kell nézni</td><td><a href="#b21" style="text-decoration:none"><span class="p o1">21. blokk, I: PORT_NYITVA</span></a></td></tr>
 <tr data-k="ezeknek nem port_zarva "><td class="be">ezeknek nem</td><td><a href="#b21" style="text-decoration:none"><span class="p o2">21. blokk, J: PORT_ZARVA</span></a></td></tr>
-<tr class="fo" data-k="szerver: minden egy képernyőn ellenőrzés áttekintés"><td><a href="#b22">22. SZERVER: MINDEN EGY KÉPERNYŐN</a></td><td class="vS">nincs mit kitölteni</td></tr></tbody></table></div>
+<tr class="fo" data-k="szerver: minden egy képernyőn ellenőrzés áttekintés"><td><a href="#b22">22. SZERVER: MINDEN EGY KÉPERNYŐN</a></td><td class="vS">nincs mit kitölteni</td></tr>
+<tr class="fo" data-k="rendszerinformációk szkripttel rendszerinformáció információ gép processzor cpu memória ram lemez hálózat folyamat szolgáltatás felhasználó napló port program frissítés riport html csv txt szkript megjelenít kiír"><td><a href="#b23">23. RENDSZERINFORMÁCIÓK SZKRIPTTEL</a></td><td class="vS">CIM</td></tr>
+<tr data-k="ha a gép neve, rendszere, verziója, bekapcsolási ideje kell gep gépnév verzió operációs rendszer uptime"><td class="be">ha a gép neve, rendszere, verziója, bekapcsolási ideje kell</td><td><a href="#b23" style="text-decoration:none"><span class="p o1">23. blokk, A: GEP</span></a></td></tr>
+<tr data-k="ha a processzor típusa, magjai, terhelése kell processzor "><td class="be">ha a processzor típusa, magjai, terhelése kell</td><td><a href="#b23" style="text-decoration:none"><span class="p o2">23. blokk, B: PROCESSZOR</span></a></td></tr>
+<tr data-k="ha a memória mérete és szabad része kell memoria "><td class="be">ha a memória mérete és szabad része kell</td><td><a href="#b23" style="text-decoration:none"><span class="p o3">23. blokk, C: MEMORIA</span></a></td></tr>
+<tr data-k="ha a lemezek mérete, szabad helye kell - ennyi % fölött figyelem lemez "><td class="be">ha a lemezek mérete, szabad helye kell</td><td><a href="#b23" style="text-decoration:none"><span class="p o4">23. blokk, D: LEMEZ</span></a></td></tr>
+<tr data-k="ha az ip-cím, maszk, mac-cím, átjáró, dns kell halozat ip cím mac átjáró dns"><td class="be">ha az IP-cím, maszk, MAC-cím, átjáró, DNS kell</td><td><a href="#b23" style="text-decoration:none"><span class="p o5">23. blokk, E: HALOZAT</span></a></td></tr>
+<tr data-k="ha a legtöbbet használó folyamatok kellenek - hány darab folyamatok "><td class="be">ha a legtöbbet használó folyamatok kellenek</td><td><a href="#b23" style="text-decoration:none"><span class="p o6">23. blokk, F: FOLYAMATOK</span></a></td></tr>
+<tr data-k="ha a szolgáltatások állapota kell - nevek (a leállt automatikusakat mindig kiírja) szolgaltatasok "><td class="be">ha a szolgáltatások állapota kell</td><td><a href="#b23" style="text-decoration:none"><span class="p o7">23. blokk, G: SZOLGALTATASOK</span></a></td></tr>
+<tr data-k="ha a felhasználók, a rendszergazdák és a most belépettek kellenek felhasznalok "><td class="be">ha a felhasználók, a rendszergazdák és a most belépettek kellenek</td><td><a href="#b23" style="text-decoration:none"><span class="p o8">23. blokk, H: FELHASZNALOK</span></a></td></tr>
+<tr data-k="ha a rendszernapló utolsó hibái kellenek - hány darab naplo "><td class="be">ha a rendszernapló utolsó hibái kellenek</td><td><a href="#b23" style="text-decoration:none"><span class="p o1">23. blokk, I: NAPLO</span></a></td></tr>
+<tr data-k="ha a figyelt (nyitott) portok kellenek portok "><td class="be">ha a figyelt</td><td><a href="#b23" style="text-decoration:none"><span class="p o2">23. blokk, J: PORTOK</span></a></td></tr>
+<tr data-k="ha a telepített programok, frissítések, szerepkörök kellenek programok "><td class="be">ha a telepített programok, frissítések, szerepkörök kellenek</td><td><a href="#b23" style="text-decoration:none"><span class="p o3">23. blokk, K: PROGRAMOK</span></a></td></tr>
+<tr data-k="ha szövegfájlba is kell - fájl txt "><td class="be">ha szövegfájlba is kell</td><td><a href="#b23" style="text-decoration:none"><span class="p o4">23. blokk, L: TXT</span></a></td></tr>
+<tr data-k="ha csv-fájl kell (nev;ertek soronként) - fájl csv "><td class="be">ha CSV-fájl kell</td><td><a href="#b23" style="text-decoration:none"><span class="p o5">23. blokk, M: CSV</span></a></td></tr>
+<tr data-k="ha weboldalként is kell - fájl html "><td class="be">ha weboldalként is kell</td><td><a href="#b23" style="text-decoration:none"><span class="p o6">23. blokk, N: HTML</span></a></td></tr></tbody></table></div>
 <h2>SORREND VIZSGÁN (30 PERC)</h2>
 <p><b>Szerver:</b> 0. munkamappa → <a href="#b1">1. alap</a> (újraindul) → <a href="#b1b">1/B tartomány</a> (újraindul) → <a href="#b2">2. felhasználók</a> → <a href="#b3">3. szabályok</a> → <a href="#b4">4–6. lemez</a> → <a href="#b7">7. mappák</a> → <a href="#b8">8. DNS</a> → <a href="#b9">9. DHCP</a> → <a href="#b10">10. NAT</a> → <a href="#b11">11–14. web, FTP, idő, távelérés</a> → <a href="#b15">15. tűzfal</a> → <a href="#b16">16–18. mentés, riport</a> → <a href="#b22">22. ellenőrzés</a><br><b>Kliens:</b> 0. munkamappa → <a href="#b1">1. alap</a> (újraindul) → <a href="#b1c">1/C tartományba</a> (újraindul) → belépés a felhasználóval → <a href="#b19">19. meghajtók</a> → <a href="#b20">20. távoli</a> → <a href="#b21">21. minden próba</a></p>
 <h2>0. A LEGELEJE: MUNKAMAPPA</h2><p>Start gombon jobb klikk → <b>Terminal (Admin)</b>. A szerveren és a kliensen is ez az első. Minden blokk első sora magától ebbe a mappába lép, újraindítás után is.</p>
@@ -486,7 +502,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\01c_tartomanyba.ps1 *&gt;&am
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\02_felhasznalok.ps1 *&gt;&amp;1 | Tee-Object 02_felhasznalok.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): soronként egy felhasználó: jó OU, jó csoport, Enabled True.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak3–8 (CSV: Gyak8), LogonWorkstations: Gyak9, AD lomtár: Gyak4.</p>
-<p class="pr">⚠ Közösen kipróbálandó: FIOK_VEGE, LETILTVA, KULON_JELSZO.</p>
+<p class="pr">⚠ Közösen kipróbálandó: FIOK_VEGE, LETILTVA, KULON_JELSZO, RENDSZERGAZDA, PLUSZ_CSOPORT.</p>
 <h2 id="b2b">2/B. HELYI CSOPORTOK, FELHASZNÁLÓK (NINCS TARTOMÁNY)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Munkacsoportos feladatnál, a 2. blokk <b>helyett</b>.</p>
 <div class="blk sab S"><div class="lab"><span>SZERVER – 02b_helyi.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
 <span class="s">@&#x27;</span>
@@ -632,7 +648,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\02b_helyi.ps1 *&gt;&amp;1 | 
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\03_szabalyok.ps1 *&gt;&amp;1 | Tee-Object 03_szabalyok.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): a házirend értékei · a PSO · minden GPO-nál, hová van kötve. A kliensen: gpupdate /force, ki- és belépés.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak3, 4, 5, 7, 9.</p>
-<p class="pr">⚠ Közösen kipróbálandó: TILTASOK közül: parancssor, regedit, feladatkezelo, futtatas, usb (a vezerlopult bevált: Gyak7).</p>
+<p class="pr">⚠ Közösen kipróbálandó: MAXKOR; TILTASOK közül: parancssor, regedit, feladatkezelo, futtatas, usb (a vezerlopult bevált: Gyak7).</p>
 <h2 id="b4">4. ÚJ LEMEZ, PARTÍCIÓK<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha új lemezt kell használatba venni. Új lemezt előbb a gazdagépen adj a géphez (lent).</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – új lemez a géphez, előbb</span><button type="button">Másolás</button></div><pre><span class="h">$VM = &#x27;VIZSGA-SRV&#x27;; $NEV = &#x27;Adat&#x27;; $GB = 20      </span><span class="c"># a gép neve, a lemezfájl neve, a mérete</span>
 <span class="h">New-VHD -Path &quot;C:\HyperV\$VM\$NEV.vhdx&quot; -SizeBytes ($GB * 1GB) -Dynamic | Out-Null</span>
@@ -787,7 +803,8 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\06_kotet.ps1 *&gt;&amp;1 | T
 <button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">J</button><span class="o2 ki">#$MEGHAJTO=&#x27;K:Kozos&#x27;<span class="c">                  # ha egy megosztás belépéskor mindenkinél meghajtóként jelenjen meg - betű:megosztás neve</span></span>
 <button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">J</button><span class="o2 ki">#$MEGHAJTO_CIMKE=&#x27;Közös&#x27;<span class="c">              # - ha a meghajtónak saját neve is legyen a Fájlkezelőben</span></span>
 <button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">K</button><span class="o3 ki">#$VANDORPROFIL=&#x27;C:\Profilok&#x27;<span class="c">          # ha a felhasználók profilja a szerveren legyen (roaming) - mappa</span></span>
-<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">L</button><span class="o4 ki">#$ARNYEK=&#x27;E&#x27;<span class="c">                          # ha árnyékmásolat (korábbi verziók) kell egy meghajtóra - betű</span></span></span>
+<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">L</button><span class="o4 ki">#$ARNYEK=&#x27;E&#x27;<span class="c">                          # ha árnyékmásolat (korábbi verziók) kell egy meghajtóra - betű</span></span>
+<button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">M</button><span class="o5 ki">#$JOGPROBA=&#x27;kiss.anna:Ceg2026!&#x27;<span class="c">       # ha a jogokat a felhasználók nevében kell kipróbálni, belépés nélkül - felhasználó:jelszó (több is szóközzel)</span></span></span>
 <span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
 <span class="c fej"># [-] Segédek</span>
 <span class="s">function sorok($s) { $s -split &#x27;\r?\n&#x27; | ForEach-Object { $_.Trim() } | Where-Object { $_ } }</span>
@@ -894,6 +911,23 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\06_kotet.ps1 *&gt;&amp;1 | T
 <span class="jel o3">K</span><span class="o3">}</span>
 <span class="jel o4">L</span><span class="o4"># [ARNYEK] Árnyékmásolat: hely (a meghajtó 10%-a) és egy másolat most</span>
 <span class="jel o4">L</span><span class="o4">if ($ARNYEK) { vssadmin add shadowstorage &quot;/for=${ARNYEK}:&quot; &quot;/on=${ARNYEK}:&quot; /maxsize=10%; vssadmin create shadow &quot;/for=${ARNYEK}:&quot; }</span>
+<span class="jel o5">M</span><span class="o5"># [JOGPROBA] A megosztásokat az ő nevükben nyitja meg: olvas és ír (eredmény: C:\jogteszt.csv)</span>
+<span class="jel o5">M</span><span class="o5">if ($JOGPROBA) {</span>
+<span class="jel o5">M</span><span class="o5">    $sz = 1; $ER = @(); $dom = if ($TARTOMANYI) { $env:USERDOMAIN } else { $env:COMPUTERNAME }<span class="c">      # mindenkihez más 127.0.0.x cím: egy géphez egyszerre csak egy néven lehet kapcsolódni</span></span>
+<span class="jel o5">M</span><span class="o5">    foreach ($fj in szavak $JOGPROBA) {</span>
+<span class="jel o5">M</span><span class="o5">        $f, $j = $fj -split &#x27;:&#x27;, 2; $sz++; $g = &quot;127.0.0.$sz&quot;</span>
+<span class="jel o5">M</span><span class="o5">        net use &quot;\\$g\IPC$&quot; &quot;/user:$dom\$f&quot; $j | Out-Null</span>
+<span class="jel o5">M</span><span class="o5">        foreach ($s in sorok $MAPPAK) {</span>
+<span class="jel o5">M</span><span class="o5">            $n = ($s -split &#x27;\|&#x27;)[2].Trim(); if (-not $n -or $n -eq &#x27;-&#x27;) { continue }</span>
+<span class="jel o5">M</span><span class="o5">            $olv = $ir = &#x27;nem&#x27;</span>
+<span class="jel o5">M</span><span class="o5">            try { Get-ChildItem &quot;\\$g\$n&quot; -ErrorAction Stop | Out-Null; $olv = &#x27;igen&#x27; } catch { }</span>
+<span class="jel o5">M</span><span class="o5">            try { &#x27;x&#x27; | Out-File &quot;\\$g\$n\jogproba.tmp&quot; -ErrorAction Stop; Remove-Item &quot;\\$g\$n\jogproba.tmp&quot; -Force; $ir = &#x27;igen&#x27; } catch { }</span>
+<span class="jel o5">M</span><span class="o5">            $ER += [pscustomobject]@{ Nev = $f; Megosztas = $n; Olvas = $olv; Ir = $ir }</span>
+<span class="jel o5">M</span><span class="o5">        }</span>
+<span class="jel o5">M</span><span class="o5">        net use &quot;\\$g\IPC$&quot; /delete /y | Out-Null</span>
+<span class="jel o5">M</span><span class="o5">    }</span>
+<span class="jel o5">M</span><span class="o5">    $ER | Export-Csv C:\jogteszt.csv -Delimiter &#x27;;&#x27; -NoTypeInformation -Encoding UTF8</span>
+<span class="jel o5">M</span><span class="o5">}</span>
 <span class="c fej"># [-] Ellenőrzés</span>
 <span class="s">&#x27;== ELLENORZES ==&#x27;</span>
 <span class="s">foreach ($s in sorok $MAPPAK) { icacls ($s -split &#x27;\|&#x27;)[0].Trim() }</span>
@@ -904,11 +938,12 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\06_kotet.ps1 *&gt;&amp;1 | T
 <span class="s">    Get-FsrmFileScreen | Format-Table Path, IncludeGroup, Active -AutoSize</span>
 <span class="s">}</span>
 <span class="s">if ($TARTOMANYI) { Get-ADUser -Filter * -Properties HomeDrive, HomeDirectory, ScriptPath | Where-Object { $_.HomeDrive -or $_.ScriptPath } | Format-Table SamAccountName, HomeDrive, HomeDirectory, ScriptPath -AutoSize }</span>
+<span class="jel o5">M</span><span class="s">if (<span class="tok o5">$JOGPROBA</span>) { $ER | Format-Table -AutoSize }</span>
 <span class="s">&#x27;@ | Out-File 07_mappak.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\07_mappak.ps1 *&gt;&amp;1 | Tee-Object 07_mappak.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): mappánként a jogok ((I) jel ne legyen: az örökölt jogot jelent) · megosztások · kvóták, fájlszűrők · H: és K: a fiókokban.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak1–10: megosztás, FSRM (3, 4, 5, 7), NTFS-kvóta (2), Get-Acl (10), home és K: (4).</p>
-<p class="pr">⚠ Közösen kipróbálandó: CSAK_LATHATO, VANDORPROFIL, ARNYEK.</p>
+<p class="pr">⚠ Közösen kipróbálandó: CSAK_LATHATO, VANDORPROFIL, ARNYEK, JOGPROBA.</p>
 <h2 id="b8">8. DNS<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha rekordok, fordított zóna, továbbító vagy másik zóna kell. A tartomány zónája már megvan (1/B).</p>
 <div class="blk sab S"><div class="lab"><span>SZERVER – 08_dns.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
 <span class="s">@&#x27;</span>
@@ -1048,7 +1083,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\08_dns.ps1 *&gt;&amp;1 | Tee
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\09_dhcp.ps1 *&gt;&amp;1 | Tee-Object 09_dhcp.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): a hatókör Active · beállítások · kizárás · foglalás · a kiosztott címek · DnsName: a szerver (= engedélyezve az AD-ben).</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak4, 6, 9.</p>
-<p class="pr">⚠ Közösen kipróbálandó: PARTNER (failover).</p>
+<p class="pr">⚠ Közösen kipróbálandó: PARTNER (failover), TARTOMANY.</p>
 <h2 id="b10">10. ÚTVÁLASZTÓ, NAT<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha a kliens a szerveren át éri el az internetet: két kártya (1. blokk, BELSO_IP), a kliensek átjárója a szerver belső címe. <b>A Routing telepítése 5–15 perc is lehet</b>, 24%-nál sokáig áll.</p>
 <div class="blk sab S"><div class="lab"><span>SZERVER – 10_nat.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
 <span class="s">@&#x27;</span>
@@ -1459,7 +1494,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\17_utemezes.ps1 *&gt;&amp;1 
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\18_allapot.ps1 *&gt;&amp;1 | Tee-Object 18_allapot.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): CPU % · szabad memória · szolgáltatásonként Running.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: a függvény: Gyak8.</p>
-<p class="pr">⚠ Közösen kipróbálandó: modulként mentve (hogy új ablakban is meglegyen), LEMEZ_KUSZOB.</p>
+<p class="pr">⚠ Közösen kipróbálandó: modulként mentve (hogy új ablakban is meglegyen), LEMEZ_KUSZOB, NAPLO_SOROK.</p>
 <h2 id="b19">19. KLIENS: HÁLÓZATI MEGHAJTÓ<a class="fel" href="#kereso">↑ kereső</a></h2><p><b>A felhasználóként belépve, SIMA PowerShellben</b> (nem rendszergazdaként), különben a Fájlkezelőben nem látszik.</p>
 <div class="blk sab W"><div class="lab"><span>KLIENS – 19_kliens_meghajtok.ps1</span><button type="button">Másolás</button></div><pre><span class="w">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
 <span class="w">@&#x27;</span>
@@ -1666,9 +1701,145 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\21_kliens_ellenorzes.ps1 *&g
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\22_szerver_ellenorzes.ps1 *&gt;&amp;1 | Tee-Object 22_szerver_ellenorzes.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): minden, ami a feladatban van, szerepel a listában.</p>
 <p class="pr">⚠ Közösen kipróbálandó: az egész blokk.</p>
+<h2 id="b23">23. RENDSZERINFORMÁCIÓK SZKRIPTTEL<a class="fel" href="#kereso">↑ kereső</a></h2><p><b>A vizsga két helyi shell-feladatának mintája</b>: egy szkript, ami megjeleníti a gép fő adatait. A szerveren és a kliensen is fut. Kapcsold be, amit a feladat kér, a többit hagyd ki. Az egyes parancsok külön is: <a href="../nyelvek.html#r7">a két nyelv egymás mellett</a>.</p>
+<div class="blk sab S"><div class="lab"><span>SZERVER / KLIENS – 23_rendszerinfo.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
+<span class="s">@&#x27;</span>
+<span class="c"># 23_rendszerinfo.ps1 - A gép fő adatai a képernyőre, és ha kell, fájlba. Semmit nem állít át, bármikor futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">$CIM=&#x27;Rendszerinformacio&#x27;</span><span class="c">             # a riport címe</span>
+<span class="c"># csak azt kapcsold be, ami a feladatban van</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#$GEP=&#x27;igen&#x27;<span class="c">                          # ha a gép neve, rendszere, verziója, bekapcsolási ideje kell</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#$PROCESSZOR=&#x27;igen&#x27;<span class="c">                   # ha a processzor típusa, magjai, terhelése kell</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#$MEMORIA=&#x27;igen&#x27;<span class="c">                      # ha a memória mérete és szabad része kell</span></span>
+<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#$LEMEZ=80<span class="c">                            # ha a lemezek mérete, szabad helye kell - ennyi % fölött FIGYELEM</span></span>
+<button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">E</button><span class="o5 ki">#$HALOZAT=&#x27;igen&#x27;<span class="c">                      # ha az IP-cím, maszk, MAC-cím, átjáró, DNS kell</span></span>
+<button type="button" class="kap o6" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">F</button><span class="o6 ki">#$FOLYAMATOK=5<span class="c">                        # ha a legtöbbet használó folyamatok kellenek - hány darab</span></span>
+<button type="button" class="kap o7" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">G</button><span class="o7 ki">#$SZOLGALTATASOK=&#x27;W32Time LanmanServer&#x27;<span class="c">  # ha a szolgáltatások állapota kell - nevek (a leállt automatikusakat mindig kiírja)</span></span>
+<button type="button" class="kap o8" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">H</button><span class="o8 ki">#$FELHASZNALOK=&#x27;igen&#x27;<span class="c">                 # ha a felhasználók, a rendszergazdák és a most belépettek kellenek</span></span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">I</button><span class="o1 ki">#$NAPLO=10<span class="c">                            # ha a rendszernapló utolsó hibái kellenek - hány darab</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">J</button><span class="o2 ki">#$PORTOK=&#x27;igen&#x27;<span class="c">                       # ha a figyelt (nyitott) portok kellenek</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">K</button><span class="o3 ki">#$PROGRAMOK=&#x27;igen&#x27;<span class="c">                    # ha a telepített programok, frissítések, szerepkörök kellenek</span></span>
+<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">L</button><span class="o4 ki">#$TXT=&#x27;C:\Riport\rendszerinfo.txt&#x27;<span class="c">    # ha szövegfájlba is kell - fájl</span></span>
+<button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">M</button><span class="o5 ki">#$CSV=&#x27;C:\Riport\rendszerinfo.csv&#x27;<span class="c">    # ha CSV-fájl kell (Nev;Ertek soronként) - fájl</span></span>
+<button type="button" class="kap o6" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">N</button><span class="o6 ki">#$HTML=&#x27;C:\Riport\rendszerinfo.html&#x27;<span class="c">  # ha weboldalként is kell - fájl</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="c fej"># [-] Kiírás: sor = név és érték, lista = táblázat; közben gyűjti a CSV és a HTML tartalmát</span>
+<span class="s">$script:ADAT = @(); $script:OLDAL = @()</span>
+<span class="s">function fej($C) { &quot;`r`n== $C ==&quot;; $script:OLDAL += &quot;&lt;h2&gt;$C&lt;/h2&gt;&quot; }</span>
+<span class="s">function sor($N, $E) { &#x27;{0,-24} {1}&#x27; -f &quot;${N}:&quot;, $E; $script:ADAT += [pscustomobject]@{ Nev = $N; Ertek = &quot;$E&quot; }; $script:OLDAL += &quot;&lt;p&gt;&lt;b&gt;${N}:&lt;/b&gt; $E&lt;/p&gt;&quot; }</span>
+<span class="s">function lista($N, $L) {</span>
+<span class="s">    &quot;${N}:&quot;; $script:OLDAL += &quot;&lt;p&gt;&lt;b&gt;${N}:&lt;/b&gt;&lt;/p&gt;&quot;</span>
+<span class="s">    if ($L) { ($L | Format-Table -AutoSize | Out-String -Width 160).Trim(); $script:OLDAL += $L | ConvertTo-Html -Fragment } else { &#x27;(nincs)&#x27;; $script:OLDAL += &#x27;&lt;p&gt;(nincs)&lt;/p&gt;&#x27; }</span>
+<span class="s">}</span>
+<span class="s">$OS = Get-CimInstance Win32_OperatingSystem; $PC = Get-CimInstance Win32_ComputerSystem</span>
+<span class="s">function riport {</span>
+<span class="s">    &quot;$CIM - $env:COMPUTERNAME - $(Get-Date -Format &#x27;yyyy-MM-dd HH:mm:ss&#x27;)&quot;</span>
+<span class="jel o1">A</span><span class="o1">    # [GEP] A gép és a rendszer</span>
+<span class="jel o1">A</span><span class="o1">    if ($GEP) {</span>
+<span class="jel o1">A</span><span class="o1">        fej &#x27;GEP&#x27;</span>
+<span class="jel o1">A</span><span class="o1">        sor &#x27;Gepnev&#x27; $env:COMPUTERNAME</span>
+<span class="jel o1">A</span><span class="o1">        sor &#x27;Rendszer&#x27; &quot;$($OS.Caption), $($OS.Version)&quot;</span>
+<span class="jel o1">A</span><span class="o1">        sor &#x27;Gyarto, tipus&#x27; &quot;$($PC.Manufacturer) $($PC.Model)&quot;</span>
+<span class="jel o1">A</span><span class="o1">        sor &#x27;Tartomany&#x27; $(if ($PC.PartOfDomain) { $PC.Domain } else { &quot;nincs, munkacsoport: $($PC.Workgroup)&quot; })</span>
+<span class="jel o1">A</span><span class="o1">        $fut = (Get-Date) - $OS.LastBootUpTime</span>
+<span class="jel o1">A</span><span class="o1">        sor &#x27;Bekapcsolva&#x27; &quot;$($OS.LastBootUpTime.ToString(&#x27;yyyy-MM-dd HH:mm:ss&#x27;)) ota ($($fut.Days) nap $($fut.Hours) ora $($fut.Minutes) perc)&quot;</span>
+<span class="jel o1">A</span><span class="o1">        sor &#x27;Idozona&#x27; (Get-TimeZone).Id</span>
+<span class="jel o1">A</span><span class="o1">    }</span>
+<span class="jel o2">B</span><span class="o2">    # [PROCESSZOR] Processzor</span>
+<span class="jel o2">B</span><span class="o2">    if ($PROCESSZOR) {</span>
+<span class="jel o2">B</span><span class="o2">        fej &#x27;PROCESSZOR&#x27;</span>
+<span class="jel o2">B</span><span class="o2">        $cpu = @(Get-CimInstance Win32_Processor)</span>
+<span class="jel o2">B</span><span class="o2">        sor &#x27;Tipus&#x27; $cpu[0].Name</span>
+<span class="jel o2">B</span><span class="o2">        sor &#x27;Processzormagok&#x27; ($cpu | Measure-Object NumberOfCores -Sum).Sum</span>
+<span class="jel o2">B</span><span class="o2">        sor &#x27;Logikai processzorok&#x27; ($cpu | Measure-Object NumberOfLogicalProcessors -Sum).Sum</span>
+<span class="jel o2">B</span><span class="o2">        sor &#x27;Terheles most&#x27; &quot;$([math]::Round(($cpu | Measure-Object LoadPercentage -Average).Average)) %&quot;</span>
+<span class="jel o2">B</span><span class="o2">    }</span>
+<span class="jel o3">C</span><span class="o3">    # [MEMORIA] Memória: a két érték kilobájtban van, / 1KB = megabájt</span>
+<span class="jel o3">C</span><span class="o3">    if ($MEMORIA) {</span>
+<span class="jel o3">C</span><span class="o3">        fej &#x27;MEMORIA&#x27;</span>
+<span class="jel o3">C</span><span class="o3">        sor &#x27;Osszes memoria&#x27; &quot;$([math]::Round($OS.TotalVisibleMemorySize / 1KB)) MB&quot;</span>
+<span class="jel o3">C</span><span class="o3">        sor &#x27;Szabad memoria&#x27; &quot;$([math]::Round($OS.FreePhysicalMemory / 1KB)) MB&quot;</span>
+<span class="jel o3">C</span><span class="o3">        sor &#x27;Foglalt&#x27; &quot;$([math]::Round(100 - 100 * $OS.FreePhysicalMemory / $OS.TotalVisibleMemorySize)) %&quot;</span>
+<span class="jel o3">C</span><span class="o3">    }</span>
+<span class="jel o4">D</span><span class="o4">    # [LEMEZ] Meghajtók (DriveType 3 = helyi lemez) és fizikai lemezek</span>
+<span class="jel o4">D</span><span class="o4">    if ($LEMEZ) {</span>
+<span class="jel o4">D</span><span class="o4">        fej &#x27;LEMEZ&#x27;</span>
+<span class="jel o4">D</span><span class="o4">        $meg = Get-CimInstance Win32_LogicalDisk -Filter &#x27;DriveType=3&#x27; | Where-Object Size | ForEach-Object {</span>
+<span class="jel o4">D</span><span class="o4">            [pscustomobject]@{ Meghajto = $_.DeviceID; Cimke = $_.VolumeName; GB = [math]::Round($_.Size / 1GB, 1); SzabadGB = [math]::Round($_.FreeSpace / 1GB, 1); FoglaltSzazalek = [math]::Round(100 - 100 * $_.FreeSpace / $_.Size) }</span>
+<span class="jel o4">D</span><span class="o4">        }</span>
+<span class="jel o4">D</span><span class="o4">        lista &#x27;Meghajtok&#x27; $meg</span>
+<span class="jel o4">D</span><span class="o4">        foreach ($m in $meg) { if ($m.FoglaltSzazalek -gt $LEMEZ) { sor &#x27;FIGYELEM&#x27; &quot;$($m.Meghajto) $($m.FoglaltSzazalek)% foglalt&quot; } }</span>
+<span class="jel o4">D</span><span class="o4">        lista &#x27;Fizikai lemezek&#x27; (Get-Disk | Sort-Object Number | Select-Object Number, FriendlyName, @{n=&#x27;GB&#x27;; e={[math]::Round($_.Size / 1GB, 1)}}, PartitionStyle, OperationalStatus)</span>
+<span class="jel o4">D</span><span class="o4">    }</span>
+<span class="jel o5">E</span><span class="o5">    # [HALOZAT] Kártyánként IP-cím, maszk, MAC-cím; átjáró, DNS, internet</span>
+<span class="jel o5">E</span><span class="o5">    if ($HALOZAT) {</span>
+<span class="jel o5">E</span><span class="o5">        fej &#x27;HALOZAT&#x27;</span>
+<span class="jel o5">E</span><span class="o5">        foreach ($k in Get-NetIPConfiguration | Where-Object IPv4Address) {</span>
+<span class="jel o5">E</span><span class="o5">            sor &quot;Kartya $($k.InterfaceAlias)&quot; &quot;IP: $(@($k.IPv4Address)[0].IPAddress), maszk: /$(@($k.IPv4Address)[0].PrefixLength), MAC: $($k.NetAdapter.MacAddress)&quot;</span>
+<span class="jel o5">E</span><span class="o5">        }</span>
+<span class="jel o5">E</span><span class="o5">        sor &#x27;Atjaro&#x27; &quot;$((Get-NetRoute -DestinationPrefix 0.0.0.0/0 -ErrorAction SilentlyContinue).NextHop)&quot;</span>
+<span class="jel o5">E</span><span class="o5">        sor &#x27;DNS&#x27; &quot;$((Get-DnsClientServerAddress -AddressFamily IPv4).ServerAddresses | Select-Object -Unique)&quot;</span>
+<span class="jel o5">E</span><span class="o5">        sor &#x27;Internet&#x27; $(if (Test-Connection 8.8.8.8 -Count 1 -Quiet) { &#x27;elerheto&#x27; } else { &#x27;nem erheto el&#x27; })</span>
+<span class="jel o5">E</span><span class="o5">    }</span>
+<span class="jel o6">F</span><span class="o6">    # [FOLYAMATOK] A legtöbb memóriát és processzoridőt használó folyamatok</span>
+<span class="jel o6">F</span><span class="o6">    if ($FOLYAMATOK) {</span>
+<span class="jel o6">F</span><span class="o6">        fej &#x27;FOLYAMATOK&#x27;</span>
+<span class="jel o6">F</span><span class="o6">        $f = Get-Process; sor &#x27;Futo folyamatok&#x27; $f.Count</span>
+<span class="jel o6">F</span><span class="o6">        lista &quot;Memoria szerint az elso $FOLYAMATOK&quot; ($f | Sort-Object WorkingSet64 -Descending | Select-Object -First $FOLYAMATOK Id, Name, @{n=&#x27;MB&#x27;; e={[math]::Round($_.WorkingSet64 / 1MB)}})</span>
+<span class="jel o6">F</span><span class="o6">        lista &quot;Processzorido szerint az elso $FOLYAMATOK&quot; ($f | Sort-Object CPU -Descending | Select-Object -First $FOLYAMATOK Id, Name, @{n=&#x27;Masodperc&#x27;; e={[math]::Round($_.CPU)}})</span>
+<span class="jel o6">F</span><span class="o6">    }</span>
+<span class="jel o7">G</span><span class="o7">    # [SZOLGALTATASOK] Fut-e, elindul-e magától</span>
+<span class="jel o7">G</span><span class="o7">    if ($SZOLGALTATASOK) {</span>
+<span class="jel o7">G</span><span class="o7">        fej &#x27;SZOLGALTATASOK&#x27;</span>
+<span class="jel o7">G</span><span class="o7">        foreach ($s in $SZOLGALTATASOK -split &#x27;\s+&#x27;) { $x = Get-Service $s -ErrorAction SilentlyContinue; sor $s $(if ($x) { &quot;$($x.Status), inditas: $($x.StartType)&quot; } else { &#x27;nincs ilyen szolgaltatas&#x27; }) }</span>
+<span class="jel o7">G</span><span class="o7">        lista &#x27;Leallt, pedig automatikus&#x27; (Get-Service | Where-Object { $_.StartType -eq &#x27;Automatic&#x27; -and $_.Status -ne &#x27;Running&#x27; } | Select-Object Name, DisplayName)</span>
+<span class="jel o7">G</span><span class="o7">    }</span>
+<span class="jel o8">H</span><span class="o8">    # [FELHASZNALOK] Felhasználók (tartományvezérlőn a tartományé), rendszergazdák, ki van bent</span>
+<span class="jel o8">H</span><span class="o8">    if ($FELHASZNALOK) {</span>
+<span class="jel o8">H</span><span class="o8">        fej &#x27;FELHASZNALOK&#x27;</span>
+<span class="jel o8">H</span><span class="o8">        if ($PC.DomainRole -ge 4) { lista &#x27;Tartomanyi felhasznalok&#x27; (Get-ADUser -Filter * | Select-Object SamAccountName, Name, Enabled) }</span>
+<span class="jel o8">H</span><span class="o8">        else { lista &#x27;Helyi felhasznalok&#x27; (Get-LocalUser | Select-Object Name, Enabled, LastLogon) }</span>
+<span class="jel o8">H</span><span class="o8">        $cs = ([System.Security.Principal.SecurityIdentifier]&#x27;S-1-5-32-544&#x27;).Translate([System.Security.Principal.NTAccount]).Value.Split(&#x27;\&#x27;)[1]</span>
+<span class="jel o8">H</span><span class="o8">        sor &#x27;Rendszergazdak&#x27; (@(net localgroup $cs | Select-Object -Skip 6 | Where-Object { $_ } | Select-Object -SkipLast 1) -join &#x27;, &#x27;)</span>
+<span class="jel o8">H</span><span class="o8">        lista &#x27;Most belepve&#x27; (Get-CimInstance Win32_Process -Filter &quot;Name=&#x27;explorer.exe&#x27;&quot; | ForEach-Object { $g = Invoke-CimMethod -InputObject $_ -MethodName GetOwner; [pscustomobject]@{ Felhasznalo = &quot;$($g.Domain)\$($g.User)&quot;; Mikortol = $_.CreationDate } })</span>
+<span class="jel o8">H</span><span class="o8">    }</span>
+<span class="jel o1">I</span><span class="o1">    # [NAPLO] A rendszernapló utolsó hibái (Level 1 = kritikus, 2 = hiba)</span>
+<span class="jel o1">I</span><span class="o1">    if ($NAPLO) {</span>
+<span class="jel o1">I</span><span class="o1">        fej &#x27;NAPLO&#x27;</span>
+<span class="jel o1">I</span><span class="o1">        lista &quot;Az utolso $NAPLO hiba&quot; (Get-WinEvent -FilterHashtable @{ LogName = &#x27;System&#x27;; Level = 1, 2 } -MaxEvents $NAPLO -ErrorAction SilentlyContinue | Select-Object TimeCreated, Id, ProviderName, @{n=&#x27;Uzenet&#x27;; e={(&quot;$($_.Message)&quot; -split &#x27;\r?\n&#x27;)[0]}})</span>
+<span class="jel o1">I</span><span class="o1">    }</span>
+<span class="jel o2">J</span><span class="o2">    # [PORTOK] Melyik porton melyik program figyel</span>
+<span class="jel o2">J</span><span class="o2">    if ($PORTOK) {</span>
+<span class="jel o2">J</span><span class="o2">        fej &#x27;FIGYELT PORTOK&#x27;</span>
+<span class="jel o2">J</span><span class="o2">        lista &#x27;TCP-portok&#x27; (Get-NetTCPConnection -State Listen | Sort-Object LocalPort -Unique | Select-Object LocalPort, @{n=&#x27;Program&#x27;; e={(Get-Process -Id $_.OwningProcess).Name}})</span>
+<span class="jel o2">J</span><span class="o2">    }</span>
+<span class="jel o3">K</span><span class="o3">    # [PROGRAMOK] Programok, frissítések, szerveren a szerepkörök</span>
+<span class="jel o3">K</span><span class="o3">    if ($PROGRAMOK) {</span>
+<span class="jel o3">K</span><span class="o3">        fej &#x27;PROGRAMOK&#x27;</span>
+<span class="jel o3">K</span><span class="o3">        $R = &#x27;Microsoft\Windows\CurrentVersion\Uninstall\*&#x27;</span>
+<span class="jel o3">K</span><span class="o3">        lista &#x27;Telepitett programok&#x27; (Get-ItemProperty &quot;HKLM:\SOFTWARE\$R&quot;, &quot;HKLM:\SOFTWARE\WOW6432Node\$R&quot; -ErrorAction SilentlyContinue | Where-Object DisplayName | Sort-Object DisplayName | Select-Object DisplayName, DisplayVersion)</span>
+<span class="jel o3">K</span><span class="o3">        lista &#x27;Utolso frissitesek&#x27; (Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 5 HotFixID, Description, InstalledOn)</span>
+<span class="jel o3">K</span><span class="o3">        if ($PC.DomainRole -ge 2) { lista &#x27;Szerepkorok&#x27; (Get-WindowsFeature | Where-Object { $_.Installed -and $_.FeatureType -eq &#x27;Role&#x27; } | Select-Object Name, DisplayName) }</span>
+<span class="jel o3">K</span><span class="o3">    }</span>
+<span class="s">}</span>
+<span class="jel o4">L</span><span class="s">foreach ($u in <span class="tok o4">$TXT</span>, <span class="tok o5">$CSV</span>, <span class="tok o6">$HTML</span>) { if ($u) { New-Item -ItemType Directory -Path (Split-Path $u) -Force | Out-Null } }</span>
+<span class="s">$KI = riport; $KI</span>
+<span class="jel o4">L</span><span class="o4"># [TXT] Szövegfájlba is</span>
+<span class="jel o4">L</span><span class="o4">if ($TXT) { $KI | Out-File $TXT -Encoding UTF8 }</span>
+<span class="jel o5">M</span><span class="o5"># [CSV] Nev;Ertek soronként</span>
+<span class="jel o5">M</span><span class="o5">if ($CSV) { $script:ADAT | Export-Csv $CSV -Delimiter &#x27;;&#x27; -NoTypeInformation -Encoding UTF8 }</span>
+<span class="jel o6">N</span><span class="o6"># [HTML] Weboldal</span>
+<span class="jel o6">N</span><span class="o6">if ($HTML) { ConvertTo-Html -Title $CIM -Body (&quot;&lt;h1&gt;$CIM - $env:COMPUTERNAME - $(Get-Date -Format &#x27;yyyy-MM-dd HH:mm&#x27;)&lt;/h1&gt;&quot; + ($script:OLDAL -join &quot;`r`n&quot;)) | Out-File $HTML -Encoding UTF8 }</span>
+<span class="c fej"># [-] Ellenőrzés: a kért fájlok</span>
+<span class="s">&quot;`r`n== ELLENORZES ==&quot;</span>
+<span class="jel o4">L</span><span class="s">foreach ($u in <span class="tok o4">$TXT</span>, <span class="tok o5">$CSV</span>, <span class="tok o6">$HTML</span>) { if ($u) { Get-Item $u | Select-Object FullName, Length } }</span>
+<span class="s">&#x27;@ | Out-File 23_rendszerinfo.ps1 -Encoding UTF8
+Set-ExecutionPolicy Bypass -Scope Process -Force; .\23_rendszerinfo.ps1 *&gt;&amp;1 | Tee-Object 23_rendszerinfo.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENORZES után): a kért részek egymás alatt · a végén a kért fájlok neve és mérete.</p>
+<p class="pr">⚠ Közösen kipróbálandó: az egész blokk.</p>
 <h2 id="lista">KÖZÖSEN KIPRÓBÁLANDÓ – LISTA<a class="fel" href="#kereso">↑ kereső</a></h2><p>Nem egyenként kell: a <a href="proba.html"><b>próbaoldalon</b></a> egyetlen beillesztés végigfuttatja mindet a gépeiden. Amelyik lefutott, átkerül a zöld sorba.</p>
-<table class="t"><tr><th>Blokk</th><th>Mit kell megnéznünk</th></tr><tr><td><a href="#b1">1. HÁLÓZAT, GÉPNÉV, IDŐZÓNA</a></td><td>az alap váz</td></tr><tr><td><a href="#b1b">1/B. TARTOMÁNY LÉTREHOZÁSA (AD DS)</a></td><td>az alap váz + MASODIK_DC (második tartományvezérlő)</td></tr><tr><td><a href="#b1c">1/C. KLIENS: BELÉPÉS A TARTOMÁNYBA</a></td><td>az alap váz + GEP_OU (gépfiók megadott OU-ba)</td></tr><tr><td><a href="#b2">2. OU-K, CSOPORTOK, FELHASZNÁLÓK</a></td><td>az alap váz + FIOK_VEGE, LETILTVA, KULON_JELSZO</td></tr><tr><td><a href="#b2b">2/B. HELYI CSOPORTOK, FELHASZNÁLÓK (NINCS TARTOMÁNY)</a></td><td>az alap váz + TELJES_NEVEK, JELSZO_FIX, LETILTVA</td></tr><tr><td><a href="#b3">3. JELSZÓHÁZIREND, ZÁROLÁS, BELÉPÉSI IDŐ, TILTÁSOK (GPO)</a></td><td>az alap váz + TILTASOK közül: parancssor, regedit, feladatkezelo, futtatas, usb (a vezerlopult bevált: Gyak7)</td></tr><tr><td><a href="#b4">4. ÚJ LEMEZ, PARTÍCIÓK</a></td><td>az alap váz</td></tr><tr><td><a href="#b5">5. RAID (TÁROLÓHELYEK)</a></td><td>az alap váz + TARTALEK (hot spare), SZINT=10</td></tr><tr><td><a href="#b6">6. KIS LEMEZEK KÖZÖS KÖTETE, BŐVÍTÉS</a></td><td>az alap váz + BOVITES, MOD=mirror</td></tr><tr><td><a href="#b7">7. MAPPÁK, JOGOK, MEGOSZTÁS, KVÓTA</a></td><td>az alap váz + CSAK_LATHATO, VANDORPROFIL, ARNYEK</td></tr><tr><td><a href="#b8">8. DNS</a></td><td>az alap váz + MX, IPV6, FELTETELES</td></tr><tr><td><a href="#b9">9. DHCP</a></td><td>az alap váz + PARTNER (failover)</td></tr><tr><td><a href="#b10">10. ÚTVÁLASZTÓ, NAT</a></td><td>az alap váz + PORT_BEFELE</td></tr><tr><td><a href="#b11">11. WEBSZERVER (IIS)</a></td><td>az alap váz + CSAK_INNEN</td></tr><tr><td><a href="#b12">12. FTP</a></td><td>az alap váz</td></tr><tr><td><a href="#b13">13. IDŐSZERVER (NTP)</a></td><td>az egész blokk</td></tr><tr><td><a href="#b14">14. TÁVOLI ELÉRÉS: RDP, WINRM, SSH</a></td><td>az alap váz + SSH, CSAK_INNEN, RDP_KIK</td></tr><tr><td><a href="#b15">15. TŰZFAL</a></td><td>az alap váz + PING_CSAK (a gyári ping-szabályok kikapcsolása), PING_TILTAS, KIFELE_TILTVA</td></tr><tr><td><a href="#b16">16. MENTÉS</a></td><td>az alap váz + IDOZITES, RENDSZER</td></tr><tr><td><a href="#b17">17. RIPORT, ÜTEMEZETT FELADAT</a></td><td>az alap váz + NAPOK, INDULASKOR, BELEPESKOR</td></tr><tr><td><a href="#b18">18. ÁLLAPOTFIGYELŐ FÜGGVÉNY</a></td><td>az alap váz + modulként mentve (hogy új ablakban is meglegyen), LEMEZ_KUSZOB</td></tr><tr><td><a href="#b19">19. KLIENS: HÁLÓZATI MEGHAJTÓ</a></td><td>az alap váz</td></tr><tr><td><a href="#b19b">19/B. KLIENS: PROXY, SZKRIPTHÁZIREND, TŰZFALPROFIL</a></td><td>az alap váz</td></tr><tr><td><a href="#b20">20. KLIENS: TÁVOLI PARANCSOK</a></td><td>az alap váz + FELH, MUNKACSOPORT</td></tr><tr><td><a href="#b21">21. KLIENS: MINDEN PRÓBA</a></td><td>az egész blokk</td></tr><tr><td><a href="#b22">22. SZERVER: MINDEN EGY KÉPERNYŐN</a></td><td>az egész blokk</td></tr></table>
-<h2 id="b23">23. GYAKORI HIBÁK ÉS MEGOLDÁSUK<a class="fel" href="#kereso">↑ kereső</a></h2>
+<table class="t"><tr><th>Blokk</th><th>Mit kell megnéznünk</th></tr><tr><td><a href="#b1">1. HÁLÓZAT, GÉPNÉV, IDŐZÓNA</a></td><td>az alap váz</td></tr><tr><td><a href="#b1b">1/B. TARTOMÁNY LÉTREHOZÁSA (AD DS)</a></td><td>az alap váz + MASODIK_DC (második tartományvezérlő)</td></tr><tr><td><a href="#b1c">1/C. KLIENS: BELÉPÉS A TARTOMÁNYBA</a></td><td>az alap váz + GEP_OU (gépfiók megadott OU-ba)</td></tr><tr><td><a href="#b2">2. OU-K, CSOPORTOK, FELHASZNÁLÓK</a></td><td>az alap váz + FIOK_VEGE, LETILTVA, KULON_JELSZO, RENDSZERGAZDA, PLUSZ_CSOPORT</td></tr><tr><td><a href="#b2b">2/B. HELYI CSOPORTOK, FELHASZNÁLÓK (NINCS TARTOMÁNY)</a></td><td>az alap váz + TELJES_NEVEK, JELSZO_FIX, LETILTVA</td></tr><tr><td><a href="#b3">3. JELSZÓHÁZIREND, ZÁROLÁS, BELÉPÉSI IDŐ, TILTÁSOK (GPO)</a></td><td>az alap váz + MAXKOR; TILTASOK közül: parancssor, regedit, feladatkezelo, futtatas, usb (a vezerlopult bevált: Gyak7)</td></tr><tr><td><a href="#b4">4. ÚJ LEMEZ, PARTÍCIÓK</a></td><td>az alap váz</td></tr><tr><td><a href="#b5">5. RAID (TÁROLÓHELYEK)</a></td><td>az alap váz + TARTALEK (hot spare), SZINT=10</td></tr><tr><td><a href="#b6">6. KIS LEMEZEK KÖZÖS KÖTETE, BŐVÍTÉS</a></td><td>az alap váz + BOVITES, MOD=mirror</td></tr><tr><td><a href="#b7">7. MAPPÁK, JOGOK, MEGOSZTÁS, KVÓTA</a></td><td>az alap váz + CSAK_LATHATO, VANDORPROFIL, ARNYEK, JOGPROBA</td></tr><tr><td><a href="#b8">8. DNS</a></td><td>az alap váz + MX, IPV6, FELTETELES</td></tr><tr><td><a href="#b9">9. DHCP</a></td><td>az alap váz + PARTNER (failover), TARTOMANY</td></tr><tr><td><a href="#b10">10. ÚTVÁLASZTÓ, NAT</a></td><td>az alap váz + PORT_BEFELE</td></tr><tr><td><a href="#b11">11. WEBSZERVER (IIS)</a></td><td>az alap váz + CSAK_INNEN</td></tr><tr><td><a href="#b12">12. FTP</a></td><td>az alap váz</td></tr><tr><td><a href="#b13">13. IDŐSZERVER (NTP)</a></td><td>az egész blokk</td></tr><tr><td><a href="#b14">14. TÁVOLI ELÉRÉS: RDP, WINRM, SSH</a></td><td>az alap váz + SSH, CSAK_INNEN, RDP_KIK</td></tr><tr><td><a href="#b15">15. TŰZFAL</a></td><td>az alap váz + PING_CSAK (a gyári ping-szabályok kikapcsolása), PING_TILTAS, KIFELE_TILTVA</td></tr><tr><td><a href="#b16">16. MENTÉS</a></td><td>az alap váz + IDOZITES, RENDSZER</td></tr><tr><td><a href="#b17">17. RIPORT, ÜTEMEZETT FELADAT</a></td><td>az alap váz + NAPOK, INDULASKOR, BELEPESKOR</td></tr><tr><td><a href="#b18">18. ÁLLAPOTFIGYELŐ FÜGGVÉNY</a></td><td>az alap váz + modulként mentve (hogy új ablakban is meglegyen), LEMEZ_KUSZOB, NAPLO_SOROK</td></tr><tr><td><a href="#b19">19. KLIENS: HÁLÓZATI MEGHAJTÓ</a></td><td>az alap váz</td></tr><tr><td><a href="#b19b">19/B. KLIENS: PROXY, SZKRIPTHÁZIREND, TŰZFALPROFIL</a></td><td>az alap váz</td></tr><tr><td><a href="#b20">20. KLIENS: TÁVOLI PARANCSOK</a></td><td>az alap váz + FELH, MUNKACSOPORT</td></tr><tr><td><a href="#b21">21. KLIENS: MINDEN PRÓBA</a></td><td>az egész blokk</td></tr><tr><td><a href="#b22">22. SZERVER: MINDEN EGY KÉPERNYŐN</a></td><td>az egész blokk</td></tr><tr><td><a href="#b23">23. RENDSZERINFORMÁCIÓK SZKRIPTTEL</a></td><td>az egész blokk</td></tr></table>
+<h2 id="hibak">24. GYAKORI HIBÁK ÉS MEGOLDÁSUK<a class="fel" href="#kereso">↑ kereső</a></h2>
 
 <p><b>A szkript megáll, és kérdez (Y/N, „Are you sure…?”)</b>: a jegyzet minden ilyen parancsánál ott a kérdést elnyomó kapcsoló - másoláskor <b>ne hagyd le</b>. <b>-Force</b>: Rename-Computer, Add-Computer, Install-ADDSForest, Enable-PSRemoting, Set-ExecutionPolicy, Set-SmbShare, Stop-VM · <b>-Confirm:$false</b>: Format-Volume, Remove-NetIPAddress, Remove-NetRoute, Remove-NetNat, Remove-VirtualDisk, Remove-StoragePool, Restore-VMSnapshot · <b>/d y</b>: takeown. A <b>notepad</b> nem ilyen: a konzolba írt munkamappa-blokkban van, nem a szkriptben, és a PowerShell nem várja meg, míg bezárod. Ha mégis kérdez valami: <b>Ctrl+C</b>, a parancshoz -Force vagy -Confirm:$false, és újra.</p>
 <p><b>Törölt változó, de a parancs még használja</b>: ha egy változót kiveszel (mert a feladat nem kéri), a parancsból is vedd ki a hozzá tartozó részt vagy sort - különben üres értéket kap, és hibát ad (pl. <b>-ComplexityEnabled $Komplex</b> a $Komplex nélkül). A jelszóházirendnél ezért minden beállítás külön sorban van: változó + a saját sora együtt törölhető.</p>
