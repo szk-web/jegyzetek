@@ -72,6 +72,7 @@ ol.lep li{margin:4px 0} @media print{#ker,.fel{display:none}.kt{max-height:none}
 <tr data-k="ha ez a felhasználó jelszó nélkül használhassa a sudót sudo_jelszo_nelkul "><td class="be">ha ez a felhasználó jelszó nélkül használhassa a sudót</td><td><a href="#b1" style="text-decoration:none"><span class="p o5">1. blokk, E: SUDO_JELSZO_NELKUL</span></a></td></tr>
 <tr data-k="ha a rendszer nyelve magyar legyen nyelv "><td class="be">ha a rendszer nyelve magyar legyen</td><td><a href="#b1" style="text-decoration:none"><span class="p o6">1. blokk, F: NYELV</span></a></td></tr>
 <tr data-k="ha teljes rendszerfrissítés is kell (sokáig tart) frissites "><td class="be">ha teljes rendszerfrissítés is kell</td><td><a href="#b1" style="text-decoration:none"><span class="p o7">1. blokk, G: FRISSITES</span></a></td></tr>
+<tr data-k="ha proxyt kell beállítani minden felhasználónak - http://cím:port proxy proxy environment http_proxy"><td class="be">ha proxyt kell beállítani minden felhasználónak</td><td><a href="#b1" style="text-decoration:none"><span class="p o8">1. blokk, H: PROXY</span></a></td></tr>
 <tr class="fo" data-k="csoportok, felhasználók felhasználó csoport ou csv tömeges ciklus jelszó lejár letiltott sudo rendszergazda home"><td><a href="#b2">2. CSOPORTOK, FELHASZNÁLÓK</a></td><td class="vS">CSOPORTOK, JELSZO</td></tr>
 <tr data-k="ha valaki több csoport tagja csoportok mindegyik csoport sorába írd be"><td class="be">ha valaki több csoport tagja</td><td><a href="#b2" style="text-decoration:none"><span class="p alap">2. blokk: CSOPORTOK</span></a> <span class="hogy">mindegyik csoport sorába írd be</span></td></tr>
 <tr data-k="ha üres csoport kell csoportok csoport:  (tag nélkül)"><td class="be">ha üres csoport kell</td><td><a href="#b2" style="text-decoration:none"><span class="p alap">2. blokk: CSOPORTOK</span></a> <span class="hogy">csoport:  (tag nélkül)</span></td></tr>
@@ -247,7 +248,9 @@ ol.lep li{margin:4px 0} @media print{#ker,.fel{display:none}.kt{max-height:none}
 <button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#BELSO_IP=&#x27;172.16.10.1/24&#x27;<span class="c">            # ha KÉT kártya van (a szerver az útválasztó): a belső kártya címe</span></span>
 <button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">E</button><span class="o5 ki">#SUDO_JELSZO_NELKUL=&#x27;vizsga&#x27;<span class="c">          # ha ez a felhasználó jelszó nélkül használhassa a sudót</span></span>
 <button type="button" class="kap o6" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">F</button><span class="o6 ki">#NYELV=&#x27;hu_HU.UTF-8&#x27;<span class="c">                  # ha a rendszer nyelve magyar legyen</span></span>
-<button type="button" class="kap o7" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">G</button><span class="o7 ki">#FRISSITES=&#x27;igen&#x27;<span class="c">                     # ha teljes rendszerfrissítés is kell (sokáig tart)</span></span></span>
+<button type="button" class="kap o7" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">G</button><span class="o7 ki">#FRISSITES=&#x27;igen&#x27;<span class="c">                     # ha teljes rendszerfrissítés is kell (sokáig tart)</span></span>
+<button type="button" class="kap o8" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">H</button><span class="o8 ki">#PROXY=&#x27;http://192.168.50.250:8080&#x27;<span class="c">   # ha proxyt kell beállítani minden felhasználónak - http://cím:port</span></span>
+<button type="button" class="kap o8" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">H</button><span class="o8 ki">#PROXY_KIVETEL=&#x27;localhost,127.0.0.1,.ceg.local&#x27;<span class="c">  # - ezeket ne a proxyn át érje el</span></span></span>
 <span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
 <span class="c fej"># [-] Háttérfrissítés ki (különben fogja az apt-ot): ha éppen fut, megvárjuk</span>
 <span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
@@ -307,6 +310,15 @@ ol.lep li{margin:4px 0} @media print{#ker,.fel{display:none}.kt{max-height:none}
 <span class="jel o5">E</span><span class="o5">    echo &quot;$SUDO_JELSZO_NELKUL ALL=(ALL) NOPASSWD: ALL&quot; &gt; /root/sudo-proba</span>
 <span class="jel o5">E</span><span class="o5">    visudo -cf /root/sudo-proba &amp;&amp; install -m 440 /root/sudo-proba /etc/sudoers.d/90-vizsga</span>
 <span class="jel o5">E</span><span class="o5">fi</span>
+<span class="jel o8">H</span><span class="o8"># [PROXY PROXY_KIVETEL] Proxy minden felhasználónak; az apt csak akkor használja, ha a proxy tényleg elérhető</span>
+<span class="jel o8">H</span><span class="o8">if [ -n &quot;$PROXY&quot; ]; then</span>
+<span class="jel o8">H</span><span class="o8">    sed -i &#x27;/_proxy=/Id&#x27; /etc/environment</span>
+<span class="jel o8">H</span><span class="o8">    printf &#x27;http_proxy=&quot;%s&quot;\nhttps_proxy=&quot;%s&quot;\nno_proxy=&quot;%s&quot;\n&#x27; &quot;$PROXY&quot; &quot;$PROXY&quot; &quot;$PROXY_KIVETEL&quot; &gt;&gt; /etc/environment</span>
+<span class="jel o8">H</span><span class="o8">    C=${PROXY#*://}; C=${C%/}</span>
+<span class="jel o8">H</span><span class="o8">    printf &#x27;#!/bin/bash\ntimeout 2 bash -c &quot;&lt;/dev/tcp/%s/%s&quot; 2&gt;/dev/null &amp;&amp; echo &quot;%s&quot; || echo DIRECT\n&#x27; &quot;${C%:*}&quot; &quot;${C##*:}&quot; &quot;$PROXY&quot; &gt; /usr/local/sbin/apt-proxy</span>
+<span class="jel o8">H</span><span class="o8">    chmod 755 /usr/local/sbin/apt-proxy</span>
+<span class="jel o8">H</span><span class="o8">    echo &#x27;Acquire::http::Proxy-Auto-Detect &quot;/usr/local/sbin/apt-proxy&quot;;&#x27; &gt; /etc/apt/apt.conf.d/95-proxy</span>
+<span class="jel o8">H</span><span class="o8">fi</span>
 <span class="jel o6">F</span><span class="o6"># [NYELV] Magyar nyelv</span>
 <span class="jel o6">F</span><span class="o6">if [ -n &quot;$NYELV&quot; ]; then</span>
 <span class="jel o6">F</span><span class="o6">    $APT update</span>
@@ -328,6 +340,7 @@ ol.lep li{margin:4px 0} @media print{#ker,.fel{display:none}.kt{max-height:none}
 <span class="s">resolvectl dns</span><span class="c">                        # a DNS</span>
 <span class="s">timedatectl | grep &#x27;Time zone&#x27;</span>
 <span class="s">ping -c 2 -W 2 8.8.8.8 | grep received</span><span class="c">     # 2 received</span>
+<span class="jel o8">H</span><span class="o8">[ -n &quot;$PROXY&quot; ] &amp;&amp; { echo &#x27;-- proxy (a következő belépéstől):&#x27;; grep _proxy /etc/environment; }</span>
 <span class="s">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 01_alap.sh 2&gt;&amp;1 | tee 01_alap.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a gép teljes neve · a kártya címe · default via az átjáró · a DNS · az időzóna · 2 received.</p>
@@ -355,7 +368,7 @@ echo &#x27;Password123&#x27; | sudo -S bash 01_alap.sh 2&gt;&amp;1 | tee 01_alap
 #toth.bence;raktar&#x27;<span class="c">                   # ha a CSV-t is a szkriptnek kell létrehoznia (első sor a fejléc)</span></span>
 <button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#TELJES_NEVEK=&#x27;kiss.anna:Kiss Anna
 #nagy.bela:Nagy Béla&#x27;<span class="c">                 # ha teljes név is kell - soronként felhasználó:teljes név</span></span>
-<button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">E</button><span class="o5 ki">#KULON_JELSZO=&#x27;kiss.anna:Anna2026!&#x27;<span class="c">   # ha valakinek más a jelszava - soronként felhasználó:jelszó</span></span>
+<button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">E</button><span class="o5 ki">#KULON_JELSZO=&#x27;kiss.anna:Titok2026!&#x27;<span class="c">  # ha valakinek más a jelszava - soronként felhasználó:jelszó</span></span>
 <button type="button" class="kap o6" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">F</button><span class="o6 ki">#PLUSZ_CSOPORT=&#x27;g_logisztika: vezetes&#x27; # ha egy csoport minden tagja legyen tagja a másiknak is - ahová: KIK</span>
 <button type="button" class="kap o7" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">G</button><span class="o7 ki">#LEJARAT=&#x27;90 mindenki&#x27;<span class="c">                # ha a jelszó ennyi nap után lejár - nap, utána KINEK</span></span>
 <button type="button" class="kap o8" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">H</button><span class="o8 ki">#JELSZO_FIX=&#x27;g_diakok&#x27;<span class="c">                # ha a jelszavát NEM változtathatja meg, és az nem jár le - KINEK</span></span>
@@ -764,7 +777,7 @@ echo &#x27;Password123&#x27; | sudo -S bash 06_lvm.sh 2&gt;&amp;1 | tee 06_lvm.l
 <button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#CSAK_INNEN=&#x27;192.168.50.0/24&#x27;<span class="c">         # ha a megosztások csak erről a hálóról érhetők el</span></span>
 <button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#HOME_MEGOSZTAS=&#x27;igen&#x27;<span class="c">                # ha mindenki elérje a saját home mappáját megosztásként (H: meghajtó)</span></span>
 <button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">E</button><span class="o5 ki">#CSAK_SAJAT_TORLES=&#x27;/srv/ceg/Kozos&#x27;<span class="c">   # ha mindenki csak a SAJÁT fájlját törölheti - mappa</span></span>
-<button type="button" class="kap o6" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">F</button><span class="o6 ki">#KULON_JELSZO=&#x27;kiss.anna:Anna2026!&#x27;<span class="c">   # ha valakinek más a megosztás-jelszava - soronként felhasználó:jelszó</span></span>
+<button type="button" class="kap o6" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">F</button><span class="o6 ki">#KULON_JELSZO=&#x27;kiss.anna:Titok2026!&#x27;<span class="c">  # ha valakinek más a megosztás-jelszava - soronként felhasználó:jelszó</span></span>
 <button type="button" class="kap o7" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">G</button><span class="o7 ki">#KVOTA_MAPPA=&#x27;/mnt/F/Penzugy:500&#x27;<span class="c">     # ha EGY MAPPA mérete korlátozott - mappa:MB (a mappa a 4-6. blokk kötetén legyen)</span></span>
 <button type="button" class="kap o8" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">H</button><span class="o8 ki">#KVOTA_FELH=&#x27;/mnt/F:mindenki:7:10&#x27;<span class="c">    # ha FELHASZNÁLÓNKÉNT van korlát - kötet:KI:figyelmeztetés MB:korlát MB</span></span>
 <button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">I</button><span class="o1 ki">#KVOTA_CSOPORT=&#x27;/mnt/F/Penzugy:g_penzugy:100&#x27; # ha a CSOPORT együtt kap korlátot - mappa:csoport:MB</span></span>

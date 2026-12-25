@@ -420,7 +420,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="w">apt-get update</span>
 <span class="w">NEEDRESTART_MODE=a apt-get install -y openssh-server</span>
 <span class="w">exit</span></pre></div>
-<div class="blk S"><div class="lab"><span>SZERVER – innen tovább a kliensre</span><button type="button">Másolás</button></div><pre><span class="s">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR vizsga-kliens@$(awk &#x27;/^lease/{ip=$2} END{print ip}&#x27; /var/lib/dhcp/dhcpd.leases)</span></pre></div>
+<div class="blk S"><div class="lab"><span>SZERVER ABLAKÁBA (a sor eleje: vizsga@…), NEM a Windows PowerShellbe – innen tovább a kliensre</span><button type="button">Másolás</button></div><pre><span class="s">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR vizsga-kliens@$(awk &#x27;/^lease/{ip=$2} END{print ip}&#x27; /var/lib/dhcp/dhcpd.leases)</span></pre></div>
 <div class="blk W"><div class="lab"><span>KLIENS – SSH – frissítés ki</span><button type="button">Másolás</button></div><pre><span class="w">echo &#x27;Password123&#x27; | sudo -S systemctl disable --now unattended-upgrades apt-daily.timer apt-daily-upgrade.timer</span>
 <span class="w">echo &#x27;Password123&#x27; | sudo -S pkill -TERM unattended-upgr</span>
 <span class="w">for i in $(seq 120); do pgrep unattended-upgr &gt;/dev/null || break; echo &#x27;még fut, várok…&#x27;; sleep 5; done</span>
