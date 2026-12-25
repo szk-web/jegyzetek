@@ -83,7 +83,7 @@ ol.lep li{margin:4px 0} @media print{#ker,.fel{display:none}.kt{max-height:none}
 <tr data-k="ha sorszámozott felhasználók kellenek - ou:előtag:tól-ig (diak01 ... diak05) sorszamozott ciklus számozott diak elado"><td class="be">ha sorszámozott felhasználók kellenek</td><td><a href="#b2" style="text-decoration:none"><span class="p o1">2. blokk, A: SORSZAMOZOTT</span></a></td></tr>
 <tr data-k="ha a felhasználók csv-fájlból jönnek (a csoportok ekkor lehet üres: &#x27;&#x27;) csv_fajl import tömeges csv"><td class="be">ha a felhasználók CSV-fájlból jönnek</td><td><a href="#b2" style="text-decoration:none"><span class="p o2">2. blokk, B: CSV_FAJL</span></a></td></tr>
 <tr data-k="ha teljes név is kell - soronként bejelentkezési név:teljes név teljes_nevek "><td class="be">ha teljes név is kell</td><td><a href="#b2" style="text-decoration:none"><span class="p o3">2. blokk, C: TELJES_NEVEK</span></a></td></tr>
-<tr data-k="ha valakinek más a jelszava - soronként felhasználó:jelszó kulon_jelszo "><td class="be">ha valakinek más a jelszava</td><td><a href="#b2" style="text-decoration:none"><span class="p o4">2. blokk, D: KULON_JELSZO</span></a></td></tr>
+<tr data-k="ha valakinek más a jelszava - soronként felhasználó:jelszó (a neve ne legyen benne) kulon_jelszo "><td class="be">ha valakinek más a jelszava</td><td><a href="#b2" style="text-decoration:none"><span class="p o4">2. blokk, D: KULON_JELSZO</span></a></td></tr>
 <tr data-k="ha még egy csoport kell, amelyik nem egy ou-é - csoport: kik plusz_csoport "><td class="be">ha még egy csoport kell, amelyik nem egy OU-é</td><td><a href="#b2" style="text-decoration:none"><span class="p o5">2. blokk, E: PLUSZ_CSOPORT</span></a></td></tr>
 <tr data-k="ha a jelszó soha nem jár le - kinek soha_nem_jar_le nem jár le"><td class="be">ha a jelszó soha nem jár le</td><td><a href="#b2" style="text-decoration:none"><span class="p o6">2. blokk, F: SOHA_NEM_JAR_LE</span></a></td></tr>
 <tr data-k="ha a jelszavát nem változtathatja meg - kinek jelszo_fix "><td class="be">ha a jelszavát NEM változtathatja meg</td><td><a href="#b2" style="text-decoration:none"><span class="p o7">2. blokk, G: JELSZO_FIX</span></a></td></tr>
@@ -281,6 +281,10 @@ ol.lep li{margin:4px 0} @media print{#ker,.fel{display:none}.kt{max-height:none}
 <span class="c fej"># [IP ATJARO DNS] A kártya címe (két kártyánál a külsőé)</span>
 <span class="s">if ($IP -ne &#x27;dhcp&#x27;) { fixcim $KULSO $IP $ATJARO }</span>
 <span class="s">else {</span>
+<span class="s">    if ((Get-NetIPInterface -InterfaceAlias $KULSO -AddressFamily IPv4).Dhcp -eq &#x27;Disabled&#x27;) {</span><span class="c">      # eddig fix címe volt</span>
+<span class="s">        Remove-NetIPAddress -InterfaceAlias $KULSO -AddressFamily IPv4 -Confirm:$false -ErrorAction SilentlyContinue</span>
+<span class="s">        Remove-NetRoute -InterfaceAlias $KULSO -AddressFamily IPv4 -Confirm:$false -ErrorAction SilentlyContinue</span>
+<span class="s">    }</span>
 <span class="s">    Set-NetIPInterface -InterfaceAlias $KULSO -Dhcp Enabled</span>
 <span class="s">    Set-DnsClientServerAddress -InterfaceAlias $KULSO -ResetServerAddresses</span>
 <span class="jel o3">C</span><span class="s">    if (-not <span class="tok o3">$BELSO_IP</span>) { ipconfig /renew | Out-Null }</span>
@@ -385,13 +389,13 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\01c_tartomanyba.ps1 *&gt;&am
 <button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#$TELJES_NEVEK=&#x27;kiss.anna:Kiss Anna
 #nagy.bela:Nagy Béla
 #szabo.eva:Szabó Éva&#x27;<span class="c">                 # ha teljes név is kell - soronként bejelentkezési név:teljes név</span></span>
-<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#$KULON_JELSZO=&#x27;kiss.anna:Anna2026!&#x27;<span class="c">  # ha valakinek más a jelszava - soronként felhasználó:jelszó</span></span>
+<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#$KULON_JELSZO=&#x27;kiss.anna:Titok2026!&#x27;<span class="c">  # ha valakinek más a jelszava - soronként felhasználó:jelszó (a neve ne legyen benne)</span></span>
 <button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">E</button><span class="o5 ki">#$PLUSZ_CSOPORT=&#x27;G_Vezetok: kiss.anna szabo.eva&#x27;<span class="c">  # ha még egy csoport kell, amelyik nem egy OU-é - csoport: KIK</span></span>
 <button type="button" class="kap o6" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">F</button><span class="o6 ki">#$SOHA_NEM_JAR_LE=&#x27;mindenki&#x27;<span class="c">          # ha a jelszó soha nem jár le - KINEK</span></span>
 <button type="button" class="kap o7" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">G</button><span class="o7 ki">#$JELSZO_FIX=&#x27;G_HR&#x27;<span class="c">                   # ha a jelszavát NEM változtathatja meg - KINEK</span></span>
 <button type="button" class="kap o8" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">H</button><span class="o8 ki">#$RENDSZERGAZDA=&#x27;kiss.anna&#x27;<span class="c">           # ha tartományi rendszergazda is legyen - KINEK</span></span>
 <button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">I</button><span class="o1 ki">#$CSAK_GEP=&#x27;kiss.anna:KLIENS-01&#x27;<span class="c">      # ha csak egy megadott gépre léphet be - felhasználó:gép (több gép vesszővel)</span></span>
-<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">J</button><span class="o2 ki">#$FIOK_VEGE=&#x27;2026-12-31 szabo.eva&#x27;<span class="c">    # ha a fiók egy napon megszűnik - dátum, utána KINEK</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">J</button><span class="o2 ki">#$FIOK_VEGE=&#x27;2027-06-30 szabo.eva&#x27;<span class="c">    # ha a fiók egy napon megszűnik - dátum, utána KINEK</span></span>
 <button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">K</button><span class="o3 ki">#$LETILTVA=&#x27;szabo.eva&#x27;<span class="c">                # ha a fiók legyen letiltva - KINEK</span></span>
 <button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">L</button><span class="o4 ki">#$ELSO_CSERE=&#x27;mindenki&#x27;<span class="c">               # ha első belépéskor jelszót kell cserélni - KINEK</span></span>
 <button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">M</button><span class="o5 ki">#$LOMTAR=&#x27;igen&#x27;<span class="c">                       # ha az AD lomtár (Recycle Bin) is kell (nem kapcsolható vissza)</span></span></span>
@@ -473,7 +477,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\01c_tartomanyba.ps1 *&gt;&am
 <span class="jel o4">L</span><span class="o4"># [ELSO_CSERE] Első belépéskor kötelező jelszócsere</span>
 <span class="jel o4">L</span><span class="o4">foreach ($l in kik $ELSO_CSERE) { Set-ADUser -Identity $l -ChangePasswordAtLogon $true }</span>
 <span class="jel o5">M</span><span class="o5"># [LOMTAR] AD lomtár bekapcsolása</span>
-<span class="jel o5">M</span><span class="o5">if ($LOMTAR) { Enable-ADOptionalFeature -Identity &#x27;Recycle Bin Feature&#x27; -Scope ForestOrConfigurationSet -Target $TART -Confirm:$false }</span>
+<span class="jel o5">M</span><span class="o5">if ($LOMTAR -and -not (Get-ADOptionalFeature -Identity &#x27;Recycle Bin Feature&#x27;).EnabledScopes) { Enable-ADOptionalFeature -Identity &#x27;Recycle Bin Feature&#x27; -Scope ForestOrConfigurationSet -Target $TART -Confirm:$false }</span>
 <span class="c fej"># [-] Ellenőrzés</span>
 <span class="s">&#x27;== ELLENORZES ==&#x27;</span>
 <span class="s">Get-ADUser -Filter * -SearchBase $GYOKER -Properties MemberOf, PasswordNeverExpires, LogonWorkstations |</span>
@@ -967,11 +971,12 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\07_mappak.ps1 *&gt;&amp;1 | 
 <span class="jel o6">F</span><span class="o6">if ($CSAK_EZEN) { $d = Get-DnsServerSetting -All; $d.ListeningIPAddress = @($CSAK_EZEN); Set-DnsServerSetting -InputObject $d; Restart-Service DNS }</span>
 <span class="c fej"># [-] Ellenőrzés</span>
 <span class="s">&#x27;== ELLENORZES ==&#x27;</span>
+<span class="jel o6">F</span><span class="s">$SZ = if (<span class="tok o6">$CSAK_EZEN</span>) { <span class="tok o6">$CSAK_EZEN</span> } else { &#x27;127.0.0.1&#x27; }</span>
 <span class="s">Get-DnsServerZone | Where-Object { -not $_.IsAutoCreated } | Format-Table ZoneName, ZoneType, IsReverseLookupZone -AutoSize</span>
-<span class="s">foreach ($s in sorok $GEPEK) { $n, $c = $s -split &#x27;:&#x27;; &quot;$n.$TARTOMANY -&gt; &quot; + (Resolve-DnsName &quot;$n.$TARTOMANY&quot; -Type A -Server 127.0.0.1 -ErrorAction SilentlyContinue).IPAddress; &quot;$c -&gt; &quot; + (Resolve-DnsName $c -Server 127.0.0.1 -ErrorAction SilentlyContinue).NameHost }</span>
-<span class="jel o1">A</span><span class="s">foreach ($s in sorok <span class="tok o1">$CNAMEK</span>) { $a = ($s -split &#x27;:&#x27;)[0]; &quot;$a.$TARTOMANY -&gt; &quot; + @(Resolve-DnsName &quot;$a.$TARTOMANY&quot; -Server 127.0.0.1 -ErrorAction SilentlyContinue)[0].NameHost }</span>
-<span class="jel o4">D</span><span class="s">foreach ($s in sorok <span class="tok o4">$MASIK_GEPEK</span>) { $n = ($s -split &#x27;:&#x27;)[0]; &quot;$n.<span class="tok o4">$MASIK_ZONA</span> -&gt; &quot; + (Resolve-DnsName &quot;$n.<span class="tok o4">$MASIK_ZONA</span>&quot; -Type A -Server 127.0.0.1 -ErrorAction SilentlyContinue).IPAddress }</span>
-<span class="s">&quot;kulso nev: bme.hu -&gt; &quot; + (Resolve-DnsName bme.hu -Type A -Server 127.0.0.1 -ErrorAction SilentlyContinue | Select-Object -First 1).IPAddress</span>
+<span class="s">foreach ($s in sorok $GEPEK) { $n, $c = $s -split &#x27;:&#x27;; &quot;$n.$TARTOMANY -&gt; &quot; + (Resolve-DnsName &quot;$n.$TARTOMANY&quot; -Type A -Server $SZ -ErrorAction SilentlyContinue).IPAddress; &quot;$c -&gt; &quot; + (Resolve-DnsName $c -Server $SZ -ErrorAction SilentlyContinue).NameHost }</span>
+<span class="jel o1">A</span><span class="s">foreach ($s in sorok <span class="tok o1">$CNAMEK</span>) { $a = ($s -split &#x27;:&#x27;)[0]; &quot;$a.$TARTOMANY -&gt; &quot; + @(Resolve-DnsName &quot;$a.$TARTOMANY&quot; -Server $SZ -ErrorAction SilentlyContinue)[0].NameHost }</span>
+<span class="jel o4">D</span><span class="s">foreach ($s in sorok <span class="tok o4">$MASIK_GEPEK</span>) { $n = ($s -split &#x27;:&#x27;)[0]; &quot;$n.<span class="tok o4">$MASIK_ZONA</span> -&gt; &quot; + (Resolve-DnsName &quot;$n.<span class="tok o4">$MASIK_ZONA</span>&quot; -Type A -Server $SZ -ErrorAction SilentlyContinue).IPAddress }</span>
+<span class="s">&quot;kulso nev: bme.hu -&gt; &quot; + (Resolve-DnsName bme.hu -Type A -Server $SZ -ErrorAction SilentlyContinue | Select-Object -First 1).IPAddress</span>
 <span class="s">&#x27;@ | Out-File 08_dns.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\08_dns.ps1 *&gt;&amp;1 | Tee-Object 08_dns.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): a zónák · minden gép: név → IP → név · alias · külső név.</p>
@@ -1061,8 +1066,8 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\09_dhcp.ps1 *&gt;&amp;1 | Te
 <span class="s">if (-not $KULSO -or -not $BELSO) { &#x27;HIBA: ket kartya kell, a belson a belso halo egy cimevel (1. blokk, BELSO_IP)&#x27;; exit }</span>
 <span class="s">Install-WindowsFeature -Name Routing -IncludeManagementTools | Format-Table Success, ExitCode -AutoSize</span><span class="c">      # 5-15 perc is lehet, 24%-nál sokáig áll</span>
 <span class="c fej"># [BELSO_HALO] NAT és csomagtovábbítás a két kártya között</span>
+<span class="s">Get-NetNat -ErrorAction SilentlyContinue | Remove-NetNat -Confirm:$false</span>
 <span class="jel o2">B</span><span class="s">if (-not <span class="tok o2">$RRAS</span>) {</span>
-<span class="s">    Get-NetNat | Remove-NetNat -Confirm:$false</span>
 <span class="s">    New-NetNat -Name &#x27;BelsoNAT&#x27; -InternalIPInterfaceAddressPrefix $BELSO_HALO | Out-Null</span>
 <span class="s">    Set-NetIPInterface -InterfaceAlias $BELSO -Forwarding Enabled</span>
 <span class="s">    Set-NetIPInterface -InterfaceAlias $KULSO -Forwarding Enabled</span>
@@ -1134,7 +1139,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\10_nat.ps1 *&gt;&amp;1 | Tee
 <span class="jel o3">C</span><span class="o3">    # [SZERKESZTOK]</span>
 <span class="jel o3">C</span><span class="o3">    if ($SZERKESZTOK) { icacls $mappa /grant &quot;${SZERKESZTOK}:(OI)(CI)M&quot; | Out-Null }</span>
 <span class="jel o4">D</span><span class="o4">    # [CSAK_INNEN]</span>
-<span class="jel o4">D</span><span class="o4">    if ($CSAK_INNEN) { Set-NetFirewallRule -DisplayName &quot;Web $port&quot; -RemoteAddress $CSAK_INNEN }</span>
+<span class="jel o4">D</span><span class="o4">    if ($CSAK_INNEN) { Set-NetFirewallRule -DisplayName &quot;Web $port&quot; -RemoteAddress $CSAK_INNEN; Get-NetFirewallRule -Name &#x27;IIS-WebServerRole-*&#x27; -ErrorAction SilentlyContinue | Set-NetFirewallRule -RemoteAddress $CSAK_INNEN }</span>
 <span class="s">}</span>
 <span class="c fej"># [-] Ellenőrzés</span>
 <span class="s">&#x27;== ELLENORZES ==&#x27;</span>
@@ -1231,10 +1236,12 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\12_ftp.ps1 *&gt;&amp;1 | Tee
 <span class="jel o1">A</span><span class="o1">}</span>
 <span class="jel o2">B</span><span class="o2"># [FORRAS] Kliens</span>
 <span class="jel o2">B</span><span class="o2">if ($FORRAS) { w32tm /config &quot;/manualpeerlist:$FORRAS,0x8&quot; /syncfromflags:manual /update }</span>
-<span class="c fej"># [-] Újraindítás, szinkronizálás</span>
+<span class="c fej"># [-] Virtuális gépben a gazdagép ideje ne nyomja el a megadott forrást; újraindítás, szinkronizálás</span>
+<span class="s">$VMIC = &#x27;HKLM:\SYSTEM\CurrentControlSet\Services\W32Time\TimeProviders\VMICTimeProvider&#x27;</span>
+<span class="jel o1">A</span><span class="s">if ((<span class="tok o1">$KULSO_FORRAS</span> -or <span class="tok o2">$FORRAS</span>) -and (Test-Path $VMIC)) { Set-ItemProperty $VMIC -Name Enabled -Value 0 }</span>
 <span class="s">Restart-Service w32time</span>
-<span class="s">Start-Sleep 3</span>
-<span class="s">w32tm /resync /force</span>
+<span class="s">foreach ($i in 1..6) { Start-Sleep 5; $ki = w32tm /resync /force; if (&quot;$ki&quot; -match &#x27;success&#x27;) { break } }</span>
+<span class="s">$ki</span>
 <span class="c fej"># [-] Ellenőrzés</span>
 <span class="s">&#x27;== ELLENORZES ==&#x27;</span>
 <span class="s">w32tm /query /source</span>
@@ -1276,7 +1283,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\13_ido.ps1 *&gt;&amp;1 | Tee
 <span class="jel o4">D</span><span class="o4">if ($CSAK_INNEN) {</span>
 <span class="jel o4">D</span><span class="o4">    if ($RDP) { Set-NetFirewallRule -DisplayGroup &#x27;Remote Desktop&#x27; -RemoteAddress $CSAK_INNEN }</span>
 <span class="jel o4">D</span><span class="o4">    if ($WINRM) { Set-NetFirewallRule -DisplayGroup &#x27;Windows Remote Management&#x27; -RemoteAddress $CSAK_INNEN }</span>
-<span class="jel o4">D</span><span class="o4">    if ($SSH) { Set-NetFirewallRule -DisplayName &#x27;SSH 22&#x27; -RemoteAddress $CSAK_INNEN }</span>
+<span class="jel o4">D</span><span class="o4">    if ($SSH) { Set-NetFirewallRule -DisplayName &#x27;SSH 22&#x27; -RemoteAddress $CSAK_INNEN; Get-NetFirewallRule -Name &#x27;OpenSSH-Server*&#x27; -ErrorAction SilentlyContinue | Set-NetFirewallRule -RemoteAddress $CSAK_INNEN }</span>
 <span class="jel o4">D</span><span class="o4">}</span>
 <span class="c fej"># [-] Ellenőrzés: ezeken a portokon figyel (3389 = RDP · 5985 = WinRM · 22 = SSH)</span>
 <span class="s">&#x27;== ELLENORZES ==&#x27;</span>
@@ -1659,7 +1666,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\21_kliens_ellenorzes.ps1 *&g
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\22_szerver_ellenorzes.ps1 *&gt;&amp;1 | Tee-Object 22_szerver_ellenorzes.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): minden, ami a feladatban van, szerepel a listában.</p>
 <p class="pr">⚠ Közösen kipróbálandó: az egész blokk.</p>
-<h2 id="lista">KÖZÖSEN KIPRÓBÁLANDÓ – LISTA<a class="fel" href="#kereso">↑ kereső</a></h2><p>Amelyik lefutott a te gépeiden, átkerül a zöld sorba.</p>
+<h2 id="lista">KÖZÖSEN KIPRÓBÁLANDÓ – LISTA<a class="fel" href="#kereso">↑ kereső</a></h2><p>Nem egyenként kell: a <a href="proba.html"><b>próbaoldalon</b></a> egyetlen beillesztés végigfuttatja mindet a gépeiden. Amelyik lefutott, átkerül a zöld sorba.</p>
 <table class="t"><tr><th>Blokk</th><th>Mit kell megnéznünk</th></tr><tr><td><a href="#b1">1. HÁLÓZAT, GÉPNÉV, IDŐZÓNA</a></td><td>az alap váz</td></tr><tr><td><a href="#b1b">1/B. TARTOMÁNY LÉTREHOZÁSA (AD DS)</a></td><td>az alap váz + MASODIK_DC (második tartományvezérlő)</td></tr><tr><td><a href="#b1c">1/C. KLIENS: BELÉPÉS A TARTOMÁNYBA</a></td><td>az alap váz + GEP_OU (gépfiók megadott OU-ba)</td></tr><tr><td><a href="#b2">2. OU-K, CSOPORTOK, FELHASZNÁLÓK</a></td><td>az alap váz + FIOK_VEGE, LETILTVA, KULON_JELSZO</td></tr><tr><td><a href="#b2b">2/B. HELYI CSOPORTOK, FELHASZNÁLÓK (NINCS TARTOMÁNY)</a></td><td>az alap váz + TELJES_NEVEK, JELSZO_FIX, LETILTVA</td></tr><tr><td><a href="#b3">3. JELSZÓHÁZIREND, ZÁROLÁS, BELÉPÉSI IDŐ, TILTÁSOK (GPO)</a></td><td>az alap váz + TILTASOK közül: parancssor, regedit, feladatkezelo, futtatas, usb (a vezerlopult bevált: Gyak7)</td></tr><tr><td><a href="#b4">4. ÚJ LEMEZ, PARTÍCIÓK</a></td><td>az alap váz</td></tr><tr><td><a href="#b5">5. RAID (TÁROLÓHELYEK)</a></td><td>az alap váz + TARTALEK (hot spare), SZINT=10</td></tr><tr><td><a href="#b6">6. KIS LEMEZEK KÖZÖS KÖTETE, BŐVÍTÉS</a></td><td>az alap váz + BOVITES, MOD=mirror</td></tr><tr><td><a href="#b7">7. MAPPÁK, JOGOK, MEGOSZTÁS, KVÓTA</a></td><td>az alap váz + CSAK_LATHATO, VANDORPROFIL, ARNYEK</td></tr><tr><td><a href="#b8">8. DNS</a></td><td>az alap váz + MX, IPV6, FELTETELES</td></tr><tr><td><a href="#b9">9. DHCP</a></td><td>az alap váz + PARTNER (failover)</td></tr><tr><td><a href="#b10">10. ÚTVÁLASZTÓ, NAT</a></td><td>az alap váz + PORT_BEFELE</td></tr><tr><td><a href="#b11">11. WEBSZERVER (IIS)</a></td><td>az alap váz + CSAK_INNEN</td></tr><tr><td><a href="#b12">12. FTP</a></td><td>az alap váz</td></tr><tr><td><a href="#b13">13. IDŐSZERVER (NTP)</a></td><td>az egész blokk</td></tr><tr><td><a href="#b14">14. TÁVOLI ELÉRÉS: RDP, WINRM, SSH</a></td><td>az alap váz + SSH, CSAK_INNEN, RDP_KIK</td></tr><tr><td><a href="#b15">15. TŰZFAL</a></td><td>az alap váz + PING_CSAK (a gyári ping-szabályok kikapcsolása), PING_TILTAS, KIFELE_TILTVA</td></tr><tr><td><a href="#b16">16. MENTÉS</a></td><td>az alap váz + IDOZITES, RENDSZER</td></tr><tr><td><a href="#b17">17. RIPORT, ÜTEMEZETT FELADAT</a></td><td>az alap váz + NAPOK, INDULASKOR, BELEPESKOR</td></tr><tr><td><a href="#b18">18. ÁLLAPOTFIGYELŐ FÜGGVÉNY</a></td><td>az alap váz + modulként mentve (hogy új ablakban is meglegyen), LEMEZ_KUSZOB</td></tr><tr><td><a href="#b19">19. KLIENS: HÁLÓZATI MEGHAJTÓ</a></td><td>az alap váz</td></tr><tr><td><a href="#b19b">19/B. KLIENS: PROXY, SZKRIPTHÁZIREND, TŰZFALPROFIL</a></td><td>az alap váz</td></tr><tr><td><a href="#b20">20. KLIENS: TÁVOLI PARANCSOK</a></td><td>az alap váz + FELH, MUNKACSOPORT</td></tr><tr><td><a href="#b21">21. KLIENS: MINDEN PRÓBA</a></td><td>az egész blokk</td></tr><tr><td><a href="#b22">22. SZERVER: MINDEN EGY KÉPERNYŐN</a></td><td>az egész blokk</td></tr></table>
 <h2 id="b23">23. GYAKORI HIBÁK ÉS MEGOLDÁSUK<a class="fel" href="#kereso">↑ kereső</a></h2>
 

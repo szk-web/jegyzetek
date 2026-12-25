@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PowerShell-sablonok próbája</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+
+.g1 .s,.g1 .w,.g1 .h,p .g1{color:#b58900} .g2 .s,.g2 .w,.g2 .h,p .g2{color:#8b4513}
+.g3 .s,.g3 .w,.g3 .h,p .g3{color:#c2255c} .g4 .s,.g4 .w,.g4 .h,p .g4{color:#7048e8}
+p .g1,p .g2,p .g3,p .g4{font-weight:700}
+.c b{color:#b42318;font-style:normal}
+table.t{border-collapse:collapse;margin:8px 0;font-size:14px}
+table.t td,table.t th{border:1px solid #d7dbe0;padding:4px 10px;text-align:left;vertical-align:top}
+table.t th{background:#f1f3f6}
+code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4px;border-radius:3px}
+</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">PowerShell tartalomjegyzék</a></div>
+<h1>POWERSHELL-SABLONOK PRÓBÁJA</h1>
+<p>Egy beillesztés a <b>gazdagépen</b>, a többit a szkript végzi: visszaállítja a VIZSGA-SRV és a VIZSGA-KLIENS gépet a <b>szuz</b> állapotba, sorban lefuttatja bennük az <a href="osszefoglalo-uj.html">új jegyzet</a> sablonjait kitöltve, a lehetőségekkel együtt, és a végén <b>OK / HIBA listát</b> ír. Nem kérdez semmit.</p>
+<h2>0. MIELŐTT ELINDÍTOD</h2>
+<p>· Ne legyen félbehagyott feladat a virtuális gépeken: <b>a futókat leállítja, a linuxosakat is</b>.<br>· Várhatóan 1–1,5 óra, közben nem kell mellette ülni. A laptop legyen töltőn, és ne menjen alvó módba.<br>· Legalább 20 GB szabad hely kell a C: meghajtón (a szerver ideiglenes lemezeket kap).<br>· A két VIZSGA-gép ablakához közben ne nyúlj, magától többször újraindul mindkettő.</p>
+<h2>1. INDÍTÁS</h2><p>Rendszergazdai PowerShell a saját gépeden (Start gombon jobb klikk → Terminal (Admin)). Másolás, beillesztés, Enter:</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – a saját gépeden</span><button type="button">Másolás</button></div><pre><span class="h">Invoke-WebRequest -UseBasicParsing https://szk-web.github.io/jegyzetek/powershell/proba/proba.ps1 -OutFile C:\HyperV\proba.ps1     </span><span class="c"># a saját oldaladról tölti le</span>
+<span class="h">Set-ExecutionPolicy Bypass -Scope Process -Force      </span><span class="c"># csak erre az ablakra</span>
+<span class="h">C:\HyperV\proba.ps1</span></pre></div>
+<p><b>Elvárt:</b> soronként egy blokk, pl. <b>[14:05:12] SZERVER s01_alap OK</b>. Piros sor lehet: épp ezeket keressük, a szkript ilyenkor is megy tovább. A végén: <b>KESZ … Blokkok: … Probak: … OK, … HIBA</b>, és kinyílik a mappa az eredménnyel.</p>
+<h2>2. AZ EREDMÉNY</h2><p>Húzd be a chatbe ezt a fájlt: <b>C:\HyperV\proba-eredmeny.txt</b>. Minden kimenet és hibaüzenet benne van, képernyőkép nem kell.</p>
+<p>Ha közben megszakad (Ctrl+C, alvó mód, újraindulás): a fájlban addig is ott van minden, azt is elküldheted. Újraindítani a fenti blokkal lehet, mindig az elejéről kezdi.</p>
+<h2>3. EGY KÉZI PRÓBA A KLIENSEN</h2><p>Amit egy szkript nem lát: a belépett felhasználó asztala. A próba után a VIZSGA-KLIENS ablakában: Other user → <b>CEG\kiss.anna</b> / <b>Titok2026!</b>. A Fájlkezelőben ott legyen a <b>H:</b> (saját mappa) és a <b>K:</b> (Közös). Erről egy képernyőkép kell.</p>
+<h2>4. TAKARÍTÁS (CSAK HA MÁR ÁTNÉZTÜK)</h2>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – vissza a szűz állapotba, az ideiglenes lemezek törlése</span><button type="button">Másolás</button></div><pre><span class="h">Get-VM -Name &#x27;VIZSGA-SRV&#x27;, &#x27;VIZSGA-KLIENS&#x27; | Where-Object State -eq &#x27;Running&#x27; | Stop-VM -Force</span>
+<span class="h">Get-VMSnapshot -VMName &#x27;VIZSGA-SRV&#x27;, &#x27;VIZSGA-KLIENS&#x27; -Name &#x27;szuz&#x27; | Restore-VMSnapshot -Confirm:$false</span>
+<span class="h">Remove-Item C:\HyperV\proba-lemezek -Recurse -Force</span></pre></div>
+<h2>MI NINCS BENNE?</h2><p>Amihez egy második szerver kellene: második tartományvezérlő (1/B: MASODIK_DC), DHCP-feladatátvétel (9: PARTNER). A rendszerállapot mentése (16: RENDSZER), mert sok helyet és időt kér. Ezeket külön nézzük meg.</p>
+<script>
+document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.blk').querySelector('pre').innerText;
+ function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var r=document.createRange();r.selectNodeContents(b.closest('.blk').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+})});
+</script></body></html>
