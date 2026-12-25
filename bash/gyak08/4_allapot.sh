@@ -7,7 +7,7 @@ cat > /usr/local/bin/szerver-allapot <<'VEGE2'
 SZOLGALTATASOK='ssh named ufw'
 szerver_allapot() {
     echo "== $(hostname) - $(date '+%F %T') =="
-    echo "CPU terhelés: $(LC_ALL=C top -bn2 -d1 | awk '/^%Cpu/ {t = 100 - $8} END {printf "%.0f", t}') %"
+    echo "CPU terhelés: $(vmstat 1 2 | tail -1 | awk '{print 100 - $15}') %"      # 100 - üresjárat (vmstat 15. oszlopa)
     echo "Szabad memória: $(free -m | awk '/^Mem/ {print $7}') MB"
     for s in $SZOLGALTATASOK; do printf '%-10s %s\n' "$s" "$(systemctl is-active $s)"; done
 }

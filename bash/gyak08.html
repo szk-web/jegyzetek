@@ -261,7 +261,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="s">SZOLGALTATASOK=&#x27;ssh named ufw&#x27;</span>
 <span class="s">szerver_allapot() {</span>
 <span class="s">    echo &quot;== $(hostname) - $(date &#x27;+%F %T&#x27;) ==&quot;</span>
-<span class="s">    echo &quot;CPU terhelés: $(LC_ALL=C top -bn2 -d1 | awk &#x27;/^%Cpu/ {t = 100 - $8} END {printf &quot;%.0f&quot;, t}&#x27;) %&quot;</span>
+<span class="s">    echo &quot;CPU terhelés: $(vmstat 1 2 | tail -1 | awk &#x27;{print 100 - $15}&#x27;) %&quot;      </span><span class="c"># 100 - üresjárat (vmstat 15. oszlopa)</span>
 <span class="s">    echo &quot;Szabad memória: $(free -m | awk &#x27;/^Mem/ {print $7}&#x27;) MB&quot;</span>
 <span class="s">    for s in $SZOLGALTATASOK; do printf &#x27;%-10s %s\n&#x27; &quot;$s&quot; &quot;$(systemctl is-active $s)&quot;; done</span>
 <span class="s">}</span>
