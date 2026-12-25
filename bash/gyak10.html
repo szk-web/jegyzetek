@@ -1,0 +1,472 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gyakfeladat 10 (Linux) – ACL, ütemezett riport, proxy</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+
+.g1 .s,.g1 .w,.g1 .h,p .g1{color:#b58900} .g2 .s,.g2 .w,.g2 .h,p .g2{color:#8b4513}
+.g3 .s,.g3 .w,.g3 .h,p .g3{color:#c2255c} .g4 .s,.g4 .w,.g4 .h,p .g4{color:#7048e8}
+p .g1,p .g2,p .g3,p .g4{font-weight:700}
+.c b{color:#b42318;font-style:normal}
+table.t{border-collapse:collapse;margin:8px 0;font-size:14px}
+table.t td,table.t th{border:1px solid #d7dbe0;padding:4px 10px;text-align:left;vertical-align:top}
+table.t th{background:#f1f3f6}
+code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4px;border-radius:3px}
+</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">Bash tartalomjegyzék</a></div>
+<h1>GYAKFELADAT 10 (LINUX) – JOGOK ÉS ÖRÖKLŐDÉS (ACL), ÜTEMEZETT RIPORT, PROXY</h1>
+<p>A Windowsos 10. feladat Ubuntu Serveren. Szkriptek: 1_infra_alap, 2_jogok_acl, 3_riport_es_utemezes (szerver) · 4_kliens_konfig (kliens) · 5_ellenorzes (szerver).</p>
+<p>A végén: <b>dc-prod-01</b> = 192.168.100.1 · DNS: <b>prod.local</b> · g_projekttagok csoport: vezeto1, fejleszto1, tesztelo1 · <b>/srv/Projektek</b> megosztva, öröklődés és „mások” nélkül, vezeto1 teljes joggal, a csoport módosíthat, 10 tesztfájl · napi riport minden nap 07:00-kor (cron, root) · <b>kliens-dev-01</b> = 192.168.100.20, proxy, bejövő tiltva, folyamatlista a megosztáson.</p>
+<h2>HOGYAN HASZNÁLD?</h2>
+<div class="legend"><span class="h">■ fekete = gazdagép</span><span class="s">■ kék = SZERVER</span><span class="w">■ zöld = KLIENS</span><span class="c">■ szürke = magyarázat</span></div>
+<p>Csak ennek a feladatnak a megoldása: <b>másolás, beillesztés, kész</b>. Ha a feladat más változatban jön, a <a href="osszefoglalo.html">Témakörös összefoglaló</a> színes sablonjaiban van minden lehetőség.</p>
+<p><b>Szűz gépekről indulunk.</b> Minden blokk egy másolás, semmi nem kérdez vissza. Beillesztés előtt nézd a promptot: vizsga@… = szerver, vizsga-kliens@… = kliens. Ahol telepít, előtte Avast-pajzsok ki.</p>
+<h2>A FELADAT LINUXON</h2>
+<table class="t"><tr><th>Windowson</th><th>Linuxon (ez a jegyzet)</th></tr><tr><td>DC-PROD-01, 192.168.100.1, prod.local</td><td>netplan, hostnamectl · <b>AD nincs</b>: a prod.local DNS-zóna (bind9), fordított zónával</td></tr><tr><td>Projektek OU, G_ProjektTagok, 3 felhasználó</td><td>g_projekttagok csoport (OU helyett is), vezeto1, fejleszto1, tesztelo1</td></tr><tr><td>Öröklődés kikapcsolása (SetAccessRuleProtection)</td><td>setfacl -b: minden korábbi és szülőtől kapott ACL törlése</td></tr><tr><td>BUILTIN\Users eltávolítása</td><td>a „mások” (others) jogai: nulla</td></tr><tr><td>vezeto1: FullControl</td><td>ő a mappa tulajdonosa (a jogokat is állíthatja) + rwx ACL</td></tr><tr><td>G_ProjektTagok: Modify</td><td>rwx ACL a csoportnak: olvas, ír, töröl, de a jogokat nem állíthatja</td></tr><tr><td>ContainerInherit, ObjectInherit</td><td>alapértelmezett ACL (setfacl -d): az új fájlok és almappák öröklik</td></tr><tr><td>SMB: Authenticated Users, teljes</td><td>Samba: bármelyik hitelesített felhasználó, vendég nem; a jogokat a mappa ACL-je dönti el</td></tr><tr><td>napi_riport.ps1: aktív felhasználók CSV, leállt automatikus szolgáltatások</td><td>napi_riport.sh: passwd -S (P = aktív) → CSV; systemctl: enabled, de nem active</td></tr><tr><td>Ütemezett feladat 07:00, SYSTEM</td><td>/etc/cron.d/napi_riport: 0 7 * * *, root</td></tr><tr><td>ExecutionPolicy RemoteSigned</td><td>nincs ilyen beállítás: egy letöltött szkript eleve nem futtatható, amíg nem kap <b>chmod +x</b>-et</td></tr><tr><td>Proxy: registry + WinHTTP, kivétel *.prod.local</td><td>/etc/environment (minden felhasználó és program) + apt.conf.d (az apt-nak), kivétel: no_proxy</td></tr><tr><td>Nyilvános profil: bejövő tiltva</td><td>ufw: minden bejövő tiltva, SSH csak a belső hálóról</td></tr><tr><td>Get-Process a szerver megosztására</td><td>ps → smbclient put (fejleszto1 nevében)</td></tr></table>
+<h2>MEGJEGYZÉSEK A FELADATHOZ</h2>
+<p><b>A proxy (192.168.100.250) a laborban nem létezik.</b> A beállítás után a kliensen az apt és a curl nem éri el az internetet – ez várható, ezért a szkript előbb telepít, és csak a végén állítja be a proxyt. Visszavonás a kliensen: <b>sudo rm /etc/apt/apt.conf.d/95-proxy; sudo sed -i '/_proxy=/d' /etc/environment</b>, utána új belépés.</p>
+<p><b>Ütemezés próbája</b>: a 3. szkript nem kézzel indítja a riportot, hanem egy percre a cronra bízza. Így biztos, hogy reggel 7-kor is lefut, nem csak a te ablakodban. Legfeljebb másfél percet vár.</p>
+<p><b>Jelszavak</b>: vizsga, vizsga-kliens / Password123 · a három felhasználó: Prod2026!</p>
+<h2>A FOLYAMAT</h2>
+<p>0. gazdagép: szűz gépek, átjáró, NAT · 1. szerver: konzol, SSH, 1_infra_alap · 2. 2_jogok_acl · 3. 3_riport_es_utemezes · 4. kliens: konzol, SSH, 4_kliens_konfig · 5. 5_ellenorzes (szerver)</p>
+<h2>0. GAZDAGÉP: SZŰZ GÉPEK, ÁTJÁRÓ (192.168.100.254), NAT</h2>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – rendszergazdai PowerShell</span><button type="button">Másolás</button></div><pre><span class="h">$SRV = &#x27;UBU-SRV&#x27;; $KL = &#x27;UBU-KLIENS&#x27;; $SW = &#x27;Vizsga&#x27;; $GW = &#x27;192.168.100.254&#x27;; $HALO = &#x27;192.168.100.0/24&#x27;</span>
+<span class="h">Get-VM -Name $SRV, $KL | Where-Object State -ne &#x27;Off&#x27; | Stop-VM -TurnOff -Force</span>
+<span class="h">Get-VMSnapshot -VMName $SRV, $KL -Name &#x27;szuz&#x27; | Restore-VMSnapshot -Confirm:$false</span>
+<span class="h">Get-VMNetworkAdapter -VMName $SRV, $KL | Connect-VMNetworkAdapter -SwitchName $SW</span>
+
+<span class="c"># Átjáró: a gazdagép a feladat átjárócímét is megkapja a Vizsga hálón</span>
+<span class="h">if (-not (Get-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -IPAddress $GW -ErrorAction SilentlyContinue)) {</span>
+<span class="h">    New-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -IPAddress $GW -PrefixLength 24 | Out-Null</span>
+<span class="h">}</span>
+
+<span class="c"># NAT a 192.168.100.0/24 hálónak - egyszerre csak egy NAT lehet: ha más háló van benne, lecseréli</span>
+<span class="h">if ((Get-NetNat).InternalIPInterfaceAddressPrefix -ne $HALO) {</span>
+<span class="h">    Get-NetNat | Remove-NetNat -Confirm:$false</span>
+<span class="h">    New-NetNat -Name &#x27;prod-nat&#x27; -InternalIPInterfaceAddressPrefix $HALO | Out-Null</span>
+<span class="h">}</span>
+
+<span class="h">Get-VMNetworkAdapter -VMName $SRV, $KL | Select-Object VMName, SwitchName                        </span><span class="c"># mindkettő: Vizsga (a Gyak9 második kártyája eltűnt)</span>
+<span class="h">Get-NetIPAddress -InterfaceAlias &quot;vEthernet ($SW)&quot; -AddressFamily IPv4 | Select-Object IPAddress  </span><span class="c"># köztük: 192.168.100.254</span>
+<span class="h">Get-NetNat | Select-Object Name, InternalIPInterfaceAddressPrefix, Active                         </span><span class="c"># 192.168.100.0/24, True</span>
+<span class="h">Start-VM -Name $SRV</span>
+<span class="h">vmconnect.exe localhost $SRV</span></pre></div>
+<p>Elvárt: mindkét gép egy sorral, <b>Vizsga</b> · a címek között <b>192.168.100.254</b> · NAT: 192.168.100.0/24, True. Csak a szerver indul.</p>
+<h2>1. SZERVER: KONZOL, SSH, 1_INFRA_ALAP.SH</h2>
+<p><b>1.1 A szerver konzolján (Hyper-V ablak), kézzel</b> – belépés: vizsga / Password123. Kilenc külön sor, mindegyik után Enter. Az apt-get update előtt Avast-pajzsok ki (1 órára).</p>
+<div class="blk S"><div class="lab"><span>SZERVER – konzol, kézzel</span><button type="button">Másolás</button></div><pre><span class="s">sudo -s</span>
+<span class="s">ip link set eth0 up</span>
+<span class="s">ip addr add 192.168.100.1/24 dev eth0</span>
+<span class="s">ip route add default via 192.168.100.254</span>
+<span class="s">resolvectl dns eth0 8.8.8.8</span>
+<span class="s">echo &#x27;Acquire::ForceIPv4 &quot;true&quot;;&#x27; | tee /etc/apt/apt.conf.d/99-csak-ipv4</span>
+<span class="s">apt-get update</span>
+<span class="s">NEEDRESTART_MODE=a apt-get install -y openssh-server</span>
+<span class="s">exit</span></pre></div>
+<p>Elírt cím törlése: <b>ip addr del ROSSZCÍM/24 dev eth0</b>, utána a jó cím és az útvonal újra · elírt átjáró: <b>ip route replace default via 192.168.100.254</b>.</p>
+<p><b>Ha az install sor „Could not get lock … (unattended-upgr)” hibát ír</b>: a háttérfrissítés fogja a telepítőt. Két sor, a második magától megvárja: <b>sudo pkill unattended-upgr</b>, majd <b>sudo NEEDRESTART_MODE=a apt-get -o DPkg::Lock::Timeout=600 install -y openssh-server</b>. Végleges megoldás a laborgépeken: a 00 jegyzet 7. lépése (egyszer kell megcsinálni).</p>
+<p>Elvárt: az echo visszaírja az Acquire sort · „Setting up openssh-server”.</p>
+<p><b>1.2 SSH a gazdagépről</b> (jelszó: Password123):</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – Terminal</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga@192.168.100.1</span></pre></div>
+<p><b>1.3 1_infra_alap.sh</b> – hálózat, gépnév, DNS-zóna, csoport, felhasználók. Telepít (bind9) – Avast-pajzsok ki.</p>
+<div class="blk S"><div class="lab"><span>SZERVER (dc-prod-01) – SSH, vizsga felhasználó – munkamappa + 1_infra_alap.sh</span><button type="button">Másolás</button></div><pre><span class="s">mkdir -p ~/SZK-$(date +%Y%m%d)</span>
+<span class="s">cd ~/SZK-$(date +%Y%m%d)</span>
+<span class="s">cat &gt; 1_infra_alap.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 1_infra_alap.sh - SZERVER (dc-prod-01): IP, gépnév, DNS-zóna, csoport, felhasználók. Újra is futtatható.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">NEV=&#x27;dc-prod-01&#x27;</span>
+<span class="s">TARTOMANY=&#x27;prod.local&#x27;</span>
+<span class="s">IP=&#x27;192.168.100.1&#x27;</span>
+<span class="s">ATJARO=&#x27;192.168.100.254&#x27;</span>
+<span class="s">KLIENS=&#x27;kliens-dev-01&#x27;                </span><span class="c"># a kliens neve és címe a DNS-be</span>
+<span class="s">KLIENS_IP=&#x27;192.168.100.20&#x27;</span>
+<span class="s">REVZONA=&#x27;100.168.192.in-addr.arpa&#x27;    </span><span class="c"># a hálózat első 3 száma fordítva</span>
+<span class="s">TOVABBITO=&#x27;8.8.8.8&#x27;</span>
+<span class="s">CSOPORT=&#x27;g_projekttagok&#x27;</span>
+<span class="s">FELHASZNALOK=&#x27;vezeto1 fejleszto1 tesztelo1&#x27;</span>
+<span class="s">JELSZO=&#x27;Prod2026!&#x27;</span>
+<span class="s">IDOZONA=&#x27;Europe/Budapest&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="c"># Háttérfrissítés ki (különben fogja az apt-ot): ha éppen fut, megvárjuk</span>
+<span class="s">systemctl disable --now unattended-upgrades apt-daily.timer apt-daily-upgrade.timer 2&gt;/dev/null</span>
+<span class="s">pkill -TERM unattended-upgr</span>
+<span class="s">while pgrep unattended-upgr &gt;/dev/null; do echo &#x27;Háttérfrissítés: még fut, várok...&#x27;; sleep 5; done</span>
+
+<span class="c"># Gépnév, időzóna, apt csak IPv4-en, SSH jelszóval is</span>
+<span class="s">mkdir -p /etc/cloud/cloud.cfg.d /root/netplan-mentes</span>
+<span class="s">echo &#x27;preserve_hostname: true&#x27; &gt; /etc/cloud/cloud.cfg.d/99-vizsga-hostname.cfg</span>
+<span class="s">hostnamectl set-hostname &quot;$NEV&quot;</span>
+<span class="s">sed -i &#x27;/^127\.0\.1\.1/d&#x27; /etc/hosts</span>
+<span class="s">echo &quot;127.0.1.1 $NEV.$TARTOMANY $NEV&quot; &gt;&gt; /etc/hosts</span>
+<span class="s">timedatectl set-timezone &quot;$IDOZONA&quot;</span>
+<span class="s">echo &#x27;Acquire::ForceIPv4 &quot;true&quot;;&#x27; &gt; /etc/apt/apt.conf.d/99-csak-ipv4</span>
+<span class="s">echo &#x27;PasswordAuthentication yes&#x27; &gt; /etc/ssh/sshd_config.d/10-vizsga.conf</span>
+
+<span class="c"># DNS-kiszolgáló: a prod.local és a fordított zóna (AD helyett)</span>
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=600 update</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=600 install bind9 bind9-utils bind9-dnsutils</span>
+<span class="s">cat &gt; /etc/bind/named.conf.options &lt;&lt;VEGE2</span>
+<span class="s">options {</span>
+<span class="s">    directory &quot;/var/cache/bind&quot;;</span>
+<span class="s">    listen-on-v6 { none; };</span>
+<span class="s">    allow-query { 127.0.0.1; localnets; };</span>
+<span class="s">    allow-recursion { 127.0.0.1; localnets; };</span>
+<span class="s">    forwarders { $TOVABBITO; };</span>
+<span class="s">    dnssec-validation auto;</span>
+<span class="s">};</span>
+<span class="s">VEGE2</span>
+<span class="s">: &gt; /etc/bind/named.conf.local</span>
+<span class="s">for z in $TARTOMANY $REVZONA; do</span>
+<span class="s">    printf &#x27;zone &quot;%s&quot; { type master; file &quot;/etc/bind/db.%s&quot;; };\n&#x27; $z $z &gt;&gt; /etc/bind/named.conf.local</span>
+<span class="s">    printf &#x27;$TTL 3600\n@ IN SOA %s. admin.%s. ( %s 3600 900 604800 3600 )\n@ IN NS %s.\n&#x27; $NEV.$TARTOMANY $TARTOMANY $(date +%y%m%d%H%M) $NEV.$TARTOMANY &gt; /etc/bind/db.$z</span>
+<span class="s">done</span>
+<span class="s">printf &#x27;%s IN A %s\n%s IN A %s\n&#x27; $NEV $IP $KLIENS $KLIENS_IP &gt;&gt; /etc/bind/db.$TARTOMANY</span>
+<span class="s">printf &#x27;%s IN PTR %s.\n%s IN PTR %s.\n&#x27; ${IP##*.} $NEV.$TARTOMANY ${KLIENS_IP##*.} $KLIENS.$TARTOMANY &gt;&gt; /etc/bind/db.$REVZONA</span>
+<span class="s">named-checkconf</span>
+<span class="s">for z in $TARTOMANY $REVZONA; do named-checkzone $z /etc/bind/db.$z; done</span>
+<span class="s">systemctl restart named</span>
+
+<span class="c"># Statikus IP tartósan (netplan), a DNS a saját gép</span>
+<span class="s">KARTYA=$(ip route show default | awk &#x27;{print $5; exit}&#x27;)</span>
+<span class="s">echo &#x27;network: {config: disabled}&#x27; &gt; /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg</span>
+<span class="s">mv /etc/netplan/*.yaml /root/netplan-mentes/ 2&gt;/dev/null</span>
+<span class="s">cat &gt; /etc/netplan/01-vizsga.yaml &lt;&lt;VEGE2</span>
+<span class="s">network:</span>
+<span class="s">  version: 2</span>
+<span class="s">  ethernets:</span>
+<span class="s">    $KARTYA:</span>
+<span class="s">      dhcp4: false</span>
+<span class="s">      addresses: [$IP/24]</span>
+<span class="s">      routes: [{to: default, via: $ATJARO}]</span>
+<span class="s">      nameservers:</span>
+<span class="s">        addresses: [127.0.0.1]</span>
+<span class="s">        search: [$TARTOMANY]</span>
+<span class="s">VEGE2</span>
+<span class="s">chmod 600 /etc/netplan/01-vizsga.yaml</span>
+<span class="s">netplan apply</span>
+<span class="s">sleep 5</span>
+<span class="s">resolvectl revert &quot;$KARTYA&quot;           </span><span class="c"># a konzolon kézzel beírt DNS törlése</span>
+<span class="s">sshd -t &amp;&amp; systemctl restart ssh</span>
+
+<span class="c"># Csoport és felhasználók</span>
+<span class="s">groupadd -f &quot;$CSOPORT&quot;</span>
+<span class="s">for f in $FELHASZNALOK; do</span>
+<span class="s">    id &quot;$f&quot; &gt;/dev/null 2&gt;&amp;1 || useradd -m -s /bin/bash &quot;$f&quot;</span>
+<span class="s">    usermod -aG &quot;$CSOPORT&quot; &quot;$f&quot;</span>
+<span class="s">    echo &quot;$f:$JELSZO&quot; | chpasswd</span>
+<span class="s">done</span>
+
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">hostname -f                           </span><span class="c"># a gép teljes neve</span>
+<span class="s">ip -4 -br addr show &quot;$KARTYA&quot;         </span><span class="c"># a cím</span>
+<span class="s">ip route | grep default               </span><span class="c"># az átjáró</span>
+<span class="s">resolvectl dns &quot;$KARTYA&quot;              </span><span class="c"># a DNS: 127.0.0.1</span>
+<span class="s">timedatectl | grep &#x27;Time zone&#x27;</span>
+<span class="s">ping -c 2 -W 2 8.8.8.8 | grep received     </span><span class="c"># 2 received</span>
+<span class="s">for n in $NEV $KLIENS; do echo &quot;$n.$TARTOMANY -&gt; $(dig +short @127.0.0.1 $n.$TARTOMANY)&quot;; done</span>
+<span class="s">echo &quot;$IP -&gt; $(dig +short @127.0.0.1 -x $IP)&quot;</span>
+<span class="s">echo &quot;ubuntu.com -&gt; $(dig +short @127.0.0.1 ubuntu.com | grep -v &#x27;;;&#x27; | head -1)&quot;</span>
+<span class="s">getent group &quot;$CSOPORT&quot;               </span><span class="c"># mindhárom felhasználó</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 1_infra_alap.sh 2&gt;&amp;1 | tee 1_infra_alap.log</span></pre></div>
+<p>Elvárt: kétszer „loaded serial … OK” · dc-prod-01.prod.local · eth0 192.168.100.1/24 · default via 192.168.100.254 · eth0: 127.0.0.1 · 2 received · dc-prod-01.prod.local -&gt; 192.168.100.1 · kliens-dev-01.prod.local -&gt; 192.168.100.20 · 192.168.100.1 -&gt; dc-prod-01.prod.local. · ubuntu.com -&gt; egy IP-cím · <b>g_projekttagok … vezeto1,fejleszto1,tesztelo1</b>.</p>
+<h2>2. 2_JOGOK_ACL.SH – PROJEKTEK MAPPA: ÖRÖKLŐDÉS, JOGOK, MEGOSZTÁS, TESZTFÁJLOK</h2>
+<p>Telepít (acl, samba, smbclient) – Avast-pajzsok ki.</p>
+<div class="blk S"><div class="lab"><span>SZERVER (dc-prod-01) – SSH, vizsga felhasználó – 2_jogok_acl.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 2_jogok_acl.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 2_jogok_acl.sh - SZERVER: Projektek mappa: öröklődés ki, mások ki, jogok, Samba-megosztás, 10 tesztfájl. Újra is futtatható.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">MAPPA=&#x27;/srv/Projektek&#x27;</span>
+<span class="s">MEGOSZTAS=&#x27;Projektek&#x27;</span>
+<span class="s">TELJES=&#x27;vezeto1&#x27;                      </span><span class="c"># FullControl: ő a tulajdonos, a jogokat is állíthatja</span>
+<span class="s">MODOSIT=&#x27;g_projekttagok&#x27;              </span><span class="c"># Modify: olvas, ír, töröl</span>
+<span class="s">FELHASZNALOK=&#x27;vezeto1 fejleszto1 tesztelo1&#x27;</span>
+<span class="s">JELSZO=&#x27;Prod2026!&#x27;                    </span><span class="c"># a megosztáshoz is ez a jelszó</span>
+<span class="c"># ====================</span>
+
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=600 update</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=600 install acl samba smbclient</span>
+
+<span class="s">mkdir -p &quot;$MAPPA&quot;</span>
+<span class="c"># 1) Öröklődés ki: minden korábbi és a szülőmappától kapott ACL törlése</span>
+<span class="s">setfacl -R -b &quot;$MAPPA&quot;</span>
+<span class="c"># 2) Users ki: a &quot;mások&quot; (others) jogai 0 · tulajdonos: TELJES · a 2-es (setgid) miatt az új fájlok csoportja is MODOSIT</span>
+<span class="s">chown &quot;$TELJES:$MODOSIT&quot; &quot;$MAPPA&quot;</span>
+<span class="s">chmod 2770 &quot;$MAPPA&quot;</span>
+<span class="c"># 3) Új jogok a mappára és mindenre, ami benne van; a d: sor az alapértelmezés: az új fájlok és almappák ezt öröklik</span>
+<span class="s">setfacl -R -m &quot;u:$TELJES:rwX,g:$MODOSIT:rwX,o::-&quot; &quot;$MAPPA&quot;</span>
+<span class="s">setfacl -R -d -m &quot;u:$TELJES:rwX,g:$MODOSIT:rwX,o::-&quot; &quot;$MAPPA&quot;</span>
+
+<span class="c"># 10 tesztfájl, mindegyikben az aktuális dátum és idő</span>
+<span class="s">for i in $(seq 10); do date &#x27;+%F %T&#x27; &gt; &quot;$MAPPA/adat_$i.txt&quot;; done</span>
+
+<span class="c"># Megosztás: bármelyik hitelesített felhasználó csatlakozhat, a jogokat a mappa ACL-je dönti el</span>
+<span class="s">[ -f /etc/samba/smb.conf.eredeti ] || cp /etc/samba/smb.conf /etc/samba/smb.conf.eredeti</span>
+<span class="s">cat &gt; /etc/samba/smb.conf &lt;&lt;VEGE2</span>
+<span class="s">[global]</span>
+<span class="s">    server string = Prod fajlszerver</span>
+<span class="s">    server role = standalone server</span>
+<span class="s">    map to guest = never</span>
+
+<span class="s">[$MEGOSZTAS]</span>
+<span class="s">    path = $MAPPA</span>
+<span class="s">    read only = no</span>
+<span class="s">    guest ok = no</span>
+<span class="s">    inherit acls = yes</span>
+<span class="s">    create mask = 0660</span>
+<span class="s">    directory mask = 0770</span>
+<span class="s">    map archive = no</span>
+<span class="s">VEGE2</span>
+<span class="s">for f in $FELHASZNALOK; do printf &#x27;%s\n%s\n&#x27; &quot;$JELSZO&quot; &quot;$JELSZO&quot; | smbpasswd -s -a &quot;$f&quot;; done</span>
+<span class="s">testparm -s 2&gt;/dev/null | sed -n &quot;/\[$MEGOSZTAS\]/,\$p&quot;</span>
+<span class="s">systemctl enable -q smbd</span>
+<span class="s">systemctl restart smbd</span>
+
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">getfacl -p &quot;$MAPPA&quot;</span>
+<span class="s">ls -l &quot;$MAPPA&quot;</span>
+<span class="s">smbclient -L localhost -U &quot;$TELJES%$JELSZO&quot; 2&gt;/dev/null | grep Disk</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 2_jogok_acl.sh 2&gt;&amp;1 | tee 2_jogok_acl.log</span></pre></div>
+<p>Elvárt a getfacl-ban: owner: vezeto1, group: g_projekttagok · <b>user:vezeto1:rwx</b> · <b>group:g_projekttagok:rwx</b> · <b>other::---</b> · ugyanezek default: sorokkal (= öröklődik) · adat_1.txt … adat_10.txt · Projektek Disk.</p>
+<h2>3. 3_RIPORT_ES_UTEMEZES.SH – NAPI RIPORT, 07:00</h2>
+<p>A cron általában fent van, az apt csak ellenőrzi. A futás 1–2 perc: megvárja, amíg a cron magától lefuttatja a riportot.</p>
+<div class="blk S"><div class="lab"><span>SZERVER (dc-prod-01) – SSH, vizsga felhasználó – 3_riport_es_utemezes.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 3_riport_es_utemezes.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 3_riport_es_utemezes.sh - SZERVER: napi riport szkript + ütemezett feladat (minden nap 07:00, root). Újra is futtatható.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">RIPORT=&#x27;/usr/local/sbin/napi_riport.sh&#x27;</span>
+<span class="s">FELADAT=&#x27;napi_riport&#x27;                 </span><span class="c"># a /etc/cron.d fájl neve (pont nélkül!)</span>
+<span class="s">IDO=&#x27;0 7 * * *&#x27;                       </span><span class="c"># perc óra nap hónap hétnap: minden nap 07:00</span>
+<span class="s">KIMENET=&#x27;/srv/Projektek&#x27;              </span><span class="c"># ide kerül a két riport</span>
+<span class="c"># ====================</span>
+
+<span class="s">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="s">apt-get -y -q -o DPkg::Lock::Timeout=600 install cron</span>
+
+<span class="c"># A riport szkript megírása (&#x27;VEGE2&#x27; aposztrófban: a $ jelek szó szerint kerülnek a fájlba)</span>
+<span class="s">cat &gt; &quot;$RIPORT&quot; &lt;&lt;&#x27;VEGE2&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># napi_riport.sh - aktív felhasználók CSV-be + leállt automatikus szolgáltatások</span>
+<span class="s">KIMENET=&#x27;IDE&#x27;</span>
+<span class="s">PATH=/usr/sbin:/usr/bin:/sbin:/bin</span>
+
+<span class="c"># Aktív = van jelszava és nincs letiltva (passwd -S: P)</span>
+<span class="s">echo &#x27;nev,csoportok,home&#x27; &gt; &quot;$KIMENET/aktiv_felhasznalok.csv&quot;</span>
+<span class="s">awk -F: &#x27;$3 &gt;= 1000 &amp;&amp; $3 &lt; 60000 {print $1, $6}&#x27; /etc/passwd | while read -r f h; do</span>
+<span class="s">    [ &quot;$(passwd -S &quot;$f&quot; | cut -d&#x27; &#x27; -f2)&quot; = P ] &amp;&amp; echo &quot;$f,$(id -nG &quot;$f&quot;),$h&quot; &gt;&gt; &quot;$KIMENET/aktiv_felhasznalok.csv&quot;</span>
+<span class="s">done</span>
+
+<span class="c"># Automatikusan induló (enabled), de most nem futó szolgáltatások</span>
+<span class="s">{</span>
+<span class="s">    echo &quot;== $(hostname) - $(date &#x27;+%F %T&#x27;) ==&quot;</span>
+<span class="s">    for s in $(systemctl list-unit-files --type=service --state=enabled --no-legend | awk &#x27;{print $1}&#x27; | grep -v &#x27;@&#x27;); do</span>
+<span class="s">        a=$(systemctl is-active &quot;$s&quot;); [ &quot;$a&quot; = active ] || printf &#x27;%-45s %s\n&#x27; &quot;$s&quot; &quot;$a&quot;</span>
+<span class="s">    done</span>
+<span class="s">} &gt; &quot;$KIMENET/leallt_szolgaltatasok.txt&quot;</span>
+<span class="s">VEGE2</span>
+<span class="s">sed -i &quot;s|^KIMENET=&#x27;IDE&#x27;|KIMENET=&#x27;$KIMENET&#x27;|&quot; &quot;$RIPORT&quot;</span>
+<span class="s">chmod 750 &quot;$RIPORT&quot;</span>
+<span class="s">bash -n &quot;$RIPORT&quot; &amp;&amp; echo &#x27;A riport szkript: rendben&#x27;</span>
+
+<span class="c"># Ütemezett feladat: root nevében (a SYSTEM megfelelője)</span>
+<span class="s">echo &quot;$IDO root $RIPORT&quot; &gt; &quot;/etc/cron.d/$FELADAT&quot;</span>
+<span class="s">systemctl enable -q --now cron</span>
+
+<span class="c"># Próba: ugyanezt a cron futtassa le a következő percben, ne kézzel indítsuk</span>
+<span class="s">rm -f &quot;$KIMENET/aktiv_felhasznalok.csv&quot; &quot;$KIMENET/leallt_szolgaltatasok.txt&quot;</span>
+<span class="s">echo &quot;* * * * * root $RIPORT&quot; &gt; /etc/cron.d/proba</span>
+<span class="s">echo &#x27;Várok a cron első futására (legfeljebb másfél perc)...&#x27;</span>
+<span class="s">for i in $(seq 45); do [ -s &quot;$KIMENET/leallt_szolgaltatasok.txt&quot; ] &amp;&amp; break; sleep 2; done</span>
+<span class="s">rm -f /etc/cron.d/proba</span>
+<span class="s">while pgrep -f &quot;$RIPORT&quot; &gt;/dev/null; do sleep 1; done     </span><span class="c"># amíg a riport végez</span>
+
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">cat &quot;/etc/cron.d/$FELADAT&quot;</span>
+<span class="s">ls -l &quot;$KIMENET&quot;/aktiv_felhasznalok.csv &quot;$KIMENET&quot;/leallt_szolgaltatasok.txt</span>
+<span class="s">cat &quot;$KIMENET/aktiv_felhasznalok.csv&quot;</span>
+<span class="s">head -8 &quot;$KIMENET/leallt_szolgaltatasok.txt&quot;</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 3_riport_es_utemezes.sh 2&gt;&amp;1 | tee 3_riport_es_utemezes.log</span></pre></div>
+<p>Elvárt: A riport szkript: rendben · <b>0 7 * * * root /usr/local/sbin/napi_riport.sh</b> · két friss fájl · a CSV-ben vizsga, vezeto1, fejleszto1, tesztelo1 · a leállt, de automatikusan induló szolgáltatások listája.</p>
+<h2>4. KLIENS: KONZOL, SSH, 4_KLIENS_KONFIG.SH</h2>
+<p><b>4.1 Indítás a gazdagépen</b>:</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – rendszergazdai PowerShell</span><button type="button">Másolás</button></div><pre><span class="h">Start-VM -Name &#x27;UBU-KLIENS&#x27;</span>
+<span class="h">vmconnect.exe localhost &#x27;UBU-KLIENS&#x27;</span></pre></div>
+<p><b>4.2 A kliens konzolján (Hyper-V ablak), kézzel</b> – belépés: vizsga-kliens / Password123. A cím 192.168.100.20, <b>a DNS a szervered: 192.168.100.1</b>. Az apt-get update előtt Avast-pajzsok ki.</p>
+<div class="blk W"><div class="lab"><span>KLIENS – konzol, kézzel</span><button type="button">Másolás</button></div><pre><span class="w">sudo -s</span>
+<span class="w">ip link set eth0 up</span>
+<span class="w">ip addr add 192.168.100.20/24 dev eth0</span>
+<span class="w">ip route add default via 192.168.100.254</span>
+<span class="w">resolvectl dns eth0 192.168.100.1</span>
+<span class="w">echo &#x27;Acquire::ForceIPv4 &quot;true&quot;;&#x27; | tee /etc/apt/apt.conf.d/99-csak-ipv4</span>
+<span class="w">apt-get update</span>
+<span class="w">NEEDRESTART_MODE=a apt-get install -y openssh-server</span>
+<span class="w">exit</span></pre></div>
+<p><b>Ha az install sor „Could not get lock … (unattended-upgr)” hibát ír</b>: a háttérfrissítés fogja a telepítőt. Két sor, a második magától megvárja: <b>sudo pkill unattended-upgr</b>, majd <b>sudo NEEDRESTART_MODE=a apt-get -o DPkg::Lock::Timeout=600 install -y openssh-server</b>. Végleges megoldás a laborgépeken: a 00 jegyzet 7. lépése (egyszer kell megcsinálni).</p>
+<p>Elvárt: „Setting up openssh-server”. Ha az update „Temporary failure resolving” hibát ad: a szerver DNS-e nem érhető el (1. lépés).</p>
+<p><b>4.3 SSH a gazdagépről, új terminálfülben</b> (jelszó: Password123):</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – Terminal, új fül</span><button type="button">Másolás</button></div><pre><span class="h">ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR vizsga-kliens@192.168.100.20</span></pre></div>
+<p><b>4.4 4_kliens_konfig.sh</b> – hálózat, folyamatlista a szerverre, proxy, tűzfal. Telepít (smbclient, ufw, curl) – Avast-pajzsok ki:</p>
+<div class="blk W"><div class="lab"><span>KLIENS (kliens-dev-01) – SSH, vizsga-kliens felhasználó – munkamappa + 4_kliens_konfig.sh</span><button type="button">Másolás</button></div><pre><span class="w">mkdir -p ~/SZK-$(date +%Y%m%d)</span>
+<span class="w">cd ~/SZK-$(date +%Y%m%d)</span>
+<span class="w">cat &gt; 4_kliens_konfig.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 4_kliens_konfig.sh - KLIENS (kliens-dev-01): IP, gépnév, proxy, tűzfal, folyamatlista a szerver megosztására. Újra is futtatható.</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="w">NEV=&#x27;kliens-dev-01&#x27;</span>
+<span class="w">TARTOMANY=&#x27;prod.local&#x27;</span>
+<span class="w">IP=&#x27;192.168.100.20/24&#x27;</span>
+<span class="w">ATJARO=&#x27;192.168.100.254&#x27;</span>
+<span class="w">DNS=&#x27;192.168.100.1&#x27;                   </span><span class="c"># a szerver</span>
+<span class="w">PROXY=&#x27;http://192.168.100.250:8080&#x27;</span>
+<span class="w">KIVETEL=&#x27;localhost,127.0.0.1,.prod.local&#x27;        </span><span class="c"># ezekhez nem kell proxy</span>
+<span class="w">BELSO=&#x27;192.168.100.0/24&#x27;              </span><span class="c"># SSH csak innen, minden más bejövő tiltva</span>
+<span class="w">SZERVER=&#x27;dc-prod-01.prod.local&#x27;</span>
+<span class="w">MEGOSZTAS=&#x27;Projektek&#x27;</span>
+<span class="w">FELH=&#x27;fejleszto1&#x27;</span>
+<span class="w">JELSZO=&#x27;Prod2026!&#x27;</span>
+<span class="w">IDOZONA=&#x27;Europe/Budapest&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="c"># Háttérfrissítés ki (különben fogja az apt-ot): ha éppen fut, megvárjuk</span>
+<span class="w">systemctl disable --now unattended-upgrades apt-daily.timer apt-daily-upgrade.timer 2&gt;/dev/null</span>
+<span class="w">pkill -TERM unattended-upgr</span>
+<span class="w">while pgrep unattended-upgr &gt;/dev/null; do echo &#x27;Háttérfrissítés: még fut, várok...&#x27;; sleep 5; done</span>
+
+<span class="c"># Gépnév, időzóna, apt csak IPv4-en, SSH jelszóval is</span>
+<span class="w">mkdir -p /etc/cloud/cloud.cfg.d /root/netplan-mentes</span>
+<span class="w">echo &#x27;preserve_hostname: true&#x27; &gt; /etc/cloud/cloud.cfg.d/99-vizsga-hostname.cfg</span>
+<span class="w">hostnamectl set-hostname &quot;$NEV&quot;</span>
+<span class="w">sed -i &#x27;/^127\.0\.1\.1/d&#x27; /etc/hosts</span>
+<span class="w">echo &quot;127.0.1.1 $NEV.$TARTOMANY $NEV&quot; &gt;&gt; /etc/hosts</span>
+<span class="w">timedatectl set-timezone &quot;$IDOZONA&quot;</span>
+<span class="w">echo &#x27;Acquire::ForceIPv4 &quot;true&quot;;&#x27; &gt; /etc/apt/apt.conf.d/99-csak-ipv4</span>
+<span class="w">echo &#x27;PasswordAuthentication yes&#x27; &gt; /etc/ssh/sshd_config.d/10-vizsga.conf</span>
+
+<span class="c"># Statikus IP tartósan (netplan)</span>
+<span class="w">KARTYA=$(ip route show default | awk &#x27;{print $5; exit}&#x27;)</span>
+<span class="w">echo &#x27;network: {config: disabled}&#x27; &gt; /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg</span>
+<span class="w">mv /etc/netplan/*.yaml /root/netplan-mentes/ 2&gt;/dev/null</span>
+<span class="w">cat &gt; /etc/netplan/01-vizsga.yaml &lt;&lt;VEGE2</span>
+<span class="w">network:</span>
+<span class="w">  version: 2</span>
+<span class="w">  ethernets:</span>
+<span class="w">    $KARTYA:</span>
+<span class="w">      dhcp4: false</span>
+<span class="w">      addresses: [$IP]</span>
+<span class="w">      routes: [{to: default, via: $ATJARO}]</span>
+<span class="w">      nameservers:</span>
+<span class="w">        addresses: [$DNS]</span>
+<span class="w">        search: [$TARTOMANY]</span>
+<span class="w">VEGE2</span>
+<span class="w">chmod 600 /etc/netplan/01-vizsga.yaml</span>
+<span class="w">netplan apply</span>
+<span class="w">sleep 5</span>
+<span class="w">resolvectl revert &quot;$KARTYA&quot;           </span><span class="c"># a konzolon kézzel beírt DNS törlése</span>
+<span class="w">sshd -t &amp;&amp; systemctl restart ssh</span>
+
+<span class="c"># Telepítés MÉG a proxy beállítása előtt (ez a proxy a laborban nem létezik; ismételt futásnál itt kikapcsoljuk)</span>
+<span class="w">rm -f /etc/apt/apt.conf.d/95-proxy</span>
+<span class="w">unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY</span>
+<span class="w">export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a</span>
+<span class="w">apt-get -y -q -o DPkg::Lock::Timeout=600 update</span>
+<span class="w">apt-get -y -q -o DPkg::Lock::Timeout=600 install smbclient ufw curl</span>
+
+<span class="c"># Futó folyamatok listája a szerver megosztására</span>
+<span class="w">ps -eo user,pid,%cpu,%mem,comm --sort=-%mem &gt; /tmp/kliens_folyamatok.txt</span>
+<span class="w">smbclient &quot;//$SZERVER/$MEGOSZTAS&quot; -U &quot;$FELH%$JELSZO&quot; -c &#x27;lcd /tmp; put kliens_folyamatok.txt; ls kliens*&#x27;</span>
+
+<span class="c"># Proxy minden felhasználónak és programnak (/etc/environment), külön az apt-nak</span>
+<span class="w">sed -i &#x27;/_proxy=/Id&#x27; /etc/environment</span>
+<span class="w">printf &#x27;http_proxy=&quot;%s&quot;\nhttps_proxy=&quot;%s&quot;\nno_proxy=&quot;%s&quot;\n&#x27; &quot;$PROXY&quot; &quot;$PROXY&quot; &quot;$KIVETEL&quot; &gt;&gt; /etc/environment</span>
+<span class="w">echo &quot;Acquire::http::Proxy \&quot;$PROXY\&quot;;&quot; &gt; /etc/apt/apt.conf.d/95-proxy</span>
+
+<span class="c"># Tűzfal: minden bejövő tiltva, SSH csak a belső hálóról</span>
+<span class="w">ufw --force reset &gt;/dev/null</span>
+<span class="w">ufw default deny incoming</span>
+<span class="w">ufw default allow outgoing</span>
+<span class="w">ufw allow from &quot;$BELSO&quot; to any port 22 proto tcp</span>
+<span class="w">ufw --force enable</span>
+
+<span class="w">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="w">hostname -f                           </span><span class="c"># a gép teljes neve</span>
+<span class="w">ip -4 -br addr show &quot;$KARTYA&quot;</span>
+<span class="w">resolvectl dns &quot;$KARTYA&quot;</span>
+<span class="w">ping -c 2 -W 2 8.8.8.8 | grep received     </span><span class="c"># 2 received (a ping nem megy a proxyn át)</span>
+<span class="w">echo &#x27;-- proxy (új belépésnél):&#x27;; su - &quot;$SUDO_USER&quot; -c &#x27;env | grep -i _proxy&#x27;</span>
+<span class="w">grep Proxy /etc/apt/apt.conf.d/95-proxy</span>
+<span class="w">echo &#x27;-- tűzfal:&#x27;; ufw status verbose | grep -E &#x27;Status|Default|22&#x27;</span>
+<span class="w">VEGE</span>
+<span class="w">echo &#x27;Password123&#x27; | sudo -S bash 4_kliens_konfig.sh 2&gt;&amp;1 | tee 4_kliens_konfig.log</span></pre></div>
+<p>Elvárt: <b>putting file kliens_folyamatok.txt</b> · kliens-dev-01.prod.local · eth0 192.168.100.20/24 · eth0: 192.168.100.1 · 2 received · http_proxy, https_proxy = http://192.168.100.250:8080, no_proxy … .prod.local · Status: active · Default: deny (incoming) · 22/tcp ALLOW IN 192.168.100.0/24.</p>
+<h2>5. 5_ELLENORZES.SH – SZERVER: MINDEN PRÓBA</h2>
+<p>A szerver ablakában (vizsga@dc-prod-01). Nem telepít semmit.</p>
+<div class="blk S"><div class="lab"><span>SZERVER (dc-prod-01) – SSH, vizsga felhasználó – 5_ellenorzes.sh</span><button type="button">Másolás</button></div><pre><span class="s">cd &quot;$(ls -d ~/SZK-* | tail -1)&quot;          </span><span class="c"># a legutóbbi munkamappa</span>
+<span class="s">cat &gt; 5_ellenorzes.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="c">#!/bin/bash</span>
+<span class="c"># 5_ellenorzes.sh - SZERVER: jogok, öröklődés, riport, kliens fájlja OK / HIBA sorokkal</span>
+
+<span class="c"># ===== VÁLTOZÓK =====</span>
+<span class="s">MAPPA=&#x27;/srv/Projektek&#x27;</span>
+<span class="s">TELJES=&#x27;vezeto1&#x27;</span>
+<span class="s">TAG=&#x27;fejleszto1&#x27;</span>
+<span class="s">MASIK_TAG=&#x27;tesztelo1&#x27;</span>
+<span class="s">KLIENS=&#x27;kliens-dev-01.prod.local&#x27;</span>
+<span class="c"># ====================</span>
+
+<span class="s">jo()  { [ &quot;$1&quot; = 0 ] &amp;&amp; echo &quot;OK    $2&quot; || echo &quot;HIBA  $2&quot;; }</span>
+<span class="s">nem() { [ &quot;$1&quot; != 0 ] &amp;&amp; echo &quot;OK    $2&quot; || echo &quot;HIBA  $2&quot;; }</span>
+<span class="s">mint() { runuser -u &quot;$1&quot; -- bash -c &quot;$2&quot; &gt;/dev/null 2&gt;&amp;1; }       </span><span class="c"># parancs egy másik felhasználó nevében</span>
+
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">mint nobody &quot;ls &#x27;$MAPPA&#x27;&quot;;                              nem $? &#x27;kívülálló (nem csoporttag) nem látja a mappát&#x27;</span>
+<span class="s">mint $TAG &quot;echo uj &gt; &#x27;$MAPPA/proba.txt&#x27;&quot;;               jo $? &quot;$TAG létrehozhat fájlt&quot;</span>
+<span class="s">mint $MASIK_TAG &quot;echo mod &gt;&gt; &#x27;$MAPPA/proba.txt&#x27;&quot;;       jo $? &quot;$MASIK_TAG módosíthatja $TAG fájlját (öröklődő jog)&quot;</span>
+<span class="s">mint $MASIK_TAG &quot;chmod 777 &#x27;$MAPPA&#x27;&quot;;                   nem $? &quot;$MASIK_TAG a mappa jogait nem állíthatja (Modify)&quot;</span>
+<span class="s">mint $TELJES &quot;chmod g+rwx &#x27;$MAPPA&#x27;&quot;;                    jo $? &quot;$TELJES a mappa jogait is állíthatja (FullControl)&quot;</span>
+<span class="s">mint $MASIK_TAG &quot;rm -f &#x27;$MAPPA/proba.txt&#x27;&quot;;             jo $? &quot;$MASIK_TAG törölheti&quot;</span>
+<span class="s">getfacl -cp &quot;$MAPPA/adat_1.txt&quot; | grep -q &quot;user:$TELJES:rw&quot;; jo $? &quot;az adat_1.txt örökölte $TELJES jogát&quot;</span>
+<span class="s">[ &quot;$(ls &quot;$MAPPA&quot;/adat_*.txt | wc -l)&quot; = 10 ];           jo $? &#x27;10 tesztfájl megvan&#x27;</span>
+<span class="s">[ -s &quot;$MAPPA/aktiv_felhasznalok.csv&quot; ];                 jo $? &#x27;riport: aktiv_felhasznalok.csv&#x27;</span>
+<span class="s">[ -s &quot;$MAPPA/leallt_szolgaltatasok.txt&quot; ];              jo $? &#x27;riport: leallt_szolgaltatasok.txt&#x27;</span>
+<span class="s">grep -q &#x27;^0 7 \* \* \* root&#x27; /etc/cron.d/napi_riport;   jo $? &#x27;ütemezve: minden nap 07:00, root&#x27;</span>
+<span class="s">[ -s &quot;$MAPPA/kliens_folyamatok.txt&quot; ];                  jo $? &#x27;a kliens folyamatlistája megérkezett&#x27;</span>
+<span class="s">mint $MASIK_TAG &quot;test -r &#x27;$MAPPA/kliens_folyamatok.txt&#x27; -a -w &#x27;$MAPPA/kliens_folyamatok.txt&#x27;&quot;; jo $? &quot;$MASIK_TAG ezt is módosíthatja (a megosztáson érkezett fájl is örökölt)&quot;</span>
+<span class="s">C=$(dig +short @127.0.0.1 $KLIENS); ping -c 1 -W 2 &quot;$C&quot; &gt;/dev/null; jo $? &quot;$KLIENS -&gt; $C elérhető&quot;</span>
+<span class="s">timeout 4 bash -c &quot;&lt;/dev/tcp/$C/22&quot; 2&gt;/dev/null;        jo $? &#x27;a kliens SSH-ja a belső hálóról nyitva&#x27;</span>
+<span class="s">timeout 4 bash -c &quot;&lt;/dev/tcp/$C/80&quot; 2&gt;/dev/null;        nem $? &#x27;a kliens 80-as portja zárva&#x27;</span>
+<span class="s">ls -l &quot;$MAPPA&quot;</span>
+<span class="s">VEGE</span>
+<span class="s">echo &#x27;Password123&#x27; | sudo -S bash 5_ellenorzes.sh 2&gt;&amp;1 | tee 5_ellenorzes.log</span></pre></div>
+<p>Elvárt: <b>minden sor OK</b>, alatta a mappa fájljai: 10 adat_ fájl, a két riport és a kliens_folyamatok.txt.</p>
+<script>
+document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+ var t=b.closest('.blk').querySelector('pre').innerText;
+ function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+ try{navigator.clipboard.writeText(t).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var r=document.createRange();r.selectNodeContents(b.closest('.blk').querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+})});
+</script></body></html>
