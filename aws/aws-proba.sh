@@ -2405,7 +2405,7 @@ cat > 99_takaritas.sh <<'PROBAVEGE'
 # ===== VÁLTOZÓK =====
 REGIO='us-east-1'                     # melyik régióban
 GEP_TORLES='proba1'                   # gépet kell véglegesen törölni, a fix címével együtt - nevek szóközzel
-LEMEZ_TORLES='proba-adat proba-adat2' # ha lemezt és a pillanatképeit kell törölni - nevek szóközzel
+LEMEZ_TORLES='proba-adat proba-adat2' # lemezt és a pillanatképeit kell törölni - nevek szóközzel
 DB_KEP_TORLES='proba-db'              # az adatbázis kézzel készített pillanatképei sem kellenek - az adatbázis neve
 # ===== PARANCSOK =====
 # A kimenet ne álljon meg lapozni

@@ -10,7 +10,7 @@ param([string[]]$Csak, [switch]$Javitas, [string]$Innen, [string]$KliensNev = 'v
 $SRV = 'VIZSGA-SRV'; $KL = 'VIZSGA-KLIENS'; $SW = 'Vizsga'
 $ROOT = 'C:\HyperV'; $LEMEZEK = "$ROOT\proba-lemezek"; $FAJL = "$ROOT\proba-eredmeny.txt"; $JSZ = 'Password123'
 $ProgressPreference = 'SilentlyContinue'
-if ($Javitas) { $Csak = 's08_dns,s10_rras,95_rras_szerver,95_rras_kliens,s10_nat,s10_nat,92_szerver,k19b_beallitasok,93_kliens,k19b_proxy_ki,94_kliens_vege,k21_ellenorzes' }
+if ($Javitas) { $Csak = 's03_szabalyok,s07_mappak,s08_dns,s10_rras,95_rras_szerver,95_rras_kliens,s10_nat,92_szerver' }
 
 $SZKRIPT = [ordered]@{}
 $SZKRIPT['s01_alap'] = @'
@@ -611,7 +611,7 @@ if ($HOME_KVOTA) {
 # [MEGHAJTO MEGHAJTO_CIMKE] Meghajtó mindenkinek bejelentkezési szkripttel (NETLOGON\meghajto.cmd)
 if ($MEGHAJTO) {
     $b, $m = $MEGHAJTO -split ':'; $cmd = @("net use ${b}: \\$env:COMPUTERNAME\$m /persistent:no")
-    if ($MEGHAJTO_CIMKE) { $cmd += "reg add `"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\MountPoints2\##$env:COMPUTERNAME#$m`" /v _LabelFromReg /d `"$MEGHAJTO_CIMKE`" /f" }
+    if ($MEGHAJTO_CIMKE) { $cmd += "powershell -NoProfile -Command `"[Microsoft.Win32.Registry]::SetValue('HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\MountPoints2\##$env:COMPUTERNAME#$m', '_LabelFromReg', '$MEGHAJTO_CIMKE')`"" }
     Set-Content -Path "$((Get-SmbShare -Name NETLOGON).Path)\meghajto.cmd" -Value $cmd -Encoding Oem
     foreach ($l in kik 'mindenki') { Set-ADUser -Identity $l -ScriptPath 'meghajto.cmd' }
 }
@@ -972,16 +972,16 @@ foreach ($s in sorok $TILTOTT_WEB) {
 }
 # [TILTASOK] Vezérlőpult, parancssor, regedit, Feladatkezelő, Futtatás, USB-tár tiltása
 $KULCS = @{
-    vezerlopult    = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer', 'NoControlPanel'
-    parancssor     = 'HKCU\Software\Policies\Microsoft\Windows\System', 'DisableCMD'
-    regedit        = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\System', 'DisableRegistryTools'
-    feladatkezelo  = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\System', 'DisableTaskMgr'
-    futtatas       = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer', 'NoRun'
-    usb            = 'HKCU\Software\Policies\Microsoft\Windows\RemovableStorageDevices', 'Deny_All'
+    vezerlopult    = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer', 'NoControlPanel', 1
+    parancssor     = 'HKCU\Software\Policies\Microsoft\Windows\System', 'DisableCMD', 2      # 2: az ablak tiltva, de a bejelentkezési szkript lefut (1-nél az sem)
+    regedit        = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\System', 'DisableRegistryTools', 1
+    feladatkezelo  = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\System', 'DisableTaskMgr', 1
+    futtatas       = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer', 'NoRun', 1
+    usb            = 'HKCU\Software\Policies\Microsoft\Windows\RemovableStorageDevices', 'Deny_All', 1
 }
 foreach ($s in sorok $TILTASOK) {
     $g, $ou, $mit = $s -split ':', 3; gpo $g $ou
-    foreach ($t in szavak $mit) { Set-GPRegistryValue -Name $g -Key $KULCS[$t][0] -ValueName $KULCS[$t][1] -Type DWord -Value 1 | Out-Null }
+    foreach ($t in szavak $mit) { Set-GPRegistryValue -Name $g -Key $KULCS[$t][0] -ValueName $KULCS[$t][1] -Type DWord -Value $KULCS[$t][2] | Out-Null }
 }
 # [TUZFAL_GPO] Tűzfal bekapcsolása minden gépen, mindhárom profilon
 if ($TUZFAL_GPO) { gpo $TUZFAL_GPO ''; Set-NetFirewallProfile -PolicyStore "$TART\$TUZFAL_GPO" -Profile Domain, Private, Public -Enabled True }
@@ -1112,7 +1112,7 @@ if ($HOME_KVOTA) {
 # [MEGHAJTO MEGHAJTO_CIMKE] Meghajtó mindenkinek bejelentkezési szkripttel (NETLOGON\meghajto.cmd)
 if ($MEGHAJTO) {
     $b, $m = $MEGHAJTO -split ':'; $cmd = @("net use ${b}: \\$env:COMPUTERNAME\$m /persistent:no")
-    if ($MEGHAJTO_CIMKE) { $cmd += "reg add `"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\MountPoints2\##$env:COMPUTERNAME#$m`" /v _LabelFromReg /d `"$MEGHAJTO_CIMKE`" /f" }
+    if ($MEGHAJTO_CIMKE) { $cmd += "powershell -NoProfile -Command `"[Microsoft.Win32.Registry]::SetValue('HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\MountPoints2\##$env:COMPUTERNAME#$m', '_LabelFromReg', '$MEGHAJTO_CIMKE')`"" }
     Set-Content -Path "$((Get-SmbShare -Name NETLOGON).Path)\meghajto.cmd" -Value $cmd -Encoding Oem
     foreach ($l in kik 'mindenki') { Set-ADUser -Identity $l -ScriptPath 'meghajto.cmd' }
 }
@@ -1277,7 +1277,7 @@ if ($HOME_KVOTA) {
 # [MEGHAJTO MEGHAJTO_CIMKE] Meghajtó mindenkinek bejelentkezési szkripttel (NETLOGON\meghajto.cmd)
 if ($MEGHAJTO) {
     $b, $m = $MEGHAJTO -split ':'; $cmd = @("net use ${b}: \\$env:COMPUTERNAME\$m /persistent:no")
-    if ($MEGHAJTO_CIMKE) { $cmd += "reg add `"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\MountPoints2\##$env:COMPUTERNAME#$m`" /v _LabelFromReg /d `"$MEGHAJTO_CIMKE`" /f" }
+    if ($MEGHAJTO_CIMKE) { $cmd += "powershell -NoProfile -Command `"[Microsoft.Win32.Registry]::SetValue('HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\MountPoints2\##$env:COMPUTERNAME#$m', '_LabelFromReg', '$MEGHAJTO_CIMKE')`"" }
     Set-Content -Path "$((Get-SmbShare -Name NETLOGON).Path)\meghajto.cmd" -Value $cmd -Encoding Oem
     foreach ($l in kik 'mindenki') { Set-ADUser -Identity $l -ScriptPath 'meghajto.cmd' }
 }
@@ -1387,7 +1387,7 @@ foreach ($s in sorok $FELTETELES) {
 # [CSAK_EZEN] Csak ezen a címen figyel, és a szerver neve is csak erre mutat (két hálókártyánál a külső cím ne kerüljön a DNS-be)
 if ($CSAK_EZEN) {
     Set-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Services\DNS\Parameters -Name PublishAddresses -Value $CSAK_EZEN
-    $d = Get-DnsServerSetting -All; $d.ListeningIPAddress = @($CSAK_EZEN); Set-DnsServerSetting -InputObject $d -WarningAction SilentlyContinue
+    $d = Get-DnsServerSetting -All -WarningAction SilentlyContinue; $d.ListeningIPAddress = @($CSAK_EZEN); Set-DnsServerSetting -InputObject $d -WarningAction SilentlyContinue
     Restart-Service DNS; Start-Sleep 3
     Get-DnsServerResourceRecord -ZoneName $TARTOMANY -Name $env:COMPUTERNAME -RRType A -ErrorAction SilentlyContinue | Where-Object { "$($_.RecordData.IPv4Address)" -ne $CSAK_EZEN } | Remove-DnsServerResourceRecord -ZoneName $TARTOMANY -Force
 }
@@ -1548,8 +1548,8 @@ if (-not $RRAS) {
 if ($RRAS) {
     Install-RemoteAccess -VpnType RoutingOnly
     netsh routing ip nat install
-    netsh routing ip nat add interface name="$KULSO" mode=full
-    netsh routing ip nat add interface name="$BELSO" mode=private
+    netsh routing ip nat add interface name="$KULSO" mode=full | Out-Null
+    netsh routing ip nat add interface name="$BELSO" mode=private | Out-Null
     Restart-Service RemoteAccess
 }
 # [PORT_BEFELE] Port továbbítása egy belső gépre
@@ -1595,8 +1595,8 @@ if (-not $RRAS) {
 if ($RRAS) {
     Install-RemoteAccess -VpnType RoutingOnly
     netsh routing ip nat install
-    netsh routing ip nat add interface name="$KULSO" mode=full
-    netsh routing ip nat add interface name="$BELSO" mode=private
+    netsh routing ip nat add interface name="$KULSO" mode=full | Out-Null
+    netsh routing ip nat add interface name="$BELSO" mode=private | Out-Null
     Restart-Service RemoteAccess
 }
 # [PORT_BEFELE] Port továbbítása egy belső gépre
@@ -2698,7 +2698,7 @@ p '3: a két GPO a HR-re kötve' { $l = @((Get-GPInheritance -Target "OU=HR,OU=C
 p '3: Edge tiltólista' { (regi HR_Bongeszes 'Software\Policies\Microsoft\Edge\URLBlocklist' 1) -eq 'facebook.com' -and (regi HR_Bongeszes 'Software\Policies\Microsoft\Edge\URLBlocklist' 2) -eq 'youtube.com' }
 p '3: tiltások: Vezérlőpult, Futtatás, parancssor, regedit, Feladatkezelő, USB' {
     $E = 'Software\Microsoft\Windows\CurrentVersion\Policies'; $W = 'Software\Policies\Microsoft\Windows'
-    ((regi HR_Korlat "$E\Explorer" NoControlPanel), (regi HR_Korlat "$E\Explorer" NoRun), (regi HR_Korlat "$W\System" DisableCMD), (regi HR_Korlat "$E\System" DisableRegistryTools), (regi HR_Korlat "$E\System" DisableTaskMgr), (regi HR_Korlat "$W\RemovableStorageDevices" Deny_All) -join '') -eq '111111' }
+    ((regi HR_Korlat "$E\Explorer" NoControlPanel), (regi HR_Korlat "$E\Explorer" NoRun), (regi HR_Korlat "$W\System" DisableCMD), (regi HR_Korlat "$E\System" DisableRegistryTools), (regi HR_Korlat "$E\System" DisableTaskMgr), (regi HR_Korlat "$W\RemovableStorageDevices" Deny_All) -join '') -eq '112111' }
 p '3: tűzfal-GPO: mindhárom profil be, a tartományra kötve' { @(Get-NetFirewallProfile -PolicyStore 'ceg.local\Tuzfal_Be' | Where-Object { "$($_.Enabled)" -eq 'True' }).Count -eq 3 -and @((Get-GPInheritance -Target $DN).GpoLinks | ForEach-Object DisplayName) -contains 'Tuzfal_Be' }
 p '4: G: Mentes, a teljes 30 GB' { (kotet G).FileSystemLabel -eq 'Mentes' -and (kotet G).Size -gt 29GB }
 p '4: MBR: egy elsődleges, két logikai (L, M, N)' { (kotet L).FileSystemLabel -eq 'Data1' -and (kotet M).FileSystemLabel -eq 'Data3' -and (kotet N).FileSystemLabel -eq 'Data2' -and "$((Get-Partition -DriveLetter M | Get-Disk).PartitionStyle)" -eq 'MBR' }
@@ -2721,7 +2721,7 @@ p '7: lemezkvóta felhasználónként (diak01)' { (fsutil quota query F: | Out-S
 p '7: home mappa: csak a gazdája és a rendszergazda' { (kik F:\Homes\kiss.anna) -contains 'CEG\kiss.anna' -and (kik F:\Homes\kiss.anna).Count -eq 3 }
 p '7: home mappa a fiókban (H:)' { $u = f kiss.anna; $u.HomeDrive -eq 'H:' -and $u.HomeDirectory -eq '\\CEG-SRV\Homes\kiss.anna' }
 p '7: automatikus kvóta a home mappákon (100 MB)' { (Get-FsrmQuota -Path F:\Homes\kiss.anna).Size -eq 100MB }
-p '7: bejelentkezési szkript: K: meghajtó, Közös névvel' { $c = Get-Content "$((Get-SmbShare -Name NETLOGON).Path)\meghajto.cmd" -Encoding Oem | Out-String; (f kiss.anna).ScriptPath -eq 'meghajto.cmd' -and $c -like '*net use K: \\CEG-SRV\Kozos*' -and $c -like '*Közös*' }
+p '7: bejelentkezési szkript: K: meghajtó, Közös névvel' { $c = Get-Content "$((Get-SmbShare -Name NETLOGON).Path)\meghajto.cmd" -Encoding Oem | Out-String; (f kiss.anna).ScriptPath -eq 'meghajto.cmd' -and $c -like '*net use K: \\CEG-SRV\Kozos*' -and $c -like "*'_LabelFromReg', 'Közös')*" }
 p '7: vándorló profil' { (f kiss.anna).ProfilePath -eq '\\CEG-SRV\Profilok\kiss.anna' }
 p '7: árnyékmásolat' { (vssadmin list shadows /for=F: | Out-String) -match 'Shadow Copy ID' }
 p '7: Set-Acl-lel is' { (Get-Acl F:\Ceg\Acl).AreAccessRulesProtected -and (jog F:\Ceg\Acl 'CEG\G_HR') -match 'Modify' -and (kik F:\Ceg\Acl) -notcontains 'BUILTIN\Users' }
@@ -2946,7 +2946,7 @@ function osszegzes {                               # a végeredmény a képerny�
     Write-Host "   Ezt a fajlt huzd be a chatbe:  $FAJL" -ForegroundColor Yellow
     explorer.exe "/select,$FAJL"
 }
-$GEPINFO = ''; $VERZIO = '2026-12-30 / 6'
+$GEPINFO = ''; $VERZIO = '2026-12-30 / 7'
 
 # ---------- előfeltételek
 if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { ki 'Rendszergazdai PowerShell kell (Start gomb, jobb klikk, Terminal (Admin)).' Red; return }
