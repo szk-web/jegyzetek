@@ -30,17 +30,17 @@ code{font:600 13.5px Consolas,monospace;color:#8a3300}
 <h2>Jegyzet</h2>
 <ul class="k">
 <li><a href="osszefoglalo.html">Témakörös összefoglaló</a><span class="jel">új</span><span>13 blokk színes lehetőségekkel: fő adatok, hálózat, tűzfal, virtuális gép, lemez, S3, adatbázis, terheléselosztó, riasztás, Lambda, jogok, távoli futtatás, törlés. Gyakori hibák, AWS–Azure megfeleltetés</span></li>
-<li><a href="https://claude.ai/artifact/A6H1dt71JE5psLoCBR3LNo">1. modul</a> · <a href="https://claude.ai/artifact/772virBHfM9tc5W9S46yap">2. modul: árazás, számlázás</a> · <a href="https://claude.ai/artifact/TQ1e4uzySNYhGAT5dhMEQa">3. modul: régiók, zónák</a> · <a href="https://claude.ai/artifact/D6kUEBr7t9ETijG2dnTbjc">videók magyarul</a><span>A saját tananyagod (bejelentkezés után, csak neked nyílik meg)</span></li>
+<li><b class="sajat" data-ut="sajat/aws-1-modul/index.html">1. modul</b> · <b class="sajat" data-ut="sajat/aws-2-modul/index.html">2. modul: árazás, számlázás</b> · <b class="sajat" data-ut="sajat/aws-3-modul.html">3. modul: régiók, zónák</b> · <b class="sajat" data-ut="sajat/aws-videok-magyarul.html">videók magyarul</b><span>A saját tananyagod – a pendrive-os csomagban van</span></li>
 </ul>
 
-<h2 id="proba">A sablonok próbája a Learner Labban</h2>
+<!--proba--><h2 id="proba">A sablonok próbája a Learner Labban</h2>
 <p>Az összefoglaló blokkjait lefuttatja az igazi AWS-en. Minden neve <code>proba</code>-val kezdődik, és a végén mindet törli. Nem kérdez semmit; a labor keretéből várhatóan 1 dollárnál kevesebbet használ el.</p>
 <ol><li>Tanfolyam oldala → <b>Modules → Learner Lab → Start Lab</b> → ha az <b>AWS</b> felirat mellett zöld a pont, kattints rá.</li><li>Jobb felül a régió: <b>N. Virginia (us-east-1)</b>. Felül a <b>CloudShell</b> ikon <b>[&gt;_]</b>.</li><li>Beillesztés → ha rákérdez: <b>Paste</b> → Enter.</li></ol>
 <div class="blk" style="border-left-color:#2563eb"><div class="lab"><span>CLOUDSHELL – 1. rész: gépek, lemez, tároló, függvény (kb. 15 perc)</span><button type="button">Másolás</button></div><pre>curl -fsS https://szk-web.github.io/jegyzetek/aws/aws-proba.sh -o aws-proba.sh
 bash aws-proba.sh 1</pre></div>
 <div class="blk" style="border-left-color:#2563eb"><div class="lab"><span>CLOUDSHELL – 2. rész: NAT, terheléselosztó, adatbázis (kb. 25 perc)</span><button type="button">Másolás</button></div><pre>curl -fsS https://szk-web.github.io/jegyzetek/aws/aws-proba.sh -o aws-proba.sh
 bash aws-proba.sh 2</pre></div>
-<p><b>Közben 10 percenként nyomj egy Entert</b>, különben a CloudShell tétlenség miatt bezárul. A végén kiírja a fájl nevét: CloudShell → <b>Actions → Download file</b> → másold be az útvonalat, a letöltött fájlt pedig húzd be a chatbe.</p>
+<p><b>Közben 10 percenként nyomj egy Entert</b>, különben a CloudShell tétlenség miatt bezárul. A végén kiírja a fájl nevét: CloudShell → <b>Actions → Download file</b> → másold be az útvonalat, a letöltött fájlt pedig húzd be a chatbe.</p><!--/proba-->
 
 <h2>A szkriptek fájlként</h2>
 <p><a href="szkriptek/01_adatok.sh">01_adatok.sh</a> · <a href="szkriptek/02_halozat.sh">02_halozat.sh</a> · <a href="szkriptek/03_tuzfal.sh">03_tuzfal.sh</a> · <a href="szkriptek/04_gep.sh">04_gep.sh</a> · <a href="szkriptek/05_lemez.sh">05_lemez.sh</a> · <a href="szkriptek/06_tarolo.sh">06_tarolo.sh</a> · <a href="szkriptek/07_adatbazis.sh">07_adatbazis.sh</a> · <a href="szkriptek/08_terheles.sh">08_terheles.sh</a> · <a href="szkriptek/09_figyeles.sh">09_figyeles.sh</a> · <a href="szkriptek/10_fuggveny.sh">10_fuggveny.sh</a> · <a href="szkriptek/11_jogok.sh">11_jogok.sh</a> · <a href="szkriptek/12_tavoli.sh">12_tavoli.sh</a> · <a href="szkriptek/13_torles.sh">13_torles.sh</a></p>

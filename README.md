@@ -8,3 +8,4 @@ Rendszergazda vizsgafelkészülés – témakörönként.
 - `aws/` – AWS parancssorból (Bash, AWS CLI): témakörös összefoglaló, szkriptek
 - `nyelvek.html` – PowerShell és Bash egymás mellett
 - `terv.html` – mi van még hátra a vizsgáig
+- `vizsganap.html` – ellenőrző lista a vizsga napjára
