@@ -2077,7 +2077,7 @@ if ($SZKRIPT) { $F = $SZKRIPT }
 New-Item -ItemType Directory -Path (Split-Path $F), $KIMENET -Force | Out-Null
 "`$K = '$KIMENET'", $PARANCSOK | Out-File $F -Encoding UTF8
 # [IDO NAPOK] Mikor: naponta, vagy a megadott napokon
-$MIKOR = @(New-ScheduledTaskTrigger -Daily -At $IDO)
+if (-not $NAPOK) { $MIKOR = @(New-ScheduledTaskTrigger -Daily -At $IDO) }
 if ($NAPOK) { $MIKOR = @(New-ScheduledTaskTrigger -Weekly -DaysOfWeek ($NAPOK -split ',\s*') -At $IDO) }
 # [INDULASKOR] A gép indulásakor is
 if ($INDULASKOR) { $MIKOR += New-ScheduledTaskTrigger -AtStartup }
@@ -3018,6 +3018,7 @@ foreach ($c in @('localhost', $env:COMPUTERNAME, "$env:COMPUTERNAME.$env:USERDNS
 $SZKRIPT['97_elo'] = @'
 New-Item -ItemType Directory G:\Zip -Force | Out-Null
 Set-Content G:\Zip\regi.zip 'x'; (Get-Item G:\Zip\regi.zip).LastWriteTime = (Get-Date).AddDays(-20)
+'elokeszitve: 20 napos regi.zip'
 Remove-Item C:\Vissza -Recurse -Force -ErrorAction SilentlyContinue
 '@
 $SZKRIPT['97_tomorites'] = @'
@@ -3168,7 +3169,7 @@ function osszegzes {                               # a végeredmény a képerny�
     Write-Host "   Ezt a fajlt huzd be a chatbe:  $FAJL" -ForegroundColor Yellow
     explorer.exe "/select,$FAJL"
 }
-$GEPINFO = ''; $VERZIO = '2026-12-30 / 8'
+$GEPINFO = ''; $VERZIO = '2026-12-30 / 9'
 
 # ---------- előfeltételek
 if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { ki 'Rendszergazdai PowerShell kell (Start gomb, jobb klikk, Terminal (Admin)).' Red; return }

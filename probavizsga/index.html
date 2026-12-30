@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Próbavizsgák</title><style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:30px auto;padding:0 16px;color:#1f2937;line-height:1.5}
+h1{font-size:26px;margin-bottom:4px}.al{color:#6b7280;margin-top:0}
+h2{font-size:18px;margin-top:28px;border-bottom:2px solid #e5e7eb;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+td,th{border:1px solid #e5e7eb;padding:7px 10px;text-align:left;vertical-align:top}th{background:#f3f4f6}
+a{color:#2563eb;text-decoration:none}
+.jel{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#dcfce7;color:#166534;white-space:nowrap}
+.most{background:#dbeafe;color:#1e40af}.var{background:#f3f4f6;color:#4b5563}.ha{background:#fef9c3;color:#854d0e}
+.z{border-left:4px solid #16a34a;background:#f0fdf4;padding:7px 12px;border-radius:4px}
+.kt{overflow-x:auto}.pr{border-left:4px solid #d97706;background:#fff7e6;padding:7px 12px;border-radius:4px}li{margin:3px 0}
+code{font:600 13.5px Consolas,monospace;color:#8a3300;background:#f6f7f9;padding:1px 5px;border-radius:4px}
+.ora{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:#111827;color:#fff;padding:9px 14px;border-radius:8px;margin:14px 0}
+.ora b{font:700 22px Consolas,monospace}.ora button{font:600 14px Segoe UI,Arial,sans-serif;border:0;border-radius:6px;padding:6px 14px;background:#facc15;color:#111827;cursor:pointer}.ora button.m{background:#374151;color:#fff}.ora.le b{color:#fca5a5}
+.pt{width:44px;text-align:center;white-space:nowrap}.sz{width:26px;text-align:center;color:#6b7280}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid #1747c7;border-radius:6px;overflow:hidden}.lab{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 12.5px Segoe UI,sans-serif;padding:5px 10px;background:#f6f7f9}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:2px 9px;cursor:pointer}.blk pre{margin:0;padding:10px 12px;font:13px/1.5 Consolas,monospace;overflow:auto;max-height:460px;white-space:pre}
+details{margin:8px 0}summary{cursor:pointer;color:#2563eb;font-weight:600}select{font:14px Segoe UI,sans-serif;padding:2px}.ered td,.ered th{font-size:13.5px;padding:3px 9px}.ered{width:auto}
+h2 .p{float:right;font-size:14px;font-weight:600;color:#6b7280}:focus-visible{outline:3px solid #60a5fa;outline-offset:1px}@media print{.ora,.lab button{display:none}}</style></head><body>
+<p><a href="../index.html">← Főoldal (témakörök)</a></p><h1>Próbavizsgák</h1><p class="al">Olyan felépítéssel és pontozással, mint a gyakorlati vizsga: 5 feladat, 100 pont, 180 perc</p>
+<div class="kt"><table><tr><th>Feladatlap</th><th></th><th>Utána</th></tr><tr><td><a href="1.html"><b>1. próbavizsga – Hársfa Könyvtár</b></a></td><td><span class="jel">kész</span></td><td><a href="1-megoldas.html">megoldás és pontozó</a> (csak utána)</td></tr><tr><td>2. próbavizsga</td><td><span class="jel var">készül</span></td><td></td></tr><tr><td>3. próbavizsga</td><td><span class="jel var">készül</span></td><td></td></tr><tr><td>4. próbavizsga</td><td><span class="jel var">készül</span></td><td></td></tr><tr><td>5. próbavizsga</td><td><span class="jel var">készül</span></td><td></td></tr></table></div>
+<h2>Hogyan csináld?</h2><ol><li>Keress 3 szabad órát, és csináld végig egyben, mintha a vizsgán ülnél.</li><li>A pendrive-ról vagy erről az oldalról dolgozz, a megoldást a <a href="../megoldas.html">Megoldásom</a> gyűjti.</li><li>A végén pontozd le magad a megoldás oldalán.</li><li>Ami nem ment, abból legyen a következő hét gyakorlása.</li></ol>
+<p class="z"><b>Beosztás:</b> feladatonként 30 perc, a végén 30 perc átnézés. Ha egy feladat 30 perc után sincs kész, lépj tovább: a részpontok miatt többet ér az öt félig kész feladat, mint a kettő tökéletes.</p>
+<script>(function(){document.querySelectorAll('.lab button').forEach(function(b){b.onclick=function(){var t=b.closest('.blk').querySelector('pre').textContent;function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}});
+function be(k){try{return localStorage.getItem(k)}catch(e){return null}}function ki(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+var o=document.querySelector('.ora[data-k]');if(o){var K=o.dataset.k,sz=o.querySelector('b'),g=o.querySelector('button'),u=o.querySelector('.m'),h=o.querySelector('span'),t0=+be(K)||0,idz=0;
+ function mut(){var m=t0?Math.max(0,10800-Math.floor((Date.now()-t0)/1000)):10800;sz.textContent=Math.floor(m/60)+':'+('0'+m%60).slice(-2);g.hidden=!!t0;u.hidden=!t0;o.classList.toggle('le',t0&&m<900);h.textContent=!t0?'180 perc':m?'Ebből az utolsó 30 perc az átnézésé':'Lejárt az idő: mentsd a megoldas.txt fájlt';}
+ g.onclick=function(){t0=Date.now();ki(K,t0);mut()};u.onclick=function(){if(u.dataset.b){t0=0;ki(K,null);u.textContent='Újrakezdés';delete u.dataset.b}else{u.dataset.b=1;u.textContent='Biztosan nullázod?';setTimeout(function(){u.textContent='Újrakezdés';delete u.dataset.b},4000)}mut()};mut();setInterval(mut,1000)}
+var p=document.querySelector('.ora[data-p]');if(p){var KP=p.dataset.p,S=[].slice.call(document.querySelectorAll('select[data-i]')),r=JSON.parse(be(KP)||'{}');S.forEach(function(s){if(r[s.dataset.i]!==undefined)s.value=r[s.dataset.i];s.onchange=function(){r[s.dataset.i]=s.value;ki(KP,JSON.stringify(r));ossz()}});
+ function ossz(){var f={},n=0,v=0;S.forEach(function(s){var x=+s.value||0;if(s.value!=='')v++;n+=x;f[s.dataset.f]=(f[s.dataset.f]||0)+x});document.querySelectorAll('[data-fo]').forEach(function(x){x.textContent=(f[x.dataset.fo]||0)+' / 20 pont'});
+ p.querySelector('b').textContent=n+' / 100';p.querySelector('span').textContent=!v?'Pontozd le magad: minden sorban válaszd ki, mennyi jár':n<51?'elégtelen (1), 51 pont kell':n<61?'elégséges (2)':n<71?'közepes (3)':n<81?'jó (4)':'jeles (5)'}ossz();p.querySelector('button').onclick=function(){r={};ki(KP,null);S.forEach(function(s){s.value=''});ossz()}}})()</script>
+</body></html>

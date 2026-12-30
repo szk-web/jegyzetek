@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>1. próbavizsga – megoldás</title><style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:30px auto;padding:0 16px;color:#1f2937;line-height:1.5}
+h1{font-size:26px;margin-bottom:4px}.al{color:#6b7280;margin-top:0}
+h2{font-size:18px;margin-top:28px;border-bottom:2px solid #e5e7eb;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+td,th{border:1px solid #e5e7eb;padding:7px 10px;text-align:left;vertical-align:top}th{background:#f3f4f6}
+a{color:#2563eb;text-decoration:none}
+.jel{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#dcfce7;color:#166534;white-space:nowrap}
+.most{background:#dbeafe;color:#1e40af}.var{background:#f3f4f6;color:#4b5563}.ha{background:#fef9c3;color:#854d0e}
+.z{border-left:4px solid #16a34a;background:#f0fdf4;padding:7px 12px;border-radius:4px}
+.kt{overflow-x:auto}.pr{border-left:4px solid #d97706;background:#fff7e6;padding:7px 12px;border-radius:4px}li{margin:3px 0}
+code{font:600 13.5px Consolas,monospace;color:#8a3300;background:#f6f7f9;padding:1px 5px;border-radius:4px}
+.ora{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:#111827;color:#fff;padding:9px 14px;border-radius:8px;margin:14px 0}
+.ora b{font:700 22px Consolas,monospace}.ora button{font:600 14px Segoe UI,Arial,sans-serif;border:0;border-radius:6px;padding:6px 14px;background:#facc15;color:#111827;cursor:pointer}.ora button.m{background:#374151;color:#fff}.ora.le b{color:#fca5a5}
+.pt{width:44px;text-align:center;white-space:nowrap}.sz{width:26px;text-align:center;color:#6b7280}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid #1747c7;border-radius:6px;overflow:hidden}.lab{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 12.5px Segoe UI,sans-serif;padding:5px 10px;background:#f6f7f9}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:2px 9px;cursor:pointer}.blk pre{margin:0;padding:10px 12px;font:13px/1.5 Consolas,monospace;overflow:auto;max-height:460px;white-space:pre}
+details{margin:8px 0}summary{cursor:pointer;color:#2563eb;font-weight:600}select{font:14px Segoe UI,sans-serif;padding:2px}.ered td,.ered th{font-size:13.5px;padding:3px 9px}.ered{width:auto}
+h2 .p{float:right;font-size:14px;font-weight:600;color:#6b7280}:focus-visible{outline:3px solid #60a5fa;outline-offset:1px}@media print{.ora,.lab button{display:none}}</style></head><body>
+<p><a href="../index.html">← Főoldal</a> · <a href="index.html">Próbavizsgák</a> · <a href="1.html">a feladatlap</a></p><h1>1. próbavizsga – megoldás és pontozó</h1><p class="al">Hársfa Könyvtár</p>
+<div class="ora" data-p="pv1-pont"><b>0 / 100</b><span></span><button type="button" class="m">Törlés</button></div>
+<p>Nyisd meg mellé a saját megoldas.txt fájlodat. Minden sornál nézd meg, <b>benne van-e, ami kell hozzá</b>, és válaszd ki a pontot. A feladatban kért értékeknek is stimmelniük kell. Más parancs is jó, ha ugyanazt csinálja.</p>
+<h2>1. feladat – Leltár a Windows-szerverről<span class="p" data-fo="1">0 / 20 pont</span></h2>
+<div class="kt"><table><tr><th></th><th>Mit kért?</th><th>Mi kell hozzá a txt-ben?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>Az eredmények a <b>C:\Leltar</b> mappába kerülnek. A mappát a szkript hozza létre.</td><td>New-Item -ItemType Directory</td><td><select data-i="1.1" data-f="1" aria-label="1. feladat, 1. pont"><option value="">–</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">2.</span></td><td>Írja ki a gép nevét, az operációs rendszert és a verzióját, és azt, hogy mikor indult el utoljára.</td><td>Win32_OperatingSystem: Caption, Version, LastBootUpTime</td><td><select data-i="1.2" data-f="1" aria-label="1. feladat, 2. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">3.</span></td><td>Írja ki a processzor típusát, és a memória méretét, szabad részét.</td><td>Win32_Processor · TotalVisibleMemorySize, FreePhysicalMemory</td><td><select data-i="1.3" data-f="1" aria-label="1. feladat, 3. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">4.</span></td><td>Írja ki minden meghajtó méretét és szabad helyét. Ha valamelyik <b>85 %</b>-nál jobban tele van, figyelmeztessen.</td><td>Win32_LogicalDisk (vagy Get-Volume) · 85-ös küszöb, FIGYELEM</td><td><select data-i="1.4" data-f="1" aria-label="1. feladat, 4. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">5.</span></td><td>Írja ki az IP-címet, az átjárót és a DNS-szervert.</td><td>Get-NetIPConfiguration vagy Get-NetIPAddress · Get-NetRoute · Get-DnsClientServerAddress</td><td><select data-i="1.5" data-f="1" aria-label="1. feladat, 5. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">6.</span></td><td>Írja ki a <b>8</b> legtöbb memóriát használó folyamatot.</td><td>Get-Process · Sort-Object WorkingSet -Descending · -First 8</td><td><select data-i="1.6" data-f="1" aria-label="1. feladat, 6. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">7.</span></td><td>Írja ki a <b>Spooler</b> és a <b>W32Time</b> szolgáltatás állapotát.</td><td>Get-Service Spooler, W32Time</td><td><select data-i="1.7" data-f="1" aria-label="1. feladat, 7. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">8.</span></td><td>Mindez a képernyőn kívül kerüljön bele a <b>C:\Leltar\leltar.txt</b> és a <b>C:\Leltar\leltar.csv</b> fájlba is.</td><td>Out-File leltar.txt · Export-Csv leltar.csv</td><td><select data-i="1.8" data-f="1" aria-label="1. feladat, 8. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">9.</span></td><td>A C:\Leltar mappából készüljön zip a <b>C:\Mentes</b> mappába, a nevében a mai dátummal.</td><td>Compress-Archive · Get-Date a fájlnévben</td><td><select data-i="1.9" data-f="1" aria-label="1. feladat, 9. pont"><option value="">–</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">10.</span></td><td>A leltár és a tömörítés minden <b>hétköznap 17:30</b>-kor magától is fusson le.</td><td>Register-ScheduledTask · hétfőtől péntekig, 17:30</td><td><select data-i="1.10" data-f="1" aria-label="1. feladat, 10. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr></table></div>
+<p class="pr">Az ütemezés a két kész szkriptet futtatja. A <b>C:\Vizsga</b> helyére a saját munkamappád kerül (például C:\SZK-20270125).</p>
+<p><b>A jegyzetből ezek a blokkok kellenek:</b></p><div class="kt"><table><tr><th>Blokk</th><th>Kék értékek</th><th>Bekapcsolt betűk</th></tr><tr><td><a href="../powershell/osszefoglalo-uj.html#b23"><b>23. blokk</b></a></td><td><b>CIM</b> = Leltár</td><td><b>A GEP</b> · <b>B PROCESSZOR</b> · <b>C MEMORIA</b> · <b>D LEMEZ</b> = 85 · <b>E HALOZAT</b> · <b>F FOLYAMATOK</b> = 8 · <b>G SZOLGALTATASOK</b> = Spooler W32Time · <b>L TXT</b> = C:\Leltar\leltar.txt · <b>M CSV</b> = C:\Leltar\leltar.csv</td></tr><tr><td><a href="../powershell/osszefoglalo-uj.html#b16b"><b>16/B. blokk</b></a></td><td><b>MIT</b> = C:\Leltar<br><b>HOVA</b> = C:\Mentes</td><td>–</td></tr><tr><td><a href="../powershell/osszefoglalo-uj.html#b17"><b>17. blokk</b></a></td><td><b>NEV</b> = Leltar<br><b>KIMENET</b> = C:\Leltar<br><b>PARANCSOK</b> = &amp; &quot;C:\Vizsga\23_rendszerinfo.ps1&quot;<br>&amp; &quot;C:\Vizsga\16b_tomorites.ps1&quot;<br><b>IDO</b> = 17:30</td><td><b>A NAPOK</b> = Monday, Tuesday, Wednesday, Thursday, Friday</td></tr></table></div>
+<details><summary>A kész szkript: 23_rendszerinfo.ps1</summary><div class="blk"><div class="lab"><span>23_rendszerinfo.ps1</span><button type="button">Másolás</button></div><pre># 23_rendszerinfo.ps1 - A gép fő adatai a képernyőre, és ha kell, fájlba. Semmit nem állít át, bármikor futtatható.
+# Futtatás: rendszergazdai PowerShell: Set-ExecutionPolicy Bypass -Scope Process -Force; .\23_rendszerinfo.ps1
+# ===== VÁLTOZÓK =====
+$CIM=&#x27;Leltár&#x27;                         # a riport címe
+# csak azt kapcsold be, ami a feladatban van
+$GEP=&#x27;igen&#x27;                           # a gép neve, rendszere, verziója, bekapcsolási ideje kell
+$PROCESSZOR=&#x27;igen&#x27;                    # a processzor típusa, magjai, terhelése kell
+$MEMORIA=&#x27;igen&#x27;                       # a memória mérete és szabad része kell
+$LEMEZ=85                             # ha a lemezek mérete, szabad helye kell - ennyi % fölött FIGYELEM
+$HALOZAT=&#x27;igen&#x27;                       # az IP-cím, maszk, MAC-cím, átjáró, DNS kell
+$FOLYAMATOK=8                         # ha a legtöbbet használó folyamatok kellenek - hány darab
+$SZOLGALTATASOK=&#x27;Spooler W32Time&#x27;     # a szolgáltatások állapota kell - nevek (a leállt automatikusakat mindig kiírja)
+$TXT=&#x27;C:\Leltar\leltar.txt&#x27;           # szövegfájlba is kell - fájl
+$CSV=&#x27;C:\Leltar\leltar.csv&#x27;           # CSV-fájl kell (Nev;Ertek soronként) - fájl
+# ===== PARANCSOK =====
+# Kiírás: sor = név és érték, lista = táblázat; közben gyűjti a CSV és a HTML tartalmát
+$script:ADAT = @(); $script:OLDAL = @()
+function fej($C) { &quot;`r`n== $C ==&quot;; $script:OLDAL += &quot;&lt;h2&gt;$C&lt;/h2&gt;&quot; }
+function sor($N, $E) { &#x27;{0,-24} {1}&#x27; -f &quot;${N}:&quot;, $E; $script:ADAT += [pscustomobject]@{ Nev = $N; Ertek = &quot;$E&quot; }; $script:OLDAL += &quot;&lt;p&gt;&lt;b&gt;${N}:&lt;/b&gt; $E&lt;/p&gt;&quot; }
+function lista($N, $L) {
+    &quot;${N}:&quot;; $script:OLDAL += &quot;&lt;p&gt;&lt;b&gt;${N}:&lt;/b&gt;&lt;/p&gt;&quot;
+    if ($L) { ($L | Format-Table -AutoSize | Out-String -Width 160).Trim(); $script:OLDAL += $L | ConvertTo-Html -Fragment } else { &#x27;(nincs)&#x27;; $script:OLDAL += &#x27;&lt;p&gt;(nincs)&lt;/p&gt;&#x27; }
+}
+$OS = Get-CimInstance Win32_OperatingSystem; $PC = Get-CimInstance Win32_ComputerSystem
+function riport {
+    &quot;$CIM - $env:COMPUTERNAME - $(Get-Date -Format &#x27;yyyy-MM-dd HH:mm:ss&#x27;)&quot;
+    # A gép és a rendszer
+    fej &#x27;GEP&#x27;
+    sor &#x27;Gepnev&#x27; $env:COMPUTERNAME
+    sor &#x27;Rendszer&#x27; &quot;$($OS.Caption), $($OS.Version)&quot;
+    sor &#x27;Gyarto, tipus&#x27; &quot;$($PC.Manufacturer) $($PC.Model)&quot;
+    sor &#x27;Tartomany&#x27; $(if ($PC.PartOfDomain) { $PC.Domain } else { &quot;nincs, munkacsoport: $($PC.Workgroup)&quot; })
+    $fut = (Get-Date) - $OS.LastBootUpTime
+    sor &#x27;Bekapcsolva&#x27; &quot;$($OS.LastBootUpTime.ToString(&#x27;yyyy-MM-dd HH:mm:ss&#x27;)) ota ($($fut.Days) nap $($fut.Hours) ora $($fut.Minutes) perc)&quot;
+    sor &#x27;Idozona&#x27; (Get-TimeZone).Id
+    # Processzor
+    fej &#x27;PROCESSZOR&#x27;
+    $cpu = @(Get-CimInstance Win32_Processor)
+    sor &#x27;Tipus&#x27; $cpu[0].Name
+    sor &#x27;Processzormagok&#x27; ($cpu | Measure-Object NumberOfCores -Sum).Sum
+    sor &#x27;Logikai processzorok&#x27; ($cpu | Measure-Object NumberOfLogicalProcessors -Sum).Sum
+    sor &#x27;Terheles most&#x27; &quot;$([math]::Round(($cpu | Measure-Object LoadPercentage -Average).Average)) %&quot;
+    # Memória: a két érték kilobájtban van, / 1KB = megabájt
+    fej &#x27;MEMORIA&#x27;
+    sor &#x27;Osszes memoria&#x27; &quot;$([math]::Round($OS.TotalVisibleMemorySize / 1KB)) MB&quot;
+    sor &#x27;Szabad memoria&#x27; &quot;$([math]::Round($OS.FreePhysicalMemory / 1KB)) MB&quot;
+    sor &#x27;Foglalt&#x27; &quot;$([math]::Round(100 - 100 * $OS.FreePhysicalMemory / $OS.TotalVisibleMemorySize)) %&quot;
+    # Meghajtók (DriveType 3 = helyi lemez) és fizikai lemezek
+    fej &#x27;LEMEZ&#x27;
+    $meg = Get-CimInstance Win32_LogicalDisk -Filter &#x27;DriveType=3&#x27; | Where-Object Size | ForEach-Object {
+        [pscustomobject]@{ Meghajto = $_.DeviceID; Cimke = $_.VolumeName; GB = [math]::Round($_.Size / 1GB, 1); SzabadGB = [math]::Round($_.FreeSpace / 1GB, 1); FoglaltSzazalek = [math]::Round(100 - 100 * $_.FreeSpace / $_.Size) }
+    }
+    lista &#x27;Meghajtok&#x27; $meg
+    foreach ($m in $meg) { if ($m.FoglaltSzazalek -gt $LEMEZ) { sor &#x27;FIGYELEM&#x27; &quot;$($m.Meghajto) $($m.FoglaltSzazalek)% foglalt&quot; } }
+    lista &#x27;Fizikai lemezek&#x27; (Get-Disk | Sort-Object Number | Select-Object Number, FriendlyName, @{n=&#x27;GB&#x27;; e={[math]::Round($_.Size / 1GB, 1)}}, PartitionStyle, OperationalStatus)
+    # Kártyánként IP-cím, maszk, MAC-cím; átjáró, DNS, internet
+    fej &#x27;HALOZAT&#x27;
+    foreach ($k in Get-NetIPConfiguration | Where-Object IPv4Address) {
+        sor &quot;Kartya $($k.InterfaceAlias)&quot; &quot;IP: $(@($k.IPv4Address)[0].IPAddress), maszk: /$(@($k.IPv4Address)[0].PrefixLength), MAC: $($k.NetAdapter.MacAddress)&quot;
+    }
+    sor &#x27;Atjaro&#x27; &quot;$((Get-NetRoute -DestinationPrefix 0.0.0.0/0 -ErrorAction SilentlyContinue).NextHop)&quot;
+    sor &#x27;DNS&#x27; &quot;$((Get-DnsClientServerAddress -AddressFamily IPv4).ServerAddresses | Select-Object -Unique)&quot;
+    sor &#x27;Internet&#x27; $(if (Test-Connection 8.8.8.8 -Count 1 -Quiet) { &#x27;elerheto&#x27; } else { &#x27;nem erheto el&#x27; })
+    # A legtöbb memóriát és processzoridőt használó folyamatok
+    fej &#x27;FOLYAMATOK&#x27;
+    $f = Get-Process; sor &#x27;Futo folyamatok&#x27; $f.Count
+    lista &quot;Memoria szerint az elso $FOLYAMATOK&quot; ($f | Sort-Object WorkingSet64 -Descending | Select-Object -First $FOLYAMATOK Id, Name, @{n=&#x27;MB&#x27;; e={[math]::Round($_.WorkingSet64 / 1MB)}})
+    lista &quot;Processzorido szerint az elso $FOLYAMATOK&quot; ($f | Sort-Object CPU -Descending | Select-Object -First $FOLYAMATOK Id, Name, @{n=&#x27;Masodperc&#x27;; e={[math]::Round($_.CPU)}})
+    # Fut-e, elindul-e magától
+    fej &#x27;SZOLGALTATASOK&#x27;
+    foreach ($s in $SZOLGALTATASOK -split &#x27;\s+&#x27;) { $x = Get-Service $s -ErrorAction SilentlyContinue; sor $s $(if ($x) { &quot;$($x.Status), inditas: $($x.StartType)&quot; } else { &#x27;nincs ilyen szolgaltatas&#x27; }) }
+    lista &#x27;Leallt, pedig automatikus&#x27; (Get-Service | Where-Object { $_.StartType -eq &#x27;Automatic&#x27; -and $_.Status -ne &#x27;Running&#x27; } | Select-Object Name, DisplayName)
+}
+foreach ($u in $TXT, $CSV, $HTML) { if ($u) { New-Item -ItemType Directory -Path (Split-Path $u) -Force | Out-Null } }
+$KI = riport; $KI
+# Szövegfájlba is
+$KI | Out-File $TXT -Encoding UTF8
+# Nev;Ertek soronként
+$script:ADAT | Export-Csv $CSV -Delimiter &#x27;;&#x27; -NoTypeInformation -Encoding UTF8
+# Ellenőrzés: a kért fájlok
+&quot;`r`n== ELLENORZES ==&quot;
+foreach ($u in $TXT, $CSV, $HTML) { if ($u) { Get-Item $u | Select-Object FullName, Length } }</pre></div></details>
+<details><summary>A kész szkript: 16b_tomorites.ps1</summary><div class="blk"><div class="lab"><span>16b_tomorites.ps1</span><button type="button">Másolás</button></div><pre># 16b_tomorites.ps1 - SZERVER vagy KLIENS: tömörítés (zip) dátummal, kicsomagolás, időzítés. Újra is futtatható.
+# Futtatás: rendszergazdai PowerShell: Set-ExecutionPolicy Bypass -Scope Process -Force; .\16b_tomorites.ps1
+# ===== VÁLTOZÓK =====
+$MIT=&#x27;C:\Leltar&#x27;                      # mit tömörítsen - mappa vagy fájl (több is vesszővel)
+$HOVA=&#x27;C:\Mentes&#x27;                     # ebbe a mappába kerül a zip, a neve: Ceg_2027-03-13.zip
+# ===== PARANCSOK =====
+# Mit tömörítünk
+$MIBOL = $MIT -split &#x27;\s*,\s*&#x27;
+$ZNEV = (Split-Path $MIBOL[0] -Leaf) -replace &#x27;\.\w+$&#x27;
+$F = &quot;$HOVA\${ZNEV}_$(Get-Date -Format &#x27;yyyy-MM-dd&#x27;).zip&quot;
+# Tömörítés; az azonos nevűt felülírja
+New-Item -ItemType Directory -Path $HOVA -Force | Out-Null
+Compress-Archive -Path $MIBOL -DestinationPath $F -Force
+# Ellenőrzés: a zipek, és a tartalom kicsomagolás nélkül
+&#x27;== ELLENORZES ==&#x27;
+Get-ChildItem $HOVA -Filter *.zip | Format-Table Name, Length, LastWriteTime -AutoSize
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$Z = [IO.Compression.ZipFile]::OpenRead($F); $Z.Entries | Select-Object -First 15 FullName, Length | Format-Table -AutoSize; &quot;A zipben: $($Z.Entries.Count) elem&quot;; $Z.Dispose()</pre></div></details>
+<details><summary>A kész szkript: 17_utemezes.ps1</summary><div class="blk"><div class="lab"><span>17_utemezes.ps1</span><button type="button">Másolás</button></div><pre># 17_utemezes.ps1 - SZERVER: riport-szkript és ütemezett feladat. Újra is futtatható.
+# Futtatás: rendszergazdai PowerShell: Set-ExecutionPolicy Bypass -Scope Process -Force; .\17_utemezes.ps1
+# ===== VÁLTOZÓK =====
+$NEV=&#x27;Leltar&#x27;                         # az ütemezett feladat neve
+$KIMENET=&#x27;C:\Leltar&#x27;                  # ebbe a mappába kerül az eredmény
+# mit csináljon - soronként egy parancs (amelyik nem kell, töröld ki a sorát; a $K a fenti mappa)
+$PARANCSOK=&#x27;&amp; &quot;C:\Vizsga\23_rendszerinfo.ps1&quot;
+&amp; &quot;C:\Vizsga\16b_tomorites.ps1&quot;&#x27;
+$IDO=&#x27;17:30&#x27;                          # minden nap ekkor fut
+$NAPOK=&#x27;Monday, Tuesday, Wednesday, Thursday, Friday&#x27; # csak bizonyos napokon fusson - Monday Tuesday Wednesday Thursday Friday Saturday Sunday (vesszővel több is)
+# ===== PARANCSOK =====
+$F = &quot;C:\Szkriptek\$NEV.ps1&quot;
+# A riport-szkript létrehozása
+New-Item -ItemType Directory -Path (Split-Path $F), $KIMENET -Force | Out-Null
+&quot;`$K = &#x27;$KIMENET&#x27;&quot;, $PARANCSOK | Out-File $F -Encoding UTF8
+# Mikor: naponta, vagy a megadott napokon
+$MIKOR = @(New-ScheduledTaskTrigger -Weekly -DaysOfWeek ($NAPOK -split &#x27;,\s*&#x27;) -At $IDO)
+# Az ütemezett feladat (SYSTEM nevében) és egy próbafuttatás
+$MIT = New-ScheduledTaskAction -Execute &#x27;PowerShell.exe&#x27; -Argument &quot;-NoProfile -ExecutionPolicy Bypass -File `&quot;$F`&quot;&quot;
+$KI = New-ScheduledTaskPrincipal -UserId &#x27;SYSTEM&#x27; -LogonType ServiceAccount -RunLevel Highest
+Register-ScheduledTask -TaskName $NEV -Action $MIT -Trigger $MIKOR -Principal $KI -Force | Out-Null
+Start-ScheduledTask -TaskName $NEV
+for ($i = 0; $i -lt 30 -and (Get-ScheduledTask -TaskName $NEV).State -eq &#x27;Running&#x27;; $i++) { Start-Sleep 2 }
+# Ellenőrzés (LastTaskResult 0 = sikeres)
+&#x27;== ELLENORZES ==&#x27;
+Get-ScheduledTaskInfo -TaskName $NEV | Format-List TaskName, LastRunTime, LastTaskResult, NextRunTime
+Get-ChildItem $KIMENET | Format-Table Name, Length, LastWriteTime -AutoSize</pre></div></details>
+<h2>2. feladat – A linuxos fájlszerver<span class="p" data-fo="2">0 / 20 pont</span></h2>
+<div class="kt"><table><tr><th></th><th>Mit kért?</th><th>Mi kell hozzá a txt-ben?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>Csoportok: <b>konyvtaros</b> és <b>raktar</b>.</td><td>groupadd konyvtaros, raktar</td><td><select data-i="2.1" data-f="2" aria-label="2. feladat, 1. pont"><option value="">–</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">2.</span></td><td>Felhasználók teljes névvel, home mappával: <b>nagy.anna</b> (Nagy Anna) konyvtaros, <b>toth.geza</b> (Tóth Géza) raktar, <b>kis.peter</b> (Kis Péter) mindkét csoport tagja. A jelszavuk: <b>Konyv2027!</b></td><td>useradd (-m, -c), usermod -aG / gpasswd, chpasswd</td><td><select data-i="2.2" data-f="2" aria-label="2. feladat, 2. pont"><option value="">–</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">3.</span></td><td>toth.geza az első belépéskor cserélje le a jelszavát.</td><td>chage -d 0 toth.geza</td><td><select data-i="2.3" data-f="2" aria-label="2. feladat, 3. pont"><option value="">–</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">4.</span></td><td>Mappák és jogok, az új fájlokra is érvényesen:<br>· <b>/konyvtar/katalogus</b>: a konyvtaros írhatja, a raktar csak olvassa<br>· <b>/konyvtar/raktar</b>: csak a raktar írhatja, más nem fér hozzá<br>· <b>/konyvtar/kozos</b>: mindkét csoport írhatja</td><td>mkdir -p · setfacl, és az öröklődéshez a default (d:) szabályok</td><td><select data-i="2.4" data-f="2" aria-label="2. feladat, 4. pont"><option value="">–</option><option>4</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">5.</span></td><td>A kozos mappában mindenki csak a <b>saját</b> fájlját törölhesse.</td><td>chmod +t (sticky bit)</td><td><select data-i="2.5" data-f="2" aria-label="2. feladat, 5. pont"><option value="">–</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">6.</span></td><td>Hozd létre a <b>/konyvtar/katalogus/szabalyzat.txt</b> fájlt, és legyen rá egy <b>hard link</b> a /konyvtar/kozos mappában.</td><td>touch · ln (-s nélkül)</td><td><select data-i="2.6" data-f="2" aria-label="2. feladat, 6. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">7.</span></td><td>A <b>/home/nagy.anna/katalogus</b> szimbolikus link legyen a /konyvtar/katalogus mappára.</td><td>ln -s</td><td><select data-i="2.7" data-f="2" aria-label="2. feladat, 7. pont"><option value="">–</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">8.</span></td><td>Készíts tömörített mentést a /konyvtar mappáról a <b>/mentes</b> mappába, a fájl nevében a dátummal. A jogok is maradjanak meg benne.</td><td>tar -czpf --acls · date a fájlnévben</td><td><select data-i="2.8" data-f="2" aria-label="2. feladat, 8. pont"><option value="">–</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">9.</span></td><td>A mentés minden <b>hétköznap 21:30</b>-kor magától is fusson, a <b>14 napnál</b> régebbiek törlődjenek.</td><td>cron: 30 21 * * 1-5 · find -mtime +14 -delete</td><td><select data-i="2.9" data-f="2" aria-label="2. feladat, 9. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">10.</span></td><td>A végén a szkript írja ki a memória és a lemezek állapotát.</td><td>free · df</td><td><select data-i="2.10" data-f="2" aria-label="2. feladat, 10. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr></table></div>
+<p class="pr">A sorrend számít: a linkek a mentés <b>előtt</b> készülnek, így a szabályzat is bekerül a csomagba.</p>
+<p><b>A jegyzetből ezek a blokkok kellenek:</b></p><div class="kt"><table><tr><th>Blokk</th><th>Kék értékek</th><th>Bekapcsolt betűk</th></tr><tr><td><a href="../bash/osszefoglalo.html#b2"><b>2. blokk</b></a></td><td><b>CSOPORTOK</b> = konyvtaros: nagy.anna kis.peter<br>raktar: toth.geza kis.peter<br><b>JELSZO</b> = Konyv2027!</td><td><b>D TELJES_NEVEK</b> = nagy.anna:Nagy Anna<br>toth.geza:Tóth Géza<br>kis.peter:Kis Péter · <b>M ELSO_CSERE</b> = toth.geza</td></tr><tr><td><a href="../bash/osszefoglalo.html#b7"><b>7. blokk</b></a></td><td><b>MAPPAK</b> = /konyvtar/katalogus | konyvtaros:rwx raktar:rx | -<br>/konyvtar/raktar | raktar:rwx | -<br>/konyvtar/kozos | konyvtaros:rwx raktar:rwx | -<br><b>JELSZO</b> = Konyv2027!</td><td><b>E CSAK_SAJAT_TORLES</b> = /konyvtar/kozos</td></tr><tr><td><a href="../bash/osszefoglalo.html#b16c"><b>16/C. blokk</b></a></td><td>–</td><td><b>A HARDLINK</b> = /konyvtar/katalogus/szabalyzat.txt -&gt; /konyvtar/kozos/szabalyzat.txt · <b>B SYMLINK</b> = /konyvtar/katalogus -&gt; /home/nagy.anna/katalogus</td></tr><tr><td><a href="../bash/osszefoglalo.html#b16"><b>16. blokk</b></a></td><td><b>FORRAS</b> = /konyvtar<br><b>CEL</b> = /mentes</td><td><b>B MEGTART_NAP</b> = 14 · <b>C IDOZITES</b> = 30 21 * * 1-5</td></tr><tr><td><a href="../bash/osszefoglalo.html#b23"><b>23. blokk</b></a></td><td><b>CIM</b> = A fájlszerver állapota</td><td><b>C MEMORIA</b> · <b>D LEMEZ</b> = 80</td></tr></table></div>
+<details><summary>A kész szkript: 02_felhasznalok.sh</summary><div class="blk"><div class="lab"><span>02_felhasznalok.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 02_felhasznalok.sh - SZERVER: csoportok, felhasználók, jelszavak. Újra is futtatható.
+# Futtatás: sudo bash 02_felhasznalok.sh
+# ===== VÁLTOZÓK =====
+# soronként egy csoport:  csoport: a tagjai szóközzel (egy ember több csoportban is lehet; tag nélkül is jó)
+CSOPORTOK=&#x27;konyvtaros: nagy.anna kis.peter
+raktar: toth.geza kis.peter&#x27;
+JELSZO=&#x27;Konyv2027!&#x27;                   # mindenki jelszava
+# &quot;KINEK&quot; alább: felhasználók vagy csoportok szóközzel, vagy: mindenki
+TELJES_NEVEK=&#x27;nagy.anna:Nagy Anna
+toth.geza:Tóth Géza
+kis.peter:Kis Péter&#x27;                  # ha teljes név is kell - soronként felhasználó:teljes név
+ELSO_CSERE=&#x27;toth.geza&#x27;                # első belépéskor jelszót kell cserélni - KINEK
+# ===== PARANCSOK =====
+# Segédek: kik = felhasználó, csoport vagy &#x27;mindenki&#x27; -&gt; nevek · nev = kisbetű, ékezet nélkül, szóköz helyett pont
+kik() {
+    local k; for k in $1; do
+        if [ &quot;$k&quot; = mindenki ]; then awk -F: -v en=&quot;$SUDO_USER&quot; &#x27;$3 &gt; 1000 &amp;&amp; $3 &lt; 60000 &amp;&amp; $1 != en {print $1}&#x27; /etc/passwd
+        elif id &quot;$k&quot; &gt;/dev/null 2&gt;&amp;1; then echo &quot;$k&quot;
+        else getent group &quot;$k&quot; | cut -d: -f4 | tr &#x27;,&#x27; &#x27;\n&#x27;; fi
+    done | grep . | sort -u
+}
+nev() { echo &quot;$1&quot; | LC_ALL=C.UTF-8 sed &#x27;s/^ *//; s/[ \r]*$//; s/ \+/./g; y/ÁÉÍÓÖŐÚÜŰáéíóöőúüű/AEIOOOUUUaeiooouuu/&#x27; | tr &#x27;A-Z&#x27; &#x27;a-z&#x27;; }
+letrehoz() {  # letrehoz felhasználó csoport
+    groupadd -f &quot;$2&quot;
+    if ! id &quot;$1&quot; &gt;/dev/null 2&gt;&amp;1; then
+        useradd -m -s /bin/bash &quot;$1&quot;
+        echo &quot;$1:$JELSZO&quot; | chpasswd
+        chmod 700 &quot;$(getent passwd &quot;$1&quot; | cut -d: -f6)&quot;
+    fi
+    usermod -aG &quot;$2&quot; &quot;$1&quot;
+}
+# Csoportok és tagjaik
+while IFS=: read -r CS TAGOK; do
+    [ -z &quot;$CS&quot; ] &amp;&amp; continue
+    CS=$(nev &quot;$CS&quot;); groupadd -f &quot;$CS&quot;
+    for f in $TAGOK; do letrehoz &quot;$(nev &quot;$f&quot;)&quot; &quot;$CS&quot;; done
+done &lt;&lt;&lt; &quot;$CSOPORTOK&quot;
+# Teljes név
+while IFS=: read -r f T; do [ -n &quot;$f&quot; ] &amp;&amp; usermod -c &quot;$T&quot; &quot;$f&quot; 2&gt;/dev/null; done &lt;&lt;&lt; &quot;$TELJES_NEVEK&quot;
+# Első belépéskor kötelező jelszócsere
+for f in $(kik &quot;$ELSO_CSERE&quot;); do chage -d 0 &quot;$f&quot;; done
+# Ellenőrzés
+echo &#x27;== ELLENŐRZÉS ==&#x27;
+awk -F: &#x27;$3 &gt; 1000 &amp;&amp; $3 &lt; 60000 &amp;&amp; $4 != &quot;&quot; {print &quot;csoport: &quot; $1 &quot; · tagok: &quot; $4}&#x27; /etc/group
+for f in $(kik mindenki); do
+    echo &quot;$f · $(getent passwd &quot;$f&quot; | cut -d: -f5-7) · jelszó lejár: $(LC_ALL=C chage -l &quot;$f&quot; | sed -n &#x27;s/^Password expires.*: //p&#x27;)&quot;
+done</pre></div></details>
+<details><summary>A kész szkript: 07_mappak.sh</summary><div class="blk"><div class="lab"><span>07_mappak.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 07_mappak.sh - SZERVER: mappák, jogok (öröklődéssel), Samba-megosztás, kvóta. Újra is futtatható.
+# Futtatás: sudo bash 07_mappak.sh
+# ===== VÁLTOZÓK =====
+# soronként egy mappa:  mappa | KI:jog KI:jog | megosztás neve
+#   KI = felhasználó, csoport vagy mindenki · jog: rwx = írhatja, rx = csak olvassa · akit nem írsz oda, az nem fér hozzá
+#   megosztás neve: - = nincs megosztva · ha $ a vége (Penzugy$), akkor rejtett
+MAPPAK=&#x27;/konyvtar/katalogus | konyvtaros:rwx raktar:rx | -
+/konyvtar/raktar | raktar:rwx | -
+/konyvtar/kozos | konyvtaros:rwx raktar:rwx | -&#x27;
+JELSZO=&#x27;Konyv2027!&#x27;                   # ezzel a jelszóval érik el a megosztást (minden felhasználó megkapja)
+CSAK_SAJAT_TORLES=&#x27;/konyvtar/kozos&#x27;   # mindenki csak a SAJÁT fájlját törölheti - mappa
+# ===== PARANCSOK =====
+# Telepítés
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
+APT=&#x27;apt-get -y -q -o DPkg::Lock::Timeout=600&#x27;
+$APT update
+$APT install acl quota samba smbclient
+kik() {   # felhasználó, csoport vagy &#x27;mindenki&#x27; -&gt; nevek
+    local k; for k in $1; do
+        if [ &quot;$k&quot; = mindenki ]; then awk -F: -v en=&quot;$SUDO_USER&quot; &#x27;$3 &gt; 1000 &amp;&amp; $3 &lt; 60000 &amp;&amp; $1 != en {print $1}&#x27; /etc/passwd
+        elif id &quot;$k&quot; &gt;/dev/null 2&gt;&amp;1; then echo &quot;$k&quot;
+        else getent group &quot;$k&quot; | cut -d: -f4 | tr &#x27;,&#x27; &#x27;\n&#x27;; fi
+    done | grep . | sort -u
+}
+CONF=/etc/samba/smb.conf
+# Mappák, jogok (ACL + öröklődés az új fájlokra) és megosztások
+while IFS=&#x27;|&#x27; read -r MAPPA JOGOK MEGOSZT; do
+    MAPPA=$(echo &quot;$MAPPA&quot; | xargs); MEGOSZT=$(echo &quot;$MEGOSZT&quot; | xargs)
+    [ -z &quot;$MAPPA&quot; ] &amp;&amp; continue
+    mkdir -p &quot;$MAPPA&quot;
+    MASOK=&#x27;---&#x27;; ACL=&#x27;&#x27;; OLVAS=&#x27;&#x27;; IR=&#x27;&#x27;
+    for j in $JOGOK; do
+        KI=${j%:*}; J=${j##*:}
+        if [ &quot;$KI&quot; = mindenki ]; then MASOK=$J
+        elif id &quot;$KI&quot; &gt;/dev/null 2&gt;&amp;1; then ACL+=&quot;,u:$KI:$J&quot;; OLVAS+=&quot; $KI&quot;; [ &quot;$J&quot; = rwx ] &amp;&amp; IR+=&quot; $KI&quot;
+        elif getent group &quot;$KI&quot; &gt;/dev/null; then ACL+=&quot;,g:$KI:$J&quot;; OLVAS+=&quot; @$KI&quot;; [ &quot;$J&quot; = rwx ] &amp;&amp; IR+=&quot; @$KI&quot;
+        else echo &quot;HIBA: nincs ilyen felhasználó vagy csoport: $KI&quot;; fi
+    done
+    chown root:root &quot;$MAPPA&quot;; chmod 770 &quot;$MAPPA&quot;
+    setfacl -b &quot;$MAPPA&quot;
+    setfacl    -m &quot;u::rwx,g::---,o::$MASOK$ACL&quot; &quot;$MAPPA&quot;
+    setfacl -d -m &quot;u::rwx,g::---,o::$MASOK$ACL&quot; &quot;$MAPPA&quot;
+    [ -z &quot;$MEGOSZT&quot; ] || [ &quot;$MEGOSZT&quot; = - ] &amp;&amp; continue
+    N=$(printf &#x27;%s&#x27; &quot;$MEGOSZT&quot; | sed &#x27;s/[$.]/\\&amp;/g&#x27;)
+    sed -i &quot;/^\[$N\]/,/^\$/d&quot; $CONF
+    {
+        echo &quot;[$MEGOSZT]&quot;
+        echo &quot;   path = $MAPPA&quot;
+        [ &quot;$MASOK&quot; = rwx ] &amp;&amp; echo &#x27;   read only = no&#x27; || echo &#x27;   read only = yes&#x27;
+        [ &quot;$MASOK&quot; = &#x27;---&#x27; ] &amp;&amp; echo &quot;   valid users =$OLVAS&quot;
+        [ -n &quot;$IR&quot; ] &amp;&amp; echo &quot;   write list =$IR&quot;
+        [[ $MEGOSZT == *&#x27;$&#x27; ]] &amp;&amp; echo &#x27;   browseable = no&#x27;
+        printf &#x27;   inherit acls = yes\n   create mask = 0777\n   directory mask = 0777\n&#x27;
+        echo
+    } &gt;&gt; $CONF
+done &lt;&lt;&lt; &quot;$MAPPAK&quot;
+# Mindenki csak a sajátját törölheti (sticky bit)
+for m in $CSAK_SAJAT_TORLES; do chmod +t &quot;$m&quot;; done
+# Samba-jelszavak (külön jelszótár, nem a gép jelszava)
+for f in $(kik mindenki); do printf &#x27;%s\n%s\n&#x27; &quot;$JELSZO&quot; &quot;$JELSZO&quot; | smbpasswd -s -a &quot;$f&quot;; done
+systemctl restart smbd
+# Ellenőrzés
+echo &#x27;== ELLENŐRZÉS ==&#x27;
+echo &quot;$MAPPAK&quot; | cut -d&#x27;|&#x27; -f1 | while read -r m; do echo &quot;$m · $(getfacl -cp &quot;$m&quot; | grep -v default | grep . | xargs)&quot;; done
+testparm -s 2&gt;/dev/null | sed -n &#x27;/^\[print\$\]/,$p&#x27; | sed &#x27;1,/^$/d&#x27;
+true</pre></div></details>
+<details><summary>A kész szkript: 16c_linkek.sh</summary><div class="blk"><div class="lab"><span>16c_linkek.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 16c_linkek.sh - SZERVER VAGY KLIENS: hard link, szimbolikus link. Újra is futtatható.
+# Futtatás: sudo bash 16c_linkek.sh
+# ===== VÁLTOZÓK =====
+# soronként egy link:  meglévő fájl vagy mappa -&gt; a link helye és neve
+HARDLINK=&#x27;/konyvtar/katalogus/szabalyzat.txt -&gt; /konyvtar/kozos/szabalyzat.txt&#x27; # hard link kell - csak fájlra, és csak ugyanazon a köteten
+SYMLINK=&#x27;/konyvtar/katalogus -&gt; /home/nagy.anna/katalogus&#x27; # szimbolikus link kell - fájlra, mappára, másik kötetre is
+# ===== PARANCSOK =====
+# Hard link: ugyanaz a fájl másik néven is. Ha az eredeti fájl nincs meg, létrehozza
+while IFS= read -r s; do
+    r=${s%% -&gt; *}; u=${s##* -&gt; }
+    mkdir -p &quot;$(dirname &quot;$r&quot;)&quot; &quot;$(dirname &quot;$u&quot;)&quot;
+    [ -e &quot;$r&quot; ] || touch &quot;$r&quot;
+    ln -f &quot;$r&quot; &quot;$u&quot;
+done &lt;&lt;&lt; &quot;$HARDLINK&quot;
+# Szimbolikus link: csak mutató az eredetire
+while IFS= read -r s; do
+    r=${s%% -&gt; *}; u=${s##* -&gt; }
+    mkdir -p &quot;$(dirname &quot;$u&quot;)&quot;
+    ln -sfn &quot;$r&quot; &quot;$u&quot;
+done &lt;&lt;&lt; &quot;$SYMLINK&quot;
+# Ellenőrzés: a hard linknél az első szám (inode) ugyanaz, a jogok után a nevek száma; a szimbolikusnál -&gt; a cél
+echo &#x27;== ELLENŐRZÉS ==&#x27;
+while IFS= read -r s; do ls -li &quot;${s%% -&gt; *}&quot; &quot;${s##* -&gt; }&quot;; done &lt;&lt;&lt; &quot;$HARDLINK&quot;
+while IFS= read -r s; do ls -l &quot;${s##* -&gt; }&quot;; done &lt;&lt;&lt; &quot;$SYMLINK&quot;</pre></div></details>
+<details><summary>A kész szkript: 16_mentes.sh</summary><div class="blk"><div class="lab"><span>16_mentes.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 16_mentes.sh - SZERVER: tömörített mentés jogokkal, ellenőrzéssel, időzítve. Minden futás új mentést készít.
+# Futtatás: sudo bash 16_mentes.sh
+# ===== VÁLTOZÓK =====
+FORRAS=&#x27;/konyvtar&#x27;                    # mit ment (több mappa szóközzel)
+CEL=&#x27;/mentes&#x27;                         # hová (külön lemezhez előbb a 4. blokk, és itt annak a mappája: /mnt/G)
+MEGTART_NAP=&#x27;14&#x27;                      # a régi mentéseket törölni kell - ennyi napnál régebbieket
+IDOZITES=&#x27;30 21 * * 1-5&#x27;              # magától is fusson - perc óra nap hónap hétnap (1-5 = hétköznap, * = minden · itt: hétköznap 21:30)
+# ===== PARANCSOK =====
+# A mentést egy külön szkript végzi: ezt futtatja az időzítő is
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
+mkdir -p &quot;$CEL&quot;; chmod 700 &quot;$CEL&quot;
+for f in $FORRAS; do [ -e &quot;$f&quot; ] || { echo &quot;HIBA: nincs ilyen mappa: $f&quot;; exit 1; }; done
+# A mentő szkript: /usr/local/sbin/mentes.sh, a fájlnévben dátum és idő
+M=/usr/local/sbin/mentes.sh
+cat &gt; $M &lt;&lt;VEGE2
+#!/bin/bash
+F=&quot;$CEL/$(basename &quot;${FORRAS%% *}&quot;)_\$(date +%Y-%m-%d_%H%M%S).tar.gz&quot;
+tar --acls --xattrs --exclude=lost+found -czpPf &quot;\$F&quot; $FORRAS &amp;&amp; echo &quot;Mentés kész: \$F&quot;
+VEGE2
+# A régi mentések törlése
+echo &quot;find \&quot;$CEL\&quot; -name &#x27;*.tar.gz&#x27; -type f -mtime +$MEGTART_NAP -print -delete&quot; &gt;&gt; $M
+# Első mentés most
+chmod 755 $M
+$M
+# Időzítés: /etc/cron.d (nem kell hozzá a crontab -e)
+apt-get -y -q -o DPkg::Lock::Timeout=600 install cron
+echo &quot;$IDOZITES root $M &gt;&gt; /var/log/mentes.log 2&gt;&amp;1&quot; &gt; /etc/cron.d/mentes
+systemctl enable -q --now cron
+# Ellenőrzés: tartalom kibontás nélkül, összevetés az eredetivel, visszaállítási próba
+echo &#x27;== ELLENŐRZÉS ==&#x27;
+U=$(ls -t &quot;$CEL&quot;/*_*.tar.gz | head -1)
+ls -lh &quot;$CEL&quot;
+tar -tzPf &quot;$U&quot; | head -20
+tar --acls --xattrs -dzPf &quot;$U&quot; &amp;&amp; echo &#x27;A mentés egyezik az eredetivel&#x27;
+V=$(mktemp -d); tar --acls --xattrs -xzpf &quot;$U&quot; -C &quot;$V&quot; 2&gt;/dev/null; echo &quot;Visszaállítási próba: $(find &quot;$V&quot; -type f | wc -l) fájl&quot;; rm -rf &quot;$V&quot;
+cat /etc/cron.d/mentes 2&gt;/dev/null</pre></div></details>
+<details><summary>A kész szkript: 23_rendszerinfo.sh</summary><div class="blk"><div class="lab"><span>23_rendszerinfo.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 23_rendszerinfo.sh - A gép fő adatai a képernyőre, és ha kell, fájlba. Semmit nem állít át, bármikor futtatható.
+# Futtatás: sudo bash 23_rendszerinfo.sh
+# ===== VÁLTOZÓK =====
+CIM=&#x27;A fájlszerver állapota&#x27;          # a riport címe
+# csak azt kapcsold be, ami a feladatban van
+MEMORIA=&#x27;igen&#x27;                        # a memória mérete és szabad része kell
+LEMEZ=&#x27;80&#x27;                            # a lemezek mérete, szabad helye kell - ennyi % fölött FIGYELEM
+# ===== PARANCSOK =====
+# Kiírás: sor = név és érték, lista = több sor; közben gyűjti a CSV és a HTML tartalmát
+A=$(mktemp); O=$(mktemp)
+fej()   { printf &#x27;\n== %s ==\n&#x27; &quot;$1&quot;; echo &quot;&lt;h2&gt;$1&lt;/h2&gt;&quot; &gt;&gt; &quot;$O&quot;; }
+sor()   { printf &#x27;%s:%*s%s\n&#x27; &quot;$1&quot; $((24 - ${#1})) &#x27;&#x27; &quot;$2&quot;; echo &quot;$1;$2&quot; &gt;&gt; &quot;$A&quot;; echo &quot;&lt;p&gt;&lt;b&gt;$1:&lt;/b&gt; $2&lt;/p&gt;&quot; &gt;&gt; &quot;$O&quot;; }
+lista() { printf &#x27;%s:\n%s\n&#x27; &quot;$1&quot; &quot;${2:-(nincs)}&quot;; echo &quot;&lt;p&gt;&lt;b&gt;$1:&lt;/b&gt;&lt;/p&gt;&lt;pre&gt;$(echo &quot;${2:-(nincs)}&quot; | sed &#x27;s/&amp;/\&amp;amp;/g; s/&lt;/\&amp;lt;/g&#x27;)&lt;/pre&gt;&quot; &gt;&gt; &quot;$O&quot;; }
+riport() {
+    echo &quot;$CIM - $(hostname) - $(date &#x27;+%F %T&#x27;)&quot;
+    # Memória: /proc/meminfo, kilobájtban
+    fej &#x27;MEMÓRIA&#x27;
+    read -r M_OSSZ M_SZAB M_SZAZ &lt;&lt;&lt; &quot;$(awk &#x27;/^MemTotal/ {t = $2} /^MemAvailable/ {a = $2} END {printf &quot;%d %d %d&quot;, t / 1024, a / 1024, (t - a) * 100 / t}&#x27; /proc/meminfo)&quot;
+    sor &#x27;Összes memória&#x27; &quot;$M_OSSZ MB&quot;
+    sor &#x27;Szabad memória&#x27; &quot;$M_SZAB MB&quot;
+    sor &#x27;Foglalt&#x27; &quot;$M_SZAZ %&quot;
+    # Fájlrendszerek és lemezek
+    fej &#x27;LEMEZ&#x27;
+    lista &#x27;Fájlrendszerek&#x27; &quot;$(df -h -x tmpfs -x devtmpfs -x efivarfs)&quot;
+    while read -r P M; do [ &quot;$P&quot; -gt &quot;$LEMEZ&quot; ] &amp;&amp; sor &#x27;FIGYELEM&#x27; &quot;$M $P% foglalt&quot;; done &lt;&lt;&lt; &quot;$(df -x tmpfs -x devtmpfs -x efivarfs --output=pcent,target | tail -n +2 | tr -d %)&quot;
+    lista &#x27;Lemezek, partíciók&#x27; &quot;$(lsblk -e 7,11 -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS)&quot;
+}
+riport | tee &quot;/dev/null&quot;
+rm -f &quot;$A&quot; &quot;$O&quot;
+# Ellenőrzés: a kért fájlok
+printf &#x27;\n== ELLENŐRZÉS ==\n&#x27;
+true</pre></div></details>
+<h2>3. feladat – SQL: lekérdezések<span class="p" data-fo="3">0 / 20 pont</span></h2>
+<div class="kt"><table><tr><th></th><th>Mit kért?</th><th>Mi kell hozzá a txt-ben?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>A 2000 Ft-nál olcsóbb könyvek címe és ára, a legolcsóbb elöl.</td><td>WHERE ar &lt; 2000 · ORDER BY ar</td><td><select data-i="3.1" data-f="3" aria-label="3. feladat, 1. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">2.</span></td><td>Azok a <b>szegedi</b> tagok (név, belépés), akik <b>2021. január 1-jén vagy később</b> léptek be.</td><td>két feltétel, AND · dátum aposztrófok között</td><td><select data-i="3.2" data-f="3" aria-label="3. feladat, 2. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">3.</span></td><td>Mely könyvek címében szerepel az „<b>ember</b>” szó?</td><td>LIKE &#x27;%ember%&#x27;</td><td><select data-i="3.3" data-f="3" aria-label="3. feladat, 3. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">4.</span></td><td>Hány tagnak <b>nincs</b> e-mail-címe?</td><td>COUNT(*) · IS NULL (nem = NULL)</td><td><select data-i="3.4" data-f="3" aria-label="3. feladat, 4. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">5.</span></td><td>Mennyit ér a teljes állomány (ár × darab)?</td><td>SUM(ar * darab)</td><td><select data-i="3.5" data-f="3" aria-label="3. feladat, 5. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">6.</span></td><td>Kategóriánként hány könyv van, és mennyi az átlagáruk egész forintra kerekítve? Az elöl álljon, amelyikben a legtöbb van.</td><td>JOIN · GROUP BY · COUNT, AVG, ROUND · ORDER BY … DESC</td><td><select data-i="3.6" data-f="3" aria-label="3. feladat, 6. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">7.</span></td><td>Az <b>öt</b> legtöbbször kikölcsönzött könyv: cím, szerző, hányszor vitték ki.</td><td>TOP 5 (MySQL: LIMIT 5) · két JOIN · GROUP BY</td><td><select data-i="3.7" data-f="3" aria-label="3. feladat, 7. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">8.</span></td><td>Mely könyveket <b>nem</b> kölcsönözték ki még soha?</td><td>NOT IN / NOT EXISTS / LEFT JOIN … IS NULL</td><td><select data-i="3.8" data-f="3" aria-label="3. feladat, 8. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">9.</span></td><td>Mely könyvek vannak most <b>kint</b>? Kinél (név), melyik könyv, mikor vitte ki, és hány napja van nála.</td><td>vissza IS NULL · DATEDIFF, mai dátum</td><td><select data-i="3.9" data-f="3" aria-label="3. feladat, 9. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">10.</span></td><td>Mely tagok kölcsönöztek legalább <b>4</b> alkalommal, és hányszor?</td><td>GROUP BY · HAVING COUNT(*) &gt;= 4</td><td><select data-i="3.10" data-f="3" aria-label="3. feladat, 10. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr></table></div>
+<p class="pr">A 6. feladatnál az <code>ar * 1.0</code> azért kell, mert az SQL Server az egész számok átlagából levágja a tizedeseket.</p>
+<details><summary>1. A 2000 Ft-nál olcsóbb könyvek címe és ára, a legolcsóbb elöl.</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL</span><button type="button">Másolás</button></div><pre>SELECT cim, ar
+FROM konyvek
+WHERE ar &lt; 2000
+ORDER BY ar;</pre></div><p><b>Eredmény:</b></p><div class="kt"><table class="ered"><tr><th>cim</th><th>ar</th></tr><tr><td>Piszkos Fred, a kapitány</td><td>1790</td></tr><tr><td>A három testőr Afrikában</td><td>1850</td></tr><tr><td>A tizennégy karátos autó</td><td>1890</td></tr><tr><td>Vuk</td><td>1990</td></tr></table></div></details>
+<details><summary>2. Azok a szegedi tagok (név, belépés), akik 2021. január 1-jén vagy később léptek be.</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL (ott az N betű nélkül is jó)</span><button type="button">Másolás</button></div><pre>SELECT nev, belepett
+FROM tagok
+WHERE varos = N&#x27;Szeged&#x27; AND belepett &gt;= &#x27;2021-01-01&#x27;;</pre></div><p><b>Eredmény:</b></p><div class="kt"><table class="ered"><tr><th>nev</th><th>belepett</th></tr><tr><td>Tóth Eszter</td><td>2021-03-10</td></tr><tr><td>Molnár Bence</td><td>2024-09-03</td></tr></table></div></details>
+<details><summary>3. Mely könyvek címében szerepel az „ember” szó?</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL (ott az N betű nélkül is jó)</span><button type="button">Másolás</button></div><pre>SELECT cim
+FROM konyvek
+WHERE cim LIKE N&#x27;%ember%&#x27;;</pre></div><p><b>Eredmény:</b></p><div class="kt"><table class="ered"><tr><th>cim</th></tr><tr><td>Az arany ember</td></tr><tr><td>A kőszívű ember fiai</td></tr></table></div></details>
+<details><summary>4. Hány tagnak nincs e-mail-címe?</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL</span><button type="button">Másolás</button></div><pre>SELECT COUNT(*) AS nincs_email
+FROM tagok
+WHERE email IS NULL;</pre></div><p><b>Eredmény:</b></p><div class="kt"><table class="ered"><tr><th>nincs_email</th></tr><tr><td>5</td></tr></table></div></details>
+<details><summary>5. Mennyit ér a teljes állomány (ár × darab)?</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL</span><button type="button">Másolás</button></div><pre>SELECT SUM(ar * darab) AS ertek
+FROM konyvek;</pre></div><p><b>Eredmény:</b></p><div class="kt"><table class="ered"><tr><th>ertek</th></tr><tr><td>202740</td></tr></table></div></details>
+<details><summary>6. Kategóriánként hány könyv van, és mennyi az átlagáruk egész forintra kerekítve? Az elöl álljon, amelyikben a legtöbb van.</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL</span><button type="button">Másolás</button></div><pre>SELECT k.nev, COUNT(*) AS db, ROUND(AVG(b.ar * 1.0), 0) AS atlagar
+FROM konyvek AS b
+JOIN kategoriak AS k ON k.id = b.kategoria_id
+GROUP BY k.nev
+ORDER BY db DESC;</pre></div><p><b>Eredmény:</b></p><div class="kt"><table class="ered"><tr><th>nev</th><th>db</th><th>atlagar</th></tr><tr><td>Regény</td><td>11</td><td>3052</td></tr><tr><td>Ifjúsági</td><td>7</td><td>2504</td></tr><tr><td>Kaland</td><td>5</td><td>2434</td></tr><tr><td>Fantasy</td><td>1</td><td>4490</td></tr></table></div></details>
+<details><summary>7. Az öt legtöbbször kikölcsönzött könyv: cím, szerző, hányszor vitték ki.</summary><div class="blk"><div class="lab"><span>SQL Server</span><button type="button">Másolás</button></div><pre>SELECT TOP (5) b.cim, sz.nev AS szerzo, COUNT(*) AS hanyszor
+FROM kolcsonzesek AS ko
+JOIN konyvek AS b ON b.id = ko.konyv_id
+JOIN szerzok AS sz ON sz.id = b.szerzo_id
+GROUP BY b.cim, sz.nev
+ORDER BY hanyszor DESC;</pre></div><div class="blk"><div class="lab"><span>MySQL</span><button type="button">Másolás</button></div><pre>SELECT b.cim, sz.nev AS szerzo, COUNT(*) AS hanyszor
+FROM kolcsonzesek AS ko
+JOIN konyvek AS b ON b.id = ko.konyv_id
+JOIN szerzok AS sz ON sz.id = b.szerzo_id
+GROUP BY b.cim, sz.nev
+ORDER BY hanyszor DESC
+LIMIT 5;</pre></div><p><b>Eredmény:</b></p><div class="kt"><table class="ered"><tr><th>cim</th><th>szerzo</th><th>hanyszor</th></tr><tr><td>A Pál utcai fiúk</td><td>Molnár Ferenc</td><td>8</td></tr><tr><td>Egri csillagok</td><td>Gárdonyi Géza</td><td>7</td></tr><tr><td>A hobbit</td><td>J. R. R. Tolkien</td><td>6</td></tr><tr><td>1984</td><td>George Orwell</td><td>5</td></tr><tr><td>Abigél</td><td>Szabó Magda</td><td>4</td></tr></table></div></details>
+<details><summary>8. Mely könyveket nem kölcsönözték ki még soha?</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL</span><button type="button">Másolás</button></div><pre>SELECT cim
+FROM konyvek
+WHERE id NOT IN (SELECT konyv_id FROM kolcsonzesek);</pre></div><p><b>Eredmény:</b></p><div class="kt"><table class="ered"><tr><th>cim</th></tr><tr><td>Rokonok</td></tr><tr><td>Pacsirta</td></tr><tr><td>Kétévi vakáció</td></tr></table></div></details>
+<details><summary>9. Mely könyvek vannak most kint? Kinél (név), melyik könyv, mikor vitte ki, és hány napja van nála.</summary><div class="blk"><div class="lab"><span>SQL Server</span><button type="button">Másolás</button></div><pre>SELECT t.nev, b.cim, ko.kivetel, DATEDIFF(day, ko.kivetel, GETDATE()) AS hany_napja
+FROM kolcsonzesek AS ko
+JOIN tagok AS t ON t.id = ko.tag_id
+JOIN konyvek AS b ON b.id = ko.konyv_id
+WHERE ko.vissza IS NULL
+ORDER BY ko.kivetel;</pre></div><div class="blk"><div class="lab"><span>MySQL</span><button type="button">Másolás</button></div><pre>SELECT t.nev, b.cim, ko.kivetel, DATEDIFF(CURDATE(), ko.kivetel) AS hany_napja
+FROM kolcsonzesek AS ko
+JOIN tagok AS t ON t.id = ko.tag_id
+JOIN konyvek AS b ON b.id = ko.konyv_id
+WHERE ko.vissza IS NULL
+ORDER BY ko.kivetel;</pre></div><p><b>Eredmény:</b></p><div class="kt"><table class="ered"><tr><th>nev</th><th>cim</th><th>kivetel</th><th>hany_napja</th></tr><tr><td>Juhász Nóra</td><td>Az arany ember</td><td>2026-10-19</td><td><i>a mai naptól függ</i></td></tr><tr><td>Juhász Nóra</td><td>Egri csillagok</td><td>2026-11-03</td><td><i>a mai naptól függ</i></td></tr><tr><td>Molnár Bence</td><td>Az ajtó</td><td>2026-11-17</td><td><i>a mai naptól függ</i></td></tr><tr><td>Balogh Katalin</td><td>Büszkeség és balítélet</td><td>2026-11-30</td><td><i>a mai naptól függ</i></td></tr><tr><td>Fehér Lilla</td><td>A hobbit</td><td>2026-12-08</td><td><i>a mai naptól függ</i></td></tr><tr><td>Balogh Katalin</td><td>Keménykalap és krumpliorr</td><td>2026-12-16</td><td><i>a mai naptól függ</i></td></tr></table></div></details>
+<details><summary>10. Mely tagok kölcsönöztek legalább 4 alkalommal, és hányszor?</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL</span><button type="button">Másolás</button></div><pre>SELECT t.nev, COUNT(*) AS hanyszor
+FROM kolcsonzesek AS ko
+JOIN tagok AS t ON t.id = ko.tag_id
+GROUP BY t.nev
+HAVING COUNT(*) &gt;= 4
+ORDER BY hanyszor DESC;</pre></div><p><b>Eredmény:</b></p><div class="kt"><table class="ered"><tr><th>nev</th><th>hanyszor</th></tr><tr><td>Kovács Anna</td><td>7</td></tr><tr><td>Horváth Réka</td><td>6</td></tr><tr><td>Varga Gábor</td><td>5</td></tr><tr><td>Tóth Eszter</td><td>4</td></tr></table></div></details>
+<h2>4. feladat – SQL: az adatbázis kezelése<span class="p" data-fo="4">0 / 20 pont</span></h2>
+<div class="kt"><table><tr><th></th><th>Mit kért?</th><th>Mi kell hozzá a txt-ben?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>Hozd létre a <b>foglalasok</b> táblát: <b>id</b> (magától növekvő elsődleges kulcs), <b>tag_id</b> és <b>konyv_id</b> (a tagok és a konyvek táblára mutató idegen kulcs), <b>mikor</b> (dátum, alapértéke a mai nap), <b>allapot</b> (szöveg, alapértéke: várakozik).</td><td>CREATE TABLE · IDENTITY (AUTO_INCREMENT), PRIMARY KEY · két FOREIGN KEY · két DEFAULT</td><td><select data-i="4.1" data-f="4" aria-label="4. feladat, 1. pont"><option value="">–</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">2.</span></td><td>Vegyél fel két foglalást: a <b>3-as</b> tag a <b>7-es</b> könyvre, a <b>12-es</b> tag a <b>2-es</b> könyvre. A többi mező az alapértékét kapja.</td><td>INSERT INTO foglalasok (tag_id, konyv_id)</td><td><select data-i="4.2" data-f="4" aria-label="4. feladat, 2. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">3.</span></td><td>A tagok táblába kerüljön egy új oszlop: <b>telefon</b>, legfeljebb 20 karakter.</td><td>ALTER TABLE tagok ADD</td><td><select data-i="4.3" data-f="4" aria-label="4. feladat, 3. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">4.</span></td><td>A <b>Regény</b> kategória minden könyvének ára emelkedjen 10 %-kal, egész forintra kerekítve.</td><td>UPDATE … SET … WHERE (a WHERE nélkül minden könyv drágul!)</td><td><select data-i="4.4" data-f="4" aria-label="4. feladat, 4. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">5.</span></td><td>Töröld azokat a kölcsönzéseket, amelyeket <b>2024. január 1. előtt</b> hoztak vissza.</td><td>DELETE FROM … WHERE vissza &lt; …</td><td><select data-i="4.5" data-f="4" aria-label="4. feladat, 5. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">6.</span></td><td>Készíts nézetet <b>kint_levok</b> néven: a most kint lévő könyvek címe, a kölcsönző neve és a kivétel napja.</td><td>CREATE VIEW kint_levok AS SELECT …</td><td><select data-i="4.6" data-f="4" aria-label="4. feladat, 6. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">7.</span></td><td>Hozz létre egy <b>olvaso</b> nevű felhasználót (jelszó: <b>Olvaso2027!</b>), aki mindent lekérdezhet, de semmit nem módosíthat.</td><td>CREATE LOGIN + CREATE USER · db_datareader (MySQL: CREATE USER, GRANT SELECT)</td><td><select data-i="4.7" data-f="4" aria-label="4. feladat, 7. pont"><option value="">–</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">8.</span></td><td>Készíts biztonsági mentést az adatbázisról egy fájlba.</td><td>BACKUP DATABASE (MySQL: mysqldump)</td><td><select data-i="4.8" data-f="4" aria-label="4. feladat, 8. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr></table></div>
+<p class="pr">Az árakat csak egyszer emeld: ha az UPDATE kétszer fut le, kétszer drágul. Ha elrontottad, futtasd újra az adatbázis-készítő szkriptet, és kezdd elölről.</p>
+<details><summary>1. Hozd létre a foglalasok táblát: id (magától növekvő elsődleges kulcs), tag_id és konyv_id (a tagok és a konyvek táblára mutató idegen kulcs), mikor (dátum, alapértéke a mai nap), allapot (szöveg, alapértéke: várakozik).</summary><div class="blk"><div class="lab"><span>SQL Server</span><button type="button">Másolás</button></div><pre>CREATE TABLE foglalasok (
+    id int IDENTITY(1,1) PRIMARY KEY,
+    tag_id int NOT NULL FOREIGN KEY REFERENCES tagok(id),
+    konyv_id int NOT NULL FOREIGN KEY REFERENCES konyvek(id),
+    mikor date DEFAULT GETDATE(),
+    allapot nvarchar(20) DEFAULT N&#x27;várakozik&#x27;
+);</pre></div><div class="blk"><div class="lab"><span>MySQL</span><button type="button">Másolás</button></div><pre>CREATE TABLE foglalasok (
+    id int AUTO_INCREMENT PRIMARY KEY,
+    tag_id int NOT NULL,
+    konyv_id int NOT NULL,
+    mikor date DEFAULT (CURRENT_DATE),
+    allapot varchar(20) DEFAULT &#x27;várakozik&#x27;,
+    FOREIGN KEY (tag_id) REFERENCES tagok(id),
+    FOREIGN KEY (konyv_id) REFERENCES konyvek(id)
+);</pre></div><p>Utána a táblában:</p><div class="kt"><table class="ered"><tr><th>id</th><th>tag_id</th><th>konyv_id</th><th>mikor</th><th>allapot</th></tr></table></div></details>
+<details><summary>2. Vegyél fel két foglalást: a 3-as tag a 7-es könyvre, a 12-es tag a 2-es könyvre. A többi mező az alapértékét kapja.</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL</span><button type="button">Másolás</button></div><pre>INSERT INTO foglalasok (tag_id, konyv_id)
+VALUES (3, 7), (12, 2);</pre></div><p><b>Eredmény:</b> 2 sor változik.</p></details>
+<details><summary>3. A tagok táblába kerüljön egy új oszlop: telefon, legfeljebb 20 karakter.</summary><div class="blk"><div class="lab"><span>SQL Server</span><button type="button">Másolás</button></div><pre>ALTER TABLE tagok ADD telefon nvarchar(20);</pre></div><div class="blk"><div class="lab"><span>MySQL</span><button type="button">Másolás</button></div><pre>ALTER TABLE tagok ADD telefon varchar(20);</pre></div><p>Utána a táblában:</p><div class="kt"><table class="ered"><tr><th>nev</th><th>telefon</th></tr><tr><td>Kovács Anna</td><td>NULL</td></tr><tr><td>Szabó Péter</td><td>NULL</td></tr></table></div></details>
+<details><summary>4. A Regény kategória minden könyvének ára emelkedjen 10 %-kal, egész forintra kerekítve.</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL (ott az N betű nélkül is jó)</span><button type="button">Másolás</button></div><pre>UPDATE konyvek
+SET ar = ROUND(ar * 1.1, 0)
+WHERE kategoria_id = (SELECT id FROM kategoriak WHERE nev = N&#x27;Regény&#x27;);</pre></div><p><b>Eredmény:</b> 11 sor változik.</p><p>Utána a táblában:</p><div class="kt"><table class="ered"><tr><th>cim</th><th>ar</th></tr><tr><td>Az arany ember</td><td>3839</td></tr><tr><td>A kőszívű ember fiai</td><td>4389</td></tr><tr><td>Szent Péter esernyője</td><td>3069</td></tr><tr><td>Rokonok</td><td>3179</td></tr><tr><td>Abigél</td><td>3619</td></tr><tr><td>Az ajtó</td><td>3509</td></tr><tr><td>Édes Anna</td><td>2849</td></tr><tr><td>Pacsirta</td><td>2409</td></tr><tr><td>1984</td><td>3795</td></tr><tr><td>Állatfarm</td><td>2695</td></tr><tr><td>Büszkeség és balítélet</td><td>3575</td></tr></table></div></details>
+<details><summary>5. Töröld azokat a kölcsönzéseket, amelyeket 2024. január 1. előtt hoztak vissza.</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL</span><button type="button">Másolás</button></div><pre>DELETE FROM kolcsonzesek
+WHERE vissza &lt; &#x27;2024-01-01&#x27;;</pre></div><p><b>Eredmény:</b> 14 sor változik.</p><p>Utána a táblában:</p><div class="kt"><table class="ered"><tr><th>maradt</th></tr><tr><td>43</td></tr></table></div></details>
+<details><summary>6. Készíts nézetet kint_levok néven: a most kint lévő könyvek címe, a kölcsönző neve és a kivétel napja.</summary><div class="blk"><div class="lab"><span>SQL Server</span><button type="button">Másolás</button></div><pre>GO
+CREATE VIEW kint_levok AS
+SELECT b.cim, t.nev, ko.kivetel
+FROM kolcsonzesek AS ko
+JOIN tagok AS t ON t.id = ko.tag_id
+JOIN konyvek AS b ON b.id = ko.konyv_id
+WHERE ko.vissza IS NULL;
+GO</pre></div><div class="blk"><div class="lab"><span>MySQL</span><button type="button">Másolás</button></div><pre>CREATE VIEW kint_levok AS
+SELECT b.cim, t.nev, ko.kivetel
+FROM kolcsonzesek AS ko
+JOIN tagok AS t ON t.id = ko.tag_id
+JOIN konyvek AS b ON b.id = ko.konyv_id
+WHERE ko.vissza IS NULL;</pre></div><p>Utána a táblában:</p><div class="kt"><table class="ered"><tr><th>cim</th><th>nev</th><th>kivetel</th></tr><tr><td>Az arany ember</td><td>Juhász Nóra</td><td>2026-10-19</td></tr><tr><td>Egri csillagok</td><td>Juhász Nóra</td><td>2026-11-03</td></tr><tr><td>Az ajtó</td><td>Molnár Bence</td><td>2026-11-17</td></tr><tr><td>Büszkeség és balítélet</td><td>Balogh Katalin</td><td>2026-11-30</td></tr><tr><td>A hobbit</td><td>Fehér Lilla</td><td>2026-12-08</td></tr><tr><td>Keménykalap és krumpliorr</td><td>Balogh Katalin</td><td>2026-12-16</td></tr></table></div></details>
+<details><summary>7. Hozz létre egy olvaso nevű felhasználót (jelszó: Olvaso2027!), aki mindent lekérdezhet, de semmit nem módosíthat.</summary><div class="blk"><div class="lab"><span>SQL Server</span><button type="button">Másolás</button></div><pre>CREATE LOGIN olvaso WITH PASSWORD = N&#x27;Olvaso2027!&#x27;, CHECK_POLICY = OFF;
+CREATE USER olvaso FOR LOGIN olvaso;
+ALTER ROLE db_datareader ADD MEMBER olvaso;</pre></div><div class="blk"><div class="lab"><span>MySQL</span><button type="button">Másolás</button></div><pre>CREATE USER &#x27;olvaso&#x27;@&#x27;localhost&#x27; IDENTIFIED BY &#x27;Olvaso2027!&#x27;;
+GRANT SELECT ON Konyvtar.* TO &#x27;olvaso&#x27;@&#x27;localhost&#x27;;</pre></div></details>
+<details><summary>8. Készíts biztonsági mentést az adatbázisról egy fájlba.</summary><div class="blk"><div class="lab"><span>SQL Server</span><button type="button">Másolás</button></div><pre>BACKUP DATABASE Konyvtar TO DISK = N&#x27;Konyvtar.bak&#x27; WITH INIT;</pre></div><div class="blk"><div class="lab"><span>MySQL</span><button type="button">Másolás</button></div><pre>-- parancssorból, nem az SQL-ablakból:
+-- mysqldump -u root -p Konyvtar &gt; Konyvtar.sql</pre></div></details>
+<h2>5. feladat – A könyvtár weboldala a felhőben<span class="p" data-fo="5">0 / 20 pont</span></h2>
+<div class="kt"><table><tr><th></th><th>Mit kért?</th><th>Mi kell hozzá a txt-ben?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>Virtuális gép <b>konyvtar-web</b> néven: Amazon Linux, t3.micro.</td><td>aws ec2 run-instances · --instance-type t3.micro · a Name címke</td><td><select data-i="5.1" data-f="5" aria-label="5. feladat, 1. pont"><option value="">–</option><option>4</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">2.</span></td><td>Kívülről csak a <b>22-es</b> és a <b>80-as</b> port legyen elérhető.</td><td>create-security-group · authorize-security-group-ingress 22, 80</td><td><select data-i="5.2" data-f="5" aria-label="5. feladat, 2. pont"><option value="">–</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">3.</span></td><td>Fusson rajta webszerver, a kezdőlapon ezzel a címsorral: <b>Hársfa Könyvtár – hamarosan nyitunk</b></td><td>user data: dnf install httpd, systemctl enable --now, index.html</td><td><select data-i="5.3" data-f="5" aria-label="5. feladat, 3. pont"><option value="">–</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">4.</span></td><td>Kapjon egy plusz <b>5 GB</b>-os lemezt <b>konyvtar-adat</b> néven, és a gép használja is az <b>/adat</b> mappában.</td><td>create-volume, attach-volume · mkfs, mount, fstab</td><td><select data-i="5.4" data-f="5" aria-label="5. feladat, 4. pont"><option value="">–</option><option>4</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">5.</span></td><td>Erről a lemezről készüljön pillanatkép.</td><td>create-snapshot</td><td><select data-i="5.5" data-f="5" aria-label="5. feladat, 5. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">6.</span></td><td>A virtuális gépek adatai kerüljenek fájlba, és ez a fájl <b>tömörítve</b> egy <b>konyvtar-mentes</b> nevű S3-tárolóba.</td><td>describe-instances &gt; fájl · tar -czf · aws s3 mb / create-bucket, aws s3 cp</td><td><select data-i="5.6" data-f="5" aria-label="5. feladat, 6. pont"><option value="">–</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">7.</span></td><td>A végén állítsd le a gépet, hogy ne fogyasszon.</td><td>stop-instances</td><td><select data-i="5.7" data-f="5" aria-label="5. feladat, 7. pont"><option value="">–</option><option>1</option><option>0</option></select></td></tr></table></div>
+<p class="pr">Vizsga után törölj mindent a 13. blokkal, hogy ne fogyassza a laborkeretedet.</p>
+<p><b>A jegyzetből ezek a blokkok kellenek:</b></p><div class="kt"><table><tr><th>Blokk</th><th>Kék értékek</th><th>Bekapcsolt betűk</th></tr><tr><td><a href="../aws/osszefoglalo.html#b4"><b>4. blokk</b></a></td><td><b>NEV</b> = konyvtar-web</td><td><b>D WEB</b> = &lt;h1&gt;Hársfa Könyvtár – hamarosan nyitunk&lt;/h1&gt;</td></tr><tr><td><a href="../aws/osszefoglalo.html#b5"><b>5. blokk</b></a></td><td><b>GEP</b> = konyvtar-web<br><b>LEMEZ</b> = konyvtar-adat<br><b>MERET_GB</b> = 5</td><td><b>B MAPPA</b> = /adat · <b>C PILLANATKEP</b></td></tr><tr><td><a href="../aws/osszefoglalo.html#b1"><b>1. blokk</b></a></td><td>–</td><td><b>A GEPEK</b> · <b>I CSV</b> = gepek.csv</td></tr><tr><td><a href="../aws/osszefoglalo.html#b6"><b>6. blokk</b></a></td><td><b>TAROLO</b> = konyvtar-mentes</td><td><b>A FELTOLT</b> = /home/cloudshell-user/gepek.csv · <b>B TOMORIT</b></td></tr><tr><td><a href="../aws/osszefoglalo.html#b13"><b>13. blokk</b></a></td><td>–</td><td><b>A LEALLIT</b> = konyvtar-web</td></tr></table></div>
+<details><summary>A kész szkript: 04_gep.sh</summary><div class="blk"><div class="lab"><span>04_gep.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 04_gep.sh - AWS: virtuális gép (EC2): kulcs, tűzfal, gép, webszerver, fix cím. Újra is futtatható.
+# Futtatás: AWS CloudShell: bash 04_gep.sh
+# ===== VÁLTOZÓK =====
+REGIO=&#x27;us-east-1&#x27;                     # melyik régióban
+NEV=&#x27;konyvtar-web&#x27;                    # a gép neve; több egyforma gép szóközzel: &#x27;web1 web2&#x27;
+RENDSZER=&#x27;amazon&#x27;                     # amazon · ubuntu · windows
+TIPUS=&#x27;t3.micro&#x27;                      # a gép mérete (Windowshoz: t3.medium)
+PORTOK=&#x27;22 80&#x27;                        # bárhonnan elérhető portok (Windowshoz: 3389)
+WEB=&#x27;&lt;h1&gt;Hársfa Könyvtár – hamarosan nyitunk&lt;/h1&gt;&#x27; # webszerver is kell rá, ezzel a kezdőlappal
+# ===== PARANCSOK =====
+# A kimenet ne álljon meg lapozni
+export AWS_PAGER=&#x27;&#x27; AWS_REGION=&quot;$REGIO&quot; AWS_DEFAULT_REGION=&quot;$REGIO&quot;
+# Kulcs a belépéshez: ~/vizsga-kulcs.pem
+if [ ! -s ~/vizsga-kulcs.pem ]; then
+    aws ec2 delete-key-pair --key-name vizsga-kulcs &gt;/dev/null 2&gt;&amp;1
+    (umask 077; aws ec2 create-key-pair --key-name vizsga-kulcs --query KeyMaterial --output text &gt; ~/vizsga-kulcs.pem)
+fi
+# A rendszer legfrissebb képe (AMI) és a belépő felhasználó neve
+  U=&#x27;/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64&#x27;; FH=ec2-user; KI=amazon; MINTA=&#x27;al2023-ami-2023.*-x86_64&#x27;
+for u in $U; do
+    AMI=$(aws ssm get-parameters --names &quot;$u&quot; --query &#x27;Parameters[0].Value&#x27; --output text 2&gt;/dev/null)
+    [ &quot;${AMI:-None}&quot; != None ] &amp;&amp; break
+done
+[ &quot;${AMI:-None}&quot; = None ] &amp;&amp; AMI=$(aws ec2 describe-images --owners &quot;$KI&quot; --filters &quot;Name=name,Values=$MINTA&quot; Name=state,Values=available --query &#x27;sort_by(Images,&amp;CreationDate)[-1].ImageId&#x27; --output text)
+echo &quot;Rendszerkép: $AMI&quot;
+# Hálózat: az alap, vagy a saját
+VSZ=&#x27;Name=isDefault,Values=true&#x27;; ASZ=&#x27;Name=default-for-az,Values=true&#x27;; NYILV=true
+VPC=$(aws ec2 describe-vpcs --filters &quot;$VSZ&quot; --query &#x27;Vpcs[0].VpcId&#x27; --output text)
+ALH=$(aws ec2 describe-subnets --filters &quot;Name=vpc-id,Values=$VPC&quot; &quot;$ASZ&quot; --query &#x27;sort_by(Subnets,&amp;AvailabilityZone)[0].SubnetId&#x27; --output text)
+[ &quot;$ALH&quot; = None ] &amp;&amp; { echo &quot;NINCS ILYEN HÁLÓZAT VAGY ALHÁLÓZAT ($VSZ, $ASZ)&quot;; exit 1; }
+# Tűzfal (security group) a megadott portokkal
+SGN=&quot;${NEV%% *}-sg&quot;
+SG=$(aws ec2 describe-security-groups --filters &quot;Name=vpc-id,Values=$VPC&quot; &quot;Name=group-name,Values=$SGN&quot; --query &#x27;SecurityGroups[0].GroupId&#x27; --output text)
+[ &quot;$SG&quot; = None ] &amp;&amp; SG=$(aws ec2 create-security-group --group-name &quot;$SGN&quot; --description &quot;$SGN&quot; --vpc-id &quot;$VPC&quot; --query GroupId --output text)
+for p in $PORTOK; do aws ec2 authorize-security-group-ingress --group-id &quot;$SG&quot; --protocol tcp --port &quot;$p&quot; --cidr 0.0.0.0/0 &gt;/dev/null 2&gt;&amp;1; done
+OPC=()
+# Webszerver: ez a szkript a gép első indulásakor fut le (user data)
+cat &gt; indulo.txt &lt;&lt;VEGE2
+#!/bin/bash
+if command -v dnf; then dnf -y install httpd; systemctl enable --now httpd
+else export DEBIAN_FRONTEND=noninteractive; apt-get update; apt-get -y install apache2; fi
+echo &#x27;&lt;meta charset=&quot;utf-8&quot;&gt;$WEB&lt;p&gt;&#x27;&quot;\$(hostname)&lt;/p&gt;&quot; &gt; /var/www/html/index.html
+VEGE2
+OPC+=(--user-data file://indulo.txt)
+# A gépek létrehozása; ami már van, azt elindítja
+GEPEK=&#x27;&#x27;
+for n in $NEV; do
+    I=$(aws ec2 describe-instances --filters &quot;Name=tag:Name,Values=$n&quot; Name=instance-state-name,Values=pending,running,stopping,stopped --query &#x27;Reservations[0].Instances[0].InstanceId&#x27; --output text)
+    if [ &quot;$I&quot; != None ]; then
+        echo &quot;Már van $n ($I), elindítom&quot;
+        [ &quot;$(aws ec2 describe-instances --instance-ids &quot;$I&quot; --query &#x27;Reservations[0].Instances[0].State.Name&#x27; --output text)&quot; = stopping ] &amp;&amp; aws ec2 wait instance-stopped --instance-ids &quot;$I&quot;
+        aws ec2 start-instances --instance-ids &quot;$I&quot; &gt;/dev/null
+    else
+        I=$(aws ec2 run-instances --image-id &quot;$AMI&quot; --instance-type &quot;$TIPUS&quot; --key-name vizsga-kulcs &quot;${OPC[@]}&quot; \
+            --network-interfaces &quot;DeviceIndex=0,SubnetId=$ALH,Groups=$SG,AssociatePublicIpAddress=$NYILV&quot; \
+            --tag-specifications &quot;ResourceType=instance,Tags=[{Key=Name,Value=$n},{Key=Belepes,Value=$FH}]&quot; --query &#x27;Instances[0].InstanceId&#x27; --output text)
+    fi
+    [ -z &quot;$I&quot; ] &amp;&amp; { echo &quot;NEM JÖTT LÉTRE: $n (a hiba fent)&quot;; continue; }
+    aws ec2 wait instance-running --instance-ids &quot;$I&quot;; GEPEK=&quot;$GEPEK $I&quot;
+done
+# Ellenőrzés
+echo &#x27;== ELLENŐRZÉS ==&#x27;
+[ -z &quot;$GEPEK&quot; ] &amp;&amp; exit 1
+aws ec2 describe-instances --instance-ids $GEPEK --query &quot;Reservations[].Instances[].{Nev:Tags[?Key==&#x27;Name&#x27;]|[0].Value,Azonosito:InstanceId,Tipus:InstanceType,Allapot:State.Name,Kulso:PublicIpAddress,Belso:PrivateIpAddress}&quot; --output table
+for i in $GEPEK; do
+    IP=$(aws ec2 describe-instances --instance-ids &quot;$i&quot; --query &#x27;Reservations[0].Instances[0].PublicIpAddress&#x27; --output text)
+    [ &quot;$IP&quot; = None ] &amp;&amp; { echo &quot;$i: nincs nyilvános címe, csak a hálózaton belülről érhető el&quot;; continue; }
+    if [[ &quot; $PORTOK &quot; == *&#x27; 22 &#x27;* ]]; then
+        for k in $(seq 24); do ssh -i ~/vizsga-kulcs.pem -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5 &quot;$FH@$IP&quot; &#x27;hostname; . /etc/os-release; echo &quot;$PRETTY_NAME&quot;; free -h | head -2; df -h /&#x27; &amp;&amp; break; sleep 5; done
+        echo &quot;Belépés: ssh -i ~/vizsga-kulcs.pem $FH@$IP&quot;
+    fi
+    # A weboldal: telepítés után 1-2 percig is tarthat
+    for k in $(seq 40); do curl -sf -m 5 &quot;http://$IP&quot; &amp;&amp; break; sleep 5; done
+    echo &quot;Böngészőben: http://$IP&quot;
+done</pre></div></details>
+<details><summary>A kész szkript: 05_lemez.sh</summary><div class="blk"><div class="lab"><span>05_lemez.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 05_lemez.sh - AWS: lemez (EBS) egy géphez: létrehozás, csatolás, növelés, pillanatkép, visszaállítás. Újra is futtatható.
+# Futtatás: AWS CloudShell: bash 05_lemez.sh
+# ===== VÁLTOZÓK =====
+REGIO=&#x27;us-east-1&#x27;                     # melyik régióban
+GEP=&#x27;konyvtar-web&#x27;                    # melyik géphez - a gép neve
+LEMEZ=&#x27;konyvtar-adat&#x27;                 # a lemez neve; ha még nincs, létrehozza
+MERET_GB=&#x27;5&#x27;                          # mérete GB-ban; ha a lemez már megvan és kisebb, ekkorára növeli
+MAPPA=&#x27;/adat&#x27;                         # a gépen belül is használatba kell venni: formázás, csatolás - mappa
+PILLANATKEP=&#x27;igen&#x27;                    # pillanatkép (snapshot) is kell róla
+# ===== PARANCSOK =====
+# A kimenet ne álljon meg lapozni
+export AWS_PAGER=&#x27;&#x27; AWS_REGION=&quot;$REGIO&quot; AWS_DEFAULT_REGION=&quot;$REGIO&quot;
+# A gép és a zónája (a lemeznek ugyanabban a zónában kell lennie)
+read -r I ZONA IP FH &lt;&lt;&lt; &quot;$(aws ec2 describe-instances --filters &quot;Name=tag:Name,Values=$GEP&quot; Name=instance-state-name,Values=running --query &quot;Reservations[0].Instances[0].[InstanceId,Placement.AvailabilityZone,PublicIpAddress,Tags[?Key==&#x27;Belepes&#x27;]|[0].Value]&quot; --output text)&quot;
+[ &quot;${I:-None}&quot; = None ] &amp;&amp; { echo &quot;NEM FUT ILYEN GÉP: $GEP&quot;; exit 1; }
+# A lemez: ha már van, azt használja
+V=$(aws ec2 describe-volumes --filters &quot;Name=tag:Name,Values=$LEMEZ&quot; &quot;Name=availability-zone,Values=$ZONA&quot; --query &#x27;Volumes[0].VolumeId&#x27; --output text)
+if [ &quot;$V&quot; = None ]; then
+    OPC=(--size &quot;$MERET_GB&quot;)
+    V=$(aws ec2 create-volume &quot;${OPC[@]}&quot; --availability-zone &quot;$ZONA&quot; --volume-type gp3 --tag-specifications &quot;ResourceType=volume,Tags=[{Key=Name,Value=$LEMEZ}]&quot; --query VolumeId --output text)
+    aws ec2 wait volume-available --volume-ids &quot;$V&quot;
+fi
+# Növelés, ha a kért méret nagyobb
+MOST=$(aws ec2 describe-volumes --volume-ids &quot;$V&quot; --query &#x27;Volumes[0].Size&#x27; --output text)
+if [ &quot;$MERET_GB&quot; -gt &quot;$MOST&quot; ]; then
+    aws ec2 modify-volume --volume-id &quot;$V&quot; --size &quot;$MERET_GB&quot; &gt;/dev/null &amp;&amp; echo &quot;Növelés: $MOST GB -&gt; $MERET_GB GB&quot;
+    for k in $(seq 60); do
+        a=$(aws ec2 describe-volumes-modifications --volume-ids &quot;$V&quot; --query &#x27;VolumesModifications[0].ModificationState&#x27; --output text)
+        case $a in optimizing|completed) break;; esac; sleep 5
+    done
+fi
+# Csatolás az első szabad eszköznévre
+if [ &quot;$(aws ec2 describe-volumes --volume-ids &quot;$V&quot; --query &#x27;Volumes[0].State&#x27; --output text)&quot; = available ]; then
+    FOGLALT=$(aws ec2 describe-instances --instance-ids &quot;$I&quot; --query &#x27;Reservations[0].Instances[0].BlockDeviceMappings[].DeviceName&#x27; --output text)
+    for b in f g h i j k l m n o p; do [[ $FOGLALT == */dev/sd$b* ]] || break; done
+    aws ec2 attach-volume --volume-id &quot;$V&quot; --instance-id &quot;$I&quot; --device &quot;/dev/sd$b&quot; &gt;/dev/null
+    aws ec2 wait volume-in-use --volume-ids &quot;$V&quot;
+fi
+# A gépen belül: formázás (csak ha üres), csatolás, fstab, a fájlrendszer megnövelése
+ssh -i ~/vizsga-kulcs.pem -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR &quot;${FH/None/ec2-user}@$IP&quot; &#x27;sudo bash -s&#x27; &lt;&lt;VEGE2
+D=/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${V/-/}
+for i in \$(seq 30); do [ -e \$D ] &amp;&amp; break; sleep 2; done
+blkid \$D &gt;/dev/null || mkfs.ext4 -q -L &quot;$LEMEZ&quot; \$D
+# pillanatképből készült lemez: ugyanaz az azonosítója (UUID), mint az eredetinek - ha az is ezen a gépen van, kap egy újat
+U=\$(blkid -c /dev/null -s UUID -o value \$D)
+if [ \$(blkid -c /dev/null -t UUID=&quot;\$U&quot; -o device | wc -l) -gt 1 ] &amp;&amp; ! findmnt -n &quot;\$(readlink -f \$D)&quot; &gt;/dev/null; then
+    e2fsck -fy \$D &gt;/dev/null 2&gt;&amp;1; tune2fs -U random -L &quot;$LEMEZ&quot; \$D &gt;/dev/null
+    U=\$(blkid -c /dev/null -s UUID -o value \$D)
+fi
+mkdir -p &quot;$MAPPA&quot;
+grep -q &quot;\$U&quot; /etc/fstab || echo &quot;UUID=\$U $MAPPA ext4 defaults,nofail 0 2&quot; &gt;&gt; /etc/fstab
+systemctl daemon-reload; mount -a; resize2fs \$D 2&gt;/dev/null
+df -h &quot;$MAPPA&quot;; ls -la &quot;$MAPPA&quot;
+VEGE2
+# Pillanatkép dátummal
+S=$(aws ec2 create-snapshot --volume-id &quot;$V&quot; --description &quot;$LEMEZ $(date +%Y-%m-%d_%H%M)&quot; --tag-specifications &quot;ResourceType=snapshot,Tags=[{Key=Name,Value=$LEMEZ-$(date +%Y%m%d-%H%M)},{Key=Lemez,Value=$LEMEZ}]&quot; --query SnapshotId --output text)
+echo &quot;Pillanatkép: $S (várok, míg elkészül)&quot;; aws ec2 wait snapshot-completed --snapshot-ids &quot;$S&quot;
+# Ellenőrzés
+echo &#x27;== ELLENŐRZÉS ==&#x27;
+aws ec2 describe-volumes --filters &quot;Name=attachment.instance-id,Values=$I&quot; --query &quot;Volumes[].{Nev:Tags[?Key==&#x27;Name&#x27;]|[0].Value,Azonosito:VolumeId,GB:Size,Allapot:State,Eszkoz:Attachments[0].Device}&quot; --output table
+aws ec2 describe-snapshots --owner-ids self --query &quot;sort_by(Snapshots,&amp;StartTime)[].{Azonosito:SnapshotId,Lemez:Tags[?Key==&#x27;Lemez&#x27;]|[0].Value,GB:VolumeSize,Mikor:StartTime,Allapot:State}&quot; --output table</pre></div></details>
+<details><summary>A kész szkript: 01_adatok.sh</summary><div class="blk"><div class="lab"><span>01_adatok.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 01_adatok.sh - AWS: a felhőben lévő dolgok fő adatai. Semmit nem változtat, bármikor futtatható.
+# Futtatás: AWS CloudShell: bash 01_adatok.sh
+# ===== VÁLTOZÓK =====
+REGIO=&#x27;us-east-1&#x27;                     # melyik régióban
+GEPEK=&#x27;igen&#x27;                          # a virtuális gépek kellenek: név, típus, állapot, címek
+CSV=&#x27;gepek.csv&#x27;                       # a gépek listája CSV-fájlba is kell - fájlnév
+# ===== PARANCSOK =====
+# A kimenet ne álljon meg lapozni
+export AWS_PAGER=&#x27;&#x27; AWS_REGION=&quot;$REGIO&quot; AWS_DEFAULT_REGION=&quot;$REGIO&quot;
+gyujt(){
+echo &quot;== FIÓK, RÉGIÓ ($(date &#x27;+%Y-%m-%d %H:%M&#x27;)) ==&quot;
+aws sts get-caller-identity --query &#x27;{Fiok:Account,Ki:Arn}&#x27; --output table
+echo &quot;Régió: $REGIO&quot;
+# Virtuális gépek (EC2)
+echo &#x27;== VIRTUÁLIS GÉPEK ==&#x27;
+aws ec2 describe-instances --query &quot;Reservations[].Instances[].{Nev:Tags[?Key==&#x27;Name&#x27;]|[0].Value,Azonosito:InstanceId,Tipus:InstanceType,Allapot:State.Name,Kulso:PublicIpAddress,Belso:PrivateIpAddress,Zona:Placement.AvailabilityZone}&quot; --output table
+# Mindez a képernyőre és fájlba is
+}
+gyujt 2&gt;&amp;1 | tee adatok.txt
+# A gépek listája CSV-be
+echo &#x27;Nev;Azonosito;Tipus;Allapot;KulsoIP;BelsoIP&#x27; &gt; &quot;$CSV&quot;
+aws ec2 describe-instances --query &quot;Reservations[].Instances[].[Tags[?Key==&#x27;Name&#x27;]|[0].Value,InstanceId,InstanceType,State.Name,PublicIpAddress,PrivateIpAddress]&quot; --output text | tr &#x27;\t&#x27; &#x27;;&#x27; &gt;&gt; &quot;$CSV&quot;
+cat &quot;$CSV&quot;
+# A kész fájlok
+ls -lh adatok.txt $CSV</pre></div></details>
+<details><summary>A kész szkript: 06_tarolo.sh</summary><div class="blk"><div class="lab"><span>06_tarolo.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 06_tarolo.sh - AWS: tároló (S3): feltöltés, tömörített mentés, letöltés, weboldal, megosztás. Újra is futtatható.
+# Futtatás: AWS CloudShell: bash 06_tarolo.sh
+# ===== VÁLTOZÓK =====
+REGIO=&#x27;us-east-1&#x27;                     # melyik régióban
+TAROLO=&#x27;konyvtar-mentes&#x27;              # a tároló neve: kisbetű, szám, kötőjel. A végére magától odakerül a fiókszám (egyedinek kell lennie)
+FELTOLT=&#x27;/home/cloudshell-user/gepek.csv&#x27; # fájlt vagy mappát kell feltölteni - útvonal
+TOMORIT=&#x27;igen&#x27;                        # a FELTOLT tömörítve, dátummal kerüljön fel (.tar.gz)
+# ===== PARANCSOK =====
+# A kimenet ne álljon meg lapozni
+export AWS_PAGER=&#x27;&#x27; AWS_REGION=&quot;$REGIO&quot; AWS_DEFAULT_REGION=&quot;$REGIO&quot;
+# A tároló; ha már van, azt használja
+T=&quot;$TAROLO-$(aws sts get-caller-identity --query Account --output text)&quot;
+aws s3api head-bucket --bucket &quot;$T&quot; &gt;/dev/null 2&gt;&amp;1 || aws s3 mb &quot;s3://$T&quot;
+# Feltöltés: fájl, mappa, vagy tömörítve
+B=$(basename &quot;$FELTOLT&quot;)
+if [ ! -e &quot;$FELTOLT&quot; ]; then echo &quot;NINCS ILYEN: $FELTOLT&quot;
+else
+    F=&quot;${B}_$(date +%Y-%m-%d_%H%M%S).tar.gz&quot;
+    tar -C &quot;$(dirname &quot;$FELTOLT&quot;)&quot; -czf &quot;/tmp/$F&quot; &quot;$B&quot; &amp;&amp; tar -tzf &quot;/tmp/$F&quot; | head &amp;&amp; aws s3 cp &quot;/tmp/$F&quot; &quot;s3://$T/mentes/$F&quot; --no-progress
+fi
+# Ellenőrzés
+echo &#x27;== ELLENŐRZÉS ==&#x27;
+echo &quot;Tároló: $T&quot;
+aws s3 ls &quot;s3://$T&quot; --recursive --summarize --human-readable</pre></div></details>
+<details><summary>A kész szkript: 13_torles.sh</summary><div class="blk"><div class="lab"><span>13_torles.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 13_torles.sh - AWS: leállítás, indítás, törlés. Alapból csak megmutatja, mi fut; csak azt törli, amit bekapcsolsz.
+# Futtatás: AWS CloudShell: bash 13_torles.sh
+# ===== VÁLTOZÓK =====
+REGIO=&#x27;us-east-1&#x27;                     # melyik régióban
+LEALLIT=&#x27;konyvtar-web&#x27;                # gépet kell leállítani (a lemeze megmarad) - nevek szóközzel
+# ===== PARANCSOK =====
+# A kimenet ne álljon meg lapozni
+export AWS_PAGER=&#x27;&#x27; AWS_REGION=&quot;$REGIO&quot; AWS_DEFAULT_REGION=&quot;$REGIO&quot;
+gep(){ aws ec2 describe-instances --filters &quot;Name=tag:Name,Values=$1&quot; Name=instance-state-name,Values=pending,running,stopping,stopped --query &#x27;Reservations[].Instances[].InstanceId&#x27; --output text; }
+# Leállítás
+for n in $LEALLIT; do i=$(gep &quot;$n&quot;); [ -n &quot;$i&quot; ] &amp;&amp; aws ec2 stop-instances --instance-ids $i &gt;/dev/null &amp;&amp; aws ec2 wait instance-stopped --instance-ids $i &amp;&amp; echo &quot;Leállítva: $n&quot;; done
+# Ellenőrzés: ami még fut vagy pénzbe kerül
+echo &#x27;== ELLENŐRZÉS: AMI MÉG MEGVAN ==&#x27;
+aws ec2 describe-instances --filters Name=instance-state-name,Values=pending,running,stopping,stopped --query &quot;Reservations[].Instances[].{Nev:Tags[?Key==&#x27;Name&#x27;]|[0].Value,Azonosito:InstanceId,Allapot:State.Name}&quot; --output table
+aws ec2 describe-volumes --query &quot;Volumes[].{Lemez:Tags[?Key==&#x27;Name&#x27;]|[0].Value,Azonosito:VolumeId,GB:Size,Allapot:State}&quot; --output table
+aws ec2 describe-addresses --query &#x27;Addresses[].{FixCim:PublicIp,Gep:InstanceId}&#x27; --output table
+aws ec2 describe-nat-gateways --filter Name=state,Values=available,pending --query &#x27;NatGateways[].{NAT:NatGatewayId,Allapot:State}&#x27; --output table
+aws elbv2 describe-load-balancers --query &#x27;LoadBalancers[].{Eloszto:LoadBalancerName,Allapot:State.Code}&#x27; --output table
+aws rds describe-db-instances --query &#x27;DBInstances[].{Adatbazis:DBInstanceIdentifier,Allapot:DBInstanceStatus}&#x27; --output table
+aws rds describe-db-snapshots --snapshot-type manual --query &#x27;DBSnapshots[].{AdatbazisKep:DBSnapshotIdentifier,Allapot:Status}&#x27; --output table
+aws s3 ls</pre></div></details>
+<script>(function(){document.querySelectorAll('.lab button').forEach(function(b){b.onclick=function(){var t=b.closest('.blk').querySelector('pre').textContent;function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}});
+function be(k){try{return localStorage.getItem(k)}catch(e){return null}}function ki(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+var o=document.querySelector('.ora[data-k]');if(o){var K=o.dataset.k,sz=o.querySelector('b'),g=o.querySelector('button'),u=o.querySelector('.m'),h=o.querySelector('span'),t0=+be(K)||0,idz=0;
+ function mut(){var m=t0?Math.max(0,10800-Math.floor((Date.now()-t0)/1000)):10800;sz.textContent=Math.floor(m/60)+':'+('0'+m%60).slice(-2);g.hidden=!!t0;u.hidden=!t0;o.classList.toggle('le',t0&&m<900);h.textContent=!t0?'180 perc':m?'Ebből az utolsó 30 perc az átnézésé':'Lejárt az idő: mentsd a megoldas.txt fájlt';}
+ g.onclick=function(){t0=Date.now();ki(K,t0);mut()};u.onclick=function(){if(u.dataset.b){t0=0;ki(K,null);u.textContent='Újrakezdés';delete u.dataset.b}else{u.dataset.b=1;u.textContent='Biztosan nullázod?';setTimeout(function(){u.textContent='Újrakezdés';delete u.dataset.b},4000)}mut()};mut();setInterval(mut,1000)}
+var p=document.querySelector('.ora[data-p]');if(p){var KP=p.dataset.p,S=[].slice.call(document.querySelectorAll('select[data-i]')),r=JSON.parse(be(KP)||'{}');S.forEach(function(s){if(r[s.dataset.i]!==undefined)s.value=r[s.dataset.i];s.onchange=function(){r[s.dataset.i]=s.value;ki(KP,JSON.stringify(r));ossz()}});
+ function ossz(){var f={},n=0,v=0;S.forEach(function(s){var x=+s.value||0;if(s.value!=='')v++;n+=x;f[s.dataset.f]=(f[s.dataset.f]||0)+x});document.querySelectorAll('[data-fo]').forEach(function(x){x.textContent=(f[x.dataset.fo]||0)+' / 20 pont'});
+ p.querySelector('b').textContent=n+' / 100';p.querySelector('span').textContent=!v?'Pontozd le magad: minden sorban válaszd ki, mennyi jár':n<51?'elégtelen (1), 51 pont kell':n<61?'elégséges (2)':n<71?'közepes (3)':n<81?'jó (4)':'jeles (5)'}ossz();p.querySelector('button').onclick=function(){r={};ki(KP,null);S.forEach(function(s){s.value=''});ossz()}}})()</script>
+</body></html>

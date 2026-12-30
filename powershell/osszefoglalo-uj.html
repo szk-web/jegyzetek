@@ -63,7 +63,7 @@ ol.lep li{margin:4px 0} @media print{#ker,.fel{display:none}.kt{max-height:none}
 <div class="jelm"><span style="color:#1747c7">■ kék = szerver, alap váz: mindig lefut</span><span style="color:#11803a">■ zöld = kliens, alap váz: mindig lefut</span><span class="p o1">A</span><span class="p o2">B</span><span class="p o3">C</span><span class="p o4">D</span><span class="p o5">E</span><span class="p o6">F</span><span class="p o7">G</span><span class="p o8">H</span><span>színes = lehetőség: a változó és a hozzá tartozó parancs ugyanaz a szín és betű</span><span style="color:#7a7f87">■ szürke = magyarázat</span></div>
 <ol class="lep"><li><b>Keresd meg</b> a feladat szavát a keresőben, és kattints a blokkra.</li><li><b>Töltsd ki</b> a halványkék sávot, itt az oldalon: a kék értékeket mindig, a színeseket csak akkor, ha a feladat kéri. <b>A betűre kattintva kapcsolod be</b> (eltűnik a # az elejéről).</li><li><b>Másolás</b> → beillesztés (Ctrl+V) a <b>rendszergazdai</b> PowerShellbe, utána <b>Enter</b>. A blokk elmenti a .ps1 fájlt a munkamappába (ékezethelyesen, Jegyzettömb nélkül), lefuttatja, naplózza, és semmit nem kérdez.</li></ol>
 <p><b>A PARANCSOK részhez nem kell nyúlni</b>: a színes parancs magától kimarad, ha a változója ki van kapcsolva. Ugyanaz a felépítés, sorrend, blokkszám és változónév, mint a <a href="../bash/osszefoglalo.html">Bash-jegyzetben</a> (a betűk blokkonként eltérhetnek). Oldalfrissítésre az eredeti értékek jönnek vissza.</p>
-<p class="jo"><b>✔ Kipróbálva:</b> minden blokk lefutott Windows Server 2025-ön és Windows 11 kliensen, a szerver beállító blokkjai kétszer is (2026. december 30., az utolsó kör: 143 ellenőrzés, 0 hiba). Négy lehetőség nem futott még, ezek a blokkjuknál <b>⚠</b> jellel meg vannak jelölve.</p>
+<p class="jo"><b>✔ Kipróbálva:</b> minden blokk lefutott Windows Server 2025-ön és Windows 11 kliensen, a szerver beállító blokkjai kétszer is (2026. december 30., 0 hiba), és a belépett felhasználó asztalát kézzel is megnéztük. Négy lehetőség nem futott még, ezek a blokkjuknál <b>⚠</b> jellel meg vannak jelölve.</p>
 <h2 id="kereso">KERESŐ: MIT KÉR A FELADAT?</h2>
 <input id="ker" type="search" placeholder="Írd be a feladat egy szavát: kvóta, rejtett, kizárás, zárolás…" autocomplete="off"><div class="kt"><table class="t ker"><thead><tr><th>Mit kér a feladat?</th><th>Hol van (blokk, betű: változó)</th></tr></thead><tbody><tr class="fo" data-k="hálózat, gépnév, időzóna ip cím statikus fix átjáró gateway dns időzóna hostname gépnév két kártya átnevezés ipv6 adapter"><td><a href="#b1">1. HÁLÓZAT, GÉPNÉV, IDŐZÓNA</a></td><td class="vS">NEV, IP, ATJARO, DNS, IDOZONA</td></tr>
 <tr data-k="ha a gép dhcp-től kap címet ip &#x27;dhcp&#x27;"><td class="be">ha a gép DHCP-től kap címet</td><td><a href="#b1" style="text-decoration:none"><span class="p alap">1. blokk: IP</span></a> <span class="hogy">&#x27;dhcp&#x27;</span></td></tr>
@@ -209,6 +209,8 @@ ol.lep li{margin:4px 0} @media print{#ker,.fel{display:none}.kt{max-height:none}
 <tr data-k="ha szimbolikus link kell - fájlra, mappára, másik meghajtóra is symlink szimbolikus soft link symlink"><td class="be">ha szimbolikus link kell</td><td><a href="#b16c" style="text-decoration:none"><span class="p o2">16/C. blokk, B: SYMLINK</span></a></td></tr>
 <tr data-k="ha parancsikon kell (itt: mindenki asztalára) - a vége .lnk parancsikon ikon asztal shortcut"><td class="be">ha parancsikon kell</td><td><a href="#b16c" style="text-decoration:none"><span class="p o3">16/C. blokk, C: PARANCSIKON</span></a></td></tr>
 <tr class="fo" data-k="riport, ütemezett feladat riport jelentés ütemezett feladat task scheduler csv szolgáltatás"><td><a href="#b17">17. RIPORT, ÜTEMEZETT FELADAT</a></td><td class="vS">NEV, KIMENET, PARANCSOK, IDO</td></tr>
+<tr data-k="ha egy már kész szkriptet (például a 23. blokkét) kell időzíteni parancsok &amp; &quot;c:\szk-20270125\23_rendszerinfo.ps1&quot; · a saját munkamappáddal"><td class="be">ha egy már kész szkriptet (például a 23. blokkét) kell időzíteni</td><td><a href="#b17" style="text-decoration:none"><span class="p alap">17. blokk: PARANCSOK</span></a> <span class="hogy">&amp; &quot;C:\SZK-20270125\23_rendszerinfo.ps1&quot; · a saját munkamappáddal</span></td></tr>
+<tr data-k="ha hétköznap kell futnia napok monday, tuesday, wednesday, thursday, friday"><td class="be">ha hétköznap kell futnia</td><td><a href="#b17" style="text-decoration:none"><span class="p alap">17. blokk: NAPOK</span></a> <span class="hogy">Monday, Tuesday, Wednesday, Thursday, Friday</span></td></tr>
 <tr data-k="ha csak bizonyos napokon fusson - monday tuesday wednesday thursday friday saturday sunday (vesszővel több is) napok "><td class="be">ha csak bizonyos napokon fusson</td><td><a href="#b17" style="text-decoration:none"><span class="p o1">17. blokk, A: NAPOK</span></a></td></tr>
 <tr data-k="ha (is) a gép indulásakor fusson indulaskor "><td class="be">ha</td><td><a href="#b17" style="text-decoration:none"><span class="p o2">17. blokk, B: INDULASKOR</span></a></td></tr>
 <tr data-k="ha (is) bejelentkezéskor fusson belepeskor "><td class="be">ha</td><td><a href="#b17" style="text-decoration:none"><span class="p o3">17. blokk, C: BELEPESKOR</span></a></td></tr>
@@ -1487,7 +1489,6 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\16_mentes.ps1 *&gt;&amp;1 | 
 <span class="s burok">&#x27;@ | Out-File 16b_tomorites.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\16b_tomorites.ps1 *&gt;&amp;1 | Tee-Object 16b_tomorites.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): a zip neve a mai dátummal · a benne lévő fájlok listája · A zipben: … elem.</p>
-<p class="pr">⚠ Új blokk, a gépeken még nem futott.</p>
 <h2 id="b16c">16/C. HARD LINK, SZIMBOLIKUS LINK, PARANCSIKON<a class="fel" href="#kereso">↑ kereső</a></h2><p><b>Hard link:</b> ugyanaz a fájl másik néven is, az eredeti törlése után is megmarad. <b>Szimbolikus (soft) link:</b> csak mutató, az eredeti törlése után nem működik. Legalább az egyiket kapcsold be.</p>
 <div class="blk sab S"><div class="lab"><span>SZERVER / KLIENS – 16c_linkek.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
 <span class="s burok">@&#x27;</span>
@@ -1530,7 +1531,6 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\16b_tomorites.ps1 *&gt;&amp;
 <span class="s burok">&#x27;@ | Out-File 16c_linkek.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\16c_linkek.ps1 *&gt;&amp;1 | Tee-Object 16c_linkek.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): hard link: minden név felsorolva · szimbolikus: LinkType SymbolicLink, Target = az eredeti.</p>
-<p class="pr">⚠ Új blokk, a gépeken még nem futott.</p>
 <h2 id="b17">17. RIPORT, ÜTEMEZETT FELADAT<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha egy szkriptnek rendszeresen kell futnia, vagy riportot kell készíteni.</p>
 <div class="blk sab S"><div class="lab"><span>SZERVER – 17_utemezes.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
 <span class="s burok">@&#x27;</span>
@@ -1556,7 +1556,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\16c_linkek.ps1 *&gt;&amp;1 |
 <span class="s">New-Item -ItemType Directory -Path (Split-Path $F), $KIMENET -Force | Out-Null</span>
 <span class="s">&quot;`$K = &#x27;$KIMENET&#x27;&quot;, $PARANCSOK | Out-File $F -Encoding UTF8</span>
 <span class="c fej"># [IDO NAPOK] Mikor: naponta, vagy a megadott napokon</span>
-<span class="s">$MIKOR = @(New-ScheduledTaskTrigger -Daily -At $IDO)</span>
+<span class="jel o1">A</span><span class="s">if (-not <span class="tok o1">$NAPOK</span>) { $MIKOR = @(New-ScheduledTaskTrigger -Daily -At $IDO) }</span>
 <span class="jel o1">A</span><span class="s">if (<span class="tok o1">$NAPOK</span>) { $MIKOR = @(New-ScheduledTaskTrigger -Weekly -DaysOfWeek (<span class="tok o1">$NAPOK</span> -split &#x27;,\s*&#x27;) -At $IDO) }</span>
 <span class="jel o2">B</span><span class="o2"># [INDULASKOR] A gép indulásakor is</span>
 <span class="jel o2">B</span><span class="o2">if ($INDULASKOR) { $MIKOR += New-ScheduledTaskTrigger -AtStartup }</span>
