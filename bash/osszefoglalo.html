@@ -45,6 +45,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 .fej{font-weight:700;font-style:normal}
 .jelm{display:flex;gap:6px 14px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px;font:600 13px Segoe UI,sans-serif}
 .jelm .p{padding:1px 7px;border-radius:4px}
+@media(max-width:760px){table{display:block;max-width:100%;overflow-x:auto}}
 @media print{.kap{border:none}}
 
 .pr{border-left:4px solid #d97706;background:#fff7e6;padding:7px 12px;border-radius:4px}
@@ -261,7 +262,7 @@ ol.lep li{margin:4px 0} @media print{#ker,.fel{display:none}.kt{max-height:none}
 <div class="blk S"><div class="lab"><span>SZERVER / KLIENS – munkamappa, belépés után egyszer</span><button type="button">Másolás</button></div><pre><span class="s">mkdir -p ~/SZK-$(date +%Y%m%d)       </span><span class="c"># SZK = monogram</span>
 <span class="s">cd ~/SZK-$(date +%Y%m%d)</span></pre></div>
 <h2 id="b1">1. HÁLÓZAT, GÉPNÉV, IDŐZÓNA<a class="fel" href="#kereso">↑ kereső</a></h2><p>Mindig ez az első, <b>a szerveren és a kliensen is</b> (a kliensen más NEV, IP, és DNS = a szerver címe).</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER / KLIENS – 01_alap.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 01_alap.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER / KLIENS – 01_alap.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 01_alap.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 01_alap.sh - SZERVEREN ÉS KLIENSEN IS: hálózat, gépnév, időzóna. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -369,12 +370,12 @@ ol.lep li{margin:4px 0} @media print{#ker,.fel{display:none}.kt{max-height:none}
 <span class="s">timedatectl | grep &#x27;Time zone&#x27;</span>
 <span class="s">ping -c 2 -W 2 8.8.8.8 | grep received</span><span class="c">     # 2 received</span>
 <span class="jel o8">H</span><span class="o8">[ -n &quot;$PROXY&quot; ] &amp;&amp; { echo &#x27;-- proxy (a következő belépéstől):&#x27;; grep _proxy /etc/environment; }</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 01_alap.sh 2&gt;&amp;1 | tee 01_alap.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a gép teljes neve · a kártya címe · default via az átjáró · a DNS · az időzóna · 2 received.</p>
 <p class="pr"><b>Közösen kipróbálandó:</b> a <b>NYELV</b> és a <b>FRISSITES</b>. A tesztgépeknek nincs internete, ezért ezt a kettőt még nem láttam lefutni. Minden más ebben a jegyzetben lefutott Ubuntu 26.04-en.</p>
 <h2 id="b2">2. CSOPORTOK, FELHASZNÁLÓK<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha felhasználókat vagy csoportokat kell létrehozni: listából, sorszámozva (diak01–20) vagy CSV-ből.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 02_felhasznalok.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 02_felhasznalok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 02_felhasznalok.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 02_felhasznalok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 02_felhasznalok.sh - SZERVER: csoportok, felhasználók, jelszavak. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -475,11 +476,11 @@ echo &#x27;Password123&#x27; | sudo -S bash 01_alap.sh 2&gt;&amp;1 | tee 01_alap
 <span class="s">for f in $(kik mindenki); do</span>
 <span class="s">    echo &quot;$f · $(getent passwd &quot;$f&quot; | cut -d: -f5-7) · jelszó lejár: $(LC_ALL=C chage -l &quot;$f&quot; | sed -n &#x27;s/^Password expires.*: //p&#x27;)&quot;</span>
 <span class="s">done</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 02_felhasznalok.sh 2&gt;&amp;1 | tee 02_felhasznalok.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): minden csoport a tagjaival · minden felhasználó teljes névvel, home mappával, héjjal, a jelszó lejáratával.</p>
 <h2 id="b3">3. JELSZÓHÁZIREND, ZÁROLÁS, BELÉPÉSI IDŐ, TILTÁSOK<a class="fel" href="#kereso">↑ kereső</a></h2><p>A Windows csoportházirend (GPO, PSO) megfelelője. <b>A 2. blokk után</b> futtasd, hogy a csoportok már létezzenek.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 03_szabalyok.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 03_szabalyok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 03_szabalyok.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 03_szabalyok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 03_szabalyok.sh - SZERVER: jelszóházirend, zárolás, belépési idő, tiltások (a Windows csoportházirend megfelelője). Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -591,11 +592,11 @@ echo &#x27;Password123&#x27; | sudo -S bash 02_felhasznalok.sh 2&gt;&amp;1 | tee
 <span class="s">echo &#x27;-- belépési idő:&#x27;; grep -v &#x27;^#&#x27; /etc/security/time.conf | grep .</span>
 <span class="jel o7">G</span><span class="s">echo &#x27;-- tiltott parancsok:&#x27;; for p in $(echo &quot;<span class="tok o7">$TILTOTT_PARANCS</span>&quot; | cut -d: -f2); do getfacl -p &quot;$(readlink -f &quot;$(command -v &quot;$p&quot;)&quot;)&quot; 2&gt;/dev/null | grep -E &#x27;^# file|^group:.+:---&#x27;; done</span>
 <span class="s">echo &#x27;-- tiltott böngészés:&#x27;; nft list table inet tiltas 2&gt;/dev/null | grep dport</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 03_szabalyok.sh 2&gt;&amp;1 | tee 03_szabalyok.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a jelszószabály sorai · deny / unlock_time (másodpercben) · a belépési idő sorai · a tiltott parancsoknál group:csoport:---.</p>
 <h2 id="b4">4. ÚJ LEMEZ, PARTÍCIÓK<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha új lemezt kell használatba venni (D:, E: meghajtó, mentési lemez, külön kötet a kvótához).</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 04_lemez.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 04_lemez.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 04_lemez.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 04_lemez.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 04_lemez.sh - SZERVER: új lemez, partíciók, fájlrendszer, tartós csatolás. Újra is futtatható: a kész lemezt nem formázza.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -662,11 +663,11 @@ echo &#x27;Password123&#x27; | sudo -S bash 03_szabalyok.sh 2&gt;&amp;1 | tee 03
 <span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
 <span class="s">lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,MOUNTPOINTS | grep -v loop</span>
 <span class="s">grep nofail /etc/fstab</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 04_lemez.sh 2&gt;&amp;1 | tee 04_lemez.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a lemez alatt a partíciók, címkével és csatolási ponttal · az fstab sorai.</p>
 <h2 id="b5">5. RAID<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha több lemezt kell tömbbe fogni.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 05_raid.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 05_raid.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 05_raid.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 05_raid.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 05_raid.sh - SZERVER: szoftveres RAID (mdadm), fájlrendszer, tartós csatolás</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -723,11 +724,11 @@ echo &#x27;Password123&#x27; | sudo -S bash 04_lemez.sh 2&gt;&amp;1 | tee 04_lem
 <span class="s">cat /proc/mdstat</span><span class="c">                      # [UU] = minden lemez él, [U_] = egy kiesett</span>
 <span class="s">mdadm --detail &quot;$MD&quot; | grep -E &#x27;Raid Level|Array Size|State :|Devices :&#x27;</span>
 <span class="s">df -h &quot;$CSATOL&quot;</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 05_raid.sh 2&gt;&amp;1 | tee 05_raid.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): [UU] / [UUU] = minden lemez él · State : clean (építés közben: resyncing) · a méret: RAID 0 = összeg, RAID 1 = egy lemez, RAID 5 = lemezszám − 1.</p>
 <h2 id="b6">6. LVM<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha kötetcsoport és logikai kötet kell, vagy ha nincs új lemez, de külön kötet kell (LEMEZEK='rendszer').</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 06_lvm.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 06_lvm.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 06_lvm.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 06_lvm.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 06_lvm.sh - SZERVER: LVM kötetcsoport és logikai kötet, tartós csatolás, bővítés menet közben. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -785,11 +786,11 @@ echo &#x27;Password123&#x27; | sudo -S bash 05_raid.sh 2&gt;&amp;1 | tee 05_raid
 <span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
 <span class="s">vgs; lvs -o lv_name,vg_name,lv_size,segtype,stripes</span>
 <span class="s">df -h &quot;$CSATOL&quot;</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 06_lvm.sh 2&gt;&amp;1 | tee 06_lvm.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a kötet neve, mérete, típusa (linear, striped, raid1) · a csatolt méret.</p>
 <h2 id="b7">7. MAPPÁK, JOGOK, MEGOSZTÁS, KVÓTA<a class="fel" href="#kereso">↑ kereső</a></h2><p>Mappa + jogok + megosztás + kvóta egyben. <b>Kvótához a mappa a 4., 5. vagy 6. blokk kötetén legyen.</b></p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 07_mappak.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 07_mappak.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 07_mappak.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 07_mappak.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 07_mappak.sh - SZERVER: mappák, jogok (öröklődéssel), Samba-megosztás, kvóta. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -914,11 +915,11 @@ echo &#x27;Password123&#x27; | sudo -S bash 06_lvm.sh 2&gt;&amp;1 | tee 06_lvm.l
 <span class="s">testparm -s 2&gt;/dev/null | sed -n &#x27;/^\[print\$\]/,$p&#x27; | sed &#x27;1,/^$/d&#x27;</span>
 <span class="jel o2">J</span><span class="o2">[ -n &quot;$JOGPROBA&quot; ] &amp;&amp; cat /root/jogteszt.txt</span>
 <span class="s">true</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 07_mappak.sh 2&gt;&amp;1 | tee 07_mappak.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): mappánként a jogok (user::, group:csoport:, other::) · a megosztások beállításai.</p>
 <h2 id="b8">8. DNS<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha név → IP feloldás kell. Az AD-tartomány helyett is ez áll: a tartománynév egy DNS-zóna.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 08_dns.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 08_dns.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 08_dns.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 08_dns.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 08_dns.sh - SZERVER: DNS (bind9): előre és fordított zóna, rekordok, továbbítók. Újra is futtatható (több tartományhoz többször).</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -1009,11 +1010,11 @@ echo &#x27;Password123&#x27; | sudo -S bash 07_mappak.sh 2&gt;&amp;1 | tee 07_ma
 <span class="jel o4">D</span><span class="o4">[ -n &quot;$IPV6&quot; ] &amp;&amp; echo &quot;AAAA: $(dig +short @127.0.0.1 AAAA &quot;${IPV6%%:*}.$TARTOMANY&quot;)&quot;</span>
 <span class="s">echo &quot;külső név (ubuntu.com): $(dig +short +time=3 +tries=1 @127.0.0.1 ubuntu.com | grep -v &quot;;;&quot; | head -1)&quot;</span>
 <span class="s">resolvectl dns &quot;$K&quot;</span><span class="c">                   # 127.0.0.1</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 08_dns.sh 2&gt;&amp;1 | tee 08_dns.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): zónánként „loaded serial … OK” · minden gép: név → IP → név · alias, MX, külső név · 127.0.0.1.</p>
 <h2 id="b9">9. DHCP<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha a kliensek a szervertől kapnak címet. A FOGLALAS-hoz <b>auto</b> is írható, ha a kliens már kapott címet: a MAC-et onnan veszi.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 09_dhcp.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 09_dhcp.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 09_dhcp.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 09_dhcp.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 09_dhcp.sh - SZERVER: DHCP (isc-dhcp-server): tartomány, kizárás, foglalás. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -1080,11 +1081,11 @@ echo &#x27;Password123&#x27; | sudo -S bash 08_dns.sh 2&gt;&amp;1 | tee 08_dns.l
 <span class="s">echo &quot;kártya: $KARTYA&quot;; grep -vE &#x27;^$&#x27; /etc/dhcp/dhcpd.conf</span>
 <span class="s">echo &#x27;-- kiosztott címek:&#x27;</span>
 <span class="s">awk &#x27;/^lease/ {ip = $2} /client-hostname/ {print ip, $2}&#x27; /var/lib/dhcp/dhcpd.leases | sort -u</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 09_dhcp.sh 2&gt;&amp;1 | tee 09_dhcp.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): dhcpd.conf: rendben · active · a range sorok (a kizártak kimaradnak) · a kiosztott címek.</p>
 <h2 id="b10">10. ÚTVÁLASZTÓ, NAT<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha a kliens a szerveren át éri el az internetet: két kártya (1. blokk, BELSO_IP), és a kliensek átjárója a szerver belső címe.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 10_nat.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 10_nat.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 10_nat.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 10_nat.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 10_nat.sh - SZERVER: útválasztás + NAT: a belső háló a szerveren át éri el az internetet (két kártya kell). Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -1117,11 +1118,11 @@ echo &#x27;Password123&#x27; | sudo -S bash 09_dhcp.sh 2&gt;&amp;1 | tee 09_dhcp
 <span class="s">sysctl net.ipv4.ip_forward</span><span class="c">            # = 1</span>
 <span class="s">nft list table ip belsonat</span>
 <span class="s">ip -4 -br addr | grep -v &#x27;^lo&#x27;</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 10_nat.sh 2&gt;&amp;1 | tee 10_nat.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): ip_forward = 1 · masquerade sor.</p>
 <h2 id="b11">11. WEBSZERVER<a class="fel" href="#kereso">↑ kereső</a></h2><p>Egy vagy több webhely, név vagy port alapján, http vagy https. A nevek a DNS-be is kellenek (8. blokk, CNAMEK).</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 11_web.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 11_web.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 11_web.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 11_web.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 11_web.sh - SZERVER: Apache webszerver, egy vagy több webhely. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -1194,11 +1195,11 @@ echo &#x27;Password123&#x27; | sudo -S bash 10_nat.sh 2&gt;&amp;1 | tee 10_nat.l
 <span class="s">    [[ $PORT == */https ]] &amp;&amp; S=https || S=http</span>
 <span class="jel o3">C</span><span class="s">    echo &quot;$S://$NEV:$P -&gt; $(curl -sk -o /dev/null -w &#x27;%{http_code}&#x27; <span class="tok o3">${JELSZOVAL:+-u &quot;$JELSZOVAL&quot;}</span> --resolve &quot;$NEV:$P:127.0.0.1&quot; &quot;$S://$NEV:$P/&quot;)&quot;</span><span class="c">     # 200 = jó</span>
 <span class="s">done &lt;&lt;&lt; &quot;$OLDALAK&quot;</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 11_web.sh 2&gt;&amp;1 | tee 11_web.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): Syntax OK · webhelyenként <b>200</b>.</p>
 <h2 id="b12">12. FTP<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha fájlátvitel kell FTP-vel. Mindenki a saját home mappájába kerül, és onnan nem léphet ki.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 12_ftp.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 12_ftp.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 12_ftp.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 12_ftp.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 12_ftp.sh - SZERVER: FTP (ProFTPD): felhasználók a saját mappájukba zárva, névtelen hely, titkosítás. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -1267,11 +1268,11 @@ echo &#x27;Password123&#x27; | sudo -S bash 11_web.sh 2&gt;&amp;1 | tee 11_web.l
 <span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
 <span class="s">ss -tlnp | grep proftpd</span>
 <span class="jel o3">C</span><span class="s">[ -n &quot;<span class="tok o3">$NEVTELEN</span>&quot; ] &amp;&amp; echo &quot;névtelen lista: $(curl -sS --max-time 20 --list-only &quot;ftp://127.0.0.1:<span class="tok o1">${PORT:-21}</span>/&quot; | xargs)&quot;</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 12_ftp.sh 2&gt;&amp;1 | tee 12_ftp.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): proftpd figyel a porton · a névtelen lista.</p>
 <h2 id="b13">13. IDŐSZERVER (NTP)<a class="fel" href="#kereso">↑ kereső</a></h2><p>A szerveren a KISZOLGAL-t, a kliensen a FORRAS-t kapcsold be.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER / KLIENS – 13_ido.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 13_ido.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER / KLIENS – 13_ido.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 13_ido.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 13_ido.sh - SZERVER VAGY KLIENS: időszinkron, NTP (chrony). Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -1301,11 +1302,11 @@ echo &#x27;Password123&#x27; | sudo -S bash 12_ftp.sh 2&gt;&amp;1 | tee 12_ftp.l
 <span class="s">chronyc sources</span><span class="c">                       # kliensen: ^* a szerver címe előtt = tőle szinkronizál</span>
 <span class="s">chronyc tracking | grep -E &#x27;Reference|Stratum|Leap&#x27;</span>
 <span class="jel o1">A</span><span class="o1">[ -n &quot;$KISZOLGAL&quot; ] &amp;&amp; ss -ulnp | grep &#x27;:123 &#x27;</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 13_ido.sh 2&gt;&amp;1 | tee 13_ido.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): active · a kliensen <b>^*</b> a szerver címe előtt (fél percig is tarthat).</p>
 <h2 id="b14">14. SSH-SZERVER SZIGORÍTÁSA<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha a távoli belépést korlátozni kell. <b>Portváltás után új ablakban próbáld ki, mielőtt a régit bezárod</b>, és a tűzfalban az új port legyen.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 14_ssh.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 14_ssh.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 14_ssh.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 14_ssh.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 14_ssh.sh - SZERVER: SSH-kiszolgáló szigorítása. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -1337,11 +1338,11 @@ echo &#x27;Password123&#x27; | sudo -S bash 13_ido.sh 2&gt;&amp;1 | tee 13_ido.l
 <span class="s">cat $F</span>
 <span class="s">sshd -T | grep -E &#x27;^(port|permitrootlogin|passwordauthentication|allowusers|allowgroups|banner)&#x27;</span>
 <span class="jel o1">A</span><span class="s">ss -tln | grep -E &quot;:(<span class="tok o1">${PORT:-22}</span>) &quot;</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 14_ssh.sh 2&gt;&amp;1 | tee 14_ssh.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a beállított sorok · figyel a porton.</p>
 <h2 id="b15">15. TŰZFAL<a class="fel" href="#kereso">↑ kereső</a></h2><p><b>A szerveren mindig utoljára.</b> Minden futás elölről építi fel, ezért minden kellő port legyen a listában. A NAT-ot magától átengedi.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 15_tuzfal.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 15_tuzfal.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 15_tuzfal.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 15_tuzfal.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 15_tuzfal.sh - SZERVER: tűzfal (ufw). UTOLJÁRA futtasd, amikor már minden szolgáltatás kész. Újra is futtatható: mindig elölről építi fel.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -1395,11 +1396,11 @@ echo &#x27;Password123&#x27; | sudo -S bash 14_ssh.sh 2&gt;&amp;1 | tee 14_ssh.l
 <span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
 <span class="s">ufw status verbose | grep -v &#x27;(v6)&#x27;</span>
 <span class="s">grep echo-request /etc/ufw/before.rules | head -1</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 15_tuzfal.sh 2&gt;&amp;1 | tee 15_tuzfal.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): Status: active · deny (incoming) · a felsorolt portok ALLOW IN.</p>
 <h2 id="b16">16. MENTÉS<a class="fel" href="#kereso">↑ kereső</a></h2><p>Mappák mentése jogokkal együtt. Külön mentési lemezhez előbb a 4. blokk.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 16_mentes.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 16_mentes.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 16_mentes.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 16_mentes.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 16_mentes.sh - SZERVER: tömörített mentés jogokkal, ellenőrzéssel, időzítve. Minden futás új mentést készít.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -1441,11 +1442,11 @@ echo &#x27;Password123&#x27; | sudo -S bash 15_tuzfal.sh 2&gt;&amp;1 | tee 15_tu
 <span class="s">tar --acls --xattrs -dzPf &quot;$U&quot; &amp;&amp; echo &#x27;A mentés egyezik az eredetivel&#x27;</span>
 <span class="s">V=$(mktemp -d); tar --acls --xattrs -xzpf &quot;$U&quot; -C &quot;$V&quot; 2&gt;/dev/null; echo &quot;Visszaállítási próba: $(find &quot;$V&quot; -type f | wc -l) fájl&quot;; rm -rf &quot;$V&quot;</span>
 <span class="s">cat /etc/cron.d/mentes 2&gt;/dev/null</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 16_mentes.sh 2&gt;&amp;1 | tee 16_mentes.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): Mentés kész · a fájlok listája · A mentés egyezik az eredetivel.</p>
 <h2 id="b17">17. RIPORT, ÜTEMEZETT FELADAT<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha egy szkriptnek rendszeresen kell futnia, vagy riportot kell készíteni.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 17_utemezes.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 17_utemezes.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 17_utemezes.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 17_utemezes.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 17_utemezes.sh - SZERVER: riport-szkript és ütemezett feladat (cron). Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -1482,11 +1483,11 @@ echo &#x27;Password123&#x27; | sudo -S bash 16_mentes.sh 2&gt;&amp;1 | tee 16_me
 <span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
 <span class="s">cat &quot;$KIMENET&quot;</span>
 <span class="s">echo &#x27;-- időzítés:&#x27;; cat &quot;/etc/cron.d/$NEV&quot; 2&gt;/dev/null</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 17_utemezes.sh 2&gt;&amp;1 | tee 17_utemezes.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a riport tartalma · az időzítés sora.</p>
 <h2 id="b18">18. ÁLLAPOTFIGYELŐ PARANCS<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha függvényt kell írni, ami a gép állapotát mutatja (processzor, memória, szolgáltatások).</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 18_allapot.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 18_allapot.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 18_allapot.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 18_allapot.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 18_allapot.sh - SZERVER: állapotfigyelő függvény saját parancsként (processzor, memória, lemez, szolgáltatások). Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -1521,11 +1522,11 @@ echo &#x27;Password123&#x27; | sudo -S bash 17_utemezes.sh 2&gt;&amp;1 | tee 17_
 <span class="c fej"># [-] Ellenőrzés: futtatás a saját nevén</span>
 <span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
 <span class="s">&quot;$PARANCS_NEV&quot;</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 18_allapot.sh 2&gt;&amp;1 | tee 18_allapot.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): CPU % · szabad memória · szolgáltatásonként active.</p>
 <h2 id="b19">19. KLIENS: HÁLÓZATI MEGHAJTÓ<a class="fel" href="#kereso">↑ kereső</a></h2><p>Megosztások tartós csatolása a kliensen (P:, H:, K: megfelelője).</p>
-<div class="blk sab W"><div class="lab"><span>KLIENS – 19_kliens_megosztas.sh</span><button type="button">Másolás</button></div><pre><span class="w">cat &gt; 19_kliens_megosztas.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab W"><div class="lab"><span>KLIENS – 19_kliens_megosztas.sh</span><button type="button">Másolás</button></div><pre><span class="w burok">cat &gt; 19_kliens_megosztas.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="w">#!/bin/bash</span>
 <span class="c"># 19_kliens_megosztas.sh - KLIENS: megosztások tartós csatolása (hálózati meghajtó). Előtte: 01_alap.sh a kliensen. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -1561,11 +1562,11 @@ echo &#x27;Password123&#x27; | sudo -S bash 18_allapot.sh 2&gt;&amp;1 | tee 18_a
 <span class="w">    [ -z &quot;$M&quot; ] &amp;&amp; continue</span>
 <span class="w">    runuser -u &quot;$SUDO_USER&quot; -- touch &quot;$HOVA/proba-$FELH.txt&quot; 2&gt;/dev/null &amp;&amp; echo &quot;$HOVA: írható&quot; || echo &quot;$HOVA: csak olvasható (vagy nem elérhető)&quot;</span>
 <span class="w">done &lt;&lt;&lt; &quot;$CSATOLASOK&quot;</span>
-<span class="w">VEGE
+<span class="w burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 19_kliens_megosztas.sh 2&gt;&amp;1 | tee 19_kliens_megosztas.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a csatolt megosztások · írható / csak olvasható.</p>
 <h2 id="b20">20. KLIENS: TÁVOLI PARANCSOK, SSH-KULCS<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha a kliensről kell lekérdezni vagy kezelni a szervert.</p>
-<div class="blk sab W"><div class="lab"><span>KLIENS – 20_tavoli.sh</span><button type="button">Másolás</button></div><pre><span class="w">cat &gt; 20_tavoli.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab W"><div class="lab"><span>KLIENS – 20_tavoli.sh</span><button type="button">Másolás</button></div><pre><span class="w burok">cat &gt; 20_tavoli.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="w">#!/bin/bash</span>
 <span class="c"># 20_tavoli.sh - KLIENS: parancsok futtatása a szerveren távolról, SSH-n (a WinRM / Invoke-Command megfelelője). Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -1603,11 +1604,11 @@ echo &#x27;Password123&#x27; | sudo -S bash 19_kliens_megosztas.sh 2&gt;&amp;1 |
 <span class="w">} 2&gt;&amp;1 | tee /root/tavoli.txt</span>
 <span class="jel o3">C</span><span class="o3"># [KIMENET] Mentés fájlba</span>
 <span class="jel o3">C</span><span class="o3">if [ -n &quot;$KIMENET&quot; ]; then install -o &quot;$SUDO_USER&quot; -m 644 /root/tavoli.txt &quot;$U/$KIMENET&quot;; ls -l &quot;$U/$KIMENET&quot;; fi</span>
-<span class="w">VEGE
+<span class="w burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 20_tavoli.sh 2&gt;&amp;1 | tee 20_tavoli.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a parancsok kimenete a szerverről · kulcsnál: Number of key(s) added: 1.</p>
 <h2 id="b21">21. KLIENS: MINDEN PRÓBA<a class="fel" href="#kereso">↑ kereső</a></h2><p>A feladat végén: OK / HIBA soronként. Csak azt kapcsold be, ami a feladatban van.</p>
-<div class="blk sab W"><div class="lab"><span>KLIENS – 21_kliens_ellenorzes.sh</span><button type="button">Másolás</button></div><pre><span class="w">cat &gt; 21_kliens_ellenorzes.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab W"><div class="lab"><span>KLIENS – 21_kliens_ellenorzes.sh</span><button type="button">Másolás</button></div><pre><span class="w burok">cat &gt; 21_kliens_ellenorzes.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="w">#!/bin/bash</span>
 <span class="c"># 21_kliens_ellenorzes.sh - KLIENS: minden szolgáltatás próbája a kliensről, OK / HIBA sorokkal. Bármikor futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -1655,11 +1656,11 @@ echo &#x27;Password123&#x27; | sudo -S bash 20_tavoli.sh 2&gt;&amp;1 | tee 20_ta
 <span class="jel o3">K</span><span class="o3"># [IDO]</span>
 <span class="jel o3">K</span><span class="o3">[ -n &quot;$IDO&quot; ] &amp;&amp; { chronyc -n sources | grep -q &quot;^\^\* $SZERVER&quot;; jo $? &quot;idő a szervertől ($SZERVER)&quot;; }</span>
 <span class="jel o3">K</span><span class="o3">true</span>
-<span class="w">VEGE
+<span class="w burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 21_kliens_ellenorzes.sh 2&gt;&amp;1 | tee 21_kliens_ellenorzes.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): minden sor OK.</p>
 <h2 id="b22">22. SZERVER: MINDEN EGY KÉPERNYŐN<a class="fel" href="#kereso">↑ kereső</a></h2><p>Bármikor, változó nélkül. A vége előtt mindig nézd meg.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 22_szerver_ellenorzes.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 22_szerver_ellenorzes.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 22_szerver_ellenorzes.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 22_szerver_ellenorzes.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 22_szerver_ellenorzes.sh - SZERVER: minden beállítás egy képernyőn. Nincs mit átírni, bármikor futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -1677,11 +1678,11 @@ echo &#x27;Password123&#x27; | sudo -S bash 21_kliens_ellenorzes.sh 2&gt;&amp;1 
 <span class="s">c &#x27;TŰZFAL&#x27;;         ufw status | grep -v &#x27;(v6)&#x27;; nft list ruleset 2&gt;/dev/null | grep -E &#x27;masquerade|dnat|skuid&#x27;</span>
 <span class="s">c &#x27;IDŐZÍTVE&#x27;;       grep -hE &#x27;^[0-9*@]&#x27; /etc/cron.d/* 2&gt;/dev/null | grep -v -E &#x27;e2scrub|php&#x27;</span>
 <span class="s">c &#x27;HIBÁS SZOLGÁLTATÁS (jó, ha üres)&#x27;; systemctl --failed --no-legend</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 22_szerver_ellenorzes.sh 2&gt;&amp;1 | tee 22_szerver_ellenorzes.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a hibás szolgáltatások listája üres.</p>
 <h2 id="b23">23. RENDSZERINFORMÁCIÓK SZKRIPTTEL<a class="fel" href="#kereso">↑ kereső</a></h2><p><b>A vizsga két helyi shell-feladatának mintája</b>: egy szkript, ami megjeleníti a gép fő adatait. A szerveren és a kliensen is fut. Kapcsold be, amit a feladat kér, a többit hagyd ki. Az egyes parancsok külön is: <a href="../nyelvek.html#r7">a két nyelv egymás mellett</a>.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER / KLIENS – 23_rendszerinfo.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 23_rendszerinfo.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER / KLIENS – 23_rendszerinfo.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 23_rendszerinfo.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 23_rendszerinfo.sh - A gép fő adatai a képernyőre, és ha kell, fájlba. Semmit nem állít át, bármikor futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -1799,11 +1800,11 @@ echo &#x27;Password123&#x27; | sudo -S bash 22_szerver_ellenorzes.sh 2&gt;&amp;1
 <span class="s">printf &#x27;\n== ELLENŐRZÉS ==\n&#x27;</span>
 <span class="jel o4">L</span><span class="s">for f in &quot;<span class="tok o4">$TXT</span>&quot; &quot;<span class="tok o5">$CSV</span>&quot; &quot;<span class="tok o6">$HTML</span>&quot;; do [ -n &quot;$f&quot; ] &amp;&amp; ls -l &quot;$f&quot;; done</span>
 <span class="s">true</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 23_rendszerinfo.sh 2&gt;&amp;1 | tee 23_rendszerinfo.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a kért részek egymás alatt · a végén a kért fájlok neve és mérete.</p>
 <h2 id="b24">24. MYSQL-ADATBÁZIS<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha adatbázis-szerver kell Linuxon, vagy egy kapott .sql fájlt kell betölteni. A lekérdezések, táblák, jogok írásmódja: <a href="../sql/osszefoglalo.html#mysql">SQL-jegyzet, 16. MySQL-eltérések</a>. Belépés kézzel: <b>sudo mysql</b>, kilépés: exit.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 24_mysql.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 24_mysql.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 24_mysql.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 24_mysql.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 24_mysql.sh - SZERVER: MySQL: telepítés, adatbázis, felhasználó jogokkal, távoli elérés, betöltés, mentés. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -1885,7 +1886,7 @@ echo &#x27;Password123&#x27; | sudo -S bash 23_rendszerinfo.sh 2&gt;&amp;1 | tee
 <span class="jel o2">B</span><span class="o2">[ -n &quot;$FELHASZNALO&quot; ] &amp;&amp; mysql -N -e &quot;SHOW GRANTS FOR &#x27;$F&#x27;@&#x27;localhost&#x27;;&quot; &amp;&amp; mysql --no-defaults -t -u &quot;$F&quot; -p&quot;$J&quot; &quot;$ADATBAZIS&quot; -e &#x27;SELECT CURRENT_USER() AS belepve, DATABASE() AS adatbazis;&#x27; 2&gt;/dev/null</span>
 <span class="jel o2">B</span><span class="o2">[ -n &quot;$MENTES&quot; ] &amp;&amp; ls -lh &quot;$MENTES&quot;</span>
 <span class="jel o2">B</span><span class="o2">cat /etc/cron.d/mysql-mentes 2&gt;/dev/null</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 24_mysql.sh 2&gt;&amp;1 | tee 24_mysql.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): active · a 3306-os port (127.0.0.1 = csak helyben, 0.0.0.0 = távolról is) · az adatbázis és a táblái száma · a felhasználó GRANT sorai, és belépve az ő neve.</p>
 <h2 id="hibak">25. GYAKORI HIBÁK – A LABORBAN ELŐJÖTTEK<a class="fel" href="#kereso">↑ kereső</a></h2>
@@ -1908,6 +1909,6 @@ echo &#x27;Password123&#x27; | sudo -S bash 24_mysql.sh 2&gt;&amp;1 | tee 24_mys
   try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}
  })});
 })();
-</script><script>(function(){var i=document.getElementById('ker');if(!i)return;var N=function(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')};
+</script><script src="../szukito.js"></script><script src="../megoldas.js"></script><script>(function(){var i=document.getElementById('ker');if(!i)return;var N=function(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')};
 var r=[].slice.call(document.querySelectorAll('.ker tbody tr')).map(function(t){return[t,N(t.getAttribute('data-k'))]});
 i.addEventListener('input',function(){var w=N(i.value).split(/\s+/).filter(Boolean);r.forEach(function(x){x[0].style.display=w.every(function(q){return x[1].indexOf(q)>=0})?'':'none'})})})();</script></body></html>

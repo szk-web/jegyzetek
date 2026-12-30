@@ -45,6 +45,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 .fej{font-weight:700;font-style:normal}
 .jelm{display:flex;gap:6px 14px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px;font:600 13px Segoe UI,sans-serif}
 .jelm .p{padding:1px 7px;border-radius:4px}
+@media(max-width:760px){table{display:block;max-width:100%;overflow-x:auto}}
 @media print{.kap{border:none}}
 
 .pr{border-left:4px solid #d97706;background:#fff7e6;padding:7px 12px;border-radius:4px}
@@ -170,7 +171,7 @@ aws configure list<span class="c">                               # melyik régi�
 <h3>Egy AWS-parancs részei</h3>
 <div style="overflow-x:auto"><table class="t" style="width:100%"><tr><th>Rész</th><th>Mit jelent?</th></tr><tr><td><code>aws</code></td><td>a program</td></tr><tr><td><code>ec2</code></td><td>melyik szolgáltatás: ec2, s3, rds, iam, lambda…</td></tr><tr><td><code>describe-instances</code></td><td>mit csináljon: describe/list = kiír, create/run = létrehoz, modify/put = módosít, delete/terminate = töröl</td></tr><tr><td><code>--filters &#x27;Name=tag:Name,Values=web1&#x27;</code></td><td>szűrés a szerveren: csak ezek</td></tr><tr><td><code>--query &#x27;Reservations[].Instances[].InstanceId&#x27;</code></td><td>a válaszból csak ez kell</td></tr><tr><td><code>--output table</code></td><td>table = táblázat, text = szkripthez, json = teljes</td></tr></table></div>
 <h2 id="b1">1. MI VAN A FELHŐBEN? FŐ ADATOK EGY SZKRIPTTEL<a class="fel" href="#kereso">↑ kereső</a></h2><p><b>Ezzel kezdd.</b> Semmit nem változtat, csak kiírja, mi fut, milyen címmel, milyen nyitott portokkal. Ha a feladat a felhős rendszer fő adatait kéri, ez a megoldás.</p>
-<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 01_adatok.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 01_adatok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 01_adatok.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 01_adatok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 01_adatok.sh - AWS: a felhőben lévő dolgok fő adatai. Semmit nem változtat, bármikor futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -242,8 +243,9 @@ aws configure list<span class="c">                               # melyik régi�
 <span class="jel o8">H</span><span class="o8">    echo &#x27;== FELHASZNÁLÓK ==&#x27;</span>
 <span class="jel o8">H</span><span class="o8">    aws iam list-users --query &#x27;Users[].{Nev:UserName,Letrehozva:CreateDate}&#x27; --output table</span>
 <span class="jel o8">H</span><span class="o8">fi</span>
-<span class="jel o8">H</span><span class="o8">}</span>
-<span class="jel o8">H</span><span class="o8">gyujt 2&gt;&amp;1 | tee adatok.txt</span>
+<span class="c fej"># [-] Mindez a képernyőre és fájlba is</span>
+<span class="s">}</span>
+<span class="s">gyujt 2&gt;&amp;1 | tee adatok.txt</span>
 <span class="jel o1">I</span><span class="o1"># [CSV] A gépek listája CSV-be</span>
 <span class="jel o1">I</span><span class="o1">if [ -n &quot;$CSV&quot; ]; then</span>
 <span class="jel o1">I</span><span class="o1">    echo &#x27;Nev;Azonosito;Tipus;Allapot;KulsoIP;BelsoIP&#x27; &gt; &quot;$CSV&quot;</span>
@@ -252,12 +254,13 @@ aws configure list<span class="c">                               # melyik régi�
 <span class="jel o1">I</span><span class="o1">fi</span>
 <span class="jel o2">J</span><span class="o2"># [TOMORIT] Az eredmény tömörítve</span>
 <span class="jel o2">J</span><span class="o2">[ -n &quot;$TOMORIT&quot; ] &amp;&amp; tar -czf &quot;$TOMORIT&quot; adatok.txt $CSV &amp;&amp; tar -tzf &quot;$TOMORIT&quot;</span>
-<span class="jel o2">J</span><span class="o2">ls -lh adatok.txt $CSV $TOMORIT</span>
-<span class="s">VEGE
+<span class="c fej"># [-] A kész fájlok</span>
+<span class="jel o1">I</span><span class="s">ls -lh adatok.txt <span class="tok o1">$CSV</span> <span class="tok o2">$TOMORIT</span></span>
+<span class="s burok">VEGE
 bash 01_adatok.sh 2&gt;&amp;1 | tee 01_adatok.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a kért listák egymás alatt · a végén a fájlok neve és mérete.</p>
 <h2 id="b2">2. SAJÁT HÁLÓZAT (VPC)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha a feladat saját hálózatot, nyilvános vagy belső alhálózatot kér. Ha nem kér, hagyd ki: a fiókban van egy kész alap hálózat, a többi blokk azt használja.</p>
-<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 02_halozat.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 02_halozat.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 02_halozat.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 02_halozat.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 02_halozat.sh - AWS: saját hálózat (VPC): alhálózatok, internetkijárat, útvonalak. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -326,11 +329,11 @@ bash 01_adatok.sh 2&gt;&amp;1 | tee 01_adatok.log</span></pre></div>
 <span class="s">aws ec2 describe-vpcs --vpc-ids &quot;$VPC&quot; --query &quot;Vpcs[].{Nev:Tags[?Key==&#x27;Name&#x27;]|[0].Value,VPC:VpcId,Cim:CidrBlock,Allapot:State}&quot; --output table</span>
 <span class="s">aws ec2 describe-subnets --filters &quot;Name=vpc-id,Values=$VPC&quot; --query &quot;sort_by(Subnets,&amp;CidrBlock)[].{Nev:Tags[?Key==&#x27;Name&#x27;]|[0].Value,Alhalozat:SubnetId,Cim:CidrBlock,Zona:AvailabilityZone,Nyilvanos:MapPublicIpOnLaunch}&quot; --output table</span>
 <span class="s">aws ec2 describe-route-tables --filters &quot;Name=vpc-id,Values=$VPC&quot; &quot;Name=tag:Projekt,Values=$PROJEKT&quot; --query &quot;RouteTables[].Routes[].{Hova:DestinationCidrBlock,Internet:GatewayId,NAT:NatGatewayId}&quot; --output table</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 bash 02_halozat.sh 2&gt;&amp;1 | tee 02_halozat.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a VPC available · alhálózatonként a cím, a zóna, Nyilvanos: True vagy False · a 0.0.0.0/0 sor az igw-re (belsőnél a nat-ra) mutat.</p>
 <h2 id="b3">3. TŰZFAL (SECURITY GROUP)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha külön tűzfalszabályok kellenek. Egyszerű esetben nem kell: a 4. blokk a PORTOK alapján magától létrehozza.</p>
-<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 03_tuzfal.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 03_tuzfal.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 03_tuzfal.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 03_tuzfal.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 03_tuzfal.sh - AWS: tűzfal (security group): melyik port honnan érhető el. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -379,11 +382,11 @@ bash 02_halozat.sh 2&gt;&amp;1 | tee 02_halozat.log</span></pre></div>
 <span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
 <span class="s">echo &quot;$NEV = $SG (hálózat: $VPC)&quot;</span>
 <span class="s">aws ec2 describe-security-groups --group-ids &quot;$SG&quot; --query &quot;SecurityGroups[0].IpPermissions[].{Protokoll:IpProtocol,Tol:FromPort,Ig:ToPort,Honnan:join(&#x27;, &#x27;, [IpRanges[].CidrIp, UserIdGroupPairs[].GroupId][])}&quot; --output table</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 bash 03_tuzfal.sh 2&gt;&amp;1 | tee 03_tuzfal.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): soronként egy szabály: port és honnan (0.0.0.0/0 = bárhonnan).</p>
 <h2 id="b4">4. VIRTUÁLIS GÉP (EC2)<a class="fel" href="#kereso">↑ kereső</a></h2><p><b>A leggyakoribb felhős feladat.</b> Létrehozza a kulcsot, a tűzfalat és a gépet, megvárja, belép rá, és kiírja a belépő sort.</p>
-<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 04_gep.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 04_gep.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 04_gep.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 04_gep.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 04_gep.sh - AWS: virtuális gép (EC2): kulcs, tűzfal, gép, webszerver, fix cím. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -499,11 +502,11 @@ bash 03_tuzfal.sh 2&gt;&amp;1 | tee 03_tuzfal.log</span></pre></div>
 <span class="jel o4">D</span><span class="o4">        echo &quot;Böngészőben: http://$IP&quot;</span>
 <span class="jel o4">D</span><span class="o4">    fi</span>
 <span class="s">done</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 bash 04_gep.sh 2&gt;&amp;1 | tee 04_gep.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): Allapot: running · a gép neve, rendszere, memóriája (már belülről) · a Belépés: sor · webnél a saját oldalad.</p>
 <h2 id="b5">5. LEMEZ, PILLANATKÉP (EBS)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha a géphez új lemez kell, vagy meglévő lemezt kell növelni, menteni, visszaállítani. Előbb a 4. blokk.</p>
-<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 05_lemez.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 05_lemez.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 05_lemez.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 05_lemez.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 05_lemez.sh - AWS: lemez (EBS) egy géphez: létrehozás, csatolás, növelés, pillanatkép, visszaállítás. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -555,8 +558,13 @@ bash 04_gep.sh 2&gt;&amp;1 | tee 04_gep.log</span></pre></div>
 <span class="jel o2">B</span><span class="o2">D=/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${V/-/}</span>
 <span class="jel o2">B</span><span class="o2">for i in \$(seq 30); do [ -e \$D ] &amp;&amp; break; sleep 2; done</span>
 <span class="jel o2">B</span><span class="o2">blkid \$D &gt;/dev/null || mkfs.ext4 -q -L &quot;$LEMEZ&quot; \$D</span>
+<span class="jel o2">B</span><span class="o2"># pillanatképből készült lemez: ugyanaz az azonosítója (UUID), mint az eredetinek - ha az is ezen a gépen van, kap egy újat</span>
+<span class="jel o2">B</span><span class="o2">U=\$(blkid -c /dev/null -s UUID -o value \$D)</span>
+<span class="jel o2">B</span><span class="o2">if [ \$(blkid -c /dev/null -t UUID=&quot;\$U&quot; -o device | wc -l) -gt 1 ] &amp;&amp; ! findmnt -n &quot;\$(readlink -f \$D)&quot; &gt;/dev/null; then</span>
+<span class="jel o2">B</span><span class="o2">    e2fsck -fy \$D &gt;/dev/null 2&gt;&amp;1; tune2fs -U random -L &quot;$LEMEZ&quot; \$D &gt;/dev/null</span>
+<span class="jel o2">B</span><span class="o2">    U=\$(blkid -c /dev/null -s UUID -o value \$D)</span>
+<span class="jel o2">B</span><span class="o2">fi</span>
 <span class="jel o2">B</span><span class="o2">mkdir -p &quot;$MAPPA&quot;</span>
-<span class="jel o2">B</span><span class="o2">U=\$(blkid -s UUID -o value \$D)</span>
 <span class="jel o2">B</span><span class="o2">grep -q &quot;\$U&quot; /etc/fstab || echo &quot;UUID=\$U $MAPPA ext4 defaults,nofail 0 2&quot; &gt;&gt; /etc/fstab</span>
 <span class="jel o2">B</span><span class="o2">systemctl daemon-reload; mount -a; resize2fs \$D 2&gt;/dev/null</span>
 <span class="jel o2">B</span><span class="o2">df -h &quot;$MAPPA&quot;; ls -la &quot;$MAPPA&quot;</span>
@@ -571,11 +579,11 @@ bash 04_gep.sh 2&gt;&amp;1 | tee 04_gep.log</span></pre></div>
 <span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
 <span class="s">aws ec2 describe-volumes --filters &quot;Name=attachment.instance-id,Values=$I&quot; --query &quot;Volumes[].{Nev:Tags[?Key==&#x27;Name&#x27;]|[0].Value,Azonosito:VolumeId,GB:Size,Allapot:State,Eszkoz:Attachments[0].Device}&quot; --output table</span>
 <span class="s">aws ec2 describe-snapshots --owner-ids self --query &quot;sort_by(Snapshots,&amp;StartTime)[].{Azonosito:SnapshotId,Lemez:Tags[?Key==&#x27;Lemez&#x27;]|[0].Value,GB:VolumeSize,Mikor:StartTime,Allapot:State}&quot; --output table</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 bash 05_lemez.sh 2&gt;&amp;1 | tee 05_lemez.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): Allapot: in-use a kért mérettel · a MAPPA bekapcsolásával a gépen belül a df sora · a pillanatkép completed.</p>
 <h2 id="b6">6. TÁROLÓ (S3): FELTÖLTÉS, MENTÉS, WEBOLDAL<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha fájlokat kell a felhőbe menteni, tömöríteni, megosztani, vagy egyszerű weboldalt közzétenni.</p>
-<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 06_tarolo.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 06_tarolo.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 06_tarolo.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 06_tarolo.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 06_tarolo.sh - AWS: tároló (S3): feltöltés, tömörített mentés, letöltés, weboldal, megosztás. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -632,11 +640,11 @@ bash 05_lemez.sh 2&gt;&amp;1 | tee 05_lemez.log</span></pre></div>
 <span class="jel o7">G</span><span class="o7">[ -n &quot;$MEGOSZT&quot; ] &amp;&amp; aws s3 presign &quot;s3://$T/$MEGOSZT&quot; --expires-in 86400</span>
 <span class="jel o3">C</span><span class="o3"># [LETOLT] A letöltött fájlok</span>
 <span class="jel o3">C</span><span class="o3">[ -n &quot;$LETOLT&quot; ] &amp;&amp; find &quot;$LETOLT&quot; -type f | head -20</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 bash 06_tarolo.sh 2&gt;&amp;1 | tee 06_tarolo.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a tároló neve · a feltöltött fájlok listája méretekkel · weboldalnál a cím és az oldal tartalma.</p>
 <h2 id="b7">7. KEZELT ADATBÁZIS (RDS)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha adatbázis kell a felhőben úgy, hogy a szervert az AWS üzemelteti. A lekérdezések: <a href="../sql/osszefoglalo.html">SQL-jegyzet</a>.</p>
-<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 07_adatbazis.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 07_adatbazis.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 07_adatbazis.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 07_adatbazis.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 07_adatbazis.sh - AWS: kezelt adatbázis (RDS): létrehozás, elérés, betöltés, pillanatkép. Újra is futtatható. A létrehozás 5-10 perc.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -701,11 +709,11 @@ bash 06_tarolo.sh 2&gt;&amp;1 | tee 06_tarolo.log</span></pre></div>
 <span class="s">[ &quot;$MOTOR&quot; = postgres ] &amp;&amp; echo &quot;Belépés: psql -h $CIM -U $FELHASZNALO $ADATBAZIS&quot; || echo &quot;Belépés: mysql -h $CIM -u $FELHASZNALO -p$JELSZO $ADATBAZIS&quot;</span>
 <span class="jel o6">F</span><span class="o6"># [PILLANATKEP] A pillanatképek</span>
 <span class="jel o6">F</span><span class="o6">[ -n &quot;$PILLANATKEP&quot; ] &amp;&amp; aws rds describe-db-snapshots --db-instance-identifier &quot;$NEV&quot; --query &#x27;DBSnapshots[].{Nev:DBSnapshotIdentifier,Fajta:SnapshotType,Allapot:Status}&#x27; --output table</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 bash 07_adatbazis.sh 2&gt;&amp;1 | tee 07_adatbazis.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): Allapot: available · a cím és a kész belépő sor.</p>
 <h2 id="b8">8. TERHELÉSELOSZTÓ, AUTOMATIKUS SKÁLÁZÁS<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha a weboldalnak akkor is mennie kell, ha egy gép kiesik, vagy ha megnő a forgalom.</p>
-<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 08_terheles.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 08_terheles.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 08_terheles.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 08_terheles.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 08_terheles.sh - AWS: terheléselosztó (ALB) és automatikus skálázás: több webszerver egy cím mögött. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -778,11 +786,11 @@ bash 07_adatbazis.sh 2&gt;&amp;1 | tee 07_adatbazis.log</span></pre></div>
 <span class="s">aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names &quot;$NEV-asg&quot; --query &#x27;AutoScalingGroups[].{Nev:AutoScalingGroupName,Min:MinSize,Kert:DesiredCapacity,Max:MaxSize}&#x27; --output table</span>
 <span class="s">echo &quot;Böngészőben: http://$CIM&quot;</span>
 <span class="s">for k in 1 2 3 4; do curl -s -m 5 &quot;http://$CIM&quot;; done</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 bash 08_terheles.sh 2&gt;&amp;1 | tee 08_terheles.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): legalább MIN gép healthy · a cím többször meghívva más-más gépnevet mutat.</p>
 <h2 id="b9">9. FIGYELÉS, RIASZTÁS (CLOUDWATCH)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha riasztani kell magas terhelésnél vagy kiesésnél, vagy a tétlen gépet le kell állítani.</p>
-<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 09_figyeles.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 09_figyeles.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 09_figyeles.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 09_figyeles.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 09_figyeles.sh - AWS: figyelés, riasztás (CloudWatch, SNS). Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -818,11 +826,11 @@ bash 08_terheles.sh 2&gt;&amp;1 | tee 08_terheles.log</span></pre></div>
 <span class="s">aws cloudwatch describe-alarms --alarm-name-prefix &quot;$GEP-&quot; --query &#x27;MetricAlarms[].{Nev:AlarmName,Mit:MetricName,Mikor:ComparisonOperator,Hatar:Threshold,Allapot:StateValue}&#x27; --output table</span>
 <span class="jel o4">D</span><span class="o4"># [NAPLO] Az elmúlt 3 óra</span>
 <span class="jel o4">D</span><span class="o4">[ -n &quot;$NAPLO&quot; ] &amp;&amp; aws cloudwatch get-metric-statistics --namespace AWS/EC2 --metric-name CPUUtilization --dimensions &quot;Name=InstanceId,Value=$I&quot; --start-time &quot;$(date -u -d &#x27;3 hours ago&#x27; +%Y-%m-%dT%H:%M:%SZ)&quot; --end-time &quot;$(date -u +%Y-%m-%dT%H:%M:%SZ)&quot; --period 300 --statistics Average Maximum --query &#x27;sort_by(Datapoints,&amp;Timestamp)[].{Mikor:Timestamp,Atlag:Average,Max:Maximum}&#x27; --output table</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 bash 09_figyeles.sh 2&gt;&amp;1 | tee 09_figyeles.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a riasztások listája · Allapot: OK (vagy INSUFFICIENT_DATA, amíg nincs elég mérés).</p>
 <h2 id="b10">10. SZERVER NÉLKÜLI FÜGGVÉNY (LAMBDA)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha egy rövid kódot kell futtatni gép nélkül: webcímre, időzítve.</p>
-<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 10_fuggveny.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 10_fuggveny.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 10_fuggveny.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 10_fuggveny.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 10_fuggveny.sh - AWS: szerver nélküli függvény (Lambda): kód, futtatás, webcím, időzítés. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -880,11 +888,11 @@ bash 09_figyeles.sh 2&gt;&amp;1 | tee 09_figyeles.log</span></pre></div>
 <span class="jel o3">C</span><span class="o3"># [IDOZITES] Az időzítés</span>
 <span class="jel o3">C</span><span class="o3">[ -n &quot;$IDOZITES&quot; ] &amp;&amp; aws events list-rules --name-prefix &quot;$NEV&quot; --query &#x27;Rules[].{Nev:Name,Mikor:ScheduleExpression,Allapot:State}&#x27; --output table</span>
 <span class="jel o3">C</span><span class="o3">rm -rf &quot;$M&quot;</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 bash 10_fuggveny.sh 2&gt;&amp;1 | tee 10_fuggveny.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): 200 · a függvény válasza · webcímnél ugyanez a böngészőben.</p>
 <h2 id="b11">11. FELHASZNÁLÓK, JOGOK (IAM)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha csoportot, felhasználót, jogot vagy szerepkört kell létrehozni. <b>A Learner Labban tiltott</b>, ott a kész LabRole és LabInstanceProfile használható.</p>
-<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 11_jogok.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 11_jogok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 11_jogok.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 11_jogok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 11_jogok.sh - AWS: jogosultságok (IAM): csoport, felhasználók, jogok, szerepkör. Újra is futtatható. A Learner Lab ezt nem engedi, saját fiókban megy.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -937,12 +945,12 @@ bash 10_fuggveny.sh 2&gt;&amp;1 | tee 10_fuggveny.log</span></pre></div>
 <span class="jel o4">D</span><span class="o4"># [SZEREPKOR] A szerepkör</span>
 <span class="jel o4">D</span><span class="o4">[ -n &quot;$SZEREPKOR&quot; ] &amp;&amp; aws iam list-attached-role-policies --role-name &quot;$SZEREPKOR&quot; --query &#x27;AttachedPolicies[].PolicyName&#x27; --output table</span>
 <span class="jel o4">D</span><span class="o4">[ -n &quot;$JELSZO&quot; ] &amp;&amp; echo &quot;Belépés: https://$(aws sts get-caller-identity --query Account --output text).signin.aws.amazon.com/console&quot;</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 bash 11_jogok.sh 2&gt;&amp;1 | tee 11_jogok.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a csoport tagjai · a csoporthoz rendelt jogok neve.</p>
 <p class="pr"><b>Közösen kipróbálandó:</b> saját AWS-fiókban, mert a Learner Lab nem engedi.</p>
 <h2 id="b12">12. PARANCS, SZKRIPT FUTTATÁSA A FELHŐS GÉPEKEN<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha a felhőben lévő gép belső adatait kell lekérdezni, vagy szkriptet kell rajta futtatni. A <a href="../bash/osszefoglalo.html">Bash-jegyzet</a> bármelyik szkriptje futtatható vele.</p>
-<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 12_tavoli.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 12_tavoli.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 12_tavoli.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 12_tavoli.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 12_tavoli.sh - AWS: parancs vagy saját szkript futtatása a felhőben lévő gépeken, az eredmény fájlba. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -959,19 +967,20 @@ bash 11_jogok.sh 2&gt;&amp;1 | tee 11_jogok.log</span></pre></div>
 <span class="s">printf &#x27;#!/bin/bash\n%s\n&#x27; &quot;$PARANCS&quot; &gt; &quot;$KI/futtat.sh&quot;</span>
 <span class="jel o1">A</span><span class="o1"># [SZKRIPT] Egész szkript</span>
 <span class="jel o1">A</span><span class="o1">[ -n &quot;$SZKRIPT&quot; ] &amp;&amp; cp &quot;$SZKRIPT&quot; &quot;$KI/futtat.sh&quot;</span>
-<span class="jel o1">A</span><span class="o1">for g in $GEPEK; do</span>
-<span class="jel o1">A</span><span class="o1">    read -r I IP FH &lt;&lt;&lt; &quot;$(aws ec2 describe-instances --filters &quot;Name=tag:Name,Values=$g&quot; Name=instance-state-name,Values=running --query &quot;Reservations[0].Instances[0].[InstanceId,PublicIpAddress,Tags[?Key==&#x27;Belepes&#x27;]|[0].Value]&quot; --output text)&quot;</span>
-<span class="jel o1">A</span><span class="o1">    [ &quot;${I:-None}&quot; = None ] &amp;&amp; { echo &quot;NEM FUT ILYEN GÉP: $g&quot;; continue; }</span>
-<span class="jel o1">A</span><span class="o1">    echo &quot;=== $g ($I)&quot;</span>
+<span class="c fej"># [GEPEK PARANCS] Gépenként: a cím lekérdezése, belépés, futtatás, az eredmény fájlba</span>
+<span class="s">for g in $GEPEK; do</span>
+<span class="s">    read -r I IP FH &lt;&lt;&lt; &quot;$(aws ec2 describe-instances --filters &quot;Name=tag:Name,Values=$g&quot; Name=instance-state-name,Values=running --query &quot;Reservations[0].Instances[0].[InstanceId,PublicIpAddress,Tags[?Key==&#x27;Belepes&#x27;]|[0].Value]&quot; --output text)&quot;</span>
+<span class="s">    [ &quot;${I:-None}&quot; = None ] &amp;&amp; { echo &quot;NEM FUT ILYEN GÉP: $g&quot;; continue; }</span>
+<span class="s">    echo &quot;=== $g ($I)&quot;</span>
 <span class="jel o2">B</span><span class="o2">    # [SSM] Systems Manager: SSH és kulcs nélkül</span>
 <span class="jel o2">B</span><span class="o2">    if [ -n &quot;$SSM&quot; ]; then</span>
 <span class="jel o2">B</span><span class="o2">        P=$(python3 -c &#x27;import json,sys; print(json.dumps({&quot;commands&quot;: open(sys.argv[1]).read().split(&quot;\n&quot;)}))&#x27; &quot;$KI/futtat.sh&quot;)</span>
 <span class="jel o2">B</span><span class="o2">        C=$(aws ssm send-command --instance-ids &quot;$I&quot; --document-name AWS-RunShellScript --parameters &quot;$P&quot; --query Command.CommandId --output text) || continue</span>
 <span class="jel o2">B</span><span class="o2">        aws ssm wait command-executed --command-id &quot;$C&quot; --instance-id &quot;$I&quot; 2&gt;/dev/null</span>
 <span class="jel o2">B</span><span class="o2">        aws ssm get-command-invocation --command-id &quot;$C&quot; --instance-id &quot;$I&quot; --query &#x27;[StandardOutputContent,StandardErrorContent]&#x27; --output text | tee &quot;$KI/$g.txt&quot;</span>
-<span class="jel o2">B</span><span class="o2">    else</span>
-<span class="jel o2">B</span><span class="o2">        ssh -i ~/vizsga-kulcs.pem -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=10 &quot;${FH/None/ec2-user}@$IP&quot; &#x27;sudo bash -s&#x27; &lt; &quot;$KI/futtat.sh&quot; 2&gt;&amp;1 | tee &quot;$KI/$g.txt&quot;</span>
+<span class="jel o2">B</span><span class="o2">        continue</span>
 <span class="jel o2">B</span><span class="o2">    fi</span>
+<span class="s">    ssh -i ~/vizsga-kulcs.pem -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=10 &quot;${FH/None/ec2-user}@$IP&quot; &#x27;sudo bash -s&#x27; &lt; &quot;$KI/futtat.sh&quot; 2&gt;&amp;1 | tee &quot;$KI/$g.txt&quot;</span>
 <span class="s">done</span>
 <span class="jel o3">C</span><span class="o3"># [TAROLOBA] Tömörítve az S3-tárolóba</span>
 <span class="jel o3">C</span><span class="o3">if [ -n &quot;$TAROLOBA&quot; ]; then</span>
@@ -980,11 +989,11 @@ bash 11_jogok.sh 2&gt;&amp;1 | tee 11_jogok.log</span></pre></div>
 <span class="c fej"># [-] Ellenőrzés</span>
 <span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
 <span class="s">ls -lh &quot;$KI&quot;</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 bash 12_tavoli.sh 2&gt;&amp;1 | tee 12_tavoli.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): gépenként a parancsok kimenete · a mentett fájlok listája.</p>
 <h2 id="b13">13. LEÁLLÍTÁS, INDÍTÁS, TÖRLÉS<a class="fel" href="#kereso">↑ kereső</a></h2><p><b>A végén mindig futtasd le</b>: kikapcsolt sorokkal csak megmutatja, mi fut még és mi kerül pénzbe. Törölni csak azt törli, amit bekapcsolsz.</p>
-<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 13_torles.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 13_torles.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 13_torles.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 13_torles.sh &lt;&lt;&#x27;VEGE&#x27;</span>
 <span class="s">#!/bin/bash</span>
 <span class="c"># 13_torles.sh - AWS: leállítás, indítás, törlés. Alapból csak megmutatja, mi fut; csak azt törli, amit bekapcsolsz.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
@@ -1069,7 +1078,7 @@ bash 12_tavoli.sh 2&gt;&amp;1 | tee 12_tavoli.log</span></pre></div>
 <span class="s">aws elbv2 describe-load-balancers --query &#x27;LoadBalancers[].{Eloszto:LoadBalancerName,Allapot:State.Code}&#x27; --output table</span>
 <span class="s">aws rds describe-db-instances --query &#x27;DBInstances[].{Adatbazis:DBInstanceIdentifier,Allapot:DBInstanceStatus}&#x27; --output table</span>
 <span class="s">aws s3 ls</span>
-<span class="s">VEGE
+<span class="s burok">VEGE
 bash 13_torles.sh 2&gt;&amp;1 | tee 13_torles.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a listákban csak az marad, amire még szükséged van.</p>
 <h2 id="hibak">14. GYAKORI HIBÁK<a class="fel" href="#kereso">↑ kereső</a></h2>
@@ -1104,6 +1113,6 @@ az vm list --resource-group vizsga --show-details --query &#x27;[].{Nev:name, Al
   try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}
  })});
 })();
-</script><script>(function(){var i=document.getElementById('ker');if(!i)return;var N=function(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')};
+</script><script src="../szukito.js"></script><script src="../megoldas.js"></script><script>(function(){var i=document.getElementById('ker');if(!i)return;var N=function(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')};
 var r=[].slice.call(document.querySelectorAll('.ker tbody tr')).map(function(t){return[t,N(t.getAttribute('data-k'))]});
 i.addEventListener('input',function(){var w=N(i.value).split(/\s+/).filter(Boolean);r.forEach(function(x){x[0].style.display=w.every(function(q){return x[1].indexOf(q)>=0})?'':'none'})})})();</script></body></html>

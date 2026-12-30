@@ -45,6 +45,7 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 .fej{font-weight:700;font-style:normal}
 .jelm{display:flex;gap:6px 14px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px;font:600 13px Segoe UI,sans-serif}
 .jelm .p{padding:1px 7px;border-radius:4px}
+@media(max-width:760px){table{display:block;max-width:100%;overflow-x:auto}}
 @media print{.kap{border:none}}
 
 .pr{border-left:4px solid #d97706;background:#fff7e6;padding:7px 12px;border-radius:4px}
@@ -251,8 +252,8 @@ ol.lep li{margin:4px 0} @media print{#ker,.fel{display:none}.kt{max-height:none}
 <span class="s">Set-Location $mappa</span></pre></div>
 <h2 id="b1">1. HÁLÓZAT, GÉPNÉV, IDŐZÓNA<a class="fel" href="#kereso">↑ kereső</a></h2><p>Mindig ez az első, <b>a szerveren és a kliensen is</b> (a kliensen más NEV, IP, és DNS = a szerver címe). <b>A végén újraindul.</b> Két kártyához a másodikat előbb a gazdagépen add a géphez (lent).</p>
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – csak két kártyás feladatnál, előbb</span><button type="button">Másolás</button></div><pre><span class="h">Add-VMNetworkAdapter -VMName &#x27;VIZSGA-SRV&#x27; -SwitchName &#x27;Default Switch&#x27;     </span><span class="c"># 2. kártya (internet), futó gépnél is működik</span></pre></div>
-<div class="blk sab S"><div class="lab"><span>SZERVER / KLIENS – 01_alap.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="s">@&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER / KLIENS – 01_alap.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
 <span class="c"># 01_alap.ps1 - SZERVER vagy KLIENS: időzóna, IP-cím, DNS, gépnév. A végén újraindul.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="s">$NEV=&#x27;ceg-srv&#x27;</span><span class="c">                        # a gép neve</span>
@@ -318,13 +319,13 @@ ol.lep li{margin:4px 0} @media print{#ker,.fel{display:none}.kt{max-height:none}
 <span class="s">&quot;Ujraindul 15 masodperc mulva. Utana: hostname -&gt; $NEV&quot;</span>
 <span class="s">Start-Sleep 15</span>
 <span class="s">Restart-Computer -Force</span>
-<span class="s">&#x27;@ | Out-File 01_alap.ps1 -Encoding UTF8
+<span class="s burok">&#x27;@ | Out-File 01_alap.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\01_alap.ps1 *&gt;&amp;1 | Tee-Object 01_alap.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): a kártya címe · az átjáró · a DNS · az időzóna; újraindulás után <b>hostname</b>.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak1–10; IPv6 ki: Gyak7; két kártya: Gyak4, 5, 9.</p>
 <h2 id="b1b">1/B. TARTOMÁNY LÉTREHOZÁSA (AD DS)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Az 1. blokk <b>után</b> (a gépnév már legyen kész). <b>A végén magától újraindul</b>, az első belépés pár percig tart: <b>NETBIOS\Administrator</b>, a helyi Administrator jelszavával.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 01b_tartomany.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="s">@&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 01b_tartomany.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
 <span class="c"># 01b_tartomany.ps1 - SZERVER: tartomány létrehozása (AD DS + DNS). A végén magától újraindul.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="s">$TARTOMANY=&#x27;ceg.local&#x27;</span><span class="c">                # a tartomány neve</span>
@@ -347,14 +348,14 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\01_alap.ps1 *&gt;&amp;1 | Te
 <span class="jel o2">B</span><span class="o2">}</span>
 <span class="c fej"># [TARTOMANY NETBIOS DSRM_JELSZO] Új tartomány (a végén újraindul; utána belépés: NETBIOS\Administrator)</span>
 <span class="s">Install-ADDSForest -DomainName $TARTOMANY -DomainNetbiosName $NETBIOS -InstallDns -Force -SafeModeAdministratorPassword $DSRM @x</span>
-<span class="s">&#x27;@ | Out-File 01b_tartomany.ps1 -Encoding UTF8
+<span class="s burok">&#x27;@ | Out-File 01b_tartomany.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\01b_tartomany.ps1 *&gt;&amp;1 | Tee-Object 01b_tartomany.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): Success True, utána újraindulás. Belépés után: <b>Get-ADDomain</b>.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak3–10; működési szint: Gyak4.</p>
 <p class="pr">⚠ Közösen kipróbálandó: MASODIK_DC (második tartományvezérlő).</p>
 <h2 id="b1c">1/C. KLIENS: BELÉPÉS A TARTOMÁNYBA<a class="fel" href="#kereso">↑ kereső</a></h2><p>A kliensen, az 1. blokk <b>után</b>. <b>A végén újraindul.</b> Utána: Other user → NETBIOS\felhasználó.</p>
-<div class="blk sab W"><div class="lab"><span>KLIENS – 01c_tartomanyba.ps1</span><button type="button">Másolás</button></div><pre><span class="w">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="w">@&#x27;</span>
+<div class="blk sab W"><div class="lab"><span>KLIENS – 01c_tartomanyba.ps1</span><button type="button">Másolás</button></div><pre><span class="w burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="w burok">@&#x27;</span>
 <span class="c"># 01c_tartomanyba.ps1 - KLIENS: belépés a tartományba. A végén újraindul.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="w">$TARTOMANY=&#x27;ceg.local&#x27;</span><span class="c">                # a tartomány neve</span>
@@ -377,14 +378,14 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\01b_tartomany.ps1 *&gt;&amp;
 <span class="w">&#x27;Beleptetve. Ujraindul 10 masodperc mulva. Utana: Other user -&gt; &#x27; + &quot;$NETBIOS\felhasznalo&quot;</span>
 <span class="w">Start-Sleep 10</span>
 <span class="w">Restart-Computer -Force</span>
-<span class="w">&#x27;@ | Out-File 01c_tartomanyba.ps1 -Encoding UTF8
+<span class="w burok">&#x27;@ | Out-File 01c_tartomanyba.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\01c_tartomanyba.ps1 *&gt;&amp;1 | Tee-Object 01c_tartomanyba.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): Beleptetve; újraindulás után a tartományi felhasználó beléphet.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak3–10.</p>
 <p class="pr">⚠ Közösen kipróbálandó: GEP_OU (gépfiók megadott OU-ba).</p>
 <h2 id="b2">2. OU-K, CSOPORTOK, FELHASZNÁLÓK<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha a tartományban felhasználókat kell létrehozni: listából, sorszámozva (diak01–05) vagy CSV-ből. Az OU és a G_ csoport magától elkészül.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 02_felhasznalok.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="s">@&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 02_felhasznalok.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
 <span class="c"># 02_felhasznalok.ps1 - SZERVER: OU-k, csoportok, felhasználók a tartományban. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="s">$FO_OU=&#x27;Ceg&#x27;</span><span class="c">                          # a fő OU · ha a feladatban nincs ilyen: &#x27;&#x27;</span>
@@ -498,14 +499,14 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\01c_tartomanyba.ps1 *&gt;&am
 <span class="s">&#x27;== ELLENORZES ==&#x27;</span>
 <span class="s">Get-ADUser -Filter * -SearchBase $GYOKER -Properties MemberOf, PasswordNeverExpires, LogonWorkstations |</span>
 <span class="s">    Format-Table SamAccountName, Name, Enabled, PasswordNeverExpires, @{n=&#x27;OU&#x27;; e={($_.DistinguishedName -split &#x27;,&#x27;)[1]}}, @{n=&#x27;Csoportok&#x27;; e={($_.MemberOf | ForEach-Object { ($_ -split &#x27;,&#x27;)[0] -replace &#x27;CN=&#x27; }) -join &#x27; &#x27;}}, LogonWorkstations -AutoSize</span>
-<span class="s">&#x27;@ | Out-File 02_felhasznalok.ps1 -Encoding UTF8
+<span class="s burok">&#x27;@ | Out-File 02_felhasznalok.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\02_felhasznalok.ps1 *&gt;&amp;1 | Tee-Object 02_felhasznalok.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): soronként egy felhasználó: jó OU, jó csoport, Enabled True.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak3–8 (CSV: Gyak8), LogonWorkstations: Gyak9, AD lomtár: Gyak4.</p>
 <p class="pr">⚠ Közösen kipróbálandó: FIOK_VEGE, LETILTVA, KULON_JELSZO, RENDSZERGAZDA, PLUSZ_CSOPORT.</p>
 <h2 id="b2b">2/B. HELYI CSOPORTOK, FELHASZNÁLÓK (NINCS TARTOMÁNY)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Munkacsoportos feladatnál, a 2. blokk <b>helyett</b>.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 02b_helyi.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="s">@&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 02b_helyi.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
 <span class="c"># 02b_helyi.ps1 - NINCS TARTOMÁNY (munkacsoport): helyi csoportok és felhasználók. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="c"># soronként egy csoport:  csoport: a tagjai szóközzel (egy ember több csoportban is lehet; tag nélkül is jó)</span>
@@ -550,14 +551,14 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\02_felhasznalok.ps1 *&gt;&am
 <span class="s">&#x27;== ELLENORZES ==&#x27;</span>
 <span class="s">Get-LocalUser | Where-Object Name -in $MIND | Format-Table Name, FullName, Enabled, UserMayChangePassword, PasswordExpires -AutoSize</span>
 <span class="s">foreach ($s in sorok $CSOPORTOK) { $cs = ($s -split &#x27;:&#x27;)[0]; &quot;$cs -&gt; &quot; + (@(Get-LocalGroupMember -Group $cs | ForEach-Object Name) -join &#x27; &#x27;) }</span>
-<span class="s">&#x27;@ | Out-File 02b_helyi.ps1 -Encoding UTF8
+<span class="s burok">&#x27;@ | Out-File 02b_helyi.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\02b_helyi.ps1 *&gt;&amp;1 | Tee-Object 02b_helyi.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): minden felhasználó · csoportonként a tagok.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak1, 2.</p>
 <p class="pr">⚠ Közösen kipróbálandó: TELJES_NEVEK, JELSZO_FIX, LETILTVA.</p>
 <h2 id="b3">3. JELSZÓHÁZIREND, ZÁROLÁS, BELÉPÉSI IDŐ, TILTÁSOK (GPO)<a class="fel" href="#kereso">↑ kereső</a></h2><p><b>A 2. blokk után</b> futtasd, hogy a csoportok és OU-k már létezzenek. A GPO-kat a megadott OU-ra köti.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 03_szabalyok.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="s">@&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 03_szabalyok.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
 <span class="c"># 03_szabalyok.ps1 - SZERVER: jelszóházirend, zárolás, belépési idő, tiltások csoportházirenddel (GPO). Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="s">$MINHOSSZ=8</span><span class="c">                           # a jelszó legalább ennyi karakter (mindenkinek)</span>
@@ -644,7 +645,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\02b_helyi.ps1 *&gt;&amp;1 | 
 <span class="s">    [xml]$x = Get-GPOReport -Guid $g.Id -ReportType Xml</span>
 <span class="s">    &quot;GPO: $($g.DisplayName) -&gt; &quot; + (@($x.GPO.LinksTo | ForEach-Object SOMPath) -join &#x27;, &#x27;)</span>
 <span class="s">}</span>
-<span class="s">&#x27;@ | Out-File 03_szabalyok.ps1 -Encoding UTF8
+<span class="s burok">&#x27;@ | Out-File 03_szabalyok.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\03_szabalyok.ps1 *&gt;&amp;1 | Tee-Object 03_szabalyok.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): a házirend értékei · a PSO · minden GPO-nál, hová van kötve. A kliensen: gpupdate /force, ki- és belépés.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak3, 4, 5, 7, 9.</p>
@@ -653,8 +654,8 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\03_szabalyok.ps1 *&gt;&amp;1
 <div class="blk H"><div class="lab"><span>GAZDAGÉP – új lemez a géphez, előbb</span><button type="button">Másolás</button></div><pre><span class="h">$VM = &#x27;VIZSGA-SRV&#x27;; $NEV = &#x27;Adat&#x27;; $GB = 20      </span><span class="c"># a gép neve, a lemezfájl neve, a mérete</span>
 <span class="h">New-VHD -Path &quot;C:\HyperV\$VM\$NEV.vhdx&quot; -SizeBytes ($GB * 1GB) -Dynamic | Out-Null</span>
 <span class="h">Add-VMHardDiskDrive -VMName $VM -Path &quot;C:\HyperV\$VM\$NEV.vhdx&quot;      </span><span class="c"># futás közben is</span></pre></div>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 04_lemez.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="s">@&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 04_lemez.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
 <span class="c"># 04_lemez.ps1 - SZERVER: új lemez, partíciók, NTFS, meghajtóbetű. Újra is futtatható: a kész partícióhoz nem nyúl.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="s">$LEMEZ=20</span><span class="c">                             # melyik lemez: a mérete GB-ban (Get-Disk mutatja)</span>
@@ -698,13 +699,13 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\03_szabalyok.ps1 *&gt;&amp;1
 <span class="s">&#x27;== ELLENORZES ==&#x27;</span>
 <span class="s">Get-Partition -DiskNumber $D.Number | Format-Table PartitionNumber, DriveLetter, @{n=&#x27;GB&#x27;; e={[math]::Round($_.Size / 1GB, 2)}}, Type -AutoSize</span>
 <span class="s">Get-Volume | Where-Object DriveLetter | Sort-Object DriveLetter | Format-Table DriveLetter, FileSystemLabel, FileSystem, @{n=&#x27;GB&#x27;; e={[math]::Round($_.Size / 1GB, 2)}} -AutoSize</span>
-<span class="s">&#x27;@ | Out-File 04_lemez.ps1 -Encoding UTF8
+<span class="s burok">&#x27;@ | Out-File 04_lemez.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\04_lemez.ps1 *&gt;&amp;1 | Tee-Object 04_lemez.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): a partíciók betűvel és mérettel · a kötetek címkéi.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak2 (MBR), Gyak4, 7.</p>
 <h2 id="b5">5. RAID (TÁROLÓHELYEK)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha 2–4 egyforma lemezt kell tömbbe fogni (lemezenként legalább 4 GB; kisebbeknél a 6. blokk).</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 05_raid.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="s">@&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 05_raid.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
 <span class="c"># 05_raid.ps1 - SZERVER: RAID tárolóhelyekkel (Storage Spaces). Lemezenként legalább 4 GB kell.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="s">$SZINT=5</span><span class="c">                              # 0 = csíkozás · 1 = tükör (2 lemeztől) · 5 = paritás (3 lemeztől) · 10 = csíkozott tükör (4 lemeztől)</span>
@@ -739,14 +740,14 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\04_lemez.ps1 *&gt;&amp;1 | T
 <span class="s">Get-VirtualDisk | Format-Table FriendlyName, ResiliencySettingName, OperationalStatus, HealthStatus, @{n=&#x27;GB&#x27;; e={[math]::Round($_.Size / 1GB, 2)}} -AutoSize</span>
 <span class="s">Get-StoragePool -IsPrimordial $false | Get-PhysicalDisk | Format-Table FriendlyName, Usage, OperationalStatus, @{n=&#x27;GB&#x27;; e={[math]::Round($_.Size / 1GB, 2)}} -AutoSize</span>
 <span class="s">Get-Volume -DriveLetter $BETU | Format-Table DriveLetter, FileSystemLabel, @{n=&#x27;GB&#x27;; e={[math]::Round($_.Size / 1GB, 2)}} -AutoSize</span>
-<span class="s">&#x27;@ | Out-File 05_raid.ps1 -Encoding UTF8
+<span class="s burok">&#x27;@ | Out-File 05_raid.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\05_raid.ps1 *&gt;&amp;1 | Tee-Object 05_raid.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): OperationalStatus OK · HealthStatus Healthy · a méret (3 × 10 GB-ból: RAID 0 26,98 GB, RAID 1 11,98 GB, RAID 5 15,98 GB).</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak2 (RAID 0, 1, 5).</p>
 <p class="pr">⚠ Közösen kipróbálandó: TARTALEK (hot spare), SZINT=10.</p>
 <h2 id="b6">6. KIS LEMEZEK KÖZÖS KÖTETE, BŐVÍTÉS<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha 4 GB-nál kisebb lemezeket kell csíkozni vagy tükrözni, vagy ha egy meglévő kötetet kell növelni.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 06_kotet.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="s">@&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 06_kotet.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
 <span class="c"># 06_kotet.ps1 - SZERVER: kis lemezek (4 GB alatt) összefogása egy kötetbe (diskpart, dinamikus lemez) · meglévő kötet bővítése</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="s">$LEMEZEK=1</span><span class="c">                            # a két lemez mérete GB-ban · ha csak bővíteni kell: 0</span>
@@ -774,14 +775,14 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\05_raid.ps1 *&gt;&amp;1 | Te
 <span class="c fej"># [-] Ellenőrzés</span>
 <span class="s">&#x27;== ELLENORZES ==&#x27;</span>
 <span class="s">Get-Volume | Where-Object DriveLetter | Sort-Object DriveLetter | Format-Table DriveLetter, FileSystemLabel, FileSystem, @{n=&#x27;GB&#x27;; e={[math]::Round($_.Size / 1GB, 2)}} -AutoSize</span>
-<span class="s">&#x27;@ | Out-File 06_kotet.ps1 -Encoding UTF8
+<span class="s burok">&#x27;@ | Out-File 06_kotet.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\06_kotet.ps1 *&gt;&amp;1 | Tee-Object 06_kotet.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): a kötet betűje, címkéje, mérete.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak2 (csíkozott).</p>
 <p class="pr">⚠ Közösen kipróbálandó: BOVITES, MOD=mirror.</p>
 <h2 id="b7">7. MAPPÁK, JOGOK, MEGOSZTÁS, KVÓTA<a class="fel" href="#kereso">↑ kereső</a></h2><p>Mappa + NTFS-jog + megosztás + kvóta egyben. <b>A 2. blokk után</b>, hogy a csoportok már létezzenek.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 07_mappak.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="s">@&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 07_mappak.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
 <span class="c"># 07_mappak.ps1 - SZERVER: mappák, NTFS-jogok, megosztás, kvóta, fájlszűrés, meghajtók. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="c"># soronként egy mappa:  mappa | KI:jog KI:jog | megosztás neve</span>
@@ -939,14 +940,14 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\06_kotet.ps1 *&gt;&amp;1 | T
 <span class="s">}</span>
 <span class="s">if ($TARTOMANYI) { Get-ADUser -Filter * -Properties HomeDrive, HomeDirectory, ScriptPath | Where-Object { $_.HomeDrive -or $_.ScriptPath } | Format-Table SamAccountName, HomeDrive, HomeDirectory, ScriptPath -AutoSize }</span>
 <span class="jel o5">M</span><span class="s">if (<span class="tok o5">$JOGPROBA</span>) { $ER | Format-Table -AutoSize }</span>
-<span class="s">&#x27;@ | Out-File 07_mappak.ps1 -Encoding UTF8
+<span class="s burok">&#x27;@ | Out-File 07_mappak.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\07_mappak.ps1 *&gt;&amp;1 | Tee-Object 07_mappak.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): mappánként a jogok ((I) jel ne legyen: az örökölt jogot jelent) · megosztások · kvóták, fájlszűrők · H: és K: a fiókokban.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak1–10: megosztás, FSRM (3, 4, 5, 7), NTFS-kvóta (2), Get-Acl (10), home és K: (4).</p>
 <p class="pr">⚠ Közösen kipróbálandó: CSAK_LATHATO, VANDORPROFIL, ARNYEK, JOGPROBA.</p>
 <h2 id="b8">8. DNS<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha rekordok, fordított zóna, továbbító vagy másik zóna kell. A tartomány zónája már megvan (1/B).</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 08_dns.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="s">@&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 08_dns.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
 <span class="c"># 08_dns.ps1 - SZERVER: DNS-zóna, rekordok, fordított zóna, továbbítók. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="s">$TARTOMANY=&#x27;ceg.local&#x27;</span><span class="c">                # a zóna neve (a tartományé magától létrejött, ha nincs még ilyen, elkészül)</span>
@@ -1012,14 +1013,14 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\07_mappak.ps1 *&gt;&amp;1 | 
 <span class="jel o1">A</span><span class="s">foreach ($s in sorok <span class="tok o1">$CNAMEK</span>) { $a = ($s -split &#x27;:&#x27;)[0]; &quot;$a.$TARTOMANY -&gt; &quot; + @(Resolve-DnsName &quot;$a.$TARTOMANY&quot; -Server $SZ -ErrorAction SilentlyContinue)[0].NameHost }</span>
 <span class="jel o4">D</span><span class="s">foreach ($s in sorok <span class="tok o4">$MASIK_GEPEK</span>) { $n = ($s -split &#x27;:&#x27;)[0]; &quot;$n.<span class="tok o4">$MASIK_ZONA</span> -&gt; &quot; + (Resolve-DnsName &quot;$n.<span class="tok o4">$MASIK_ZONA</span>&quot; -Type A -Server $SZ -ErrorAction SilentlyContinue).IPAddress }</span>
 <span class="s">&quot;kulso nev: bme.hu -&gt; &quot; + (Resolve-DnsName bme.hu -Type A -Server $SZ -ErrorAction SilentlyContinue | Select-Object -First 1).IPAddress</span>
-<span class="s">&#x27;@ | Out-File 08_dns.ps1 -Encoding UTF8
+<span class="s burok">&#x27;@ | Out-File 08_dns.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\08_dns.ps1 *&gt;&amp;1 | Tee-Object 08_dns.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): a zónák · minden gép: név → IP → név · alias · külső név.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak3, 7, 8, 9.</p>
 <p class="pr">⚠ Közösen kipróbálandó: MX, IPV6, FELTETELES.</p>
 <h2 id="b9">9. DHCP<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha a kliensek a szervertől kapnak címet. Foglaláshoz: futtasd le előbb FOGLALAS nélkül, indítsd el a klienst, utána <b>FOGLALAS</b> a MAC helyén <b>auto</b>-val, és újra.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 09_dhcp.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="s">@&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 09_dhcp.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
 <span class="c"># 09_dhcp.ps1 - SZERVER: DHCP-hatókör, kizárás, foglalás, engedélyezés az AD-ben. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="s">$HATOKOR=&#x27;Iroda&#x27;</span><span class="c">                      # a hatókör neve</span>
@@ -1079,14 +1080,14 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\08_dns.ps1 *&gt;&amp;1 | Tee
 <span class="s">Get-DhcpServerv4Reservation -ScopeId $ID | Format-Table IPAddress, ClientId, Name -AutoSize</span>
 <span class="s">Get-DhcpServerv4Lease -ScopeId $ID | Format-Table IPAddress, HostName, ClientId, AddressState -AutoSize</span>
 <span class="s">Get-DhcpServerInDC -ErrorAction SilentlyContinue | Format-Table DnsName, IPAddress -AutoSize</span>
-<span class="s">&#x27;@ | Out-File 09_dhcp.ps1 -Encoding UTF8
+<span class="s burok">&#x27;@ | Out-File 09_dhcp.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\09_dhcp.ps1 *&gt;&amp;1 | Tee-Object 09_dhcp.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): a hatókör Active · beállítások · kizárás · foglalás · a kiosztott címek · DnsName: a szerver (= engedélyezve az AD-ben).</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak4, 6, 9.</p>
 <p class="pr">⚠ Közösen kipróbálandó: PARTNER (failover), TARTOMANY.</p>
 <h2 id="b10">10. ÚTVÁLASZTÓ, NAT<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha a kliens a szerveren át éri el az internetet: két kártya (1. blokk, BELSO_IP), a kliensek átjárója a szerver belső címe. <b>A Routing telepítése 5–15 perc is lehet</b>, 24%-nál sokáig áll.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 10_nat.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="s">@&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 10_nat.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
 <span class="c"># 10_nat.ps1 - SZERVER: útválasztó NAT-tal (két kártya kell: 1. blokk, BELSO_IP). Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="s">$BELSO_HALO=&#x27;172.16.10.0/24&#x27;</span><span class="c">          # innen mehet ki forgalom az internetre</span>
@@ -1127,14 +1128,14 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\09_dhcp.ps1 *&gt;&amp;1 | Te
 <span class="s">Get-NetNatStaticMapping -ErrorAction SilentlyContinue | Format-Table ExternalPort, InternalIPAddress, InternalPort -AutoSize</span>
 <span class="s">Get-NetIPInterface -AddressFamily IPv4 | Where-Object InterfaceAlias -in $KULSO, $BELSO | Format-Table InterfaceAlias, Forwarding, Dhcp -AutoSize</span>
 <span class="s">&#x27;Proba a kliensrol: Test-NetConnection 8.8.8.8 -&gt; PingSucceeded True&#x27;</span>
-<span class="s">&#x27;@ | Out-File 10_nat.ps1 -Encoding UTF8
+<span class="s burok">&#x27;@ | Out-File 10_nat.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\10_nat.ps1 *&gt;&amp;1 | Tee-Object 10_nat.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): a NAT Active True · mindkét kártyán Forwarding Enabled.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak4, 5, 9 (RRAS: Gyak3).</p>
 <p class="pr">⚠ Közösen kipróbálandó: PORT_BEFELE.</p>
 <h2 id="b11">11. WEBSZERVER (IIS)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Egy vagy több webhely, név vagy port alapján, http vagy https. A nevek a DNS-be is kellenek: DNS_REKORD vagy 8. blokk.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 11_web.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="s">@&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 11_web.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
 <span class="c"># 11_web.ps1 - SZERVER: IIS webszerver, több webhely név vagy port alapján, http és https. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="c"># soronként egy webhely:  név | port | mappa | szöveg az oldalra     (https-hez a port: 443/https)</span>
@@ -1183,14 +1184,14 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\10_nat.ps1 *&gt;&amp;1 | Tee
 <span class="s">    $nev, $port, $null = $s -split &#x27;\|&#x27; | ForEach-Object { $_.Trim() }; $port, $prot = $port -split &#x27;/&#x27;; if (-not $prot) { $prot = &#x27;http&#x27; }</span>
 <span class="s">    &quot;${prot}://${nev}:$port -&gt; &quot; + (curl.exe -sk -o NUL -w &#x27;%{http_code}&#x27; --resolve &quot;${nev}:${port}:127.0.0.1&quot; &quot;${prot}://${nev}:$port/&quot;)</span><span class="c">      # 200 = jó</span>
 <span class="s">}</span>
-<span class="s">&#x27;@ | Out-File 11_web.ps1 -Encoding UTF8
+<span class="s burok">&#x27;@ | Out-File 11_web.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\11_web.ps1 *&gt;&amp;1 | Tee-Object 11_web.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): webhelyenként Started és <b>200</b>.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak2 (portok, https), Gyak5 (név alapú).</p>
 <p class="pr">⚠ Közösen kipróbálandó: CSAK_INNEN.</p>
 <h2 id="b12">12. FTP<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha fájlátvitel kell FTP-vel: egy csoportnak, vagy névtelenül is.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 12_ftp.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="s">@&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 12_ftp.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
 <span class="c"># 12_ftp.ps1 - SZERVER: FTP-kiszolgáló (IIS): csoportos és névtelen hozzáférés, SSL. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="s">$CSOPORT=&#x27;G_Web&#x27;</span><span class="c">                      # csak ennek a csoportnak a tagjai léphetnek be (írhatnak is) · mindenki: &#x27;Domain Users&#x27; · nem kell ilyen: &#x27;&#x27;</span>
@@ -1247,13 +1248,13 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\11_web.ps1 *&gt;&amp;1 | Tee
 <span class="s">&#x27;== ELLENORZES ==&#x27;</span>
 <span class="s">Get-Website | Where-Object Name -like &#x27;FTP-*&#x27; | Format-Table Name, State, PhysicalPath, @{n=&#x27;Kotes&#x27;; e={$_.Bindings.Collection.bindingInformation -join &#x27; &#x27;}} -AutoSize</span>
 <span class="jel o2">B</span><span class="s">if (<span class="tok o2">$NEVTELEN</span>) { &#x27;nevtelen lista:&#x27;; curl.exe -sS --list-only &quot;ftp://localhost:<span class="tok o2">$NEVTELEN_PORT</span>/&quot; }</span>
-<span class="s">&#x27;@ | Out-File 12_ftp.ps1 -Encoding UTF8
+<span class="s burok">&#x27;@ | Out-File 12_ftp.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\12_ftp.ps1 *&gt;&amp;1 | Tee-Object 12_ftp.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): a két oldal Started · a névtelen lista.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak2.</p>
 <h2 id="b13">13. IDŐSZERVER (NTP)<a class="fel" href="#kereso">↑ kereső</a></h2><p>A szerveren a KISZOLGAL-t, a kliensen a FORRAS-t kapcsold be. Tartományban a kliens magától a szervertől veszi az időt.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER / KLIENS – 13_ido.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="s">@&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER / KLIENS – 13_ido.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
 <span class="c"># 13_ido.ps1 - SZERVER vagy KLIENS: időszerver (NTP). Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="c"># az egyik sort kapcsold be: szerveren a KISZOLGAL-t, kliensen a FORRAS-t (tartományban a kliens magától a szervertől veszi az időt)</span>
@@ -1281,13 +1282,13 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\12_ftp.ps1 *&gt;&amp;1 | Tee
 <span class="s">&#x27;== ELLENORZES ==&#x27;</span>
 <span class="s">w32tm /query /source</span>
 <span class="s">w32tm /query /status</span>
-<span class="s">&#x27;@ | Out-File 13_ido.ps1 -Encoding UTF8
+<span class="s burok">&#x27;@ | Out-File 13_ido.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\13_ido.ps1 *&gt;&amp;1 | Tee-Object 13_ido.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): source: a forrás címe · Leap Indicator: 0.</p>
 <p class="pr">⚠ Közösen kipróbálandó: az egész blokk.</p>
 <h2 id="b14">14. TÁVOLI ELÉRÉS: RDP, WINRM, SSH<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha a szervert távolról kell elérni vagy kezelni.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER / KLIENS – 14_tavoli_eleres.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="s">@&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER / KLIENS – 14_tavoli_eleres.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
 <span class="c"># 14_tavoli_eleres.ps1 - SZERVER (vagy KLIENS): távoli asztal (RDP), PowerShell-távelérés (WinRM), SSH. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#$RDP=&#x27;igen&#x27;<span class="c">                          # ha távoli asztal kell</span></span>
@@ -1324,14 +1325,14 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\13_ido.ps1 *&gt;&amp;1 | Tee
 <span class="s">&#x27;== ELLENORZES ==&#x27;</span>
 <span class="s">Get-NetTCPConnection -State Listen -LocalPort 3389, 5985, 22 -ErrorAction SilentlyContinue | Sort-Object LocalPort -Unique | Format-Table LocalPort, State -AutoSize</span>
 <span class="s">Get-Service TermService, WinRM, sshd -ErrorAction SilentlyContinue | Format-Table Name, Status, StartType -AutoSize</span>
-<span class="s">&#x27;@ | Out-File 14_tavoli_eleres.ps1 -Encoding UTF8
+<span class="s burok">&#x27;@ | Out-File 14_tavoli_eleres.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\14_tavoli_eleres.ps1 *&gt;&amp;1 | Tee-Object 14_tavoli_eleres.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): a figyelő portok (3389, 5985, 22) · a szolgáltatások Running.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: RDP: Gyak6, WinRM: Gyak8.</p>
 <p class="pr">⚠ Közösen kipróbálandó: SSH, CSAK_INNEN, RDP_KIK.</p>
 <h2 id="b15">15. TŰZFAL<a class="fel" href="#kereso">↑ kereső</a></h2><p>Szabályok a szerveren vagy a kliensen. A szerepkörök (AD, DNS, DHCP, megosztás, web) a saját szabályaikat maguk engedélyezik: azokat ide nem kell felvenni.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER / KLIENS – 15_tuzfal.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="s">@&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER / KLIENS – 15_tuzfal.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
 <span class="c"># 15_tuzfal.ps1 - SZERVER vagy KLIENS: tűzfalszabályok. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="c"># soronként egy engedély:  port/protokoll | honnan     (&#x27;honnan&#x27; nélkül: bárhonnan) · több port: 800,8443/tcp · tartomány: 50000-50100/tcp</span>
@@ -1374,14 +1375,14 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\14_tavoli_eleres.ps1 *&gt;&a
 <span class="s">&#x27;== ELLENORZES ==&#x27;</span>
 <span class="s">Get-NetFirewallProfile | Format-Table Name, Enabled, DefaultInboundAction -AutoSize</span>
 <span class="s">Get-NetFirewallRule -DisplayName &#x27;Vizsga *&#x27; -ErrorAction SilentlyContinue | Format-Table DisplayName, Direction, Action, @{n=&#x27;Port&#x27;; e={($_ | Get-NetFirewallPortFilter).LocalPort}}, @{n=&#x27;Honnan&#x27;; e={($_ | Get-NetFirewallAddressFilter).RemoteAddress}} -AutoSize</span>
-<span class="s">&#x27;@ | Out-File 15_tuzfal.ps1 -Encoding UTF8
+<span class="s burok">&#x27;@ | Out-File 15_tuzfal.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\15_tuzfal.ps1 *&gt;&amp;1 | Tee-Object 15_tuzfal.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): a profilok · a „Vizsga …” szabályok.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: port és ping: Gyak7, profil: Gyak10.</p>
 <p class="pr">⚠ Közösen kipróbálandó: PING_CSAK (a gyári ping-szabályok kikapcsolása), PING_TILTAS, KIFELE_TILTVA.</p>
 <h2 id="b16">16. MENTÉS<a class="fel" href="#kereso">↑ kereső</a></h2><p>Mappák mentése külön meghajtóra (előbb a 4. blokk).</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 16_mentes.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="s">@&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 16_mentes.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
 <span class="c"># 16_mentes.ps1 - SZERVER: mentés a Windows Server Backup-pal. Minden futás új mentést készít.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="s">$FORRAS=&#x27;C:\Ceg&#x27;</span><span class="c">                      # mit ment (több mappa vesszővel)</span>
@@ -1406,14 +1407,14 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\15_tuzfal.ps1 *&gt;&amp;1 | 
 <span class="s">Get-WBSummary | Format-List LastSuccessfulBackupTime, LastBackupResultHR, NextBackupTime, NumberOfVersions</span>
 <span class="s">Get-WBJob -Previous 1 | Format-List JobState, StartTime, EndTime, HResult, ErrorDescription</span>
 <span class="s">Get-ChildItem &quot;${CEL}:\WindowsImageBackup&quot; -ErrorAction SilentlyContinue | Format-Table Name, LastWriteTime -AutoSize</span>
-<span class="s">&#x27;@ | Out-File 16_mentes.ps1 -Encoding UTF8
+<span class="s burok">&#x27;@ | Out-File 16_mentes.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\16_mentes.ps1 *&gt;&amp;1 | Tee-Object 16_mentes.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): LastBackupResultHR 0 · JobState · a WindowsImageBackup mappa.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak7.</p>
 <p class="pr">⚠ Közösen kipróbálandó: IDOZITES, RENDSZER.</p>
 <h2 id="b17">17. RIPORT, ÜTEMEZETT FELADAT<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha egy szkriptnek rendszeresen kell futnia, vagy riportot kell készíteni.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 17_utemezes.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="s">@&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 17_utemezes.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
 <span class="c"># 17_utemezes.ps1 - SZERVER: riport-szkript és ütemezett feladat. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="s">$NEV=&#x27;NapiRiport&#x27;</span><span class="c">                     # az ütemezett feladat neve</span>
@@ -1452,14 +1453,14 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\16_mentes.ps1 *&gt;&amp;1 | 
 <span class="s">&#x27;== ELLENORZES ==&#x27;</span>
 <span class="s">Get-ScheduledTaskInfo -TaskName $NEV | Format-List TaskName, LastRunTime, LastTaskResult, NextRunTime</span>
 <span class="s">Get-ChildItem $KIMENET | Format-Table Name, Length, LastWriteTime -AutoSize</span>
-<span class="s">&#x27;@ | Out-File 17_utemezes.ps1 -Encoding UTF8
+<span class="s burok">&#x27;@ | Out-File 17_utemezes.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\17_utemezes.ps1 *&gt;&amp;1 | Tee-Object 17_utemezes.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): <b>LastTaskResult 0</b> · a riport fájljai.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak10.</p>
 <p class="pr">⚠ Közösen kipróbálandó: NAPOK, INDULASKOR, BELEPESKOR.</p>
 <h2 id="b18">18. ÁLLAPOTFIGYELŐ FÜGGVÉNY<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha függvényt kell írni, ami a gép állapotát mutatja.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 18_allapot.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="s">@&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 18_allapot.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
 <span class="c"># 18_allapot.ps1 - SZERVER: állapotfigyelő függvény, ami minden új PowerShell-ablakban elérhető. Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="s">$PARANCS_NEV=&#x27;Get-SzerverAllapot&#x27;</span><span class="c">     # ezzel a névvel lehet majd futtatni</span>
@@ -1490,14 +1491,14 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\17_utemezes.ps1 *&gt;&amp;1 
 <span class="s">&#x27;== ELLENORZES ==&#x27;</span>
 <span class="s">Import-Module Allapot -Force</span>
 <span class="s">&amp; $PARANCS_NEV</span>
-<span class="s">&#x27;@ | Out-File 18_allapot.ps1 -Encoding UTF8
+<span class="s burok">&#x27;@ | Out-File 18_allapot.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\18_allapot.ps1 *&gt;&amp;1 | Tee-Object 18_allapot.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): CPU % · szabad memória · szolgáltatásonként Running.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: a függvény: Gyak8.</p>
 <p class="pr">⚠ Közösen kipróbálandó: modulként mentve (hogy új ablakban is meglegyen), LEMEZ_KUSZOB, NAPLO_SOROK.</p>
 <h2 id="b19">19. KLIENS: HÁLÓZATI MEGHAJTÓ<a class="fel" href="#kereso">↑ kereső</a></h2><p><b>A felhasználóként belépve, SIMA PowerShellben</b> (nem rendszergazdaként), különben a Fájlkezelőben nem látszik.</p>
-<div class="blk sab W"><div class="lab"><span>KLIENS – 19_kliens_meghajtok.ps1</span><button type="button">Másolás</button></div><pre><span class="w">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="w">@&#x27;</span>
+<div class="blk sab W"><div class="lab"><span>KLIENS – 19_kliens_meghajtok.ps1</span><button type="button">Másolás</button></div><pre><span class="w burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="w burok">@&#x27;</span>
 <span class="c"># 19_kliens_meghajtok.ps1 - KLIENS: hálózati meghajtók. A FELHASZNÁLÓKÉNT belépve, SIMA (nem rendszergazdai) PowerShellben futtasd!</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="w">$SZERVER=&#x27;ceg-srv&#x27;</span><span class="c">                    # a szerver neve vagy IP-címe</span>
@@ -1525,13 +1526,13 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\18_allapot.ps1 *&gt;&amp;1 |
 <span class="w">    try { &#x27;x&#x27; | Out-File $f -ErrorAction Stop; Remove-Item $f; $j = &#x27;irhato&#x27; } catch { $j = &#x27;csak olvashato&#x27; }</span>
 <span class="w">    &quot;$($d.LocalPath) -&gt; $($d.RemotePath) - $($d.Status) - $j&quot;</span>
 <span class="w">}</span>
-<span class="w">&#x27;@ | Out-File 19_kliens_meghajtok.ps1 -Encoding UTF8
+<span class="w burok">&#x27;@ | Out-File 19_kliens_meghajtok.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\19_kliens_meghajtok.ps1 *&gt;&amp;1 | Tee-Object 19_kliens_meghajtok.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): betűnként: a megosztás, írható / csak olvasható.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak1, 3, 7.</p>
 <h2 id="b19b">19/B. KLIENS: PROXY, SZKRIPTHÁZIREND, TŰZFALPROFIL<a class="fel" href="#kereso">↑ kereső</a></h2><p>Rendszergazdai PowerShellben, azzal a felhasználóval belépve, akinek a proxy kell.</p>
-<div class="blk sab W"><div class="lab"><span>KLIENS – 19b_kliens_beallitasok.ps1</span><button type="button">Másolás</button></div><pre><span class="w">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="w">@&#x27;</span>
+<div class="blk sab W"><div class="lab"><span>KLIENS – 19b_kliens_beallitasok.ps1</span><button type="button">Másolás</button></div><pre><span class="w burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="w burok">@&#x27;</span>
 <span class="c"># 19b_kliens_beallitasok.ps1 - KLIENS: szkriptházirend, proxy, tűzfalprofil, folyamatlista (rendszergazdai PowerShell). Újra is futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="c"># csak azt kapcsold be, ami a feladatban van</span>
@@ -1567,13 +1568,13 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\19_kliens_meghajtok.ps1 *&gt
 <span class="w">Get-ItemProperty -Path $REG | Format-List ProxyEnable, ProxyServer, ProxyOverride</span>
 <span class="w">netsh winhttp show proxy</span>
 <span class="w">Get-NetFirewallProfile | Format-Table Name, Enabled, DefaultInboundAction -AutoSize</span>
-<span class="w">&#x27;@ | Out-File 19b_kliens_beallitasok.ps1 -Encoding UTF8
+<span class="w burok">&#x27;@ | Out-File 19b_kliens_beallitasok.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\19b_kliens_beallitasok.ps1 *&gt;&amp;1 | Tee-Object 19b_kliens_beallitasok.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): a szkriptházirend · a proxy · a profilok.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak10.</p>
 <h2 id="b20">20. KLIENS: TÁVOLI PARANCSOK<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha a kliensről kell lekérdezni vagy kezelni a szervert. A szerveren előbb: 14. blokk, WINRM.</p>
-<div class="blk sab W"><div class="lab"><span>KLIENS – 20_tavoli.ps1</span><button type="button">Másolás</button></div><pre><span class="w">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="w">@&#x27;</span>
+<div class="blk sab W"><div class="lab"><span>KLIENS – 20_tavoli.ps1</span><button type="button">Másolás</button></div><pre><span class="w burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="w burok">@&#x27;</span>
 <span class="c"># 20_tavoli.ps1 - KLIENS: parancsok futtatása a szerveren távolról (WinRM). A szerveren előbb: 14. blokk, WINRM.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="w">$SZERVER=&#x27;ceg-srv&#x27;</span><span class="c">                    # a szerver neve</span>
@@ -1599,14 +1600,14 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\19b_kliens_beallitasok.ps1 *
 <span class="jel o3">C</span><span class="o3"># [KIMENET] Mentés fájlba</span>
 <span class="jel o3">C</span><span class="o3">if ($KIMENET) { $KI | Out-File $KIMENET -Encoding UTF8; Get-Item $KIMENET | Format-Table FullName, Length -AutoSize }</span>
 <span class="jel o3">C</span><span class="o3">&quot;Interaktiv munkamenet: Enter-PSSession $SZERVER - kilepes: Exit-PSSession&quot;</span>
-<span class="w">&#x27;@ | Out-File 20_tavoli.ps1 -Encoding UTF8
+<span class="w burok">&#x27;@ | Out-File 20_tavoli.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\20_tavoli.ps1 *&gt;&amp;1 | Tee-Object 20_tavoli.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): a parancsok kimenete a szerverről.</p>
 <p class="jo">✔ A parancsai a laborban beváltak: Gyak8.</p>
 <p class="pr">⚠ Közösen kipróbálandó: FELH, MUNKACSOPORT.</p>
 <h2 id="b21">21. KLIENS: MINDEN PRÓBA<a class="fel" href="#kereso">↑ kereső</a></h2><p>A feladat végén, <b>a felhasználóként belépve</b>: OK / HIBA soronként. Csak azt kapcsold be, ami a feladatban van.</p>
-<div class="blk sab W"><div class="lab"><span>KLIENS – 21_kliens_ellenorzes.ps1</span><button type="button">Másolás</button></div><pre><span class="w">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="w">@&#x27;</span>
+<div class="blk sab W"><div class="lab"><span>KLIENS – 21_kliens_ellenorzes.ps1</span><button type="button">Másolás</button></div><pre><span class="w burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="w burok">@&#x27;</span>
 <span class="c"># 21_kliens_ellenorzes.ps1 - KLIENS: minden próba, OK / HIBA soronként</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="w">$SZERVER=&#x27;ceg-srv&#x27;</span><span class="c">                    # a szerver neve (vagy IP-címe)</span>
@@ -1654,13 +1655,13 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\20_tavoli.ps1 *&gt;&amp;1 | 
 <span class="jel o1">I</span><span class="o1">foreach ($p in szavak $PORT_NYITVA) { jo (port $p) &quot;port nyitva: $p&quot; }</span>
 <span class="jel o2">J</span><span class="o2"># [PORT_ZARVA] Zárt portok</span>
 <span class="jel o2">J</span><span class="o2">foreach ($p in szavak $PORT_ZARVA) { jo (-not (port $p)) &quot;port zarva: $p&quot; }</span>
-<span class="w">&#x27;@ | Out-File 21_kliens_ellenorzes.ps1 -Encoding UTF8
+<span class="w burok">&#x27;@ | Out-File 21_kliens_ellenorzes.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\21_kliens_ellenorzes.ps1 *&gt;&amp;1 | Tee-Object 21_kliens_ellenorzes.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): minden sor OK.</p>
 <p class="pr">⚠ Közösen kipróbálandó: az egész blokk.</p>
 <h2 id="b22">22. SZERVER: MINDEN EGY KÉPERNYŐN<a class="fel" href="#kereso">↑ kereső</a></h2><p>Bármikor, változó nélkül. A vége előtt mindig nézd meg.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER – 22_szerver_ellenorzes.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="s">@&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER – 22_szerver_ellenorzes.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
 <span class="c"># 22_szerver_ellenorzes.ps1 - SZERVER: minden beállítás egy képernyőn</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="c"># nincs - csak másold be és futtasd</span></span>
@@ -1697,13 +1698,13 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\21_kliens_ellenorzes.ps1 *&g
 <span class="s">Get-ScheduledTask -TaskPath &#x27;\&#x27; | Format-Table TaskName, State -AutoSize</span>
 <span class="s">cim &#x27;LEALLT AUTOMATIKUS SZOLGALTATASOK&#x27;</span>
 <span class="s">Get-Service | Where-Object { $_.StartType -eq &#x27;Automatic&#x27; -and $_.Status -ne &#x27;Running&#x27; } | Format-Table Name, Status -AutoSize</span>
-<span class="s">&#x27;@ | Out-File 22_szerver_ellenorzes.ps1 -Encoding UTF8
+<span class="s burok">&#x27;@ | Out-File 22_szerver_ellenorzes.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\22_szerver_ellenorzes.ps1 *&gt;&amp;1 | Tee-Object 22_szerver_ellenorzes.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): minden, ami a feladatban van, szerepel a listában.</p>
 <p class="pr">⚠ Közösen kipróbálandó: az egész blokk.</p>
 <h2 id="b23">23. RENDSZERINFORMÁCIÓK SZKRIPTTEL<a class="fel" href="#kereso">↑ kereső</a></h2><p><b>A vizsga két helyi shell-feladatának mintája</b>: egy szkript, ami megjeleníti a gép fő adatait. A szerveren és a kliensen is fut. Kapcsold be, amit a feladat kér, a többit hagyd ki. Az egyes parancsok külön is: <a href="../nyelvek.html#r7">a két nyelv egymás mellett</a>.</p>
-<div class="blk sab S"><div class="lab"><span>SZERVER / KLIENS – 23_rendszerinfo.ps1</span><button type="button">Másolás</button></div><pre><span class="s">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c">          # a munkamappa</span>
-<span class="s">@&#x27;</span>
+<div class="blk sab S"><div class="lab"><span>SZERVER / KLIENS – 23_rendszerinfo.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
 <span class="c"># 23_rendszerinfo.ps1 - A gép fő adatai a képernyőre, és ha kell, fájlba. Semmit nem állít át, bármikor futtatható.</span>
 <span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
 <span class="s">$CIM=&#x27;Rendszerinformacio&#x27;</span><span class="c">             # a riport címe</span>
@@ -1833,7 +1834,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\22_szerver_ellenorzes.ps1 *&
 <span class="c fej"># [-] Ellenőrzés: a kért fájlok</span>
 <span class="s">&quot;`r`n== ELLENORZES ==&quot;</span>
 <span class="jel o4">L</span><span class="s">foreach ($u in <span class="tok o4">$TXT</span>, <span class="tok o5">$CSV</span>, <span class="tok o6">$HTML</span>) { if ($u) { Get-Item $u | Select-Object FullName, Length } }</span>
-<span class="s">&#x27;@ | Out-File 23_rendszerinfo.ps1 -Encoding UTF8
+<span class="s burok">&#x27;@ | Out-File 23_rendszerinfo.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\23_rendszerinfo.ps1 *&gt;&amp;1 | Tee-Object 23_rendszerinfo.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): a kért részek egymás alatt · a végén a kért fájlok neve és mérete.</p>
 <p class="pr">⚠ Közösen kipróbálandó: az egész blokk.</p>
@@ -1904,6 +1905,6 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\23_rendszerinfo.ps1 *&gt;&am
   try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}
  })});
 })();
-</script><script>(function(){var i=document.getElementById('ker');if(!i)return;var N=function(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')};
+</script><script src="../szukito.js"></script><script src="../megoldas.js"></script><script>(function(){var i=document.getElementById('ker');if(!i)return;var N=function(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')};
 var r=[].slice.call(document.querySelectorAll('.ker tbody tr')).map(function(t){return[t,N(t.getAttribute('data-k'))]});
 i.addEventListener('input',function(){var w=N(i.value).split(/\s+/).filter(Boolean);r.forEach(function(x){x[0].style.display=w.every(function(q){return x[1].indexOf(q)>=0})?'':'none'})})})();</script></body></html>

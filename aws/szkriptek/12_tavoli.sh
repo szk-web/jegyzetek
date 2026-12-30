@@ -14,6 +14,7 @@ KI="eredmeny_$(date +%Y-%m-%d_%H%M)"; mkdir -p "$KI"
 printf '#!/bin/bash\n%s\n' "$PARANCS" > "$KI/futtat.sh"
 # [SZKRIPT] Egész szkript
 [ -n "$SZKRIPT" ] && cp "$SZKRIPT" "$KI/futtat.sh"
+# [GEPEK PARANCS] Gépenként: a cím lekérdezése, belépés, futtatás, az eredmény fájlba
 for g in $GEPEK; do
     read -r I IP FH <<< "$(aws ec2 describe-instances --filters "Name=tag:Name,Values=$g" Name=instance-state-name,Values=running --query "Reservations[0].Instances[0].[InstanceId,PublicIpAddress,Tags[?Key=='Belepes']|[0].Value]" --output text)"
     [ "${I:-None}" = None ] && { echo "NEM FUT ILYEN GÉP: $g"; continue; }
@@ -24,9 +25,9 @@ for g in $GEPEK; do
         C=$(aws ssm send-command --instance-ids "$I" --document-name AWS-RunShellScript --parameters "$P" --query Command.CommandId --output text) || continue
         aws ssm wait command-executed --command-id "$C" --instance-id "$I" 2>/dev/null
         aws ssm get-command-invocation --command-id "$C" --instance-id "$I" --query '[StandardOutputContent,StandardErrorContent]' --output text | tee "$KI/$g.txt"
-    else
-        ssh -i ~/vizsga-kulcs.pem -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=10 "${FH/None/ec2-user}@$IP" 'sudo bash -s' < "$KI/futtat.sh" 2>&1 | tee "$KI/$g.txt"
+        continue
     fi
+    ssh -i ~/vizsga-kulcs.pem -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=10 "${FH/None/ec2-user}@$IP" 'sudo bash -s' < "$KI/futtat.sh" 2>&1 | tee "$KI/$g.txt"
 done
 # [TAROLOBA] Tömörítve az S3-tárolóba
 if [ -n "$TAROLOBA" ]; then

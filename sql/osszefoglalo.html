@@ -77,8 +77,10 @@ td a{text-decoration:none}.fel{float:right;font:600 13px Segoe UI,sans-serif;tex
 <tr data-k="életkor hány éves születési select"><td class="be">A dolgozók életkora, a legfiatalabbal kezdve</td><td><a href="#p2-23"><span class="p alap">2. blokk, példa</span></a></td></tr>
 <tr data-k="összefűzés concat select"><td class="be">Vezetéknév és keresztnév egy oszlopban</td><td><a href="#p2-24"><span class="p alap">2. blokk, példa</span></a></td></tr>
 <tr data-k="számított oszlop alias kerekítés select"><td class="be">Új nevű, számított oszlop: 27%-kal növelt ár</td><td><a href="#p2-25"><span class="p alap">2. blokk, példa</span></a></td></tr>
-<tr data-k="case when ha akkor besorolás select"><td class="be">Szöveges besorolás az ár alapján</td><td><a href="#p2-26"><span class="p alap">2. blokk, példa</span></a></td></tr>
-<tr data-k="saját sorrend előre select"><td class="be">Egyedi sorrend: elöl a magyarok, utána a többi ország</td><td><a href="#p2-27"><span class="p alap">2. blokk, példa</span></a></td></tr>
+<tr data-k="szorzás 1000 ezer főben megadva mértékegység népesség select"><td class="be">Az adat ezerben van megadva (pl. ezer fő): szorzás 1000-rel</td><td><a href="#p2-26"><span class="p alap">2. blokk, példa</span></a></td></tr>
+<tr data-k="szorzás 1000 bigint túlcsordulás össznépesség select"><td class="be">Összeg szorozva, ha nem fér el az int típusban (Arithmetic overflow)</td><td><a href="#p2-27"><span class="p alap">2. blokk, példa</span></a></td></tr>
+<tr data-k="case when ha akkor besorolás select"><td class="be">Szöveges besorolás az ár alapján</td><td><a href="#p2-28"><span class="p alap">2. blokk, példa</span></a></td></tr>
+<tr data-k="saját sorrend előre select"><td class="be">Egyedi sorrend: elöl a magyarok, utána a többi ország</td><td><a href="#p2-29"><span class="p alap">2. blokk, példa</span></a></td></tr>
 <tr class="fo" data-k="számolás, csoportosítás count sum avg min max group by having hány összesen átlag"><td colspan="2"><a href="#b3">3. SZÁMOLÁS, CSOPORTOSÍTÁS</a></td></tr>
 <tr data-k="count sum avg min max group by having hány összesen átlag"><td class="be">ha összeg kell</td><td><a href="#b3"><span class="p o1">3. blokk, A</span></a></td></tr>
 <tr data-k="count sum avg min max group by having hány összesen átlag"><td class="be">ha átlag kell, két tizedesre</td><td><a href="#b3"><span class="p o2">3. blokk, B</span></a></td></tr>
@@ -291,6 +293,7 @@ td a{text-decoration:none}.fel{float:right;font:600 13px Segoe UI,sans-serif;tex
 <tr data-k="hiba az oszlop két táblában is megvan"><td class="be">Ambiguous column name &#x27;X&#x27;</td><td><a href="#hibak"><span class="p alap">15. hibák</span></a></td></tr>
 <tr data-k="hiba az allekérdezés több sort ad, de előtte = áll"><td class="be">Subquery returned more than 1 value</td><td><a href="#hibak"><span class="p alap">15. hibák</span></a></td></tr>
 <tr data-k="hiba számhoz szöveget adsz"><td class="be">Conversion failed… / Error converting data type</td><td><a href="#hibak"><span class="p alap">15. hibák</span></a></td></tr>
+<tr data-k="hiba az összeg vagy a szorzat nagyobb kb. 2,1 milliárdnál"><td class="be">Arithmetic overflow error converting expression to data type int</td><td><a href="#hibak"><span class="p alap">15. hibák</span></a></td></tr>
 <tr data-k="hiba két egész szám osztása egész: 5 / 10 = 0"><td class="be">0 az eredmény osztásnál</td><td><a href="#hibak"><span class="p alap">15. hibák</span></a></td></tr>
 <tr data-k="hiba kötelező oszlop kimaradt"><td class="be">Cannot insert the value NULL into column</td><td><a href="#hibak"><span class="p alap">15. hibák</span></a></td></tr>
 <tr data-k="hiba már van ilyen kulcsú sor"><td class="be">Violation of PRIMARY KEY / UNIQUE constraint</td><td><a href="#hibak"><span class="p alap">15. hibák</span></a></td></tr>
@@ -373,101 +376,106 @@ Test-NetConnection localhost -Port 1433 | Select-Object RemotePort, TcpTestSucce
 <button type="button" class="kap o8" data-b="H" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">H</button><span class="opt o8 ki" data-b="H"><span class="kk">-- </span>AND <span class="ir">Unit</span> IS NULL<span class="c">                 -- ha üres (nincs kitöltve); ha kitöltött: IS NOT NULL</span></span>
 <button type="button" class="kap o1" data-b="I" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">I</button><span class="opt o1 ki" data-b="I"><span class="kk">-- </span>AND (<span class="ir">Price</span> &lt; <span class="ir">10</span> OR <span class="ir">Price</span> &gt; <span class="ir">50</span>)<span class="c">   -- ha VAGY kell: mindig zárójelben</span></span>
 <span class="s">ORDER BY <span class="ir">Price</span> DESC;</span><span class="c">                -- rendezés: DESC = csökkenő, nélküle növekvő; több oszlop vesszővel</span></pre></div>
-<h3>Kész példák</h3><div class="pl" id="p2-0"><div class="k">Listázd ki a termékek nevét és árát, a legdrágábbal kezdve</div><pre>SELECT ProductName, Price FROM Products ORDER BY Price DESC;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p2-1"><div class="k">Jeleníts meg minden adatot egy táblából</div><pre>SELECT * FROM Customers;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p2-2"><div class="k">Milyen országokból vannak vevők? Mindegyik csak egyszer</div><pre>SELECT DISTINCT Country FROM Customers ORDER BY Country;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p2-3"><div class="k">A három legdrágább termék</div><pre>SELECT TOP (3) ProductName, Price
+<h3>Kész példák</h3><div class="pl" id="p2-0"><div class="k">Listázd ki a termékek nevét és árát, a legdrágábbal kezdve</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT ProductName, Price FROM Products ORDER BY Price DESC;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p2-1"><div class="k">Jeleníts meg minden adatot egy táblából</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT * FROM Customers;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p2-2"><div class="k">Milyen országokból vannak vevők? Mindegyik csak egyszer</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT DISTINCT Country FROM Customers ORDER BY Country;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p2-3"><div class="k">A három legdrágább termék</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT TOP (3) ProductName, Price
 FROM Products
 ORDER BY Price DESC, ProductName;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT ProductName, Price
 FROM Products
 ORDER BY Price DESC, ProductName LIMIT 3;</pre></details></div>
-<div class="pl" id="p2-4"><div class="k">A termékek legdrágább 20%-a</div><pre>SELECT TOP (20) PERCENT ProductName, Price
+<div class="pl" id="p2-4"><div class="k">A termékek legdrágább 20%-a</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT TOP (20) PERCENT ProductName, Price
 FROM Products
 ORDER BY Price DESC, ProductName;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT ProductName, Price
 FROM (SELECT ProductName, Price, ROW_NUMBER() OVER (ORDER BY Price DESC, ProductName) AS hely, COUNT(*) OVER () AS db FROM Products) AS t
 WHERE hely &lt;= CEILING(db * 0.2)
 ORDER BY hely;</pre></details></div>
-<div class="pl" id="p2-5"><div class="k">A három legdrágább termék, holtversenyben mind</div><pre>SELECT TOP (3) WITH TIES ProductName, Price
+<div class="pl" id="p2-5"><div class="k">A három legdrágább termék, holtversenyben mind</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT TOP (3) WITH TIES ProductName, Price
 FROM Products
 ORDER BY Price DESC;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT ProductName, Price
 FROM Products
 WHERE Price &gt;= (SELECT Price FROM Products ORDER BY Price DESC LIMIT 2, 1)
 ORDER BY Price DESC;</pre></details></div>
-<div class="pl" id="p2-6"><div class="k">A 4. legdrágább termék</div><pre>SELECT ProductName, Price
+<div class="pl" id="p2-6"><div class="k">A 4. legdrágább termék</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT ProductName, Price
 FROM Products
 ORDER BY Price DESC, ProductName
 OFFSET 3 ROWS FETCH NEXT 1 ROWS ONLY;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT ProductName, Price
 FROM Products
 ORDER BY Price DESC, ProductName LIMIT 3, 1;</pre></details></div>
-<div class="pl" id="p2-7"><div class="k">A német vevők</div><pre>SELECT CustomerName, City FROM Customers WHERE Country = N&#x27;Germany&#x27;;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT CustomerName, City FROM Customers WHERE Country = &#x27;Germany&#x27;;</pre></details></div>
-<div class="pl" id="p2-8"><div class="k">Mindenki, aki nem mexikói</div><pre>SELECT CustomerName, Country FROM Customers WHERE Country &lt;&gt; N&#x27;Mexico&#x27;;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT CustomerName, Country FROM Customers WHERE Country &lt;&gt; &#x27;Mexico&#x27;;</pre></details></div>
-<div class="pl" id="p2-9"><div class="k">A német vagy spanyol vevők</div><pre>SELECT CustomerName, Country
+<div class="pl" id="p2-7"><div class="k">A német vevők</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT CustomerName, City FROM Customers WHERE Country = N&#x27;Germany&#x27;;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT CustomerName, City FROM Customers WHERE Country = &#x27;Germany&#x27;;</pre></details></div>
+<div class="pl" id="p2-8"><div class="k">Mindenki, aki nem mexikói</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT CustomerName, Country FROM Customers WHERE Country &lt;&gt; N&#x27;Mexico&#x27;;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT CustomerName, Country FROM Customers WHERE Country &lt;&gt; &#x27;Mexico&#x27;;</pre></details></div>
+<div class="pl" id="p2-9"><div class="k">A német vagy spanyol vevők</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT CustomerName, Country
 FROM Customers
 WHERE Country IN (N&#x27;Germany&#x27;, N&#x27;Spain&#x27;);</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT CustomerName, Country
 FROM Customers
 WHERE Country IN (&#x27;Germany&#x27;, &#x27;Spain&#x27;);</pre></details></div>
-<div class="pl" id="p2-10"><div class="k">A német vevők, de csak a berliniek vagy a stuttgartiak</div><pre>SELECT CustomerName, City
+<div class="pl" id="p2-10"><div class="k">A német vevők, de csak a berliniek vagy a stuttgartiak</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT CustomerName, City
 FROM Customers
 WHERE Country = N&#x27;Germany&#x27; AND (City = N&#x27;Berlin&#x27; OR City = N&#x27;Stuttgart&#x27;);</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT CustomerName, City
 FROM Customers
 WHERE Country = &#x27;Germany&#x27; AND (City = &#x27;Berlin&#x27; OR City = &#x27;Stuttgart&#x27;);</pre></details></div>
-<div class="pl" id="p2-11"><div class="k">Termékek 10 és 20 közötti áron</div><pre>SELECT ProductName, Price FROM Products WHERE Price BETWEEN 10 AND 20;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p2-12"><div class="k">Az A betűvel kezdődő vevők</div><pre>SELECT CustomerName FROM Customers WHERE CustomerName LIKE N&#x27;A%&#x27;;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT CustomerName FROM Customers WHERE CustomerName LIKE &#x27;A%&#x27;;</pre></details></div>
-<div class="pl" id="p2-13"><div class="k">A C betűvel kezdődő termékek, a Cs-vel kezdődők is (magyar beállítású szerveren a cs, sz, zs, gy külön betű)</div><pre>SELECT ProductName
+<div class="pl" id="p2-11"><div class="k">Termékek 10 és 20 közötti áron</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT ProductName, Price FROM Products WHERE Price BETWEEN 10 AND 20;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p2-12"><div class="k">Az A betűvel kezdődő vevők</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT CustomerName FROM Customers WHERE CustomerName LIKE N&#x27;A%&#x27;;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT CustomerName FROM Customers WHERE CustomerName LIKE &#x27;A%&#x27;;</pre></details></div>
+<div class="pl" id="p2-13"><div class="k">A C betűvel kezdődő termékek, a Cs-vel kezdődők is (magyar beállítású szerveren a cs, sz, zs, gy külön betű)</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT ProductName
 FROM Products
 WHERE ProductName COLLATE Latin1_General_CI_AS LIKE N&#x27;C%&#x27;
 ORDER BY ProductName;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT ProductName
 FROM Products
 WHERE ProductName LIKE &#x27;C%&#x27;
 ORDER BY ProductName;</pre></details></div>
-<div class="pl" id="p2-14"><div class="k">Akiknek a nevében szerepel a „Markt” szó</div><pre>SELECT CustomerName FROM Customers WHERE CustomerName LIKE N&#x27;%Markt%&#x27;;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT CustomerName FROM Customers WHERE CustomerName LIKE &#x27;%Markt%&#x27;;</pre></details></div>
-<div class="pl" id="p2-15"><div class="k">Akiknek a nevében a második betű o</div><pre>SELECT CustomerName FROM Customers WHERE CustomerName LIKE N&#x27;_o%&#x27;;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT CustomerName FROM Customers WHERE CustomerName LIKE &#x27;_o%&#x27;;</pre></details></div>
-<div class="pl" id="p2-16"><div class="k">Mindenki, akinek a nevében NINCS benne a „Markt”</div><pre>SELECT CustomerName
+<div class="pl" id="p2-14"><div class="k">Akiknek a nevében szerepel a „Markt” szó</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT CustomerName FROM Customers WHERE CustomerName LIKE N&#x27;%Markt%&#x27;;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT CustomerName FROM Customers WHERE CustomerName LIKE &#x27;%Markt%&#x27;;</pre></details></div>
+<div class="pl" id="p2-15"><div class="k">Akiknek a nevében a második betű o</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT CustomerName FROM Customers WHERE CustomerName LIKE N&#x27;_o%&#x27;;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT CustomerName FROM Customers WHERE CustomerName LIKE &#x27;_o%&#x27;;</pre></details></div>
+<div class="pl" id="p2-16"><div class="k">Mindenki, akinek a nevében NINCS benne a „Markt”</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT CustomerName
 FROM Customers
 WHERE CustomerName NOT LIKE N&#x27;%Markt%&#x27;
 ORDER BY CustomerName;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT CustomerName
 FROM Customers
 WHERE CustomerName NOT LIKE &#x27;%Markt%&#x27;
 ORDER BY CustomerName;</pre></details></div>
-<div class="pl" id="p2-17"><div class="k">A b, s vagy p betűvel kezdődő városok</div><pre>SELECT DISTINCT City
+<div class="pl" id="p2-17"><div class="k">A b, s vagy p betűvel kezdődő városok</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT DISTINCT City
 FROM Customers
 WHERE City LIKE N&#x27;[bsp]%&#x27;
 ORDER BY City;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT DISTINCT City
 FROM Customers
 WHERE City REGEXP &#x27;^[bsp]&#x27;
 ORDER BY City;</pre></details></div>
-<div class="pl" id="p2-18"><div class="k">Akiknél nincs kitöltve a cím</div><pre>SELECT CustomerName FROM Customers WHERE Address IS NULL;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p2-19"><div class="k">Ország szerint rendezve, azon belül név szerint</div><pre>SELECT Country, CustomerName
+<div class="pl" id="p2-18"><div class="k">Akiknél nincs kitöltve a cím</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT CustomerName FROM Customers WHERE Address IS NULL;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p2-19"><div class="k">Ország szerint rendezve, azon belül név szerint</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT Country, CustomerName
 FROM Customers
 ORDER BY Country, CustomerName;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p2-20"><div class="k">Az 1997-es rendelések</div><pre>SELECT OrderID, OrderDate FROM Orders WHERE YEAR(OrderDate) = 1997;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p2-21"><div class="k">Két dátum közötti rendelések</div><pre>SELECT OrderID, OrderDate
+<div class="pl" id="p2-20"><div class="k">Az 1997-es rendelések</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT OrderID, OrderDate FROM Orders WHERE YEAR(OrderDate) = 1997;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p2-21"><div class="k">Két dátum közötti rendelések</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT OrderID, OrderDate
 FROM Orders
 WHERE OrderDate BETWEEN &#x27;19960801&#x27; AND &#x27;19960930&#x27;;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p2-22"><div class="k">Az egy évnél régebbi rendelések</div><pre>SELECT OrderID, OrderDate
+<div class="pl" id="p2-22"><div class="k">Az egy évnél régebbi rendelések</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT OrderID, OrderDate
 FROM Orders
 WHERE OrderDate &lt; DATEADD(year, -1, GETDATE());</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT OrderID, OrderDate
 FROM Orders
 WHERE OrderDate &lt; DATE_ADD(CURDATE(), INTERVAL -1 YEAR);</pre></details></div>
-<div class="pl" id="p2-23"><div class="k">A dolgozók életkora, a legfiatalabbal kezdve</div><pre>SELECT LastName, FirstName, YEAR(GETDATE()) - YEAR(BirthDate) AS kor
+<div class="pl" id="p2-23"><div class="k">A dolgozók életkora, a legfiatalabbal kezdve</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT LastName, FirstName, YEAR(GETDATE()) - YEAR(BirthDate) AS kor
 FROM Employees
 ORDER BY BirthDate DESC;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT LastName, FirstName, YEAR(CURDATE()) - YEAR(BirthDate) AS kor
 FROM Employees
 ORDER BY BirthDate DESC;</pre></details></div>
-<div class="pl" id="p2-24"><div class="k">Vezetéknév és keresztnév egy oszlopban</div><pre>SELECT CONCAT(LastName, N&#x27; &#x27;, FirstName) AS Nev
+<div class="pl" id="p2-24"><div class="k">Vezetéknév és keresztnév egy oszlopban</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT CONCAT(LastName, N&#x27; &#x27;, FirstName) AS Nev
 FROM Employees
 ORDER BY Nev;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT CONCAT(LastName, &#x27; &#x27;, FirstName) AS Nev
 FROM Employees
 ORDER BY Nev;</pre></details></div>
-<div class="pl" id="p2-25"><div class="k">Új nevű, számított oszlop: 27%-kal növelt ár</div><pre>SELECT ProductName, CAST(Price * 1.27 AS decimal(10,2)) AS [Bruttó ár]
+<div class="pl" id="p2-25"><div class="k">Új nevű, számított oszlop: 27%-kal növelt ár</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT ProductName, CAST(Price * 1.27 AS decimal(10,2)) AS [Bruttó ár]
 FROM Products;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT ProductName, CAST(Price * 1.27 AS decimal(10,2)) AS `Bruttó ár`
 FROM Products;</pre></details></div>
-<div class="pl" id="p2-26"><div class="k">Szöveges besorolás az ár alapján</div><pre>SELECT ProductName, Price, CASE WHEN Price &gt;= 40 THEN N&#x27;drága&#x27; WHEN Price &gt;= 15 THEN N&#x27;közepes&#x27; ELSE N&#x27;olcsó&#x27; END AS kategoria
+<div class="pl" id="p2-26"><div class="k">Az adat ezerben van megadva (pl. ezer fő): szorzás 1000-rel</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT ProductName, Price * 1000 AS Ar
+FROM Products
+WHERE ProductID = 1;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p2-27"><div class="k">Összeg szorozva, ha nem fér el az int típusban (Arithmetic overflow)</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT SUM(CAST(Quantity AS bigint)) * 1000 AS osszes
+FROM OrderDetails;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT SUM(Quantity) * 1000 AS osszes FROM OrderDetails;</pre></details></div>
+<div class="pl" id="p2-28"><div class="k">Szöveges besorolás az ár alapján</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT ProductName, Price, CASE WHEN Price &gt;= 40 THEN N&#x27;drága&#x27; WHEN Price &gt;= 15 THEN N&#x27;közepes&#x27; ELSE N&#x27;olcsó&#x27; END AS kategoria
 FROM Products
 ORDER BY Price DESC, ProductName;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT ProductName, Price, CASE WHEN Price &gt;= 40 THEN &#x27;drága&#x27; WHEN Price &gt;= 15 THEN &#x27;közepes&#x27; ELSE &#x27;olcsó&#x27; END AS kategoria
 FROM Products
 ORDER BY Price DESC, ProductName;</pre></details></div>
-<div class="pl" id="p2-27"><div class="k">Egyedi sorrend: elöl a magyarok, utána a többi ország</div><pre>SELECT CustomerName, Country
+<div class="pl" id="p2-29"><div class="k">Egyedi sorrend: elöl a magyarok, utána a többi ország</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT CustomerName, Country
 FROM Customers
 ORDER BY CASE WHEN Country = N&#x27;Hungary&#x27; THEN 0 ELSE 1 END, Country, CustomerName;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT CustomerName, Country
 FROM Customers
@@ -488,50 +496,50 @@ ORDER BY CASE WHEN Country = &#x27;Hungary&#x27; THEN 0 ELSE 1 END, Country, Cus
 <button type="button" class="kap o7" data-b="G" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">G</button><span class="opt o7 ki" data-b="G"><span class="kk">-- </span>HAVING COUNT(*) &gt;= <span class="ir">2</span><span class="c">                           -- ha csoportosítás UTÁN kell szűrni (csoportokat)</span></span>
 <span class="s">ORDER BY darab DESC;</span><span class="c">                              -- a legtöbbel kezdve</span></pre></div>
 <p><b>WHERE</b> = csoportosítás előtt szűr, <b>HAVING</b> = utána. A SELECT-ben csak az lehet, ami a GROUP BY-ban is benne van, vagy COUNT, SUM, AVG, MIN, MAX.</p>
-<h3>Kész példák</h3><div class="pl" id="p3-0"><div class="k">Hány vevő van?</div><pre>SELECT COUNT(*) AS darab FROM Customers;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p3-1"><div class="k">Hány vevőnél van kitöltve a cím?</div><pre>SELECT COUNT(Address) AS darab FROM Customers;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p3-2"><div class="k">Hány különböző országból vannak vevők?</div><pre>SELECT COUNT(DISTINCT Country) AS orszagok FROM Customers;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p3-3"><div class="k">A legolcsóbb, a legdrágább, az átlagos ár és az összeg</div><pre>SELECT MIN(Price) AS legolcsobb, MAX(Price) AS legdragabb, CAST(AVG(Price) AS decimal(10,2)) AS atlag, SUM(Price) AS osszeg
+<h3>Kész példák</h3><div class="pl" id="p3-0"><div class="k">Hány vevő van?</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT COUNT(*) AS darab FROM Customers;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p3-1"><div class="k">Hány vevőnél van kitöltve a cím?</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT COUNT(Address) AS darab FROM Customers;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p3-2"><div class="k">Hány különböző országból vannak vevők?</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT COUNT(DISTINCT Country) AS orszagok FROM Customers;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p3-3"><div class="k">A legolcsóbb, a legdrágább, az átlagos ár és az összeg</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT MIN(Price) AS legolcsobb, MAX(Price) AS legdragabb, CAST(AVG(Price) AS decimal(10,2)) AS atlag, SUM(Price) AS osszeg
 FROM Products;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p3-4"><div class="k">Hány termék kerül többe 20-nál?</div><pre>SELECT COUNT(*) AS darab FROM Products WHERE Price &gt; 20;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p3-5"><div class="k">Országonként hány vevő van? A legtöbbel kezdve</div><pre>SELECT Country, COUNT(*) AS darab
+<div class="pl" id="p3-4"><div class="k">Hány termék kerül többe 20-nál?</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT COUNT(*) AS darab FROM Products WHERE Price &gt; 20;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p3-5"><div class="k">Országonként hány vevő van? A legtöbbel kezdve</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT Country, COUNT(*) AS darab
 FROM Customers
 GROUP BY Country
 ORDER BY darab DESC, Country;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p3-6"><div class="k">Csak azok az országok, ahol legalább 2 vevő van</div><pre>SELECT Country, COUNT(*) AS darab
+<div class="pl" id="p3-6"><div class="k">Csak azok az országok, ahol legalább 2 vevő van</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT Country, COUNT(*) AS darab
 FROM Customers
 GROUP BY Country
 HAVING COUNT(*) &gt;= 2
 ORDER BY darab DESC, Country;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p3-7"><div class="k">Melyik országból van a legtöbb vevő?</div><pre>SELECT TOP (1) WITH TIES Country, COUNT(*) AS darab
+<div class="pl" id="p3-7"><div class="k">Melyik országból van a legtöbb vevő?</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT TOP (1) WITH TIES Country, COUNT(*) AS darab
 FROM Customers
 GROUP BY Country
 ORDER BY COUNT(*) DESC;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT Country, COUNT(*) AS darab
 FROM Customers
 GROUP BY Country
 ORDER BY darab DESC LIMIT 1;</pre></details></div>
-<div class="pl" id="p3-8"><div class="k">Kategóriánként az átlagár, csak a 10-nél drágább termékekből</div><pre>SELECT CategoryID, CAST(AVG(Price) AS decimal(10,2)) AS atlag
+<div class="pl" id="p3-8"><div class="k">Kategóriánként az átlagár, csak a 10-nél drágább termékekből</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT CategoryID, CAST(AVG(Price) AS decimal(10,2)) AS atlag
 FROM Products
 WHERE Price &gt; 10
 GROUP BY CategoryID
 ORDER BY CategoryID;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p3-9"><div class="k">Évenként és havonta hány rendelés volt?</div><pre>SELECT YEAR(OrderDate) AS ev, MONTH(OrderDate) AS honap, COUNT(*) AS darab
+<div class="pl" id="p3-9"><div class="k">Évenként és havonta hány rendelés volt?</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT YEAR(OrderDate) AS ev, MONTH(OrderDate) AS honap, COUNT(*) AS darab
 FROM Orders
 GROUP BY YEAR(OrderDate), MONTH(OrderDate)
 ORDER BY ev, honap;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p3-10"><div class="k">Melyik napokon volt több rendelés is?</div><pre>SELECT OrderDate, COUNT(*) AS darab
+<div class="pl" id="p3-10"><div class="k">Melyik napokon volt több rendelés is?</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT OrderDate, COUNT(*) AS darab
 FROM Orders
 GROUP BY OrderDate
 HAVING COUNT(*) &gt; 1
 ORDER BY OrderDate;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p3-11"><div class="k">Egy sorban: hány drága és hány olcsó termék van?</div><pre>SELECT SUM(CASE WHEN Price &gt;= 20 THEN 1 ELSE 0 END) AS draga, SUM(CASE WHEN Price &lt; 20 THEN 1 ELSE 0 END) AS olcso
+<div class="pl" id="p3-11"><div class="k">Egy sorban: hány drága és hány olcsó termék van?</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT SUM(CASE WHEN Price &gt;= 20 THEN 1 ELSE 0 END) AS draga, SUM(CASE WHEN Price &lt; 20 THEN 1 ELSE 0 END) AS olcso
 FROM Products;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p3-12"><div class="k">Országonként, a végén összesen sorral</div><pre>SELECT ISNULL(Country, N&#x27;ÖSSZESEN&#x27;) AS orszag, COUNT(*) AS darab
+<div class="pl" id="p3-12"><div class="k">Országonként, a végén összesen sorral</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT ISNULL(Country, N&#x27;ÖSSZESEN&#x27;) AS orszag, COUNT(*) AS darab
 FROM Customers
 GROUP BY ROLLUP (Country);</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT IFNULL(Country, &#x27;ÖSSZESEN&#x27;) AS orszag, COUNT(*) AS darab
 FROM Customers
 GROUP BY Country WITH ROLLUP;</pre></details></div>
-<div class="pl" id="p3-13"><div class="k">Országonként a vevők neve egy cellában, vesszővel</div><pre>SELECT Country, STRING_AGG(CustomerName, N&#x27;, &#x27;) WITHIN GROUP (ORDER BY CustomerName) AS vevok
+<div class="pl" id="p3-13"><div class="k">Országonként a vevők neve egy cellában, vesszővel</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT Country, STRING_AGG(CustomerName, N&#x27;, &#x27;) WITHIN GROUP (ORDER BY CustomerName) AS vevok
 FROM Customers
 GROUP BY Country
 ORDER BY Country;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT Country, GROUP_CONCAT(CustomerName ORDER BY CustomerName SEPARATOR &#x27;, &#x27;) AS vevok
@@ -559,20 +567,20 @@ ORDER BY Country;</pre></details></div>
 <button type="button" class="kap o2" data-b="B" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="opt o2 ki" data-b="B"><span class="kk">-- </span>AND <span class="ir">o.OrderID</span> IS NULL<span class="c">                               -- ha csak azok kellenek, akiknek NINCS</span></span>
 <button type="button" class="kap o1" data-b="A" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="opt o1 ki" data-b="A"><span class="kk">-- </span>GROUP BY <span class="ir">c.CustomerName</span><span class="c">                             -- a darabszámhoz</span></span>
 <span class="s">ORDER BY <span class="ir">c.CustomerName</span>;</span></pre></div>
-<h3>Kész példák</h3><div class="pl" id="p4-0"><div class="k">Rendelések a vevő nevével</div><pre>SELECT o.OrderID, c.CustomerName, o.OrderDate
+<h3>Kész példák</h3><div class="pl" id="p4-0"><div class="k">Rendelések a vevő nevével</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT o.OrderID, c.CustomerName, o.OrderDate
 FROM Orders AS o
 JOIN Customers AS c ON c.CustomerID = o.CustomerID
 ORDER BY o.OrderID;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p4-1"><div class="k">Ugyanez a régi, vesszős írásmóddal</div><pre>SELECT o.OrderID, c.CustomerName, o.OrderDate
+<div class="pl" id="p4-1"><div class="k">Ugyanez a régi, vesszős írásmóddal</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT o.OrderID, c.CustomerName, o.OrderDate
 FROM Orders AS o, Customers AS c
 WHERE c.CustomerID = o.CustomerID
 ORDER BY o.OrderID;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p4-2"><div class="k">Termékek a kategória és a szállító nevével</div><pre>SELECT p.ProductName, k.CategoryName, s.SupplierName
+<div class="pl" id="p4-2"><div class="k">Termékek a kategória és a szállító nevével</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT p.ProductName, k.CategoryName, s.SupplierName
 FROM Products AS p
 JOIN Categories AS k ON k.CategoryID = p.CategoryID
 JOIN Suppliers AS s ON s.SupplierID = p.SupplierID
 ORDER BY p.ProductName;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p4-3"><div class="k">Mit rendelt a Kovács Bolt? Termék, mennyiség, dátum</div><pre>SELECT o.OrderDate, p.ProductName, d.Quantity
+<div class="pl" id="p4-3"><div class="k">Mit rendelt a Kovács Bolt? Termék, mennyiség, dátum</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT o.OrderDate, p.ProductName, d.Quantity
 FROM Customers AS c
 JOIN Orders AS o ON o.CustomerID = c.CustomerID
 JOIN OrderDetails AS d ON d.OrderID = o.OrderID
@@ -585,32 +593,32 @@ JOIN OrderDetails AS d ON d.OrderID = o.OrderID
 JOIN Products AS p ON p.ProductID = d.ProductID
 WHERE c.CustomerName = &#x27;Kovács Bolt&#x27;
 ORDER BY o.OrderDate, p.ProductName;</pre></details></div>
-<div class="pl" id="p4-4"><div class="k">Minden vevő és a rendelései; azok is, akiknek nincs</div><pre>SELECT c.CustomerName, o.OrderID
+<div class="pl" id="p4-4"><div class="k">Minden vevő és a rendelései; azok is, akiknek nincs</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT c.CustomerName, o.OrderID
 FROM Customers AS c
 LEFT JOIN Orders AS o ON o.CustomerID = c.CustomerID
 ORDER BY c.CustomerName, o.OrderID;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p4-5"><div class="k">Minden termék a kategóriájával, a kategória nélküliek is (RIGHT JOIN: a második táblából mindenki)</div><pre>SELECT k.CategoryName, p.ProductName
+<div class="pl" id="p4-5"><div class="k">Minden termék a kategóriájával, a kategória nélküliek is (RIGHT JOIN: a második táblából mindenki)</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT k.CategoryName, p.ProductName
 FROM Categories AS k RIGHT
 JOIN Products AS p ON p.CategoryID = k.CategoryID
 ORDER BY p.ProductName;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p4-6"><div class="k">Akiknek még nincs rendelésük</div><pre>SELECT c.CustomerName
+<div class="pl" id="p4-6"><div class="k">Akiknek még nincs rendelésük</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT c.CustomerName
 FROM Customers AS c
 LEFT JOIN Orders AS o ON o.CustomerID = c.CustomerID
 WHERE o.OrderID IS NULL
 ORDER BY c.CustomerName;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p4-7"><div class="k">Vevőnként hány rendelés volt? A nulla is látszódjon</div><pre>SELECT c.CustomerName, COUNT(o.OrderID) AS darab
+<div class="pl" id="p4-7"><div class="k">Vevőnként hány rendelés volt? A nulla is látszódjon</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT c.CustomerName, COUNT(o.OrderID) AS darab
 FROM Customers AS c
 LEFT JOIN Orders AS o ON o.CustomerID = c.CustomerID
 GROUP BY c.CustomerName
 ORDER BY darab DESC, c.CustomerName;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p4-8"><div class="k">Vevőnként mennyit költöttek összesen?</div><pre>SELECT c.CustomerName, SUM(d.Quantity * p.Price) AS osszesen
+<div class="pl" id="p4-8"><div class="k">Vevőnként mennyit költöttek összesen?</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT c.CustomerName, SUM(d.Quantity * p.Price) AS osszesen
 FROM Customers AS c
 JOIN Orders AS o ON o.CustomerID = c.CustomerID
 JOIN OrderDetails AS d ON d.OrderID = o.OrderID
 JOIN Products AS p ON p.ProductID = d.ProductID
 GROUP BY c.CustomerName
 ORDER BY osszesen DESC;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p4-9"><div class="k">A három legtöbbet költő vevő</div><pre>SELECT TOP (3) c.CustomerName, SUM(d.Quantity * p.Price) AS osszesen
+<div class="pl" id="p4-9"><div class="k">A három legtöbbet költő vevő</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT TOP (3) c.CustomerName, SUM(d.Quantity * p.Price) AS osszesen
 FROM Customers AS c
 JOIN Orders AS o ON o.CustomerID = c.CustomerID
 JOIN OrderDetails AS d ON d.OrderID = o.OrderID
@@ -623,29 +631,29 @@ JOIN OrderDetails AS d ON d.OrderID = o.OrderID
 JOIN Products AS p ON p.ProductID = d.ProductID
 GROUP BY c.CustomerName
 ORDER BY osszesen DESC LIMIT 3;</pre></details></div>
-<div class="pl" id="p4-10"><div class="k">Kategóriánként hány termék van? Az üres kategória is</div><pre>SELECT k.CategoryName, COUNT(p.ProductID) AS darab
+<div class="pl" id="p4-10"><div class="k">Kategóriánként hány termék van? Az üres kategória is</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT k.CategoryName, COUNT(p.ProductID) AS darab
 FROM Categories AS k
 LEFT JOIN Products AS p ON p.CategoryID = k.CategoryID
 GROUP BY k.CategoryName
 ORDER BY k.CategoryName;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p4-11"><div class="k">Melyik terméket nem rendelték még soha?</div><pre>SELECT p.ProductName
+<div class="pl" id="p4-11"><div class="k">Melyik terméket nem rendelték még soha?</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT p.ProductName
 FROM Products AS p
 LEFT JOIN OrderDetails AS d ON d.ProductID = p.ProductID
 WHERE d.OrderDetailID IS NULL;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p4-12"><div class="k">Azonos városban lévő vevő–szállító párok</div><pre>SELECT c.City, c.CustomerName, s.SupplierName
+<div class="pl" id="p4-12"><div class="k">Azonos városban lévő vevő–szállító párok</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT c.City, c.CustomerName, s.SupplierName
 FROM Customers AS c
 JOIN Suppliers AS s ON s.City = c.City
 ORDER BY c.City, c.CustomerName;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p4-13"><div class="k">Azonos országban lévő vevőpárok (a tábla önmagával)</div><pre>SELECT a.CustomerName AS egyik, b.CustomerName AS masik, a.Country
+<div class="pl" id="p4-13"><div class="k">Azonos országban lévő vevőpárok (a tábla önmagával)</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT a.CustomerName AS egyik, b.CustomerName AS masik, a.Country
 FROM Customers AS a
 JOIN Customers AS b ON b.Country = a.Country AND a.CustomerID &lt; b.CustomerID
 ORDER BY a.Country, egyik, masik;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p4-14"><div class="k">Az összes város a vevők és a szállítók közül, ismétlődés nélkül</div><pre>SELECT City
+<div class="pl" id="p4-14"><div class="k">Az összes város a vevők és a szállítók közül, ismétlődés nélkül</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT City
 FROM Customers
 UNION SELECT City
 FROM Suppliers
 ORDER BY City;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p4-15"><div class="k">Ugyanez, de az ismétlődések is, és látszódjon, ki kicsoda</div><pre>SELECT N&#x27;vevő&#x27; AS tipus, CustomerName AS nev, City
+<div class="pl" id="p4-15"><div class="k">Ugyanez, de az ismétlődések is, és látszódjon, ki kicsoda</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT N&#x27;vevő&#x27; AS tipus, CustomerName AS nev, City
 FROM Customers
 UNION ALL SELECT N&#x27;szállító&#x27;, SupplierName, City
 FROM Suppliers
@@ -654,7 +662,7 @@ FROM Customers
 UNION ALL SELECT &#x27;szállító&#x27;, SupplierName, City
 FROM Suppliers
 ORDER BY City, tipus;</pre></details></div>
-<div class="pl" id="p4-16"><div class="k">Minden vevő és minden szállító városonként, pár nélkül is</div><pre>SELECT c.CustomerName, s.SupplierName, COALESCE(c.City, s.City) AS varos
+<div class="pl" id="p4-16"><div class="k">Minden vevő és minden szállító városonként, pár nélkül is</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT c.CustomerName, s.SupplierName, COALESCE(c.City, s.City) AS varos
 FROM Customers AS c
 FULL JOIN Suppliers AS s ON s.City = c.City
 ORDER BY varos, c.CustomerName;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT c.CustomerName, s.SupplierName, c.City AS varos
@@ -665,86 +673,86 @@ FROM Suppliers AS s
 LEFT JOIN Customers AS c ON s.City = c.City
 ORDER BY varos, CustomerName;</pre></details></div>
 <h2 id="b5">5. LEKÉRDEZÉS A LEKÉRDEZÉSBEN<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha előbb ki kell számolni valamit, és ahhoz hasonlítani: átlagnál drágább, a legnagyobb, akiknek nincs, hány százalék. <b>Előbb a belső lekérdezést futtasd le külön</b>, ha jó, tedd zárójelbe.</p>
-<h3>Kész példák</h3><div class="pl" id="p5-0"><div class="k">Az átlagárnál drágább termékek</div><pre>SELECT ProductName, Price
+<h3>Kész példák</h3><div class="pl" id="p5-0"><div class="k">Az átlagárnál drágább termékek</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT ProductName, Price
 FROM Products
 WHERE Price &gt; (SELECT AVG(Price) FROM Products)
 ORDER BY Price DESC, ProductName;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p5-1"><div class="k">A legdrágább termék (ha több is van, mind)</div><pre>SELECT ProductName, Price
+<div class="pl" id="p5-1"><div class="k">A legdrágább termék (ha több is van, mind)</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT ProductName, Price
 FROM Products
 WHERE Price = (SELECT MAX(Price) FROM Products);</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p5-2"><div class="k">A Chais-nál drágább termékek</div><pre>SELECT ProductName, Price
+<div class="pl" id="p5-2"><div class="k">A Chais-nál drágább termékek</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT ProductName, Price
 FROM Products
 WHERE Price &gt; (SELECT Price FROM Products WHERE ProductName = N&#x27;Chais&#x27;)
 ORDER BY Price, ProductName;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT ProductName, Price
 FROM Products
 WHERE Price &gt; (SELECT Price FROM Products WHERE ProductName = &#x27;Chais&#x27;)
 ORDER BY Price, ProductName;</pre></details></div>
-<div class="pl" id="p5-3"><div class="k">Vevők olyan országból, ahol szállító is van</div><pre>SELECT CustomerName, Country
+<div class="pl" id="p5-3"><div class="k">Vevők olyan országból, ahol szállító is van</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT CustomerName, Country
 FROM Customers
 WHERE Country IN (SELECT Country FROM Suppliers)
 ORDER BY CustomerName;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p5-4"><div class="k">Akik még nem rendeltek (NOT IN)</div><pre>SELECT CustomerName
+<div class="pl" id="p5-4"><div class="k">Akik még nem rendeltek (NOT IN)</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT CustomerName
 FROM Customers
 WHERE CustomerID NOT IN (SELECT CustomerID FROM Orders WHERE CustomerID IS NOT NULL)
 ORDER BY CustomerName;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p5-5"><div class="k">Akik még nem rendeltek (NOT EXISTS)</div><pre>SELECT c.CustomerName
+<div class="pl" id="p5-5"><div class="k">Akik még nem rendeltek (NOT EXISTS)</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT c.CustomerName
 FROM Customers AS c
 WHERE NOT EXISTS (SELECT * FROM Orders AS o WHERE o.CustomerID = c.CustomerID)
 ORDER BY c.CustomerName;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p5-6"><div class="k">Szállítók, akiknek van 10-nél olcsóbb termékük</div><pre>SELECT s.SupplierName
+<div class="pl" id="p5-6"><div class="k">Szállítók, akiknek van 10-nél olcsóbb termékük</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT s.SupplierName
 FROM Suppliers AS s
 WHERE EXISTS (SELECT * FROM Products AS p WHERE p.SupplierID = s.SupplierID AND p.Price &lt; 10)
 ORDER BY s.SupplierName;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p5-7"><div class="k">Drágábbak, mint az 1-es kategória összes terméke</div><pre>SELECT ProductName, Price
+<div class="pl" id="p5-7"><div class="k">Drágábbak, mint az 1-es kategória összes terméke</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT ProductName, Price
 FROM Products
 WHERE Price &gt; ALL (SELECT Price FROM Products WHERE CategoryID = 1)
 ORDER BY Price, ProductName;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p5-8"><div class="k">Kategóriánként a legdrágább termék</div><pre>SELECT p.CategoryID, p.ProductName, p.Price
+<div class="pl" id="p5-8"><div class="k">Kategóriánként a legdrágább termék</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT p.CategoryID, p.ProductName, p.Price
 FROM Products AS p
 WHERE p.Price = (SELECT MAX(x.Price) FROM Products AS x WHERE x.CategoryID = p.CategoryID)
 ORDER BY p.CategoryID;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p5-9"><div class="k">Kategóriánként a két legdrágább termék, sorszámmal</div><pre>SELECT CategoryID, ProductName, Price, hely
+<div class="pl" id="p5-9"><div class="k">Kategóriánként a két legdrágább termék, sorszámmal</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT CategoryID, ProductName, Price, hely
 FROM (SELECT CategoryID, ProductName, Price, ROW_NUMBER() OVER (PARTITION BY CategoryID ORDER BY Price DESC, ProductName) AS hely FROM Products) AS t
 WHERE hely &lt;= 2
 ORDER BY CategoryID, hely;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p5-10"><div class="k">Országok, ahol az átlagosnál több vevő van</div><pre>SELECT Country, COUNT(*) AS darab
+<div class="pl" id="p5-10"><div class="k">Országok, ahol az átlagosnál több vevő van</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT Country, COUNT(*) AS darab
 FROM Customers
 GROUP BY Country
 HAVING COUNT(*) &gt; (SELECT AVG(db * 1.0) FROM (SELECT COUNT(*) AS db FROM Customers GROUP BY Country) AS t)
 ORDER BY darab DESC, Country;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p5-11"><div class="k">A vevők hány százaléka német?</div><pre>SELECT CAST(100.0 * SUM(CASE WHEN Country = N&#x27;Germany&#x27; THEN 1 ELSE 0 END) / COUNT(*) AS decimal(5,1)) AS szazalek
+<div class="pl" id="p5-11"><div class="k">A vevők hány százaléka német?</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT CAST(100.0 * SUM(CASE WHEN Country = N&#x27;Germany&#x27; THEN 1 ELSE 0 END) / COUNT(*) AS decimal(5,1)) AS szazalek
 FROM Customers;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT CAST(100.0 * SUM(CASE WHEN Country = &#x27;Germany&#x27; THEN 1 ELSE 0 END) / COUNT(*) AS decimal(5,1)) AS szazalek
 FROM Customers;</pre></details></div>
-<div class="pl" id="p5-12"><div class="k">Ugyanez allekérdezéssel, százalékjellel</div><pre>SELECT CONCAT(CAST(100.0 * COUNT(*) / (SELECT COUNT(*) FROM Customers) AS decimal(5,1)), N&#x27;%&#x27;) AS szazalek
+<div class="pl" id="p5-12"><div class="k">Ugyanez allekérdezéssel, százalékjellel</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT CONCAT(CAST(100.0 * COUNT(*) / (SELECT COUNT(*) FROM Customers) AS decimal(5,1)), N&#x27;%&#x27;) AS szazalek
 FROM Customers
 WHERE Country = N&#x27;Germany&#x27;;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT CONCAT(CAST(100.0 * COUNT(*) / (SELECT COUNT(*) FROM Customers) AS decimal(5,1)), &#x27;%&#x27;) AS szazalek
 FROM Customers
 WHERE Country = &#x27;Germany&#x27;;</pre></details></div>
-<div class="pl" id="p5-13"><div class="k">Két külön lekérdezés hányadosa: rendelés / vevő</div><pre>SELECT CAST(1.0 * (SELECT COUNT(*) FROM Orders) / (SELECT COUNT(*) FROM Customers) AS decimal(10,2)) AS rendeles_per_vevo;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p5-14"><div class="k">Az összes bevétel hány százalékát adja egy-egy vevő?</div><pre>SELECT c.CustomerName, CAST(100.0 * SUM(d.Quantity * p.Price) / SUM(SUM(d.Quantity * p.Price)) OVER () AS decimal(5,1)) AS szazalek
+<div class="pl" id="p5-13"><div class="k">Két külön lekérdezés hányadosa: rendelés / vevő</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT CAST(1.0 * (SELECT COUNT(*) FROM Orders) / (SELECT COUNT(*) FROM Customers) AS decimal(10,2)) AS rendeles_per_vevo;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p5-14"><div class="k">Az összes bevétel hány százalékát adja egy-egy vevő?</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT c.CustomerName, CAST(100.0 * SUM(d.Quantity * p.Price) / SUM(SUM(d.Quantity * p.Price)) OVER () AS decimal(5,1)) AS szazalek
 FROM Customers AS c
 JOIN Orders AS o ON o.CustomerID = c.CustomerID
 JOIN OrderDetails AS d ON d.OrderID = o.OrderID
 JOIN Products AS p ON p.ProductID = d.ProductID
 GROUP BY c.CustomerName
 ORDER BY szazalek DESC;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p5-15"><div class="k">Átlagosan mennyit költött egy vevő?</div><pre>SELECT CAST(AVG(ossz) AS decimal(10,2)) AS atlag
+<div class="pl" id="p5-15"><div class="k">Átlagosan mennyit költött egy vevő?</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT CAST(AVG(ossz) AS decimal(10,2)) AS atlag
 FROM (SELECT SUM(d.Quantity * p.Price) AS ossz FROM Orders AS o JOIN OrderDetails AS d ON d.OrderID = o.OrderID JOIN Products AS p ON p.ProductID = d.ProductID GROUP BY o.CustomerID) AS t;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p5-16"><div class="k">A három termék, amelynek ára a legközelebb van 20-hoz</div><pre>SELECT TOP (3) ProductName, Price
+<div class="pl" id="p5-16"><div class="k">A három termék, amelynek ára a legközelebb van 20-hoz</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT TOP (3) ProductName, Price
 FROM Products
 ORDER BY ABS(Price - 20), ProductName;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SELECT ProductName, Price
 FROM Products
 ORDER BY ABS(Price - 20), ProductName LIMIT 3;</pre></details></div>
-<div class="pl" id="p5-17"><div class="k">Rész-lekérdezés névvel (WITH), aztán szűrés</div><pre>WITH koltes AS (SELECT o.CustomerID, SUM(d.Quantity * p.Price) AS ossz FROM Orders AS o JOIN OrderDetails AS d ON d.OrderID = o.OrderID JOIN Products AS p ON p.ProductID = d.ProductID GROUP BY o.CustomerID) SELECT c.CustomerName, k.ossz
+<div class="pl" id="p5-17"><div class="k">Rész-lekérdezés névvel (WITH), aztán szűrés</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">WITH koltes AS (SELECT o.CustomerID, SUM(d.Quantity * p.Price) AS ossz FROM Orders AS o JOIN OrderDetails AS d ON d.OrderID = o.OrderID JOIN Products AS p ON p.ProductID = d.ProductID GROUP BY o.CustomerID) SELECT c.CustomerName, k.ossz
 FROM koltes AS k
 JOIN Customers AS c ON c.CustomerID = k.CustomerID
 WHERE k.ossz &gt; 1000
 ORDER BY k.ossz DESC;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p5-18"><div class="k">Göngyölített darabszám dátum szerint</div><pre>SELECT OrderDate, COUNT(*) AS aznap, SUM(COUNT(*)) OVER (ORDER BY OrderDate) AS eddig
+<div class="pl" id="p5-18"><div class="k">Göngyölített darabszám dátum szerint</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT OrderDate, COUNT(*) AS aznap, SUM(COUNT(*)) OVER (ORDER BY OrderDate) AS eddig
 FROM Orders
 GROUP BY OrderDate
 ORDER BY OrderDate;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p5-19"><div class="k">Részeredmény ideiglenes táblába, és abból kérdezve</div><pre>DROP TABLE IF EXISTS #db;
+<div class="pl" id="p5-19"><div class="k">Részeredmény ideiglenes táblába, és abból kérdezve</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">DROP TABLE IF EXISTS #db;
 SELECT CustomerID, COUNT(*) AS db INTO #db FROM Orders GROUP BY CustomerID;
 SELECT * FROM #db WHERE db = (SELECT MAX(db) FROM #db);</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>DROP TABLE IF EXISTS seged;
 CREATE TABLE seged AS SELECT CustomerID, COUNT(*) AS db FROM Orders GROUP BY CustomerID;
@@ -764,25 +772,25 @@ DROP TABLE seged;</pre></details></div>
 <span class="s">SELECT @@ROWCOUNT AS erintett_sorok;</span><span class="c">                 -- hány sor változott</span>
 <span class="s">COMMIT;</span><span class="c">                                              -- véglegesít; ha rossz a szám, helyette: ROLLBACK;</span></pre></div>
 <p>Az <b>erintett_sorok</b> annyi legyen, amennyit vártál.</p>
-<h3>Kész példák</h3><div class="pl" id="p7-0"><div class="k">Új sor</div><pre>INSERT INTO Shippers (ShipperName, Phone) VALUES (N&#x27;Gyors Futár&#x27;, N&#x27;555-0199&#x27;);</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>INSERT INTO Shippers (ShipperName, Phone) VALUES (&#x27;Gyors Futár&#x27;, &#x27;555-0199&#x27;);</pre></details></div>
-<div class="pl" id="p7-1"><div class="k">Több új sor egyszerre</div><pre>INSERT INTO Categories (CategoryName, Description)
+<h3>Kész példák</h3><div class="pl" id="p7-0"><div class="k">Új sor</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">INSERT INTO Shippers (ShipperName, Phone) VALUES (N&#x27;Gyors Futár&#x27;, N&#x27;555-0199&#x27;);</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>INSERT INTO Shippers (ShipperName, Phone) VALUES (&#x27;Gyors Futár&#x27;, &#x27;555-0199&#x27;);</pre></details></div>
+<div class="pl" id="p7-1"><div class="k">Több új sor egyszerre</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">INSERT INTO Categories (CategoryName, Description)
 VALUES (N&#x27;Bakery&#x27;, N&#x27;Pékáru&#x27;), (N&#x27;Frozen&#x27;, N&#x27;Fagyasztott&#x27;);</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>INSERT INTO Categories (CategoryName, Description)
 VALUES (&#x27;Bakery&#x27;, &#x27;Pékáru&#x27;), (&#x27;Frozen&#x27;, &#x27;Fagyasztott&#x27;);</pre></details></div>
-<div class="pl" id="p7-2"><div class="k">Csak akkor veszi fel, ha még nincs</div><pre>IF NOT EXISTS (SELECT * FROM Shippers WHERE ShipperName = N&#x27;Posta&#x27;) INSERT INTO Shippers (ShipperName)
+<div class="pl" id="p7-2"><div class="k">Csak akkor veszi fel, ha még nincs</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">IF NOT EXISTS (SELECT * FROM Shippers WHERE ShipperName = N&#x27;Posta&#x27;) INSERT INTO Shippers (ShipperName)
 VALUES (N&#x27;Posta&#x27;);</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>INSERT INTO Shippers (ShipperName) SELECT &#x27;Posta&#x27;
 WHERE NOT EXISTS (SELECT * FROM Shippers WHERE ShipperName = &#x27;Posta&#x27;);</pre></details></div>
-<div class="pl" id="p7-3"><div class="k">Sorok átvétele másik táblából</div><pre>INSERT INTO Customers (CustomerName, City, Country) SELECT SupplierName, City, Country
+<div class="pl" id="p7-3"><div class="k">Sorok átvétele másik táblából</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">INSERT INTO Customers (CustomerName, City, Country) SELECT SupplierName, City, Country
 FROM Suppliers
 WHERE Country = N&#x27;Italy&#x27;;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>INSERT INTO Customers (CustomerName, City, Country) SELECT SupplierName, City, Country
 FROM Suppliers
 WHERE Country = &#x27;Italy&#x27;;</pre></details></div>
-<div class="pl" id="p7-4"><div class="k">Egy vevő városának módosítása</div><pre>UPDATE Customers
+<div class="pl" id="p7-4"><div class="k">Egy vevő városának módosítása</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">UPDATE Customers
 SET City = N&#x27;Pécs&#x27;, PostalCode = N&#x27;7621&#x27;
 WHERE CustomerName = N&#x27;Napfény Kft.&#x27;;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>UPDATE Customers
 SET City = &#x27;Pécs&#x27;, PostalCode = &#x27;7621&#x27;
 WHERE CustomerName = &#x27;Napfény Kft.&#x27;;</pre></details></div>
-<div class="pl" id="p7-5"><div class="k">Áremelés 10%-kal egy kategóriában</div><pre>UPDATE Products SET Price = Price * 1.1 WHERE CategoryID = 1;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p7-6"><div class="k">Módosítás egy másik tábla alapján</div><pre>UPDATE p
+<div class="pl" id="p7-5"><div class="k">Áremelés 10%-kal egy kategóriában</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">UPDATE Products SET Price = Price * 1.1 WHERE CategoryID = 1;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p7-6"><div class="k">Módosítás egy másik tábla alapján</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">UPDATE p
 SET p.Price = p.Price - 1
 FROM Products AS p
 JOIN Categories AS k ON k.CategoryID = p.CategoryID
@@ -790,17 +798,17 @@ WHERE k.CategoryName = N&#x27;Seafood&#x27;;</pre><button type="button" class="m
 JOIN Categories AS k ON k.CategoryID = p.CategoryID
 SET p.Price = p.Price - 1
 WHERE k.CategoryName = &#x27;Seafood&#x27;;</pre></details></div>
-<div class="pl" id="p7-7"><div class="k">Üres mezők kitöltése</div><pre>UPDATE Customers SET Address = N&#x27;ismeretlen&#x27; WHERE Address IS NULL;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>UPDATE Customers SET Address = &#x27;ismeretlen&#x27; WHERE Address IS NULL;</pre></details></div>
-<div class="pl" id="p7-8"><div class="k">Besorolás beírása egy oszlopba</div><pre>UPDATE Products
+<div class="pl" id="p7-7"><div class="k">Üres mezők kitöltése</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">UPDATE Customers SET Address = N&#x27;ismeretlen&#x27; WHERE Address IS NULL;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>UPDATE Customers SET Address = &#x27;ismeretlen&#x27; WHERE Address IS NULL;</pre></details></div>
+<div class="pl" id="p7-8"><div class="k">Besorolás beírása egy oszlopba</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">UPDATE Products
 SET Unit = CASE WHEN Price &gt;= 40 THEN N&#x27;drága&#x27; WHEN Price &gt;= 15 THEN N&#x27;közepes&#x27; ELSE N&#x27;olcsó&#x27; END;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>UPDATE Products
 SET Unit = CASE WHEN Price &gt;= 40 THEN &#x27;drága&#x27; WHEN Price &gt;= 15 THEN &#x27;közepes&#x27; ELSE &#x27;olcsó&#x27; END;</pre></details></div>
-<div class="pl" id="p7-9"><div class="k">Törlés feltétellel</div><pre>DELETE FROM OrderDetails WHERE Quantity &lt; 3;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p7-10"><div class="k">Törlés egy másik tábla alapján</div><pre>DELETE
+<div class="pl" id="p7-9"><div class="k">Törlés feltétellel</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">DELETE FROM OrderDetails WHERE Quantity &lt; 3;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p7-10"><div class="k">Törlés egy másik tábla alapján</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">DELETE
 FROM OrderDetails
 WHERE ProductID IN (SELECT ProductID FROM Products WHERE Price &gt; 60);</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p7-11"><div class="k">A tábla másolata, módosítás előtti mentésnek</div><pre>SELECT * INTO Products_mentes FROM Products;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>CREATE TABLE Products_mentes AS SELECT * FROM Products;</pre></details></div>
-<div class="pl" id="p7-12"><div class="k">Minden sor törlése, a számláló is újraindul</div><pre>TRUNCATE TABLE Products_mentes;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p7-13"><div class="k">A tábla törlése</div><pre>DROP TABLE IF EXISTS Products_mentes;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p7-11"><div class="k">A tábla másolata, módosítás előtti mentésnek</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT * INTO Products_mentes FROM Products;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>CREATE TABLE Products_mentes AS SELECT * FROM Products;</pre></details></div>
+<div class="pl" id="p7-12"><div class="k">Minden sor törlése, a számláló is újraindul</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">TRUNCATE TABLE Products_mentes;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p7-13"><div class="k">A tábla törlése</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">DROP TABLE IF EXISTS Products_mentes;</pre><button type="button" class="m">Másolás</button></div>
 <h2 id="b8">8. ADATBÁZIS, TÁBLA LÉTREHOZÁSA ÉS ÁTALAKÍTÁSA<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha új adatbázis, tábla, oszlop, kulcs, megszorítás vagy index kell.</p>
 <div class="blk sab"><div class="lab"><span>SSMS – új tábla</span><button type="button" class="m">Másolás</button></div><pre contenteditable="plaintext-only" spellcheck="false"><span class="s">DROP TABLE IF EXISTS <span class="ir">Autok</span>;</span><span class="c">                                     -- hogy újra is futtatható legyen</span>
 <span class="s">CREATE TABLE <span class="ir">Autok</span> (</span>
@@ -813,48 +821,48 @@ WHERE ProductID IN (SELECT ProductID FROM Products WHERE Price &gt; 60);</pre><b
 <button type="button" class="kap o5" data-b="E" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">E</button><span class="opt o5 ki" data-b="E"><span class="kk">-- </span>, <span class="ir">Felvetel</span> datetime DEFAULT GETDATE()<span class="c">                        -- ha a felvitel ideje magától kerüljön bele</span></span>
 <span class="s">);</span></pre></div>
 <p><b>Típusok:</b> <code>int</code> egész · <code>decimal(10,2)</code> ár · <code>nvarchar(50)</code> szöveg ékezettel · <code>varchar(50)</code> szöveg ékezet nélkül · <code>char(4)</code> fix hossz · <code>date</code> dátum · <code>datetime</code> dátum és idő · <code>bit</code> igen/nem (1/0)</p>
-<h3>Kész példák</h3><div class="pl" id="p8-0"><div class="k">Új adatbázis</div><pre>CREATE DATABASE Gyakorlo_uj;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>CREATE DATABASE Gyakorlo_uj CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci;</pre></details></div>
-<div class="pl" id="p8-1"><div class="k">Adatbázis átnevezése</div><pre>ALTER DATABASE Gyakorlo_uj MODIFY NAME = Gyakorlo_regi;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>CREATE DATABASE Gyakorlo_regi;
+<h3>Kész példák</h3><div class="pl" id="p8-0"><div class="k">Új adatbázis</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">CREATE DATABASE Gyakorlo_uj;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>CREATE DATABASE Gyakorlo_uj CHARACTER SET utf8mb4 COLLATE utf8mb4_hungarian_ci;</pre></details></div>
+<div class="pl" id="p8-1"><div class="k">Adatbázis átnevezése</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">ALTER DATABASE Gyakorlo_uj MODIFY NAME = Gyakorlo_regi;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>CREATE DATABASE Gyakorlo_regi;
 DROP DATABASE Gyakorlo_uj;   -- átnevezni nem lehet: új adatbázis, a tartalom mysqldumppal vihető át</pre></details></div>
-<div class="pl" id="p8-2"><div class="k">Adatbázis törlése, akkor is, ha valaki használja</div><pre>USE master;
+<div class="pl" id="p8-2"><div class="k">Adatbázis törlése, akkor is, ha valaki használja</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">USE master;
 ALTER DATABASE Gyakorlo_regi SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
 DROP DATABASE Gyakorlo_regi;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>DROP DATABASE IF EXISTS Gyakorlo_regi;</pre></details></div>
-<div class="pl" id="p8-3"><div class="k">Nézet, eljárás, függvény, trigger törlése</div><pre>DROP VIEW IF EXISTS dbo.NemetVevok;
+<div class="pl" id="p8-3"><div class="k">Nézet, eljárás, függvény, trigger törlése</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">DROP VIEW IF EXISTS dbo.NemetVevok;
 DROP PROCEDURE IF EXISTS dbo.VevokOrszagbol;
 DROP FUNCTION IF EXISTS dbo.Brutto;
 DROP TRIGGER IF EXISTS dbo.trg_ArValtozas;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>DROP VIEW IF EXISTS NemetVevok;
 DROP PROCEDURE IF EXISTS VevokOrszagbol;
 DROP FUNCTION IF EXISTS Brutto;
 DROP TRIGGER IF EXISTS trg_ArValtozas;</pre></details></div>
-<div class="pl" id="p8-4"><div class="k">Új oszlop</div><pre>ALTER TABLE Customers ADD Email varchar(100);</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p8-5"><div class="k">Új oszlop kiszámolt értékkel feltöltve (két lépés)</div><pre>ALTER TABLE Products ADD Brutto decimal(10,2);
+<div class="pl" id="p8-4"><div class="k">Új oszlop</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">ALTER TABLE Customers ADD Email varchar(100);</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p8-5"><div class="k">Új oszlop kiszámolt értékkel feltöltve (két lépés)</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">ALTER TABLE Products ADD Brutto decimal(10,2);
 GO
 UPDATE Products SET Brutto = Price * 1.27;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>ALTER TABLE Products ADD Brutto decimal(10,2);
 UPDATE Products SET Brutto = Price * 1.27;</pre></details></div>
-<div class="pl" id="p8-6"><div class="k">Oszlop típusának módosítása</div><pre>ALTER TABLE Customers ALTER COLUMN Email nvarchar(200);</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>ALTER TABLE Customers MODIFY COLUMN Email varchar(200);</pre></details></div>
-<div class="pl" id="p8-7"><div class="k">Oszlop legyen kötelező (előtte ne legyen benne üres)</div><pre>UPDATE Customers SET Country = N&#x27;?&#x27; WHERE Country IS NULL;
+<div class="pl" id="p8-6"><div class="k">Oszlop típusának módosítása</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">ALTER TABLE Customers ALTER COLUMN Email nvarchar(200);</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>ALTER TABLE Customers MODIFY COLUMN Email varchar(200);</pre></details></div>
+<div class="pl" id="p8-7"><div class="k">Oszlop legyen kötelező (előtte ne legyen benne üres)</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">UPDATE Customers SET Country = N&#x27;?&#x27; WHERE Country IS NULL;
 ALTER TABLE Customers ALTER COLUMN Country nvarchar(30) NOT NULL;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>UPDATE Customers SET Country = &#x27;?&#x27; WHERE Country IS NULL;
 ALTER TABLE Customers MODIFY COLUMN Country varchar(30) NOT NULL;</pre></details></div>
-<div class="pl" id="p8-8"><div class="k">Oszlop átnevezése</div><pre>EXEC sp_rename &#x27;Customers.Email&#x27;, &#x27;EmailCim&#x27;, &#x27;COLUMN&#x27;;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>ALTER TABLE Customers RENAME COLUMN Email TO EmailCim;</pre></details></div>
-<div class="pl" id="p8-9"><div class="k">Feltétel egy oszlopra</div><pre>ALTER TABLE Products ADD CONSTRAINT CK_Ar CHECK (Price &gt;= 0);</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p8-10"><div class="k">Alapértelmezett érték</div><pre>ALTER TABLE Products ADD CONSTRAINT DF_Unit DEFAULT N&#x27;1 db&#x27; FOR Unit;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>ALTER TABLE Products ALTER COLUMN Unit SET DEFAULT &#x27;1 db&#x27;;</pre></details></div>
-<div class="pl" id="p8-11"><div class="k">Ne ismétlődhessen</div><pre>ALTER TABLE Shippers ADD CONSTRAINT UQ_Nev UNIQUE (ShipperName);</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p8-12"><div class="k">Elsődleges kulcs egy meglévő táblára</div><pre>CREATE TABLE Raktar (Kod int NOT NULL, Nev nvarchar(50));
+<div class="pl" id="p8-8"><div class="k">Oszlop átnevezése</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">EXEC sp_rename &#x27;Customers.Email&#x27;, &#x27;EmailCim&#x27;, &#x27;COLUMN&#x27;;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>ALTER TABLE Customers RENAME COLUMN Email TO EmailCim;</pre></details></div>
+<div class="pl" id="p8-9"><div class="k">Feltétel egy oszlopra</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">ALTER TABLE Products ADD CONSTRAINT CK_Ar CHECK (Price &gt;= 0);</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p8-10"><div class="k">Alapértelmezett érték</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">ALTER TABLE Products ADD CONSTRAINT DF_Unit DEFAULT N&#x27;1 db&#x27; FOR Unit;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>ALTER TABLE Products ALTER COLUMN Unit SET DEFAULT &#x27;1 db&#x27;;</pre></details></div>
+<div class="pl" id="p8-11"><div class="k">Ne ismétlődhessen</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">ALTER TABLE Shippers ADD CONSTRAINT UQ_Nev UNIQUE (ShipperName);</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p8-12"><div class="k">Elsődleges kulcs egy meglévő táblára</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">CREATE TABLE Raktar (Kod int NOT NULL, Nev nvarchar(50));
 ALTER TABLE Raktar ADD CONSTRAINT PK_Raktar PRIMARY KEY (Kod);</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>CREATE TABLE Raktar (Kod int NOT NULL, Nev varchar(50));
 ALTER TABLE Raktar ADD CONSTRAINT PK_Raktar PRIMARY KEY (Kod);</pre></details></div>
-<div class="pl" id="p8-13"><div class="k">Idegen kulcs egy meglévő táblára</div><pre>ALTER TABLE Products ADD RaktarKod int;
+<div class="pl" id="p8-13"><div class="k">Idegen kulcs egy meglévő táblára</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">ALTER TABLE Products ADD RaktarKod int;
 GO
 ALTER TABLE Products ADD CONSTRAINT FK_Raktar FOREIGN KEY (RaktarKod) REFERENCES Raktar(Kod);</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>ALTER TABLE Products ADD RaktarKod int;
 ALTER TABLE Products ADD CONSTRAINT FK_Raktar FOREIGN KEY (RaktarKod) REFERENCES Raktar(Kod);</pre></details></div>
-<div class="pl" id="p8-14"><div class="k">Megszorítás törlése</div><pre>ALTER TABLE Products DROP CONSTRAINT CK_Ar;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p8-15"><div class="k">Oszlop törlése</div><pre>ALTER TABLE Customers DROP COLUMN EmailCim;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p8-16"><div class="k">Tábla átnevezése</div><pre>EXEC sp_rename &#x27;Shippers&#x27;, &#x27;Szallitok&#x27;;
+<div class="pl" id="p8-14"><div class="k">Megszorítás törlése</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">ALTER TABLE Products DROP CONSTRAINT CK_Ar;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p8-15"><div class="k">Oszlop törlése</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">ALTER TABLE Customers DROP COLUMN EmailCim;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p8-16"><div class="k">Tábla átnevezése</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">EXEC sp_rename &#x27;Shippers&#x27;, &#x27;Szallitok&#x27;;
 EXEC sp_rename &#x27;Szallitok&#x27;, &#x27;Shippers&#x27;;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>RENAME TABLE Shippers TO Szallitok;
 RENAME TABLE Szallitok TO Shippers;</pre></details></div>
-<div class="pl" id="p8-17"><div class="k">Index a gyorsabb kereséshez</div><pre>CREATE INDEX IX_Customers_Country ON Customers (Country);</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p8-18"><div class="k">Index, ami az ismétlődést is tiltja</div><pre>CREATE UNIQUE INDEX IX_Categories_Nev ON Categories (CategoryName);</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p8-19"><div class="k">Index törlése</div><pre>DROP INDEX IF EXISTS IX_Customers_Country ON Customers;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>DROP INDEX IX_Customers_Country ON Customers;</pre></details></div>
-<div class="pl" id="p8-20"><div class="k">Egy tábla indexei</div><pre>SELECT name, type_desc, is_unique
+<div class="pl" id="p8-17"><div class="k">Index a gyorsabb kereséshez</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">CREATE INDEX IX_Customers_Country ON Customers (Country);</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p8-18"><div class="k">Index, ami az ismétlődést is tiltja</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">CREATE UNIQUE INDEX IX_Categories_Nev ON Categories (CategoryName);</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p8-19"><div class="k">Index törlése</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">DROP INDEX IF EXISTS IX_Customers_Country ON Customers;</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>DROP INDEX IX_Customers_Country ON Customers;</pre></details></div>
+<div class="pl" id="p8-20"><div class="k">Egy tábla indexei</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT name, type_desc, is_unique
 FROM sys.indexes
 WHERE object_id = OBJECT_ID(N&#x27;Customers&#x27;);</pre><button type="button" class="m">Másolás</button><details><summary>MySQL-ben így</summary><pre>SHOW INDEX FROM Customers;</pre></details></div>
 <h2 id="b9">9. NÉZET (VIEW)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha egy lekérdezést névvel el kell menteni, hogy táblaként lehessen használni.</p>
@@ -969,27 +977,27 @@ WHERE object_id = OBJECT_ID(N&#x27;Customers&#x27;);</pre><button type="button" 
 <span class="jel o7">G</span><span class="o7">IF @PROBA &lt;&gt; N&#x27;&#x27; SET @S += N&#x27; EXECUTE AS USER = N&#x27; + QUOTENAME(@NEV, &#x27;&#x27;&#x27;&#x27;) + N&#x27;; SELECT USER_NAME() AS most_o_vagyok; &#x27; + @PROBA + N&#x27;; REVERT;&#x27;;</span>
 <span class="s">EXEC (@S);</span></pre></div>
 <p><b>Elvárt:</b> a szerepkörök és a jogok listája; ha bekapcsoltad a próbát, <b>most_o_vagyok</b> alatt az ő neve.</p>
-<h3>Kész példák</h3><div class="pl" id="p11-0"><div class="k">Belépés a szerverre</div><pre>CREATE LOGIN vz WITH PASSWORD = N&#x27;Password123&#x27;, CHECK_POLICY = OFF;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p11-1"><div class="k">Felhasználó az adatbázisban (előtte: USE)</div><pre>USE Gyakorlo;
+<h3>Kész példák</h3><div class="pl" id="p11-0"><div class="k">Belépés a szerverre</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">CREATE LOGIN vz WITH PASSWORD = N&#x27;Password123&#x27;, CHECK_POLICY = OFF;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p11-1"><div class="k">Felhasználó az adatbázisban (előtte: USE)</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">USE Gyakorlo;
 CREATE USER vz FOR LOGIN vz;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p11-2"><div class="k">Minden táblát olvashat, írhat</div><pre>ALTER ROLE db_datareader ADD MEMBER vz;
+<div class="pl" id="p11-2"><div class="k">Minden táblát olvashat, írhat</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">ALTER ROLE db_datareader ADD MEMBER vz;
 ALTER ROLE db_datawriter ADD MEMBER vz;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p11-3"><div class="k">Mindent megtehet az adatbázisban</div><pre>ALTER ROLE db_owner ADD MEMBER vz;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p11-4"><div class="k">Jog egy táblára</div><pre>GRANT SELECT, INSERT, UPDATE ON Customers TO vz;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p11-5"><div class="k">Jog egy tábla néhány oszlopára</div><pre>GRANT SELECT ON Employees (LastName, FirstName) TO vz;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p11-6"><div class="k">Tiltás, jog visszavonása</div><pre>DENY DELETE ON Customers TO vz;
+<div class="pl" id="p11-3"><div class="k">Mindent megtehet az adatbázisban</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">ALTER ROLE db_owner ADD MEMBER vz;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p11-4"><div class="k">Jog egy táblára</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">GRANT SELECT, INSERT, UPDATE ON Customers TO vz;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p11-5"><div class="k">Jog egy tábla néhány oszlopára</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">GRANT SELECT ON Employees (LastName, FirstName) TO vz;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p11-6"><div class="k">Tiltás, jog visszavonása</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">DENY DELETE ON Customers TO vz;
 REVOKE INSERT ON Customers FROM vz;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p11-7"><div class="k">Saját szerepkör több embernek</div><pre>CREATE ROLE konyveles;
+<div class="pl" id="p11-7"><div class="k">Saját szerepkör több embernek</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">CREATE ROLE konyveles;
 GRANT SELECT ON Orders TO konyveles;
 ALTER ROLE konyveles ADD MEMBER vz;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p11-8"><div class="k">Windows-felhasználó vagy AD-csoport beengedése</div><pre>CREATE LOGIN [CEG\G_Penzugy] FROM WINDOWS;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p11-9"><div class="k">Kipróbálás az ő nevében</div><pre>EXECUTE AS USER = &#x27;vz&#x27;;
+<div class="pl" id="p11-8"><div class="k">Windows-felhasználó vagy AD-csoport beengedése</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">CREATE LOGIN [CEG\G_Penzugy] FROM WINDOWS;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p11-9"><div class="k">Kipróbálás az ő nevében</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">EXECUTE AS USER = &#x27;vz&#x27;;
 SELECT USER_NAME() AS most_o_vagyok, COUNT(*) AS vevok FROM Customers;
 REVERT;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p11-10"><div class="k">Jelszócsere, letiltás, engedélyezés</div><pre>ALTER LOGIN vz WITH PASSWORD = N&#x27;Titok2026!&#x27;;
+<div class="pl" id="p11-10"><div class="k">Jelszócsere, letiltás, engedélyezés</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">ALTER LOGIN vz WITH PASSWORD = N&#x27;Titok2026!&#x27;;
 ALTER LOGIN vz DISABLE;
 ALTER LOGIN vz ENABLE;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p11-11"><div class="k">Törlés (előbb a felhasználó, aztán a belépés)</div><pre>ALTER ROLE konyveles DROP MEMBER vz;
+<div class="pl" id="p11-11"><div class="k">Törlés (előbb a felhasználó, aztán a belépés)</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">ALTER ROLE konyveles DROP MEMBER vz;
 DROP USER vz;
 DROP ROLE konyveles;
 DROP LOGIN vz;</pre><button type="button" class="m">Másolás</button></div>
@@ -1018,30 +1026,30 @@ DROP LOGIN vz;</pre><button type="button" class="m">Másolás</button></div>
 <span class="s">FROM msdb.dbo.backupset AS b JOIN msdb.dbo.backupmediafamily AS f ON f.media_set_id = b.media_set_id</span>
 <span class="s">ORDER BY b.backup_finish_date DESC;</span></pre></div>
 <p><b>Elvárt:</b> <b>The backup set on file 1 is valid.</b> · a lista tetején a most készült mentés.</p>
-<h3>Kész példák</h3><div class="pl" id="p12-0"><div class="k">Teljes mentés, egy sorban</div><pre>BACKUP DATABASE Gyakorlo TO DISK = N&#x27;Gyakorlo.bak&#x27; WITH INIT;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p12-1"><div class="k">Különbségi mentés: csak ami a legutóbbi teljes mentés óta változott</div><pre>BACKUP DATABASE Gyakorlo TO DISK = N&#x27;Gyakorlo_kul.bak&#x27; WITH DIFFERENTIAL, INIT;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p12-2"><div class="k">Naplómentés (előtte FULL helyreállítási mód és teljes mentés)</div><pre>ALTER DATABASE Gyakorlo SET RECOVERY FULL;
+<h3>Kész példák</h3><div class="pl" id="p12-0"><div class="k">Teljes mentés, egy sorban</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">BACKUP DATABASE Gyakorlo TO DISK = N&#x27;Gyakorlo.bak&#x27; WITH INIT;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p12-1"><div class="k">Különbségi mentés: csak ami a legutóbbi teljes mentés óta változott</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">BACKUP DATABASE Gyakorlo TO DISK = N&#x27;Gyakorlo_kul.bak&#x27; WITH DIFFERENTIAL, INIT;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p12-2"><div class="k">Naplómentés (előtte FULL helyreállítási mód és teljes mentés)</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">ALTER DATABASE Gyakorlo SET RECOVERY FULL;
 BACKUP DATABASE Gyakorlo TO DISK = N&#x27;Gyakorlo.bak&#x27; WITH INIT;
 BACKUP LOG Gyakorlo TO DISK = N&#x27;Gyakorlo.trn&#x27; WITH INIT;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p12-3"><div class="k">Hová kerül a mentés, ha csak fájlnevet adok?</div><pre>SELECT SERVERPROPERTY(&#x27;InstanceDefaultBackupPath&#x27;) AS mentesek, SERVERPROPERTY(&#x27;InstanceDefaultDataPath&#x27;) AS adatfajlok;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p12-4"><div class="k">Mi van a mentésfájlban?</div><pre>RESTORE HEADERONLY FROM DISK = N&#x27;Gyakorlo.bak&#x27;;
+<div class="pl" id="p12-3"><div class="k">Hová kerül a mentés, ha csak fájlnevet adok?</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">SELECT SERVERPROPERTY(&#x27;InstanceDefaultBackupPath&#x27;) AS mentesek, SERVERPROPERTY(&#x27;InstanceDefaultDataPath&#x27;) AS adatfajlok;</pre><button type="button" class="m">Másolás</button></div>
+<div class="pl" id="p12-4"><div class="k">Mi van a mentésfájlban?</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">RESTORE HEADERONLY FROM DISK = N&#x27;Gyakorlo.bak&#x27;;
 RESTORE FILELISTONLY FROM DISK = N&#x27;Gyakorlo.bak&#x27;;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p12-5"><div class="k">Visszaállítás a régi helyére (a mostani adat elvész!)</div><pre>USE master;
+<div class="pl" id="p12-5"><div class="k">Visszaállítás a régi helyére (a mostani adat elvész!)</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">USE master;
 ALTER DATABASE Gyakorlo SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
 RESTORE DATABASE Gyakorlo FROM DISK = N&#x27;Gyakorlo.bak&#x27; WITH REPLACE;
 ALTER DATABASE Gyakorlo SET MULTI_USER;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p12-6"><div class="k">Teljes + különbségi mentés visszaállítása</div><pre>USE master;
+<div class="pl" id="p12-6"><div class="k">Teljes + különbségi mentés visszaállítása</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">USE master;
 ALTER DATABASE Gyakorlo SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
 RESTORE DATABASE Gyakorlo FROM DISK = N&#x27;Gyakorlo.bak&#x27; WITH REPLACE, NORECOVERY;
 RESTORE DATABASE Gyakorlo FROM DISK = N&#x27;Gyakorlo_kul.bak&#x27; WITH RECOVERY;
 ALTER DATABASE Gyakorlo SET MULTI_USER;</pre><button type="button" class="m">Másolás</button></div>
 <h2 id="b13">13. ADATOK FÁJLBÓL ÉS FÁJLBA<a class="fel" href="#kereso">↑ kereső</a></h2><p>A fájlt <b>az SQL Server gépe</b> olvassa, ezért ott legyen, és a szolgáltatás is hozzáférjen (például <code>C:\Adat</code>). Kattintva: adatbázis → jobb klikk → Tasks → Import Flat File.</p>
-<h3>Kész példák</h3><div class="pl" id="p13-0"><div class="k">CSV beolvasása egy meglévő táblába</div><pre>DROP TABLE IF EXISTS Dolgozok;
+<h3>Kész példák</h3><div class="pl" id="p13-0"><div class="k">CSV beolvasása egy meglévő táblába</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">DROP TABLE IF EXISTS Dolgozok;
 CREATE TABLE Dolgozok (Nev nvarchar(60), Osztaly nvarchar(40), Fizetes int);
 BULK INSERT Dolgozok FROM &#x27;C:\Adat\dolgozok.csv&#x27;
 WITH (FORMAT = &#x27;CSV&#x27;, FIRSTROW = 2, FIELDTERMINATOR = &#x27;;&#x27;, ROWTERMINATOR = &#x27;\n&#x27;, CODEPAGE = &#x27;65001&#x27;);   -- Linuxon készült fájlnál: ROWTERMINATOR = &#x27;0x0a&#x27;
 SELECT * FROM Dolgozok;</pre><button type="button" class="m">Másolás</button></div>
-<div class="pl" id="p13-1"><div class="k">Tabulátorral tagolt TXT beolvasása</div><pre>BULK INSERT Dolgozok FROM &#x27;C:\Adat\dolgozok.txt&#x27;
+<div class="pl" id="p13-1"><div class="k">Tabulátorral tagolt TXT beolvasása</div><pre contenteditable="plaintext-only" spellcheck="false" title="Átírható">BULK INSERT Dolgozok FROM &#x27;C:\Adat\dolgozok.txt&#x27;
 WITH (FIRSTROW = 2, FIELDTERMINATOR = &#x27;\t&#x27;, ROWTERMINATOR = &#x27;\n&#x27;, CODEPAGE = &#x27;65001&#x27;);</pre><button type="button" class="m">Másolás</button></div>
 <h3>Kiírás fájlba</h3><p>SSMS-ben: az eredményre jobb klikk → Save Results As → CSV. Szkripttel:</p><div class="blk H"><div class="lab"><span>PowerShell – lekérdezés eredménye CSV-be</span><button type="button" class="m">Másolás</button></div><pre>sqlcmd -S .\SQLEXPRESS -E -C -d Gyakorlo -Q &quot;SET NOCOUNT ON; SELECT CustomerName, Country FROM Customers;&quot; -s &quot;;&quot; -W -f 65001 -o C:\SQL\vevok.csv<span class="c">      # a 2. sorban vonalak lesznek; fejléc nélkül: -h -1</span></pre></div>
 <h2 id="b14">14. A SZERVER ÁLLAPOTA<a class="fel" href="#kereso">↑ kereső</a></h2><p>Verzió, méretek, ki van bent, ki tart fel kit, mikor volt mentés. Nincs mit átírni.</p>
@@ -1062,7 +1070,7 @@ WITH (FIRSTROW = 2, FIELDTERMINATOR = &#x27;\t&#x27;, ROWTERMINATOR = &#x27;\n&#
 <span class="s">GROUP BY d.name ORDER BY utolso_mentes;</span>
 <span class="c">-- 6. Belépések (loginok)</span>
 <span class="s">SELECT name, type_desc, is_disabled, create_date FROM sys.server_principals WHERE type IN (&#x27;S&#x27;, &#x27;U&#x27;) AND name NOT LIKE N&#x27;##%&#x27;;</span></pre></div>
-<h2 id="hibak">15. GYAKORI HIBÁK<a class="fel" href="#kereso">↑ kereső</a></h2><div class="kt"><table><tr><th>Hibaüzenet</th><th>Miért?</th><th>Megoldás</th></tr><tr><td><b>Invalid object name &#x27;X&#x27;</b></td><td>nincs ilyen tábla: rossz adatbázis van kiválasztva, vagy elírás</td><td><code>USE Adatbázis;</code> az elejére, vagy válaszd ki bal felül a legördülőben</td></tr><tr><td><b>Incorrect syntax near &#x27;#&#x27;</b></td><td>a megjegyzés # jellel kezdődik</td><td><code>-- megjegyzés</code></td></tr><tr><td><b>Invalid column name &#x27;X&#x27;</b></td><td>elírt oszlopnév, vagy a szöveg macskakörömben van</td><td>szöveg mindig aposztrófban: <code>N'Berlin'</code></td></tr><tr><td><b>Incorrect syntax near &#x27;X&#x27;</b></td><td>a hiba a kiírt szó ELŐTT van: hiányzó vessző, zárójel, aposztróf; vagy MySQL-es írásmód</td><td><code>LIMIT 3</code> helyett <code>TOP (3)</code></td></tr><tr><td><b>… not contained in either an aggregate function or the GROUP BY clause</b></td><td>a SELECT-ben olyan oszlop van, ami a GROUP BY-ban nincs</td><td>írd be a GROUP BY-ba is, vagy tedd COUNT/SUM/MAX közé</td></tr><tr><td><b>An aggregate may not appear in the WHERE clause</b></td><td>COUNT, SUM a WHERE-ben</td><td><code>HAVING COUNT(*) &gt; 5</code></td></tr><tr><td><b>Ambiguous column name &#x27;X&#x27;</b></td><td>az oszlop két táblában is megvan</td><td>elé a tábla rövid neve: <code>c.CustomerID</code></td></tr><tr><td><b>Subquery returned more than 1 value</b></td><td>az allekérdezés több sort ad, de előtte = áll</td><td><code>=</code> helyett <code>IN</code>, vagy belül MAX, TOP (1)</td></tr><tr><td><b>Conversion failed… / Error converting data type</b></td><td>számhoz szöveget adsz</td><td><code>CONCAT(Price, N' Ft')</code></td></tr><tr><td><b>0 az eredmény osztásnál</b></td><td>két egész szám osztása egész: 5 / 10 = 0</td><td><code>5 * 1.0 / 10</code></td></tr><tr><td><b>Cannot insert the value NULL into column</b></td><td>kötelező oszlop kimaradt</td><td>add meg az értékét az INSERT-ben</td></tr><tr><td><b>Violation of PRIMARY KEY / UNIQUE constraint</b></td><td>már van ilyen kulcsú sor</td><td>más érték, vagy előbb IF NOT EXISTS</td></tr><tr><td><b>conflicted with the FOREIGN KEY / REFERENCE constraint</b></td><td>a másik táblában nincs ilyen azonosító, vagy törlésnél még hivatkoznak rá</td><td>előbb a másik táblába vidd fel, illetve előbb onnan töröld</td></tr><tr><td><b>Cannot insert explicit value for identity column</b></td><td>az azonosítót magától adja</td><td>hagyd ki az INSERT oszlopai közül</td></tr><tr><td><b>There is already an object named &#x27;X&#x27;</b></td><td>a tábla vagy nézet már létezik</td><td><code>DROP TABLE IF EXISTS X;</code> elé, nézetnél <code>CREATE OR ALTER VIEW</code></td></tr><tr><td><b>&#x27;CREATE VIEW&#x27; must be the first statement in a query batch</b></td><td>van előtte más utasítás</td><td>elé egy sorba: <code>GO</code></td></tr><tr><td><b>Cannot drop database … because it is currently in use</b></td><td>valaki (akár a másik ablakod) még használja</td><td><code>USE master;</code>, majd <code>ALTER DATABASE X SET SINGLE_USER WITH ROLLBACK IMMEDIATE;</code>, utána DROP</td></tr><tr><td><b>LIKE N&#x27;S%&#x27; nem hozza Szegedet, LIKE N&#x27;C%&#x27; nem hozza a Csokoládét</b></td><td>magyar beállítású szerveren (Hungarian_CI_AS) a cs, sz, zs, gy, ny, ty külön betű</td><td><code>WHERE City COLLATE Latin1_General_CI_AS LIKE N'S%'</code></td></tr><tr><td><b>üres az eredmény NOT IN-nél</b></td><td>a belső listában van NULL</td><td>a belső lekérdezésbe: <code>WHERE oszlop IS NOT NULL</code>, vagy NOT EXISTS</td></tr><tr><td><b>The certificate chain was issued by an authority that is not trusted</b></td><td>a szerver saját tanúsítványt használ</td><td>SSMS: <b>Trust server certificate</b> pipa; sqlcmd: <code>-C</code></td></tr><tr><td><b>Login failed for user &#x27;X&#x27;</b></td><td>rossz jelszó, letiltott belépés, vagy csak Windows-hitelesítés van bekapcsolva</td><td>SQL-belépés bekapcsolása: 0. blokk</td></tr><tr><td><b>Error Locating Server/Instance Specified</b></td><td>nem fut a szolgáltatás, vagy elírt példánynév</td><td><code>Start-Service 'MSSQL$SQLEXPRESS'</code> (rendszergazdai PowerShell)</td></tr><tr><td><b>piros aláhúzás egy létező táblán</b></td><td>az SSMS még a régi állapotra emlékszik</td><td>Ctrl+Shift+R</td></tr></table></div>
+<h2 id="hibak">15. GYAKORI HIBÁK<a class="fel" href="#kereso">↑ kereső</a></h2><div class="kt"><table><tr><th>Hibaüzenet</th><th>Miért?</th><th>Megoldás</th></tr><tr><td><b>Invalid object name &#x27;X&#x27;</b></td><td>nincs ilyen tábla: rossz adatbázis van kiválasztva, vagy elírás</td><td><code>USE Adatbázis;</code> az elejére, vagy válaszd ki bal felül a legördülőben</td></tr><tr><td><b>Incorrect syntax near &#x27;#&#x27;</b></td><td>a megjegyzés # jellel kezdődik</td><td><code>-- megjegyzés</code></td></tr><tr><td><b>Invalid column name &#x27;X&#x27;</b></td><td>elírt oszlopnév, vagy a szöveg macskakörömben van</td><td>szöveg mindig aposztrófban: <code>N'Berlin'</code></td></tr><tr><td><b>Incorrect syntax near &#x27;X&#x27;</b></td><td>a hiba a kiírt szó ELŐTT van: hiányzó vessző, zárójel, aposztróf; vagy MySQL-es írásmód</td><td><code>LIMIT 3</code> helyett <code>TOP (3)</code></td></tr><tr><td><b>… not contained in either an aggregate function or the GROUP BY clause</b></td><td>a SELECT-ben olyan oszlop van, ami a GROUP BY-ban nincs</td><td>írd be a GROUP BY-ba is, vagy tedd COUNT/SUM/MAX közé</td></tr><tr><td><b>An aggregate may not appear in the WHERE clause</b></td><td>COUNT, SUM a WHERE-ben</td><td><code>HAVING COUNT(*) &gt; 5</code></td></tr><tr><td><b>Ambiguous column name &#x27;X&#x27;</b></td><td>az oszlop két táblában is megvan</td><td>elé a tábla rövid neve: <code>c.CustomerID</code></td></tr><tr><td><b>Subquery returned more than 1 value</b></td><td>az allekérdezés több sort ad, de előtte = áll</td><td><code>=</code> helyett <code>IN</code>, vagy belül MAX, TOP (1)</td></tr><tr><td><b>Conversion failed… / Error converting data type</b></td><td>számhoz szöveget adsz</td><td><code>CONCAT(Price, N' Ft')</code></td></tr><tr><td><b>Arithmetic overflow error converting expression to data type int</b></td><td>az összeg vagy a szorzat nagyobb kb. 2,1 milliárdnál</td><td><code>SUM(CAST(oszlop AS bigint)) * 1000</code></td></tr><tr><td><b>0 az eredmény osztásnál</b></td><td>két egész szám osztása egész: 5 / 10 = 0</td><td><code>5 * 1.0 / 10</code></td></tr><tr><td><b>Cannot insert the value NULL into column</b></td><td>kötelező oszlop kimaradt</td><td>add meg az értékét az INSERT-ben</td></tr><tr><td><b>Violation of PRIMARY KEY / UNIQUE constraint</b></td><td>már van ilyen kulcsú sor</td><td>más érték, vagy előbb IF NOT EXISTS</td></tr><tr><td><b>conflicted with the FOREIGN KEY / REFERENCE constraint</b></td><td>a másik táblában nincs ilyen azonosító, vagy törlésnél még hivatkoznak rá</td><td>előbb a másik táblába vidd fel, illetve előbb onnan töröld</td></tr><tr><td><b>Cannot insert explicit value for identity column</b></td><td>az azonosítót magától adja</td><td>hagyd ki az INSERT oszlopai közül</td></tr><tr><td><b>There is already an object named &#x27;X&#x27;</b></td><td>a tábla vagy nézet már létezik</td><td><code>DROP TABLE IF EXISTS X;</code> elé, nézetnél <code>CREATE OR ALTER VIEW</code></td></tr><tr><td><b>&#x27;CREATE VIEW&#x27; must be the first statement in a query batch</b></td><td>van előtte más utasítás</td><td>elé egy sorba: <code>GO</code></td></tr><tr><td><b>Cannot drop database … because it is currently in use</b></td><td>valaki (akár a másik ablakod) még használja</td><td><code>USE master;</code>, majd <code>ALTER DATABASE X SET SINGLE_USER WITH ROLLBACK IMMEDIATE;</code>, utána DROP</td></tr><tr><td><b>LIKE N&#x27;S%&#x27; nem hozza Szegedet, LIKE N&#x27;C%&#x27; nem hozza a Csokoládét</b></td><td>magyar beállítású szerveren (Hungarian_CI_AS) a cs, sz, zs, gy, ny, ty külön betű</td><td><code>WHERE City COLLATE Latin1_General_CI_AS LIKE N'S%'</code></td></tr><tr><td><b>üres az eredmény NOT IN-nél</b></td><td>a belső listában van NULL</td><td>a belső lekérdezésbe: <code>WHERE oszlop IS NOT NULL</code>, vagy NOT EXISTS</td></tr><tr><td><b>The certificate chain was issued by an authority that is not trusted</b></td><td>a szerver saját tanúsítványt használ</td><td>SSMS: <b>Trust server certificate</b> pipa; sqlcmd: <code>-C</code></td></tr><tr><td><b>Login failed for user &#x27;X&#x27;</b></td><td>rossz jelszó, letiltott belépés, vagy csak Windows-hitelesítés van bekapcsolva</td><td>SQL-belépés bekapcsolása: 0. blokk</td></tr><tr><td><b>Error Locating Server/Instance Specified</b></td><td>nem fut a szolgáltatás, vagy elírt példánynév</td><td><code>Start-Service 'MSSQL$SQLEXPRESS'</code> (rendszergazdai PowerShell)</td></tr><tr><td><b>piros aláhúzás egy létező táblán</b></td><td>az SSMS még a régi állapotra emlékszik</td><td>Ctrl+Shift+R</td></tr></table></div>
 <h2 id="mysql">16. MYSQL-ELTÉRÉSEK<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha a vizsgán MySQL lenne: a lekérdezések nagy része ugyanaz, ezek térnek el. A MySQL telepítése, felhasználó, távoli elérés, mentés Linuxon: <a href="../bash/osszefoglalo.html#b24">Bash-jegyzet, 24. blokk</a>.</p><div class="kt"><table><tr><th>Mi?</th><th>SQL Server</th><th>MySQL</th></tr><tr><td>az első 3 sor</td><td><code>SELECT TOP (3) … ORDER BY …</code></td><td><code>SELECT … ORDER BY … LIMIT 3</code></td></tr><tr><td>a 4. sor</td><td><code>ORDER BY … OFFSET 3 ROWS FETCH NEXT 1 ROWS ONLY</code></td><td><code>ORDER BY … LIMIT 3, 1</code></td></tr><tr><td>szöveg ékezettel</td><td><code>N&#x27;Győr&#x27; és nvarchar</code></td><td><code>&#x27;Győr&#x27; és varchar (utf8mb4)</code></td></tr><tr><td>név szóközzel</td><td><code>[Bruttó ár]</code></td><td><code>`Bruttó ár`</code></td></tr><tr><td>automatikus sorszám</td><td><code>IDENTITY(1,1)</code></td><td><code>AUTO_INCREMENT</code></td></tr><tr><td>szöveg összefűzése</td><td><code>&#x27;a&#x27; + &#x27;b&#x27; vagy CONCAT</code></td><td><code>csak CONCAT</code></td></tr><tr><td>ha üres</td><td><code>ISNULL(x, 0)</code></td><td><code>IFNULL(x, 0)</code></td></tr><tr><td>most</td><td><code>GETDATE()</code></td><td><code>NOW()</code></td></tr><tr><td>30 nappal később</td><td><code>DATEADD(day, 30, d)</code></td><td><code>DATE_ADD(d, INTERVAL 30 DAY)</code></td></tr><tr><td>eltelt napok</td><td><code>DATEDIFF(day, régi, új)</code></td><td><code>DATEDIFF(új, régi)</code></td></tr><tr><td>egész osztás</td><td><code>7 / 2 = 3</code></td><td><code>7 / 2 = 3.5 (egész: 7 DIV 2)</code></td></tr><tr><td>lista egy cellában</td><td><code>STRING_AGG(x, &#x27;, &#x27;)</code></td><td><code>GROUP_CONCAT(x SEPARATOR &#x27;, &#x27;)</code></td></tr><tr><td>másolat táblába</td><td><code>SELECT * INTO uj FROM regi</code></td><td><code>CREATE TABLE uj AS SELECT * FROM regi</code></td></tr><tr><td>oszlop típusa</td><td><code>ALTER COLUMN</code></td><td><code>MODIFY COLUMN</code></td></tr><tr><td>FULL JOIN</td><td><code>van</code></td><td><code>nincs: LEFT JOIN + UNION + LEFT JOIN fordítva</code></td></tr><tr><td>nézet lecserélése</td><td><code>CREATE OR ALTER VIEW</code></td><td><code>CREATE OR REPLACE VIEW</code></td></tr><tr><td>eljárás futtatása</td><td><code>EXEC nev @p = &#x27;x&#x27;</code></td><td><code>CALL nev(&#x27;x&#x27;)</code></td></tr><tr><td>felhasználó</td><td><code>CREATE LOGIN + CREATE USER</code></td><td><code>CREATE USER &#x27;nev&#x27;@&#x27;%&#x27; IDENTIFIED BY &#x27;jelszó&#x27;</code></td></tr><tr><td>jog</td><td><code>GRANT SELECT ON tabla TO nev</code></td><td><code>GRANT SELECT ON adatbazis.tabla TO &#x27;nev&#x27;@&#x27;%&#x27;</code></td></tr><tr><td>mentés</td><td><code>BACKUP DATABASE … TO DISK</code></td><td><code>mysqldump adatbazis &gt; mentes.sql</code></td></tr><tr><td>táblák listája</td><td><code>SELECT name FROM sys.tables</code></td><td><code>SHOW TABLES</code></td></tr><tr><td>tábla szerkezete</td><td><code>EXEC sp_help &#x27;tabla&#x27;</code></td><td><code>DESCRIBE tabla</code></td></tr><tr><td>megjegyzés</td><td><code>-- szöveg   vagy   /* szöveg */</code></td><td><code>-- szöveg (szóköz is kell), # szöveg, /* szöveg */</code></td></tr><tr><td>köteg vége</td><td><code>GO</code></td><td><code>nincs; eljárásnál DELIMITER //</code></td></tr><tr><td>táblanév kis- és nagybetű</td><td><code>mindegy</code></td><td><code>Linuxon számít!</code></td></tr></table></div>
 <script>(function(){
 document.querySelectorAll('.sab').forEach(function(b){b.querySelectorAll('.kap').forEach(function(k){k.addEventListener('click',function(e){e.preventDefault();
@@ -1078,4 +1086,4 @@ var i=document.getElementById('ker');if(!i)return;var N=function(s){return s.toL
 var r=[].slice.call(document.querySelectorAll('.ker-t tbody tr')).map(function(t){return[t,N(t.getAttribute('data-k')+' '+t.textContent)]});
 i.addEventListener('input',function(){var w=N(i.value).split(/\s+/).filter(Boolean);r.forEach(function(x){x[0].style.display=w.every(function(q){return x[1].indexOf(q)>=0})?'':'none'})})
 })();</script>
-</body></html>
+<script src="../megoldas.js"></script></body></html>

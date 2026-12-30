@@ -69,6 +69,7 @@ if [ -n "$FELHASZNALOK" ]; then
     echo '== FELHASZNÁLÓK =='
     aws iam list-users --query 'Users[].{Nev:UserName,Letrehozva:CreateDate}' --output table
 fi
+# [-] Mindez a képernyőre és fájlba is
 }
 gyujt 2>&1 | tee adatok.txt
 # [CSV] A gépek listája CSV-be
@@ -79,4 +80,5 @@ if [ -n "$CSV" ]; then
 fi
 # [TOMORIT] Az eredmény tömörítve
 [ -n "$TOMORIT" ] && tar -czf "$TOMORIT" adatok.txt $CSV && tar -tzf "$TOMORIT"
+# [-] A kész fájlok
 ls -lh adatok.txt $CSV $TOMORIT

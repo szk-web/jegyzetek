@@ -49,8 +49,13 @@ if [ -n "$MAPPA" ]; then
 D=/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${V/-/}
 for i in \$(seq 30); do [ -e \$D ] && break; sleep 2; done
 blkid \$D >/dev/null || mkfs.ext4 -q -L "$LEMEZ" \$D
+# pillanatképből készült lemez: ugyanaz az azonosítója (UUID), mint az eredetinek - ha az is ezen a gépen van, kap egy újat
+U=\$(blkid -c /dev/null -s UUID -o value \$D)
+if [ \$(blkid -c /dev/null -t UUID="\$U" -o device | wc -l) -gt 1 ] && ! findmnt -n "\$(readlink -f \$D)" >/dev/null; then
+    e2fsck -fy \$D >/dev/null 2>&1; tune2fs -U random -L "$LEMEZ" \$D >/dev/null
+    U=\$(blkid -c /dev/null -s UUID -o value \$D)
+fi
 mkdir -p "$MAPPA"
-U=\$(blkid -s UUID -o value \$D)
 grep -q "\$U" /etc/fstab || echo "UUID=\$U $MAPPA ext4 defaults,nofail 0 2" >> /etc/fstab
 systemctl daemon-reload; mount -a; resize2fs \$D 2>/dev/null
 df -h "$MAPPA"; ls -la "$MAPPA"
