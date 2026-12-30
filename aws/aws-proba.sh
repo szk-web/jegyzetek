@@ -1,9 +1,10 @@
 #!/bin/bash
-# aws-proba.sh (2026-12-30 / 1): az AWS-jegyzet sablonjai egymás után, az igazi AWS-en. Learner Lab, CloudShell. Nem kérdez semmit.
+# aws-proba.sh (2026-12-30 / 2): az AWS-jegyzet sablonjai egymás után, az igazi AWS-en. Learner Lab, CloudShell. Nem kérdez semmit.
 # bash aws-proba.sh 1   = gépek, lemez, tároló, függvény (kb. 15 perc)
-# bash aws-proba.sh 2   = NAT, terheléselosztó, adatbázis (kb. 25 perc)
+# bash aws-proba.sh 2   = NAT, terheléselosztó, adatbázis (kb. 30 perc)
+# bash aws-proba.sh 3   = a javított lemezes rész, a leadandó (leszűkített) szkriptekkel (kb. 7 perc)
 # Minden neve proba-val kezdődik, a végén mindet törli. Máshoz nem nyúl.
-RESZ=${1:-1}; case $RESZ in 1|2) ;; *) RESZ=1;; esac
+RESZ=${1:-1}; case $RESZ in 1|2|3) ;; *) RESZ=1;; esac
 export AWS_PAGER='' AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1
 aws sts get-caller-identity --query Account --output text >/dev/null || { echo 'NEM VAGY BELEPVE: Learner Lab, Start Lab, majd uj CloudShell.'; exit 1; }
 M=~/aws-proba-$RESZ; rm -rf "$M"; mkdir -p "$M/adat/al" && cd "$M" || exit 1
@@ -21,8 +22,10 @@ fut(){   # név, majd a naplóban keresett szövegek
     { echo; echo "################ $n  $([ -z "$baj" ] && echo OK || echo HIBA)"; [ -n "$baj" ] && echo "$baj"; cat "$n.log"; } >> "$KI.reszlet"
 }
 vege(){
-    if [ $RESZ = 1 ]; then fut 99_takaritas 'Törölve: proba1' 'Hálózat törölve: proba-vpc' 'Tároló törölve'; else fut 99_takaritas 'Törölve: proba (elosztó' 'Hálózat törölve: proba-vpc'; fi
-    { echo "AWS-PROBA 2026-12-30 / 1 - $RESZ. resz - $(date '+%Y-%m-%d %H:%M') - $(( ($(date +%s) - KEZD) / 60 )) perc"; aws --version; echo "OK: $OK   HIBA:$ROSSZ"; cat "$KI.reszlet"; } > "$KI"
+    if [ $RESZ = 1 ]; then fut 99_takaritas 'Törölve: proba1' 'Hálózat törölve: proba-vpc' 'Tároló törölve'; elif [ $RESZ = 2 ]; then fut 99_takaritas 'Törölve: proba (elosztó' 'Hálózat törölve: proba-vpc'; else fut 99_takaritas 'Törölve: proba1' 'Lemez törölve: proba-adat2'; fi
+    G=$(aws elbv2 describe-target-groups --names proba-tg --query 'TargetGroups[0].TargetGroupArn' --output text 2>/dev/null); [ -n "$G" ] && aws elbv2 delete-target-group --target-group-arn "$G" >/dev/null 2>&1
+    for k in 1 2; do for g in $(aws ec2 describe-security-groups --filters 'Name=group-name,Values=proba*' --query 'SecurityGroups[].GroupId' --output text); do aws ec2 delete-security-group --group-id "$g" >/dev/null 2>&1; done; done
+    { echo "AWS-PROBA 2026-12-30 / 2 - $RESZ. resz - $(date '+%Y-%m-%d %H:%M') - $(( ($(date +%s) - KEZD) / 60 )) perc"; aws --version; echo "OK: $OK   HIBA:$ROSSZ"; cat "$KI.reszlet"; } > "$KI"
     echo; echo "KESZ. OK: $OK   HIBA:${ROSSZ:- nincs}"; echo "Letoltes: Actions -> Download file -> ide masold be:  $KI"
 }
 if [ $RESZ = 1 ]; then
@@ -669,8 +672,13 @@ if [ -n "$MAPPA" ]; then
 D=/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${V/-/}
 for i in \$(seq 30); do [ -e \$D ] && break; sleep 2; done
 blkid \$D >/dev/null || mkfs.ext4 -q -L "$LEMEZ" \$D
+# pillanatképből készült lemez: ugyanaz az azonosítója (UUID), mint az eredetinek - ha az is ezen a gépen van, kap egy újat
+U=\$(blkid -c /dev/null -s UUID -o value \$D)
+if [ \$(blkid -c /dev/null -t UUID="\$U" -o device | wc -l) -gt 1 ] && ! findmnt -n "\$(readlink -f \$D)" >/dev/null; then
+    e2fsck -fy \$D >/dev/null 2>&1; tune2fs -U random -L "$LEMEZ" \$D >/dev/null
+    U=\$(blkid -c /dev/null -s UUID -o value \$D)
+fi
 mkdir -p "$MAPPA"
-U=\$(blkid -s UUID -o value \$D)
 grep -q "\$U" /etc/fstab || echo "UUID=\$U $MAPPA ext4 defaults,nofail 0 2" >> /etc/fstab
 systemctl daemon-reload; mount -a; resize2fs \$D 2>/dev/null
 df -h "$MAPPA"; ls -la "$MAPPA"
@@ -738,8 +746,13 @@ if [ -n "$MAPPA" ]; then
 D=/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${V/-/}
 for i in \$(seq 30); do [ -e \$D ] && break; sleep 2; done
 blkid \$D >/dev/null || mkfs.ext4 -q -L "$LEMEZ" \$D
+# pillanatképből készült lemez: ugyanaz az azonosítója (UUID), mint az eredetinek - ha az is ezen a gépen van, kap egy újat
+U=\$(blkid -c /dev/null -s UUID -o value \$D)
+if [ \$(blkid -c /dev/null -t UUID="\$U" -o device | wc -l) -gt 1 ] && ! findmnt -n "\$(readlink -f \$D)" >/dev/null; then
+    e2fsck -fy \$D >/dev/null 2>&1; tune2fs -U random -L "$LEMEZ" \$D >/dev/null
+    U=\$(blkid -c /dev/null -s UUID -o value \$D)
+fi
 mkdir -p "$MAPPA"
-U=\$(blkid -s UUID -o value \$D)
 grep -q "\$U" /etc/fstab || echo "UUID=\$U $MAPPA ext4 defaults,nofail 0 2" >> /etc/fstab
 systemctl daemon-reload; mount -a; resize2fs \$D 2>/dev/null
 df -h "$MAPPA"; ls -la "$MAPPA"
@@ -807,8 +820,13 @@ if [ -n "$MAPPA" ]; then
 D=/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${V/-/}
 for i in \$(seq 30); do [ -e \$D ] && break; sleep 2; done
 blkid \$D >/dev/null || mkfs.ext4 -q -L "$LEMEZ" \$D
+# pillanatképből készült lemez: ugyanaz az azonosítója (UUID), mint az eredetinek - ha az is ezen a gépen van, kap egy újat
+U=\$(blkid -c /dev/null -s UUID -o value \$D)
+if [ \$(blkid -c /dev/null -t UUID="\$U" -o device | wc -l) -gt 1 ] && ! findmnt -n "\$(readlink -f \$D)" >/dev/null; then
+    e2fsck -fy \$D >/dev/null 2>&1; tune2fs -U random -L "$LEMEZ" \$D >/dev/null
+    U=\$(blkid -c /dev/null -s UUID -o value \$D)
+fi
 mkdir -p "$MAPPA"
-U=\$(blkid -s UUID -o value \$D)
 grep -q "\$U" /etc/fstab || echo "UUID=\$U $MAPPA ext4 defaults,nofail 0 2" >> /etc/fstab
 systemctl daemon-reload; mount -a; resize2fs \$D 2>/dev/null
 df -h "$MAPPA"; ls -la "$MAPPA"
@@ -1112,6 +1130,7 @@ KI="eredmeny_$(date +%Y-%m-%d_%H%M)"; mkdir -p "$KI"
 printf '#!/bin/bash\n%s\n' "$PARANCS" > "$KI/futtat.sh"
 # [SZKRIPT] Egész szkript
 [ -n "$SZKRIPT" ] && cp "$SZKRIPT" "$KI/futtat.sh"
+# [GEPEK PARANCS] Gépenként: a cím lekérdezése, belépés, futtatás, az eredmény fájlba
 for g in $GEPEK; do
     read -r I IP FH <<< "$(aws ec2 describe-instances --filters "Name=tag:Name,Values=$g" Name=instance-state-name,Values=running --query "Reservations[0].Instances[0].[InstanceId,PublicIpAddress,Tags[?Key=='Belepes']|[0].Value]" --output text)"
     [ "${I:-None}" = None ] && { echo "NEM FUT ILYEN GÉP: $g"; continue; }
@@ -1122,9 +1141,9 @@ for g in $GEPEK; do
         C=$(aws ssm send-command --instance-ids "$I" --document-name AWS-RunShellScript --parameters "$P" --query Command.CommandId --output text) || continue
         aws ssm wait command-executed --command-id "$C" --instance-id "$I" 2>/dev/null
         aws ssm get-command-invocation --command-id "$C" --instance-id "$I" --query '[StandardOutputContent,StandardErrorContent]' --output text | tee "$KI/$g.txt"
-    else
-        ssh -i ~/vizsga-kulcs.pem -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=10 "${FH/None/ec2-user}@$IP" 'sudo bash -s' < "$KI/futtat.sh" 2>&1 | tee "$KI/$g.txt"
+        continue
     fi
+    ssh -i ~/vizsga-kulcs.pem -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=10 "${FH/None/ec2-user}@$IP" 'sudo bash -s' < "$KI/futtat.sh" 2>&1 | tee "$KI/$g.txt"
 done
 # [TAROLOBA] Tömörítve az S3-tárolóba
 if [ -n "$TAROLOBA" ]; then
@@ -1151,6 +1170,7 @@ KI="eredmeny_$(date +%Y-%m-%d_%H%M)"; mkdir -p "$KI"
 printf '#!/bin/bash\n%s\n' "$PARANCS" > "$KI/futtat.sh"
 # [SZKRIPT] Egész szkript
 [ -n "$SZKRIPT" ] && cp "$SZKRIPT" "$KI/futtat.sh"
+# [GEPEK PARANCS] Gépenként: a cím lekérdezése, belépés, futtatás, az eredmény fájlba
 for g in $GEPEK; do
     read -r I IP FH <<< "$(aws ec2 describe-instances --filters "Name=tag:Name,Values=$g" Name=instance-state-name,Values=running --query "Reservations[0].Instances[0].[InstanceId,PublicIpAddress,Tags[?Key=='Belepes']|[0].Value]" --output text)"
     [ "${I:-None}" = None ] && { echo "NEM FUT ILYEN GÉP: $g"; continue; }
@@ -1161,9 +1181,9 @@ for g in $GEPEK; do
         C=$(aws ssm send-command --instance-ids "$I" --document-name AWS-RunShellScript --parameters "$P" --query Command.CommandId --output text) || continue
         aws ssm wait command-executed --command-id "$C" --instance-id "$I" 2>/dev/null
         aws ssm get-command-invocation --command-id "$C" --instance-id "$I" --query '[StandardOutputContent,StandardErrorContent]' --output text | tee "$KI/$g.txt"
-    else
-        ssh -i ~/vizsga-kulcs.pem -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=10 "${FH/None/ec2-user}@$IP" 'sudo bash -s' < "$KI/futtat.sh" 2>&1 | tee "$KI/$g.txt"
+        continue
     fi
+    ssh -i ~/vizsga-kulcs.pem -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=10 "${FH/None/ec2-user}@$IP" 'sudo bash -s' < "$KI/futtat.sh" 2>&1 | tee "$KI/$g.txt"
 done
 # [TAROLOBA] Tömörítve az S3-tárolóba
 if [ -n "$TAROLOBA" ]; then
@@ -1245,6 +1265,7 @@ if [ -n "$FELHASZNALOK" ]; then
     echo '== FELHASZNÁLÓK =='
     aws iam list-users --query 'Users[].{Nev:UserName,Letrehozva:CreateDate}' --output table
 fi
+# [-] Mindez a képernyőre és fájlba is
 }
 gyujt 2>&1 | tee adatok.txt
 # [CSV] A gépek listája CSV-be
@@ -1255,6 +1276,7 @@ if [ -n "$CSV" ]; then
 fi
 # [TOMORIT] Az eredmény tömörítve
 [ -n "$TOMORIT" ] && tar -czf "$TOMORIT" adatok.txt $CSV && tar -tzf "$TOMORIT"
+# [-] A kész fájlok
 ls -lh adatok.txt $CSV $TOMORIT
 PROBAVEGE
 cat > 13_leallit.sh <<'PROBAVEGE'
@@ -1268,6 +1290,7 @@ LEALLIT='proba3'                      # ha gépet kell leállítani (a lemeze me
 #LEMEZ_TORLES='adat'                  # ha lemezt és a pillanatképeit kell törölni - nevek szóközzel
 #TERHELES_TORLES='bolt'               # ha a 8. blokk elosztóját és gépeit kell törölni - a neve
 #ADATBAZIS_TORLES='vizsga-db'         # ha RDS-adatbázist kell törölni - a neve
+#DB_KEP_TORLES='vizsga-db'            # ha az adatbázis kézzel készített pillanatképei sem kellenek - az adatbázis neve
 #TAROLO_TORLES='szk-vizsga'           # ha S3-tárolót kell törölni, minden fájljával - a neve (fiókszám nélkül)
 #FUGGVENY_TORLES='udvozlo'            # ha Lambda-függvényt kell törölni - a neve
 #HALOZAT_TORLES='vizsga'              # ha a 2. blokk hálózatát kell törölni (előbb a benne lévő gépeket!) - a PROJEKT neve
@@ -1287,7 +1310,7 @@ if [ -n "$TERHELES_TORLES" ]; then
     L=$(aws elbv2 describe-load-balancers --names "$t-lb" --query 'LoadBalancers[0].LoadBalancerArn' --output text 2>/dev/null)
     [ -n "$L" ] && aws elbv2 delete-load-balancer --load-balancer-arn "$L" && aws elbv2 wait load-balancers-deleted --load-balancer-arns "$L"
     G=$(aws elbv2 describe-target-groups --names "$t-tg" --query 'TargetGroups[0].TargetGroupArn' --output text 2>/dev/null)
-    [ -n "$G" ] && aws elbv2 delete-target-group --target-group-arn "$G" >/dev/null
+    [ -n "$G" ] && for k in $(seq 12); do aws elbv2 delete-target-group --target-group-arn "$G" >/dev/null 2>&1 && break; sleep 10; done      # az elosztó törlése után még pár másodpercig foglalt
     aws ec2 delete-launch-template --launch-template-name "$t-sablon" >/dev/null; echo "Törölve: $t (elosztó, skálázás)"
 fi
 # [GEP_TORLES] Gépek törlése, fix címmel
@@ -1306,6 +1329,10 @@ for n in $LEMEZ_TORLES; do
 done
 # [ADATBAZIS_TORLES] Adatbázis, végső mentés nélkül
 for n in $ADATBAZIS_TORLES; do aws rds delete-db-instance --db-instance-identifier "$n" --skip-final-snapshot --delete-automated-backups >/dev/null && echo "Törlöm, 5-10 perc: $n" && aws rds wait db-instance-deleted --db-instance-identifier "$n"; done
+# [DB_KEP_TORLES] Az adatbázis kézi pillanatképei
+for n in $DB_KEP_TORLES; do
+    for s in $(aws rds describe-db-snapshots --db-instance-identifier "$n" --snapshot-type manual --query 'DBSnapshots[].DBSnapshotIdentifier' --output text); do aws rds delete-db-snapshot --db-snapshot-identifier "$s" >/dev/null && echo "Pillanatkép törölve: $s"; done
+done
 # [TAROLO_TORLES] Tároló, minden fájllal és régi verzióval
 for n in $TAROLO_TORLES; do
     b="$n-$(aws sts get-caller-identity --query Account --output text)"; aws s3 rm "s3://$b" --recursive --quiet
@@ -1341,6 +1368,7 @@ aws ec2 describe-addresses --query 'Addresses[].{FixCim:PublicIp,Gep:InstanceId}
 aws ec2 describe-nat-gateways --filter Name=state,Values=available,pending --query 'NatGateways[].{NAT:NatGatewayId,Allapot:State}' --output table
 aws elbv2 describe-load-balancers --query 'LoadBalancers[].{Eloszto:LoadBalancerName,Allapot:State.Code}' --output table
 aws rds describe-db-instances --query 'DBInstances[].{Adatbazis:DBInstanceIdentifier,Allapot:DBInstanceStatus}' --output table
+aws rds describe-db-snapshots --snapshot-type manual --query 'DBSnapshots[].{AdatbazisKep:DBSnapshotIdentifier,Allapot:Status}' --output table
 aws s3 ls
 PROBAVEGE
 cat > 13_indit.sh <<'PROBAVEGE'
@@ -1354,6 +1382,7 @@ INDIT='proba3'                        # ha leállított gépet kell elindítani 
 #LEMEZ_TORLES='adat'                  # ha lemezt és a pillanatképeit kell törölni - nevek szóközzel
 #TERHELES_TORLES='bolt'               # ha a 8. blokk elosztóját és gépeit kell törölni - a neve
 #ADATBAZIS_TORLES='vizsga-db'         # ha RDS-adatbázist kell törölni - a neve
+#DB_KEP_TORLES='vizsga-db'            # ha az adatbázis kézzel készített pillanatképei sem kellenek - az adatbázis neve
 #TAROLO_TORLES='szk-vizsga'           # ha S3-tárolót kell törölni, minden fájljával - a neve (fiókszám nélkül)
 #FUGGVENY_TORLES='udvozlo'            # ha Lambda-függvényt kell törölni - a neve
 #HALOZAT_TORLES='vizsga'              # ha a 2. blokk hálózatát kell törölni (előbb a benne lévő gépeket!) - a PROJEKT neve
@@ -1373,7 +1402,7 @@ if [ -n "$TERHELES_TORLES" ]; then
     L=$(aws elbv2 describe-load-balancers --names "$t-lb" --query 'LoadBalancers[0].LoadBalancerArn' --output text 2>/dev/null)
     [ -n "$L" ] && aws elbv2 delete-load-balancer --load-balancer-arn "$L" && aws elbv2 wait load-balancers-deleted --load-balancer-arns "$L"
     G=$(aws elbv2 describe-target-groups --names "$t-tg" --query 'TargetGroups[0].TargetGroupArn' --output text 2>/dev/null)
-    [ -n "$G" ] && aws elbv2 delete-target-group --target-group-arn "$G" >/dev/null
+    [ -n "$G" ] && for k in $(seq 12); do aws elbv2 delete-target-group --target-group-arn "$G" >/dev/null 2>&1 && break; sleep 10; done      # az elosztó törlése után még pár másodpercig foglalt
     aws ec2 delete-launch-template --launch-template-name "$t-sablon" >/dev/null; echo "Törölve: $t (elosztó, skálázás)"
 fi
 # [GEP_TORLES] Gépek törlése, fix címmel
@@ -1392,6 +1421,10 @@ for n in $LEMEZ_TORLES; do
 done
 # [ADATBAZIS_TORLES] Adatbázis, végső mentés nélkül
 for n in $ADATBAZIS_TORLES; do aws rds delete-db-instance --db-instance-identifier "$n" --skip-final-snapshot --delete-automated-backups >/dev/null && echo "Törlöm, 5-10 perc: $n" && aws rds wait db-instance-deleted --db-instance-identifier "$n"; done
+# [DB_KEP_TORLES] Az adatbázis kézi pillanatképei
+for n in $DB_KEP_TORLES; do
+    for s in $(aws rds describe-db-snapshots --db-instance-identifier "$n" --snapshot-type manual --query 'DBSnapshots[].DBSnapshotIdentifier' --output text); do aws rds delete-db-snapshot --db-snapshot-identifier "$s" >/dev/null && echo "Pillanatkép törölve: $s"; done
+done
 # [TAROLO_TORLES] Tároló, minden fájllal és régi verzióval
 for n in $TAROLO_TORLES; do
     b="$n-$(aws sts get-caller-identity --query Account --output text)"; aws s3 rm "s3://$b" --recursive --quiet
@@ -1427,6 +1460,7 @@ aws ec2 describe-addresses --query 'Addresses[].{FixCim:PublicIp,Gep:InstanceId}
 aws ec2 describe-nat-gateways --filter Name=state,Values=available,pending --query 'NatGateways[].{NAT:NatGatewayId,Allapot:State}' --output table
 aws elbv2 describe-load-balancers --query 'LoadBalancers[].{Eloszto:LoadBalancerName,Allapot:State.Code}' --output table
 aws rds describe-db-instances --query 'DBInstances[].{Adatbazis:DBInstanceIdentifier,Allapot:DBInstanceStatus}' --output table
+aws rds describe-db-snapshots --snapshot-type manual --query 'DBSnapshots[].{AdatbazisKep:DBSnapshotIdentifier,Allapot:Status}' --output table
 aws s3 ls
 PROBAVEGE
 cat > 99_takaritas.sh <<'PROBAVEGE'
@@ -1440,6 +1474,7 @@ GEP_TORLES='proba1 proba2 proba3'     # ha gépet kell véglegesen törölni, a 
 LEMEZ_TORLES='proba-adat proba-adat2' # ha lemezt és a pillanatképeit kell törölni - nevek szóközzel
 #TERHELES_TORLES='bolt'               # ha a 8. blokk elosztóját és gépeit kell törölni - a neve
 #ADATBAZIS_TORLES='vizsga-db'         # ha RDS-adatbázist kell törölni - a neve
+#DB_KEP_TORLES='vizsga-db'            # ha az adatbázis kézzel készített pillanatképei sem kellenek - az adatbázis neve
 TAROLO_TORLES='szk-proba'             # ha S3-tárolót kell törölni, minden fájljával - a neve (fiókszám nélkül)
 FUGGVENY_TORLES='proba-udvozlo'       # ha Lambda-függvényt kell törölni - a neve
 HALOZAT_TORLES='proba'                # ha a 2. blokk hálózatát kell törölni (előbb a benne lévő gépeket!) - a PROJEKT neve
@@ -1459,7 +1494,7 @@ if [ -n "$TERHELES_TORLES" ]; then
     L=$(aws elbv2 describe-load-balancers --names "$t-lb" --query 'LoadBalancers[0].LoadBalancerArn' --output text 2>/dev/null)
     [ -n "$L" ] && aws elbv2 delete-load-balancer --load-balancer-arn "$L" && aws elbv2 wait load-balancers-deleted --load-balancer-arns "$L"
     G=$(aws elbv2 describe-target-groups --names "$t-tg" --query 'TargetGroups[0].TargetGroupArn' --output text 2>/dev/null)
-    [ -n "$G" ] && aws elbv2 delete-target-group --target-group-arn "$G" >/dev/null
+    [ -n "$G" ] && for k in $(seq 12); do aws elbv2 delete-target-group --target-group-arn "$G" >/dev/null 2>&1 && break; sleep 10; done      # az elosztó törlése után még pár másodpercig foglalt
     aws ec2 delete-launch-template --launch-template-name "$t-sablon" >/dev/null; echo "Törölve: $t (elosztó, skálázás)"
 fi
 # [GEP_TORLES] Gépek törlése, fix címmel
@@ -1478,6 +1513,10 @@ for n in $LEMEZ_TORLES; do
 done
 # [ADATBAZIS_TORLES] Adatbázis, végső mentés nélkül
 for n in $ADATBAZIS_TORLES; do aws rds delete-db-instance --db-instance-identifier "$n" --skip-final-snapshot --delete-automated-backups >/dev/null && echo "Törlöm, 5-10 perc: $n" && aws rds wait db-instance-deleted --db-instance-identifier "$n"; done
+# [DB_KEP_TORLES] Az adatbázis kézi pillanatképei
+for n in $DB_KEP_TORLES; do
+    for s in $(aws rds describe-db-snapshots --db-instance-identifier "$n" --snapshot-type manual --query 'DBSnapshots[].DBSnapshotIdentifier' --output text); do aws rds delete-db-snapshot --db-snapshot-identifier "$s" >/dev/null && echo "Pillanatkép törölve: $s"; done
+done
 # [TAROLO_TORLES] Tároló, minden fájllal és régi verzióval
 for n in $TAROLO_TORLES; do
     b="$n-$(aws sts get-caller-identity --query Account --output text)"; aws s3 rm "s3://$b" --recursive --quiet
@@ -1513,6 +1552,7 @@ aws ec2 describe-addresses --query 'Addresses[].{FixCim:PublicIp,Gep:InstanceId}
 aws ec2 describe-nat-gateways --filter Name=state,Values=available,pending --query 'NatGateways[].{NAT:NatGatewayId,Allapot:State}' --output table
 aws elbv2 describe-load-balancers --query 'LoadBalancers[].{Eloszto:LoadBalancerName,Allapot:State.Code}' --output table
 aws rds describe-db-instances --query 'DBInstances[].{Adatbazis:DBInstanceIdentifier,Allapot:DBInstanceStatus}' --output table
+aws rds describe-db-snapshots --snapshot-type manual --query 'DBSnapshots[].{AdatbazisKep:DBSnapshotIdentifier,Allapot:Status}' --output table
 aws s3 ls
 PROBAVEGE
 trap vege EXIT
@@ -1886,6 +1926,7 @@ if [ -n "$FELHASZNALOK" ]; then
     echo '== FELHASZNÁLÓK =='
     aws iam list-users --query 'Users[].{Nev:UserName,Letrehozva:CreateDate}' --output table
 fi
+# [-] Mindez a képernyőre és fájlba is
 }
 gyujt 2>&1 | tee adatok.txt
 # [CSV] A gépek listája CSV-be
@@ -1896,6 +1937,7 @@ if [ -n "$CSV" ]; then
 fi
 # [TOMORIT] Az eredmény tömörítve
 [ -n "$TOMORIT" ] && tar -czf "$TOMORIT" adatok.txt $CSV && tar -tzf "$TOMORIT"
+# [-] A kész fájlok
 ls -lh adatok.txt $CSV $TOMORIT
 PROBAVEGE
 cat > 99_takaritas.sh <<'PROBAVEGE'
@@ -1909,6 +1951,7 @@ REGIO='us-east-1'                     # melyik régióban
 #LEMEZ_TORLES='adat'                  # ha lemezt és a pillanatképeit kell törölni - nevek szóközzel
 TERHELES_TORLES='proba'               # ha a 8. blokk elosztóját és gépeit kell törölni - a neve
 ADATBAZIS_TORLES='proba-db proba-db2' # ha RDS-adatbázist kell törölni - a neve
+DB_KEP_TORLES='proba-db'              # ha az adatbázis kézzel készített pillanatképei sem kellenek - az adatbázis neve
 #TAROLO_TORLES='szk-vizsga'           # ha S3-tárolót kell törölni, minden fájljával - a neve (fiókszám nélkül)
 #FUGGVENY_TORLES='udvozlo'            # ha Lambda-függvényt kell törölni - a neve
 HALOZAT_TORLES='proba'                # ha a 2. blokk hálózatát kell törölni (előbb a benne lévő gépeket!) - a PROJEKT neve
@@ -1928,7 +1971,7 @@ if [ -n "$TERHELES_TORLES" ]; then
     L=$(aws elbv2 describe-load-balancers --names "$t-lb" --query 'LoadBalancers[0].LoadBalancerArn' --output text 2>/dev/null)
     [ -n "$L" ] && aws elbv2 delete-load-balancer --load-balancer-arn "$L" && aws elbv2 wait load-balancers-deleted --load-balancer-arns "$L"
     G=$(aws elbv2 describe-target-groups --names "$t-tg" --query 'TargetGroups[0].TargetGroupArn' --output text 2>/dev/null)
-    [ -n "$G" ] && aws elbv2 delete-target-group --target-group-arn "$G" >/dev/null
+    [ -n "$G" ] && for k in $(seq 12); do aws elbv2 delete-target-group --target-group-arn "$G" >/dev/null 2>&1 && break; sleep 10; done      # az elosztó törlése után még pár másodpercig foglalt
     aws ec2 delete-launch-template --launch-template-name "$t-sablon" >/dev/null; echo "Törölve: $t (elosztó, skálázás)"
 fi
 # [GEP_TORLES] Gépek törlése, fix címmel
@@ -1947,6 +1990,10 @@ for n in $LEMEZ_TORLES; do
 done
 # [ADATBAZIS_TORLES] Adatbázis, végső mentés nélkül
 for n in $ADATBAZIS_TORLES; do aws rds delete-db-instance --db-instance-identifier "$n" --skip-final-snapshot --delete-automated-backups >/dev/null && echo "Törlöm, 5-10 perc: $n" && aws rds wait db-instance-deleted --db-instance-identifier "$n"; done
+# [DB_KEP_TORLES] Az adatbázis kézi pillanatképei
+for n in $DB_KEP_TORLES; do
+    for s in $(aws rds describe-db-snapshots --db-instance-identifier "$n" --snapshot-type manual --query 'DBSnapshots[].DBSnapshotIdentifier' --output text); do aws rds delete-db-snapshot --db-snapshot-identifier "$s" >/dev/null && echo "Pillanatkép törölve: $s"; done
+done
 # [TAROLO_TORLES] Tároló, minden fájllal és régi verzióval
 for n in $TAROLO_TORLES; do
     b="$n-$(aws sts get-caller-identity --query Account --output text)"; aws s3 rm "s3://$b" --recursive --quiet
@@ -1982,6 +2029,7 @@ aws ec2 describe-addresses --query 'Addresses[].{FixCim:PublicIp,Gep:InstanceId}
 aws ec2 describe-nat-gateways --filter Name=state,Values=available,pending --query 'NatGateways[].{NAT:NatGatewayId,Allapot:State}' --output table
 aws elbv2 describe-load-balancers --query 'LoadBalancers[].{Eloszto:LoadBalancerName,Allapot:State.Code}' --output table
 aws rds describe-db-instances --query 'DBInstances[].{Adatbazis:DBInstanceIdentifier,Allapot:DBInstanceStatus}' --output table
+aws rds describe-db-snapshots --snapshot-type manual --query 'DBSnapshots[].{AdatbazisKep:DBSnapshotIdentifier,Allapot:Status}' --output table
 aws s3 ls
 PROBAVEGE
 trap vege EXIT
@@ -1990,4 +2038,413 @@ fut 08_terheles 'healthy' 'Webbolt'
 fut 07_adatbazis 'available' 'Tables_in_bolt' 'proba-db-'
 fut 07_belso 'available'
 fut 01_adatok 'proba-db' 'proba-gep'
+fi
+if [ $RESZ = 3 ]; then
+cat > 04_gep.sh <<'PROBAVEGE'
+#!/bin/bash
+# 04_gep.sh - AWS: virtuális gép (EC2): kulcs, tűzfal, gép, webszerver, fix cím. Újra is futtatható.
+# ===== VÁLTOZÓK =====
+REGIO='us-east-1'                     # melyik régióban
+NEV='proba1'                          # a gép neve; több egyforma gép szóközzel: 'web1 web2'
+RENDSZER='amazon'                     # amazon · ubuntu · windows
+TIPUS='t3.micro'                      # a gép mérete (Windowshoz: t3.medium)
+PORTOK='22 80'                        # bárhonnan elérhető portok (Windowshoz: 3389)
+WEB='<h1>Szia!</h1>'                  # webszerver is kell rá, ezzel a kezdőlappal
+# ===== PARANCSOK =====
+# A kimenet ne álljon meg lapozni
+export AWS_PAGER='' AWS_REGION="$REGIO" AWS_DEFAULT_REGION="$REGIO"
+# Kulcs a belépéshez: ~/vizsga-kulcs.pem
+if [ ! -s ~/vizsga-kulcs.pem ]; then
+    aws ec2 delete-key-pair --key-name vizsga-kulcs >/dev/null 2>&1
+    (umask 077; aws ec2 create-key-pair --key-name vizsga-kulcs --query KeyMaterial --output text > ~/vizsga-kulcs.pem)
+fi
+# A rendszer legfrissebb képe (AMI) és a belépő felhasználó neve
+  U='/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64'; FH=ec2-user; KI=amazon; MINTA='al2023-ami-2023.*-x86_64'
+for u in $U; do
+    AMI=$(aws ssm get-parameters --names "$u" --query 'Parameters[0].Value' --output text 2>/dev/null)
+    [ "${AMI:-None}" != None ] && break
+done
+[ "${AMI:-None}" = None ] && AMI=$(aws ec2 describe-images --owners "$KI" --filters "Name=name,Values=$MINTA" Name=state,Values=available --query 'sort_by(Images,&CreationDate)[-1].ImageId' --output text)
+echo "Rendszerkép: $AMI"
+# Hálózat: az alap, vagy a saját
+VSZ='Name=isDefault,Values=true'; ASZ='Name=default-for-az,Values=true'; NYILV=true
+VPC=$(aws ec2 describe-vpcs --filters "$VSZ" --query 'Vpcs[0].VpcId' --output text)
+ALH=$(aws ec2 describe-subnets --filters "Name=vpc-id,Values=$VPC" "$ASZ" --query 'sort_by(Subnets,&AvailabilityZone)[0].SubnetId' --output text)
+[ "$ALH" = None ] && { echo "NINCS ILYEN HÁLÓZAT VAGY ALHÁLÓZAT ($VSZ, $ASZ)"; exit 1; }
+# Tűzfal (security group) a megadott portokkal
+SGN="${NEV%% *}-sg"
+SG=$(aws ec2 describe-security-groups --filters "Name=vpc-id,Values=$VPC" "Name=group-name,Values=$SGN" --query 'SecurityGroups[0].GroupId' --output text)
+[ "$SG" = None ] && SG=$(aws ec2 create-security-group --group-name "$SGN" --description "$SGN" --vpc-id "$VPC" --query GroupId --output text)
+for p in $PORTOK; do aws ec2 authorize-security-group-ingress --group-id "$SG" --protocol tcp --port "$p" --cidr 0.0.0.0/0 >/dev/null 2>&1; done
+OPC=()
+# Webszerver: ez a szkript a gép első indulásakor fut le (user data)
+cat > indulo.txt <<VEGE2
+#!/bin/bash
+if command -v dnf; then dnf -y install httpd; systemctl enable --now httpd
+else export DEBIAN_FRONTEND=noninteractive; apt-get update; apt-get -y install apache2; fi
+echo '<meta charset="utf-8">$WEB<p>'"\$(hostname)</p>" > /var/www/html/index.html
+VEGE2
+OPC+=(--user-data file://indulo.txt)
+# A gépek létrehozása; ami már van, azt elindítja
+GEPEK=''
+for n in $NEV; do
+    I=$(aws ec2 describe-instances --filters "Name=tag:Name,Values=$n" Name=instance-state-name,Values=pending,running,stopping,stopped --query 'Reservations[0].Instances[0].InstanceId' --output text)
+    if [ "$I" != None ]; then
+        echo "Már van $n ($I), elindítom"
+        [ "$(aws ec2 describe-instances --instance-ids "$I" --query 'Reservations[0].Instances[0].State.Name' --output text)" = stopping ] && aws ec2 wait instance-stopped --instance-ids "$I"
+        aws ec2 start-instances --instance-ids "$I" >/dev/null
+    else
+        I=$(aws ec2 run-instances --image-id "$AMI" --instance-type "$TIPUS" --key-name vizsga-kulcs "${OPC[@]}" \
+            --network-interfaces "DeviceIndex=0,SubnetId=$ALH,Groups=$SG,AssociatePublicIpAddress=$NYILV" \
+            --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=$n},{Key=Belepes,Value=$FH}]" --query 'Instances[0].InstanceId' --output text)
+    fi
+    [ -z "$I" ] && { echo "NEM JÖTT LÉTRE: $n (a hiba fent)"; continue; }
+    aws ec2 wait instance-running --instance-ids "$I"; GEPEK="$GEPEK $I"
+done
+# Ellenőrzés
+echo '== ELLENŐRZÉS =='
+[ -z "$GEPEK" ] && exit 1
+aws ec2 describe-instances --instance-ids $GEPEK --query "Reservations[].Instances[].{Nev:Tags[?Key=='Name']|[0].Value,Azonosito:InstanceId,Tipus:InstanceType,Allapot:State.Name,Kulso:PublicIpAddress,Belso:PrivateIpAddress}" --output table
+for i in $GEPEK; do
+    IP=$(aws ec2 describe-instances --instance-ids "$i" --query 'Reservations[0].Instances[0].PublicIpAddress' --output text)
+    [ "$IP" = None ] && { echo "$i: nincs nyilvános címe, csak a hálózaton belülről érhető el"; continue; }
+    if [[ " $PORTOK " == *' 22 '* ]]; then
+        for k in $(seq 24); do ssh -i ~/vizsga-kulcs.pem -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5 "$FH@$IP" 'hostname; . /etc/os-release; echo "$PRETTY_NAME"; free -h | head -2; df -h /' && break; sleep 5; done
+        echo "Belépés: ssh -i ~/vizsga-kulcs.pem $FH@$IP"
+    fi
+    # A weboldal: telepítés után 1-2 percig is tarthat
+    for k in $(seq 40); do curl -sf -m 5 "http://$IP" && break; sleep 5; done
+    echo "Böngészőben: http://$IP"
+done
+PROBAVEGE
+cat > 05_lemez.sh <<'PROBAVEGE'
+#!/bin/bash
+# 05_lemez.sh - AWS: lemez (EBS) egy géphez: létrehozás, csatolás, növelés, pillanatkép, visszaállítás. Újra is futtatható.
+# ===== VÁLTOZÓK =====
+REGIO='us-east-1'                     # melyik régióban
+GEP='proba1'                          # melyik géphez - a gép neve
+LEMEZ='proba-adat'                    # a lemez neve; ha még nincs, létrehozza
+MERET_GB='5'                          # mérete GB-ban; ha a lemez már megvan és kisebb, ekkorára növeli
+MAPPA='/adat'                         # a gépen belül is használatba kell venni: formázás, csatolás - mappa
+PILLANATKEP='igen'                    # pillanatkép (snapshot) is kell róla
+# ===== PARANCSOK =====
+# A kimenet ne álljon meg lapozni
+export AWS_PAGER='' AWS_REGION="$REGIO" AWS_DEFAULT_REGION="$REGIO"
+# A gép és a zónája (a lemeznek ugyanabban a zónában kell lennie)
+read -r I ZONA IP FH <<< "$(aws ec2 describe-instances --filters "Name=tag:Name,Values=$GEP" Name=instance-state-name,Values=running --query "Reservations[0].Instances[0].[InstanceId,Placement.AvailabilityZone,PublicIpAddress,Tags[?Key=='Belepes']|[0].Value]" --output text)"
+[ "${I:-None}" = None ] && { echo "NEM FUT ILYEN GÉP: $GEP"; exit 1; }
+# A lemez: ha már van, azt használja
+V=$(aws ec2 describe-volumes --filters "Name=tag:Name,Values=$LEMEZ" "Name=availability-zone,Values=$ZONA" --query 'Volumes[0].VolumeId' --output text)
+if [ "$V" = None ]; then
+    OPC=(--size "$MERET_GB")
+    V=$(aws ec2 create-volume "${OPC[@]}" --availability-zone "$ZONA" --volume-type gp3 --tag-specifications "ResourceType=volume,Tags=[{Key=Name,Value=$LEMEZ}]" --query VolumeId --output text)
+    aws ec2 wait volume-available --volume-ids "$V"
+fi
+# Növelés, ha a kért méret nagyobb
+MOST=$(aws ec2 describe-volumes --volume-ids "$V" --query 'Volumes[0].Size' --output text)
+if [ "$MERET_GB" -gt "$MOST" ]; then
+    aws ec2 modify-volume --volume-id "$V" --size "$MERET_GB" >/dev/null && echo "Növelés: $MOST GB -> $MERET_GB GB"
+    for k in $(seq 60); do
+        a=$(aws ec2 describe-volumes-modifications --volume-ids "$V" --query 'VolumesModifications[0].ModificationState' --output text)
+        case $a in optimizing|completed) break;; esac; sleep 5
+    done
+fi
+# Csatolás az első szabad eszköznévre
+if [ "$(aws ec2 describe-volumes --volume-ids "$V" --query 'Volumes[0].State' --output text)" = available ]; then
+    FOGLALT=$(aws ec2 describe-instances --instance-ids "$I" --query 'Reservations[0].Instances[0].BlockDeviceMappings[].DeviceName' --output text)
+    for b in f g h i j k l m n o p; do [[ $FOGLALT == */dev/sd$b* ]] || break; done
+    aws ec2 attach-volume --volume-id "$V" --instance-id "$I" --device "/dev/sd$b" >/dev/null
+    aws ec2 wait volume-in-use --volume-ids "$V"
+fi
+# A gépen belül: formázás (csak ha üres), csatolás, fstab, a fájlrendszer megnövelése
+ssh -i ~/vizsga-kulcs.pem -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR "${FH/None/ec2-user}@$IP" 'sudo bash -s' <<VEGE2
+D=/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${V/-/}
+for i in \$(seq 30); do [ -e \$D ] && break; sleep 2; done
+blkid \$D >/dev/null || mkfs.ext4 -q -L "$LEMEZ" \$D
+# pillanatképből készült lemez: ugyanaz az azonosítója (UUID), mint az eredetinek - ha az is ezen a gépen van, kap egy újat
+U=\$(blkid -c /dev/null -s UUID -o value \$D)
+if [ \$(blkid -c /dev/null -t UUID="\$U" -o device | wc -l) -gt 1 ] && ! findmnt -n "\$(readlink -f \$D)" >/dev/null; then
+    e2fsck -fy \$D >/dev/null 2>&1; tune2fs -U random -L "$LEMEZ" \$D >/dev/null
+    U=\$(blkid -c /dev/null -s UUID -o value \$D)
+fi
+mkdir -p "$MAPPA"
+grep -q "\$U" /etc/fstab || echo "UUID=\$U $MAPPA ext4 defaults,nofail 0 2" >> /etc/fstab
+systemctl daemon-reload; mount -a; resize2fs \$D 2>/dev/null
+df -h "$MAPPA"; ls -la "$MAPPA"
+VEGE2
+# Pillanatkép dátummal
+S=$(aws ec2 create-snapshot --volume-id "$V" --description "$LEMEZ $(date +%Y-%m-%d_%H%M)" --tag-specifications "ResourceType=snapshot,Tags=[{Key=Name,Value=$LEMEZ-$(date +%Y%m%d-%H%M)},{Key=Lemez,Value=$LEMEZ}]" --query SnapshotId --output text)
+echo "Pillanatkép: $S (várok, míg elkészül)"; aws ec2 wait snapshot-completed --snapshot-ids "$S"
+# Ellenőrzés
+echo '== ELLENŐRZÉS =='
+aws ec2 describe-volumes --filters "Name=attachment.instance-id,Values=$I" --query "Volumes[].{Nev:Tags[?Key=='Name']|[0].Value,Azonosito:VolumeId,GB:Size,Allapot:State,Eszkoz:Attachments[0].Device}" --output table
+aws ec2 describe-snapshots --owner-ids self --query "sort_by(Snapshots,&StartTime)[].{Azonosito:SnapshotId,Lemez:Tags[?Key=='Lemez']|[0].Value,GB:VolumeSize,Mikor:StartTime,Allapot:State}" --output table
+PROBAVEGE
+cat > 05_kepbol.sh <<'PROBAVEGE'
+#!/bin/bash
+# 05_lemez.sh - AWS: lemez (EBS) egy géphez: létrehozás, csatolás, növelés, pillanatkép, visszaállítás. Újra is futtatható.
+# ===== VÁLTOZÓK =====
+REGIO='us-east-1'                     # melyik régióban
+GEP='proba1'                          # melyik géphez - a gép neve
+LEMEZ='proba-adat2'                   # a lemez neve; ha még nincs, létrehozza
+MERET_GB='6'                          # mérete GB-ban; ha a lemez már megvan és kisebb, ekkorára növeli
+KEPBOL='proba-adat'                   # az új lemez egy másik lemez legutóbbi pillanatképéből készüljön - annak a lemeznek a neve
+MAPPA='/adat2'                        # a gépen belül is használatba kell venni: formázás, csatolás - mappa
+# ===== PARANCSOK =====
+# A kimenet ne álljon meg lapozni
+export AWS_PAGER='' AWS_REGION="$REGIO" AWS_DEFAULT_REGION="$REGIO"
+# A gép és a zónája (a lemeznek ugyanabban a zónában kell lennie)
+read -r I ZONA IP FH <<< "$(aws ec2 describe-instances --filters "Name=tag:Name,Values=$GEP" Name=instance-state-name,Values=running --query "Reservations[0].Instances[0].[InstanceId,Placement.AvailabilityZone,PublicIpAddress,Tags[?Key=='Belepes']|[0].Value]" --output text)"
+[ "${I:-None}" = None ] && { echo "NEM FUT ILYEN GÉP: $GEP"; exit 1; }
+# A lemez: ha már van, azt használja
+V=$(aws ec2 describe-volumes --filters "Name=tag:Name,Values=$LEMEZ" "Name=availability-zone,Values=$ZONA" --query 'Volumes[0].VolumeId' --output text)
+if [ "$V" = None ]; then
+    OPC=(--size "$MERET_GB")
+    # A legutóbbi pillanatképből
+    S=$(aws ec2 describe-snapshots --owner-ids self --filters "Name=tag:Lemez,Values=$KEPBOL" Name=status,Values=completed --query 'sort_by(Snapshots,&StartTime)[-1].SnapshotId' --output text)
+    [ "$S" = None ] && { echo "NINCS PILLANATKÉP: $KEPBOL"; exit 1; }
+    OPC+=(--snapshot-id "$S"); echo "Pillanatképből: $S"
+    V=$(aws ec2 create-volume "${OPC[@]}" --availability-zone "$ZONA" --volume-type gp3 --tag-specifications "ResourceType=volume,Tags=[{Key=Name,Value=$LEMEZ}]" --query VolumeId --output text)
+    aws ec2 wait volume-available --volume-ids "$V"
+fi
+# Növelés, ha a kért méret nagyobb
+MOST=$(aws ec2 describe-volumes --volume-ids "$V" --query 'Volumes[0].Size' --output text)
+if [ "$MERET_GB" -gt "$MOST" ]; then
+    aws ec2 modify-volume --volume-id "$V" --size "$MERET_GB" >/dev/null && echo "Növelés: $MOST GB -> $MERET_GB GB"
+    for k in $(seq 60); do
+        a=$(aws ec2 describe-volumes-modifications --volume-ids "$V" --query 'VolumesModifications[0].ModificationState' --output text)
+        case $a in optimizing|completed) break;; esac; sleep 5
+    done
+fi
+# Csatolás az első szabad eszköznévre
+if [ "$(aws ec2 describe-volumes --volume-ids "$V" --query 'Volumes[0].State' --output text)" = available ]; then
+    FOGLALT=$(aws ec2 describe-instances --instance-ids "$I" --query 'Reservations[0].Instances[0].BlockDeviceMappings[].DeviceName' --output text)
+    for b in f g h i j k l m n o p; do [[ $FOGLALT == */dev/sd$b* ]] || break; done
+    aws ec2 attach-volume --volume-id "$V" --instance-id "$I" --device "/dev/sd$b" >/dev/null
+    aws ec2 wait volume-in-use --volume-ids "$V"
+fi
+# A gépen belül: formázás (csak ha üres), csatolás, fstab, a fájlrendszer megnövelése
+ssh -i ~/vizsga-kulcs.pem -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR "${FH/None/ec2-user}@$IP" 'sudo bash -s' <<VEGE2
+D=/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${V/-/}
+for i in \$(seq 30); do [ -e \$D ] && break; sleep 2; done
+blkid \$D >/dev/null || mkfs.ext4 -q -L "$LEMEZ" \$D
+# pillanatképből készült lemez: ugyanaz az azonosítója (UUID), mint az eredetinek - ha az is ezen a gépen van, kap egy újat
+U=\$(blkid -c /dev/null -s UUID -o value \$D)
+if [ \$(blkid -c /dev/null -t UUID="\$U" -o device | wc -l) -gt 1 ] && ! findmnt -n "\$(readlink -f \$D)" >/dev/null; then
+    e2fsck -fy \$D >/dev/null 2>&1; tune2fs -U random -L "$LEMEZ" \$D >/dev/null
+    U=\$(blkid -c /dev/null -s UUID -o value \$D)
+fi
+mkdir -p "$MAPPA"
+grep -q "\$U" /etc/fstab || echo "UUID=\$U $MAPPA ext4 defaults,nofail 0 2" >> /etc/fstab
+systemctl daemon-reload; mount -a; resize2fs \$D 2>/dev/null
+df -h "$MAPPA"; ls -la "$MAPPA"
+VEGE2
+# Ellenőrzés
+echo '== ELLENŐRZÉS =='
+aws ec2 describe-volumes --filters "Name=attachment.instance-id,Values=$I" --query "Volumes[].{Nev:Tags[?Key=='Name']|[0].Value,Azonosito:VolumeId,GB:Size,Allapot:State,Eszkoz:Attachments[0].Device}" --output table
+aws ec2 describe-snapshots --owner-ids self --query "sort_by(Snapshots,&StartTime)[].{Azonosito:SnapshotId,Lemez:Tags[?Key=='Lemez']|[0].Value,GB:VolumeSize,Mikor:StartTime,Allapot:State}" --output table
+PROBAVEGE
+cat > 05_ujra.sh <<'PROBAVEGE'
+#!/bin/bash
+# 05_lemez.sh - AWS: lemez (EBS) egy géphez: létrehozás, csatolás, növelés, pillanatkép, visszaállítás. Újra is futtatható.
+# ===== VÁLTOZÓK =====
+REGIO='us-east-1'                     # melyik régióban
+GEP='proba1'                          # melyik géphez - a gép neve
+LEMEZ='proba-adat2'                   # a lemez neve; ha még nincs, létrehozza
+MERET_GB='6'                          # mérete GB-ban; ha a lemez már megvan és kisebb, ekkorára növeli
+KEPBOL='proba-adat'                   # az új lemez egy másik lemez legutóbbi pillanatképéből készüljön - annak a lemeznek a neve
+MAPPA='/adat2'                        # a gépen belül is használatba kell venni: formázás, csatolás - mappa
+# ===== PARANCSOK =====
+# A kimenet ne álljon meg lapozni
+export AWS_PAGER='' AWS_REGION="$REGIO" AWS_DEFAULT_REGION="$REGIO"
+# A gép és a zónája (a lemeznek ugyanabban a zónában kell lennie)
+read -r I ZONA IP FH <<< "$(aws ec2 describe-instances --filters "Name=tag:Name,Values=$GEP" Name=instance-state-name,Values=running --query "Reservations[0].Instances[0].[InstanceId,Placement.AvailabilityZone,PublicIpAddress,Tags[?Key=='Belepes']|[0].Value]" --output text)"
+[ "${I:-None}" = None ] && { echo "NEM FUT ILYEN GÉP: $GEP"; exit 1; }
+# A lemez: ha már van, azt használja
+V=$(aws ec2 describe-volumes --filters "Name=tag:Name,Values=$LEMEZ" "Name=availability-zone,Values=$ZONA" --query 'Volumes[0].VolumeId' --output text)
+if [ "$V" = None ]; then
+    OPC=(--size "$MERET_GB")
+    # A legutóbbi pillanatképből
+    S=$(aws ec2 describe-snapshots --owner-ids self --filters "Name=tag:Lemez,Values=$KEPBOL" Name=status,Values=completed --query 'sort_by(Snapshots,&StartTime)[-1].SnapshotId' --output text)
+    [ "$S" = None ] && { echo "NINCS PILLANATKÉP: $KEPBOL"; exit 1; }
+    OPC+=(--snapshot-id "$S"); echo "Pillanatképből: $S"
+    V=$(aws ec2 create-volume "${OPC[@]}" --availability-zone "$ZONA" --volume-type gp3 --tag-specifications "ResourceType=volume,Tags=[{Key=Name,Value=$LEMEZ}]" --query VolumeId --output text)
+    aws ec2 wait volume-available --volume-ids "$V"
+fi
+# Növelés, ha a kért méret nagyobb
+MOST=$(aws ec2 describe-volumes --volume-ids "$V" --query 'Volumes[0].Size' --output text)
+if [ "$MERET_GB" -gt "$MOST" ]; then
+    aws ec2 modify-volume --volume-id "$V" --size "$MERET_GB" >/dev/null && echo "Növelés: $MOST GB -> $MERET_GB GB"
+    for k in $(seq 60); do
+        a=$(aws ec2 describe-volumes-modifications --volume-ids "$V" --query 'VolumesModifications[0].ModificationState' --output text)
+        case $a in optimizing|completed) break;; esac; sleep 5
+    done
+fi
+# Csatolás az első szabad eszköznévre
+if [ "$(aws ec2 describe-volumes --volume-ids "$V" --query 'Volumes[0].State' --output text)" = available ]; then
+    FOGLALT=$(aws ec2 describe-instances --instance-ids "$I" --query 'Reservations[0].Instances[0].BlockDeviceMappings[].DeviceName' --output text)
+    for b in f g h i j k l m n o p; do [[ $FOGLALT == */dev/sd$b* ]] || break; done
+    aws ec2 attach-volume --volume-id "$V" --instance-id "$I" --device "/dev/sd$b" >/dev/null
+    aws ec2 wait volume-in-use --volume-ids "$V"
+fi
+# A gépen belül: formázás (csak ha üres), csatolás, fstab, a fájlrendszer megnövelése
+ssh -i ~/vizsga-kulcs.pem -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR "${FH/None/ec2-user}@$IP" 'sudo bash -s' <<VEGE2
+D=/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${V/-/}
+for i in \$(seq 30); do [ -e \$D ] && break; sleep 2; done
+blkid \$D >/dev/null || mkfs.ext4 -q -L "$LEMEZ" \$D
+# pillanatképből készült lemez: ugyanaz az azonosítója (UUID), mint az eredetinek - ha az is ezen a gépen van, kap egy újat
+U=\$(blkid -c /dev/null -s UUID -o value \$D)
+if [ \$(blkid -c /dev/null -t UUID="\$U" -o device | wc -l) -gt 1 ] && ! findmnt -n "\$(readlink -f \$D)" >/dev/null; then
+    e2fsck -fy \$D >/dev/null 2>&1; tune2fs -U random -L "$LEMEZ" \$D >/dev/null
+    U=\$(blkid -c /dev/null -s UUID -o value \$D)
+fi
+mkdir -p "$MAPPA"
+grep -q "\$U" /etc/fstab || echo "UUID=\$U $MAPPA ext4 defaults,nofail 0 2" >> /etc/fstab
+systemctl daemon-reload; mount -a; resize2fs \$D 2>/dev/null
+df -h "$MAPPA"; ls -la "$MAPPA"
+VEGE2
+# Ellenőrzés
+echo '== ELLENŐRZÉS =='
+aws ec2 describe-volumes --filters "Name=attachment.instance-id,Values=$I" --query "Volumes[].{Nev:Tags[?Key=='Name']|[0].Value,Azonosito:VolumeId,GB:Size,Allapot:State,Eszkoz:Attachments[0].Device}" --output table
+aws ec2 describe-snapshots --owner-ids self --query "sort_by(Snapshots,&StartTime)[].{Azonosito:SnapshotId,Lemez:Tags[?Key=='Lemez']|[0].Value,GB:VolumeSize,Mikor:StartTime,Allapot:State}" --output table
+PROBAVEGE
+cat > 12_tavoli.sh <<'PROBAVEGE'
+#!/bin/bash
+# 12_tavoli.sh - AWS: parancs vagy saját szkript futtatása a felhőben lévő gépeken, az eredmény fájlba. Újra is futtatható.
+# ===== VÁLTOZÓK =====
+REGIO='us-east-1'                     # melyik régióban
+GEPEK='proba1'                        # melyik gépeken - nevek szóközzel
+PARANCS='hostname; uptime; free -h; df -h /; ip -br a' # mit futtasson rajtuk (rootként)
+# ===== PARANCSOK =====
+# A kimenet ne álljon meg lapozni
+export AWS_PAGER='' AWS_REGION="$REGIO" AWS_DEFAULT_REGION="$REGIO"
+KI="eredmeny_$(date +%Y-%m-%d_%H%M)"; mkdir -p "$KI"
+printf '#!/bin/bash\n%s\n' "$PARANCS" > "$KI/futtat.sh"
+# Gépenként: a cím lekérdezése, belépés, futtatás, az eredmény fájlba
+for g in $GEPEK; do
+    read -r I IP FH <<< "$(aws ec2 describe-instances --filters "Name=tag:Name,Values=$g" Name=instance-state-name,Values=running --query "Reservations[0].Instances[0].[InstanceId,PublicIpAddress,Tags[?Key=='Belepes']|[0].Value]" --output text)"
+    [ "${I:-None}" = None ] && { echo "NEM FUT ILYEN GÉP: $g"; continue; }
+    echo "=== $g ($I)"
+    ssh -i ~/vizsga-kulcs.pem -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=10 "${FH/None/ec2-user}@$IP" 'sudo bash -s' < "$KI/futtat.sh" 2>&1 | tee "$KI/$g.txt"
+done
+# Ellenőrzés
+echo '== ELLENŐRZÉS =='
+ls -lh "$KI"
+PROBAVEGE
+cat > 01_adatok.sh <<'PROBAVEGE'
+#!/bin/bash
+# 01_adatok.sh - AWS: a felhőben lévő dolgok fő adatai. Semmit nem változtat, bármikor futtatható.
+# ===== VÁLTOZÓK =====
+REGIO='us-east-1'                     # melyik régióban
+GEPEK='igen'                          # a virtuális gépek kellenek: név, típus, állapot, címek
+TERHELES='igen'                       # a gépek processzorterhelése is kell (az elmúlt óra átlaga)
+LEMEZEK='igen'                        # a lemezek kellenek: méret, melyik géphez tartozik
+HALOZAT='igen'                        # a hálózat kell: VPC-k és alhálózatok
+TUZFAL='igen'                         # a nyitott portok kellenek (security groupok)
+TAROLOK='igen'                        # az S3-tárolók kellenek: fájlok száma, méret
+ADATBAZISOK='igen'                    # az RDS-adatbázisok kellenek
+FELHASZNALOK='igen'                   # az IAM-felhasználók kellenek
+CSV='gepek.csv'                       # a gépek listája CSV-fájlba is kell - fájlnév
+TOMORIT='adatok.tar.gz'               # az eredmény tömörítve is kell - fájlnév
+# ===== PARANCSOK =====
+# A kimenet ne álljon meg lapozni
+export AWS_PAGER='' AWS_REGION="$REGIO" AWS_DEFAULT_REGION="$REGIO"
+gyujt(){
+echo "== FIÓK, RÉGIÓ ($(date '+%Y-%m-%d %H:%M')) =="
+aws sts get-caller-identity --query '{Fiok:Account,Ki:Arn}' --output table
+echo "Régió: $REGIO"
+# Virtuális gépek (EC2)
+echo '== VIRTUÁLIS GÉPEK =='
+aws ec2 describe-instances --query "Reservations[].Instances[].{Nev:Tags[?Key=='Name']|[0].Value,Azonosito:InstanceId,Tipus:InstanceType,Allapot:State.Name,Kulso:PublicIpAddress,Belso:PrivateIpAddress,Zona:Placement.AvailabilityZone}" --output table
+# Processzor az elmúlt órában
+echo '== PROCESSZOR, AZ ELMÚLT ÓRA ÁTLAGA =='
+for i in $(aws ec2 describe-instances --filters Name=instance-state-name,Values=running --query 'Reservations[].Instances[].InstanceId' --output text); do
+    c=$(aws cloudwatch get-metric-statistics --namespace AWS/EC2 --metric-name CPUUtilization --dimensions "Name=InstanceId,Value=$i" --start-time "$(date -u -d '1 hour ago' +%Y-%m-%dT%H:%M:%SZ)" --end-time "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --period 3600 --statistics Average --query 'Datapoints[0].Average' --output text)
+    echo "$i  $c %"
+done
+# Lemezek (EBS)
+echo '== LEMEZEK =='
+aws ec2 describe-volumes --query "Volumes[].{Nev:Tags[?Key=='Name']|[0].Value,Azonosito:VolumeId,GB:Size,Tipus:VolumeType,Allapot:State,Gep:Attachments[0].InstanceId}" --output table
+# Hálózatok (VPC) és alhálózatok
+echo '== HÁLÓZATOK =='
+aws ec2 describe-vpcs --query "Vpcs[].{Nev:Tags[?Key=='Name']|[0].Value,VPC:VpcId,Cim:CidrBlock,Alap:IsDefault}" --output table
+aws ec2 describe-subnets --query "Subnets[].{Nev:Tags[?Key=='Name']|[0].Value,Alhalozat:SubnetId,VPC:VpcId,Cim:CidrBlock,Zona:AvailabilityZone,Nyilvanos:MapPublicIpOnLaunch}" --output table
+# Nyitott portok csoportonként
+echo '== NYITOTT PORTOK =='
+aws ec2 describe-security-groups --query 'SecurityGroups[].[GroupId,GroupName]' --output text | while read -r i n; do
+    echo "-- $n ($i)"
+    aws ec2 describe-security-groups --group-ids "$i" --query "SecurityGroups[0].IpPermissions[].{Protokoll:IpProtocol,Tol:FromPort,Ig:ToPort,Honnan:join(', ', [IpRanges[].CidrIp, UserIdGroupPairs[].GroupId][])}" --output table
+done
+# Tárolók (S3)
+echo '== S3-TÁROLÓK =='
+for b in $(aws s3api list-buckets --query 'Buckets[].Name' --output text); do
+    [ "$b" = None ] && continue
+    echo "$b $(aws s3 ls "s3://$b" --recursive --summarize --human-readable | tail -2 | tr -s ' \n' ' ')"
+done
+# Adatbázisok (RDS)
+echo '== ADATBÁZISOK =='
+aws rds describe-db-instances --query 'DBInstances[].{Nev:DBInstanceIdentifier,Motor:Engine,Meret:DBInstanceClass,GB:AllocatedStorage,Allapot:DBInstanceStatus,Cim:Endpoint.Address}' --output table
+# Felhasználók (IAM)
+echo '== FELHASZNÁLÓK =='
+aws iam list-users --query 'Users[].{Nev:UserName,Letrehozva:CreateDate}' --output table
+# Mindez a képernyőre és fájlba is
+}
+gyujt 2>&1 | tee adatok.txt
+# A gépek listája CSV-be
+echo 'Nev;Azonosito;Tipus;Allapot;KulsoIP;BelsoIP' > "$CSV"
+aws ec2 describe-instances --query "Reservations[].Instances[].[Tags[?Key=='Name']|[0].Value,InstanceId,InstanceType,State.Name,PublicIpAddress,PrivateIpAddress]" --output text | tr '\t' ';' >> "$CSV"
+cat "$CSV"
+# Az eredmény tömörítve
+tar -czf "$TOMORIT" adatok.txt $CSV && tar -tzf "$TOMORIT"
+# A kész fájlok
+ls -lh adatok.txt $CSV $TOMORIT
+PROBAVEGE
+cat > 99_takaritas.sh <<'PROBAVEGE'
+#!/bin/bash
+# 13_torles.sh - AWS: leállítás, indítás, törlés. Alapból csak megmutatja, mi fut; csak azt törli, amit bekapcsolsz.
+# ===== VÁLTOZÓK =====
+REGIO='us-east-1'                     # melyik régióban
+GEP_TORLES='proba1'                   # gépet kell véglegesen törölni, a fix címével együtt - nevek szóközzel
+LEMEZ_TORLES='proba-adat proba-adat2' # ha lemezt és a pillanatképeit kell törölni - nevek szóközzel
+DB_KEP_TORLES='proba-db'              # az adatbázis kézzel készített pillanatképei sem kellenek - az adatbázis neve
+# ===== PARANCSOK =====
+# A kimenet ne álljon meg lapozni
+export AWS_PAGER='' AWS_REGION="$REGIO" AWS_DEFAULT_REGION="$REGIO"
+gep(){ aws ec2 describe-instances --filters "Name=tag:Name,Values=$1" Name=instance-state-name,Values=pending,running,stopping,stopped --query 'Reservations[].Instances[].InstanceId' --output text; }
+# Gépek törlése, fix címmel
+for n in $GEP_TORLES; do
+    i=$(gep "$n"); [ -n "$i" ] && aws ec2 terminate-instances --instance-ids $i >/dev/null && aws ec2 wait instance-terminated --instance-ids $i && echo "Törölve: $n"
+    a=$(aws ec2 describe-addresses --filters "Name=tag:Name,Values=$n-ip" --query 'Addresses[0].AllocationId' --output text)
+    [ "$a" != None ] && aws ec2 release-address --allocation-id "$a" && echo "Fix cím elengedve: $n"
+done
+# Lemezek és pillanatképek
+for n in $LEMEZ_TORLES; do
+    for v in $(aws ec2 describe-volumes --filters "Name=tag:Name,Values=$n" --query 'Volumes[].VolumeId' --output text); do
+        [ "$(aws ec2 describe-volumes --volume-ids "$v" --query 'Volumes[0].State' --output text)" = in-use ] && aws ec2 detach-volume --volume-id "$v" >/dev/null && aws ec2 wait volume-available --volume-ids "$v"
+        aws ec2 delete-volume --volume-id "$v" && echo "Lemez törölve: $n ($v)"
+    done
+    for s in $(aws ec2 describe-snapshots --owner-ids self --filters "Name=tag:Lemez,Values=$n" --query 'Snapshots[].SnapshotId' --output text); do aws ec2 delete-snapshot --snapshot-id "$s" && echo "Pillanatkép törölve: $s"; done
+done
+# Az adatbázis kézi pillanatképei
+for n in $DB_KEP_TORLES; do
+    for s in $(aws rds describe-db-snapshots --db-instance-identifier "$n" --snapshot-type manual --query 'DBSnapshots[].DBSnapshotIdentifier' --output text); do aws rds delete-db-snapshot --db-snapshot-identifier "$s" >/dev/null && echo "Pillanatkép törölve: $s"; done
+done
+# Ellenőrzés: ami még fut vagy pénzbe kerül
+echo '== ELLENŐRZÉS: AMI MÉG MEGVAN =='
+aws ec2 describe-instances --filters Name=instance-state-name,Values=pending,running,stopping,stopped --query "Reservations[].Instances[].{Nev:Tags[?Key=='Name']|[0].Value,Azonosito:InstanceId,Allapot:State.Name}" --output table
+aws ec2 describe-volumes --query "Volumes[].{Lemez:Tags[?Key=='Name']|[0].Value,Azonosito:VolumeId,GB:Size,Allapot:State}" --output table
+aws ec2 describe-addresses --query 'Addresses[].{FixCim:PublicIp,Gep:InstanceId}' --output table
+aws ec2 describe-nat-gateways --filter Name=state,Values=available,pending --query 'NatGateways[].{NAT:NatGatewayId,Allapot:State}' --output table
+aws elbv2 describe-load-balancers --query 'LoadBalancers[].{Eloszto:LoadBalancerName,Allapot:State.Code}' --output table
+aws rds describe-db-instances --query 'DBInstances[].{Adatbazis:DBInstanceIdentifier,Allapot:DBInstanceStatus}' --output table
+aws rds describe-db-snapshots --snapshot-type manual --query 'DBSnapshots[].{AdatbazisKep:DBSnapshotIdentifier,Allapot:Status}' --output table
+aws s3 ls
+PROBAVEGE
+trap vege EXIT
+fut 04_gep 'Szia!' 'Belépés: ssh'
+fut 05_lemez 'in-use' '/adat' 'completed'
+fut 05_kepbol 'Pillanatképből' '/adat2'
+fut 05_ujra '/adat2'
+fut 12_tavoli 'Mem:'
+fut 01_adatok 'proba1' 'proba-adat' 'adatok.txt'
 fi

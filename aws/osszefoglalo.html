@@ -147,9 +147,10 @@ code{font:600 13.5px Consolas,monospace;color:#8a3300}.t td code{white-space:pre
 <tr data-k="ha lemezt és a pillanatképeit kell törölni - nevek szóközzel lemez_torles törlés"><td class="be">ha lemezt és a pillanatképeit kell törölni</td><td><a href="#b13" style="text-decoration:none"><span class="p o4">13. blokk, D: LEMEZ_TORLES</span></a></td></tr>
 <tr data-k="ha a 8. blokk elosztóját és gépeit kell törölni - a neve terheles_torles törlés"><td class="be">ha a 8. blokk elosztóját és gépeit kell törölni</td><td><a href="#b13" style="text-decoration:none"><span class="p o5">13. blokk, E: TERHELES_TORLES</span></a></td></tr>
 <tr data-k="ha rds-adatbázist kell törölni - a neve adatbazis_torles törlés"><td class="be">ha RDS-adatbázist kell törölni</td><td><a href="#b13" style="text-decoration:none"><span class="p o6">13. blokk, F: ADATBAZIS_TORLES</span></a></td></tr>
-<tr data-k="ha s3-tárolót kell törölni, minden fájljával - a neve (fiókszám nélkül) tarolo_torles törlés"><td class="be">ha S3-tárolót kell törölni, minden fájljával</td><td><a href="#b13" style="text-decoration:none"><span class="p o7">13. blokk, G: TAROLO_TORLES</span></a></td></tr>
-<tr data-k="ha lambda-függvényt kell törölni - a neve fuggveny_torles törlés"><td class="be">ha Lambda-függvényt kell törölni</td><td><a href="#b13" style="text-decoration:none"><span class="p o8">13. blokk, H: FUGGVENY_TORLES</span></a></td></tr>
-<tr data-k="ha a 2. blokk hálózatát kell törölni (előbb a benne lévő gépeket!) - a projekt neve halozat_torles törlés"><td class="be">ha a 2. blokk hálózatát kell törölni</td><td><a href="#b13" style="text-decoration:none"><span class="p o1">13. blokk, I: HALOZAT_TORLES</span></a></td></tr>
+<tr data-k="ha az adatbázis kézzel készített pillanatképei sem kellenek - az adatbázis neve db_kep_torles törlés"><td class="be">ha az adatbázis kézzel készített pillanatképei sem kellenek</td><td><a href="#b13" style="text-decoration:none"><span class="p o7">13. blokk, G: DB_KEP_TORLES</span></a></td></tr>
+<tr data-k="ha s3-tárolót kell törölni, minden fájljával - a neve (fiókszám nélkül) tarolo_torles törlés"><td class="be">ha S3-tárolót kell törölni, minden fájljával</td><td><a href="#b13" style="text-decoration:none"><span class="p o8">13. blokk, H: TAROLO_TORLES</span></a></td></tr>
+<tr data-k="ha lambda-függvényt kell törölni - a neve fuggveny_torles törlés"><td class="be">ha Lambda-függvényt kell törölni</td><td><a href="#b13" style="text-decoration:none"><span class="p o1">13. blokk, I: FUGGVENY_TORLES</span></a></td></tr>
+<tr data-k="ha a 2. blokk hálózatát kell törölni (előbb a benne lévő gépeket!) - a projekt neve halozat_torles törlés"><td class="be">ha a 2. blokk hálózatát kell törölni</td><td><a href="#b13" style="text-decoration:none"><span class="p o2">13. blokk, J: HALOZAT_TORLES</span></a></td></tr>
 <tr data-k="hiba unauthorizedoperation, accessdenied nincs jogod hozzá; a learner lab tiltja (például iam-felhasználó, más régió)"><td class="be">UnauthorizedOperation, AccessDenied</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
 <tr data-k="hiba expiredtoken, requestexpired lejárt a labor vagy a belépés"><td class="be">ExpiredToken, RequestExpired</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
 <tr data-k="hiba you must specify a region nincs megadva régió"><td class="be">You must specify a region</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
@@ -1004,9 +1005,10 @@ bash 12_tavoli.sh 2&gt;&amp;1 | tee 12_tavoli.log</span></pre></div>
 <button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#LEMEZ_TORLES=&#x27;adat&#x27;<span class="c">                  # ha lemezt és a pillanatképeit kell törölni - nevek szóközzel</span></span>
 <button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">E</button><span class="o5 ki">#TERHELES_TORLES=&#x27;bolt&#x27;<span class="c">               # ha a 8. blokk elosztóját és gépeit kell törölni - a neve</span></span>
 <button type="button" class="kap o6" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">F</button><span class="o6 ki">#ADATBAZIS_TORLES=&#x27;vizsga-db&#x27;<span class="c">         # ha RDS-adatbázist kell törölni - a neve</span></span>
-<button type="button" class="kap o7" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">G</button><span class="o7 ki">#TAROLO_TORLES=&#x27;szk-vizsga&#x27;<span class="c">           # ha S3-tárolót kell törölni, minden fájljával - a neve (fiókszám nélkül)</span></span>
-<button type="button" class="kap o8" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">H</button><span class="o8 ki">#FUGGVENY_TORLES=&#x27;udvozlo&#x27;<span class="c">            # ha Lambda-függvényt kell törölni - a neve</span></span>
-<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">I</button><span class="o1 ki">#HALOZAT_TORLES=&#x27;vizsga&#x27;<span class="c">              # ha a 2. blokk hálózatát kell törölni (előbb a benne lévő gépeket!) - a PROJEKT neve</span></span></span>
+<button type="button" class="kap o7" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">G</button><span class="o7 ki">#DB_KEP_TORLES=&#x27;vizsga-db&#x27;<span class="c">            # ha az adatbázis kézzel készített pillanatképei sem kellenek - az adatbázis neve</span></span>
+<button type="button" class="kap o8" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">H</button><span class="o8 ki">#TAROLO_TORLES=&#x27;szk-vizsga&#x27;<span class="c">           # ha S3-tárolót kell törölni, minden fájljával - a neve (fiókszám nélkül)</span></span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">I</button><span class="o1 ki">#FUGGVENY_TORLES=&#x27;udvozlo&#x27;<span class="c">            # ha Lambda-függvényt kell törölni - a neve</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">J</button><span class="o2 ki">#HALOZAT_TORLES=&#x27;vizsga&#x27;<span class="c">              # ha a 2. blokk hálózatát kell törölni (előbb a benne lévő gépeket!) - a PROJEKT neve</span></span></span>
 <span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
 <span class="c fej"># [-] A kimenet ne álljon meg lapozni</span>
 <span class="s">export AWS_PAGER=&#x27;&#x27; AWS_REGION=&quot;$REGIO&quot; AWS_DEFAULT_REGION=&quot;$REGIO&quot;</span>
@@ -1023,7 +1025,7 @@ bash 12_tavoli.sh 2&gt;&amp;1 | tee 12_tavoli.log</span></pre></div>
 <span class="jel o5">E</span><span class="o5">    L=$(aws elbv2 describe-load-balancers --names &quot;$t-lb&quot; --query &#x27;LoadBalancers[0].LoadBalancerArn&#x27; --output text 2&gt;/dev/null)</span>
 <span class="jel o5">E</span><span class="o5">    [ -n &quot;$L&quot; ] &amp;&amp; aws elbv2 delete-load-balancer --load-balancer-arn &quot;$L&quot; &amp;&amp; aws elbv2 wait load-balancers-deleted --load-balancer-arns &quot;$L&quot;</span>
 <span class="jel o5">E</span><span class="o5">    G=$(aws elbv2 describe-target-groups --names &quot;$t-tg&quot; --query &#x27;TargetGroups[0].TargetGroupArn&#x27; --output text 2&gt;/dev/null)</span>
-<span class="jel o5">E</span><span class="o5">    [ -n &quot;$G&quot; ] &amp;&amp; aws elbv2 delete-target-group --target-group-arn &quot;$G&quot; &gt;/dev/null</span>
+<span class="jel o5">E</span><span class="o5">    [ -n &quot;$G&quot; ] &amp;&amp; for k in $(seq 12); do aws elbv2 delete-target-group --target-group-arn &quot;$G&quot; &gt;/dev/null 2&gt;&amp;1 &amp;&amp; break; sleep 10; done<span class="c">      # az elosztó törlése után még pár másodpercig foglalt</span></span>
 <span class="jel o5">E</span><span class="o5">    aws ec2 delete-launch-template --launch-template-name &quot;$t-sablon&quot; &gt;/dev/null; echo &quot;Törölve: $t (elosztó, skálázás)&quot;</span>
 <span class="jel o5">E</span><span class="o5">fi</span>
 <span class="jel o3">C</span><span class="o3"># [GEP_TORLES] Gépek törlése, fix címmel</span>
@@ -1042,33 +1044,37 @@ bash 12_tavoli.sh 2&gt;&amp;1 | tee 12_tavoli.log</span></pre></div>
 <span class="jel o4">D</span><span class="o4">done</span>
 <span class="jel o6">F</span><span class="o6"># [ADATBAZIS_TORLES] Adatbázis, végső mentés nélkül</span>
 <span class="jel o6">F</span><span class="o6">for n in $ADATBAZIS_TORLES; do aws rds delete-db-instance --db-instance-identifier &quot;$n&quot; --skip-final-snapshot --delete-automated-backups &gt;/dev/null &amp;&amp; echo &quot;Törlöm, 5-10 perc: $n&quot; &amp;&amp; aws rds wait db-instance-deleted --db-instance-identifier &quot;$n&quot;; done</span>
-<span class="jel o7">G</span><span class="o7"># [TAROLO_TORLES] Tároló, minden fájllal és régi verzióval</span>
-<span class="jel o7">G</span><span class="o7">for n in $TAROLO_TORLES; do</span>
-<span class="jel o7">G</span><span class="o7">    b=&quot;$n-$(aws sts get-caller-identity --query Account --output text)&quot;; aws s3 rm &quot;s3://$b&quot; --recursive --quiet</span>
-<span class="jel o7">G</span><span class="o7">    for w in Versions DeleteMarkers; do</span>
-<span class="jel o7">G</span><span class="o7">        aws s3api list-object-versions --bucket &quot;$b&quot; --query &quot;$w[].[Key,VersionId]&quot; --output text 2&gt;/dev/null | while IFS=$&#x27;\t&#x27; read -r k v; do [ -n &quot;$v&quot; ] &amp;&amp; [ &quot;$k&quot; != None ] &amp;&amp; aws s3api delete-object --bucket &quot;$b&quot; --key &quot;$k&quot; --version-id &quot;$v&quot; &gt;/dev/null; done</span>
-<span class="jel o7">G</span><span class="o7">    done</span>
-<span class="jel o7">G</span><span class="o7">    aws s3api delete-bucket --bucket &quot;$b&quot; &amp;&amp; echo &quot;Tároló törölve: $b&quot;</span>
+<span class="jel o7">G</span><span class="o7"># [DB_KEP_TORLES] Az adatbázis kézi pillanatképei</span>
+<span class="jel o7">G</span><span class="o7">for n in $DB_KEP_TORLES; do</span>
+<span class="jel o7">G</span><span class="o7">    for s in $(aws rds describe-db-snapshots --db-instance-identifier &quot;$n&quot; --snapshot-type manual --query &#x27;DBSnapshots[].DBSnapshotIdentifier&#x27; --output text); do aws rds delete-db-snapshot --db-snapshot-identifier &quot;$s&quot; &gt;/dev/null &amp;&amp; echo &quot;Pillanatkép törölve: $s&quot;; done</span>
 <span class="jel o7">G</span><span class="o7">done</span>
-<span class="jel o8">H</span><span class="o8"># [FUGGVENY_TORLES] Függvény és időzítése</span>
-<span class="jel o8">H</span><span class="o8">for n in $FUGGVENY_TORLES; do</span>
-<span class="jel o8">H</span><span class="o8">    aws events remove-targets --rule &quot;$n-idozites&quot; --ids 1 &gt;/dev/null 2&gt;&amp;1; aws events delete-rule --name &quot;$n-idozites&quot; &gt;/dev/null 2&gt;&amp;1</span>
-<span class="jel o8">H</span><span class="o8">    aws lambda delete-function --function-name &quot;$n&quot; &gt;/dev/null &amp;&amp; echo &quot;Függvény törölve: $n&quot;</span>
+<span class="jel o8">H</span><span class="o8"># [TAROLO_TORLES] Tároló, minden fájllal és régi verzióval</span>
+<span class="jel o8">H</span><span class="o8">for n in $TAROLO_TORLES; do</span>
+<span class="jel o8">H</span><span class="o8">    b=&quot;$n-$(aws sts get-caller-identity --query Account --output text)&quot;; aws s3 rm &quot;s3://$b&quot; --recursive --quiet</span>
+<span class="jel o8">H</span><span class="o8">    for w in Versions DeleteMarkers; do</span>
+<span class="jel o8">H</span><span class="o8">        aws s3api list-object-versions --bucket &quot;$b&quot; --query &quot;$w[].[Key,VersionId]&quot; --output text 2&gt;/dev/null | while IFS=$&#x27;\t&#x27; read -r k v; do [ -n &quot;$v&quot; ] &amp;&amp; [ &quot;$k&quot; != None ] &amp;&amp; aws s3api delete-object --bucket &quot;$b&quot; --key &quot;$k&quot; --version-id &quot;$v&quot; &gt;/dev/null; done</span>
+<span class="jel o8">H</span><span class="o8">    done</span>
+<span class="jel o8">H</span><span class="o8">    aws s3api delete-bucket --bucket &quot;$b&quot; &amp;&amp; echo &quot;Tároló törölve: $b&quot;</span>
 <span class="jel o8">H</span><span class="o8">done</span>
-<span class="jel o1">I</span><span class="o1"># [HALOZAT_TORLES] A saját hálózat minden része, a legbelsőtől kifelé</span>
-<span class="jel o1">I</span><span class="o1">if [ -n &quot;$HALOZAT_TORLES&quot; ]; then</span>
-<span class="jel o1">I</span><span class="o1">    V=$(aws ec2 describe-vpcs --filters &quot;Name=tag:Name,Values=$HALOZAT_TORLES-vpc&quot; --query &#x27;Vpcs[0].VpcId&#x27; --output text); F=&quot;Name=vpc-id,Values=$V&quot;</span>
-<span class="jel o1">I</span><span class="o1">    for x in $(aws ec2 describe-nat-gateways --filter &quot;$F&quot; Name=state,Values=available --query &#x27;NatGateways[].NatGatewayId&#x27; --output text); do aws ec2 delete-nat-gateway --nat-gateway-id &quot;$x&quot; &gt;/dev/null; aws ec2 wait nat-gateway-deleted --nat-gateway-ids &quot;$x&quot;; done</span>
-<span class="jel o1">I</span><span class="o1">    for x in $(aws ec2 describe-addresses --filters &quot;Name=tag:Name,Values=$HALOZAT_TORLES-nat-ip&quot; --query &#x27;Addresses[].AllocationId&#x27; --output text); do aws ec2 release-address --allocation-id &quot;$x&quot;; done</span>
-<span class="jel o1">I</span><span class="o1">    aws rds delete-db-subnet-group --db-subnet-group-name &quot;$HALOZAT_TORLES-db&quot; 2&gt;/dev/null</span>
-<span class="jel o1">I</span><span class="o1">    for k in $(seq 60); do [ &quot;$(aws ec2 describe-network-interfaces --filters &quot;$F&quot; --query &#x27;length(NetworkInterfaces)&#x27; --output text)&quot; = 0 ] &amp;&amp; break; sleep 10; done</span>
-<span class="jel o1">I</span><span class="o1">    for x in $(aws ec2 describe-route-tables --filters &quot;$F&quot; --query &#x27;RouteTables[].Associations[?!Main].RouteTableAssociationId[]&#x27; --output text); do aws ec2 disassociate-route-table --association-id &quot;$x&quot;; done</span>
-<span class="jel o1">I</span><span class="o1">    for x in $(aws ec2 describe-subnets --filters &quot;$F&quot; --query &#x27;Subnets[].SubnetId&#x27; --output text); do aws ec2 delete-subnet --subnet-id &quot;$x&quot;; done</span>
-<span class="jel o1">I</span><span class="o1">    for x in $(aws ec2 describe-route-tables --filters &quot;$F&quot; &quot;Name=tag:Projekt,Values=$HALOZAT_TORLES&quot; --query &#x27;RouteTables[].RouteTableId&#x27; --output text); do aws ec2 delete-route-table --route-table-id &quot;$x&quot;; done</span>
-<span class="jel o1">I</span><span class="o1">    for x in $(aws ec2 describe-internet-gateways --filters &quot;Name=attachment.vpc-id,Values=$V&quot; --query &#x27;InternetGateways[].InternetGatewayId&#x27; --output text); do aws ec2 detach-internet-gateway --internet-gateway-id &quot;$x&quot; --vpc-id &quot;$V&quot;; aws ec2 delete-internet-gateway --internet-gateway-id &quot;$x&quot;; done</span>
-<span class="jel o1">I</span><span class="o1">    for k in 1 2; do for x in $(aws ec2 describe-security-groups --filters &quot;$F&quot; --query &quot;SecurityGroups[?GroupName!=&#x27;default&#x27;].GroupId&quot; --output text); do aws ec2 delete-security-group --group-id &quot;$x&quot; &gt;/dev/null 2&gt;&amp;1; done; done</span>
-<span class="jel o1">I</span><span class="o1">    aws ec2 delete-vpc --vpc-id &quot;$V&quot; &amp;&amp; echo &quot;Hálózat törölve: $HALOZAT_TORLES-vpc&quot;</span>
-<span class="jel o1">I</span><span class="o1">fi</span>
+<span class="jel o1">I</span><span class="o1"># [FUGGVENY_TORLES] Függvény és időzítése</span>
+<span class="jel o1">I</span><span class="o1">for n in $FUGGVENY_TORLES; do</span>
+<span class="jel o1">I</span><span class="o1">    aws events remove-targets --rule &quot;$n-idozites&quot; --ids 1 &gt;/dev/null 2&gt;&amp;1; aws events delete-rule --name &quot;$n-idozites&quot; &gt;/dev/null 2&gt;&amp;1</span>
+<span class="jel o1">I</span><span class="o1">    aws lambda delete-function --function-name &quot;$n&quot; &gt;/dev/null &amp;&amp; echo &quot;Függvény törölve: $n&quot;</span>
+<span class="jel o1">I</span><span class="o1">done</span>
+<span class="jel o2">J</span><span class="o2"># [HALOZAT_TORLES] A saját hálózat minden része, a legbelsőtől kifelé</span>
+<span class="jel o2">J</span><span class="o2">if [ -n &quot;$HALOZAT_TORLES&quot; ]; then</span>
+<span class="jel o2">J</span><span class="o2">    V=$(aws ec2 describe-vpcs --filters &quot;Name=tag:Name,Values=$HALOZAT_TORLES-vpc&quot; --query &#x27;Vpcs[0].VpcId&#x27; --output text); F=&quot;Name=vpc-id,Values=$V&quot;</span>
+<span class="jel o2">J</span><span class="o2">    for x in $(aws ec2 describe-nat-gateways --filter &quot;$F&quot; Name=state,Values=available --query &#x27;NatGateways[].NatGatewayId&#x27; --output text); do aws ec2 delete-nat-gateway --nat-gateway-id &quot;$x&quot; &gt;/dev/null; aws ec2 wait nat-gateway-deleted --nat-gateway-ids &quot;$x&quot;; done</span>
+<span class="jel o2">J</span><span class="o2">    for x in $(aws ec2 describe-addresses --filters &quot;Name=tag:Name,Values=$HALOZAT_TORLES-nat-ip&quot; --query &#x27;Addresses[].AllocationId&#x27; --output text); do aws ec2 release-address --allocation-id &quot;$x&quot;; done</span>
+<span class="jel o2">J</span><span class="o2">    aws rds delete-db-subnet-group --db-subnet-group-name &quot;$HALOZAT_TORLES-db&quot; 2&gt;/dev/null</span>
+<span class="jel o2">J</span><span class="o2">    for k in $(seq 60); do [ &quot;$(aws ec2 describe-network-interfaces --filters &quot;$F&quot; --query &#x27;length(NetworkInterfaces)&#x27; --output text)&quot; = 0 ] &amp;&amp; break; sleep 10; done</span>
+<span class="jel o2">J</span><span class="o2">    for x in $(aws ec2 describe-route-tables --filters &quot;$F&quot; --query &#x27;RouteTables[].Associations[?!Main].RouteTableAssociationId[]&#x27; --output text); do aws ec2 disassociate-route-table --association-id &quot;$x&quot;; done</span>
+<span class="jel o2">J</span><span class="o2">    for x in $(aws ec2 describe-subnets --filters &quot;$F&quot; --query &#x27;Subnets[].SubnetId&#x27; --output text); do aws ec2 delete-subnet --subnet-id &quot;$x&quot;; done</span>
+<span class="jel o2">J</span><span class="o2">    for x in $(aws ec2 describe-route-tables --filters &quot;$F&quot; &quot;Name=tag:Projekt,Values=$HALOZAT_TORLES&quot; --query &#x27;RouteTables[].RouteTableId&#x27; --output text); do aws ec2 delete-route-table --route-table-id &quot;$x&quot;; done</span>
+<span class="jel o2">J</span><span class="o2">    for x in $(aws ec2 describe-internet-gateways --filters &quot;Name=attachment.vpc-id,Values=$V&quot; --query &#x27;InternetGateways[].InternetGatewayId&#x27; --output text); do aws ec2 detach-internet-gateway --internet-gateway-id &quot;$x&quot; --vpc-id &quot;$V&quot;; aws ec2 delete-internet-gateway --internet-gateway-id &quot;$x&quot;; done</span>
+<span class="jel o2">J</span><span class="o2">    for k in 1 2; do for x in $(aws ec2 describe-security-groups --filters &quot;$F&quot; --query &quot;SecurityGroups[?GroupName!=&#x27;default&#x27;].GroupId&quot; --output text); do aws ec2 delete-security-group --group-id &quot;$x&quot; &gt;/dev/null 2&gt;&amp;1; done; done</span>
+<span class="jel o2">J</span><span class="o2">    aws ec2 delete-vpc --vpc-id &quot;$V&quot; &amp;&amp; echo &quot;Hálózat törölve: $HALOZAT_TORLES-vpc&quot;</span>
+<span class="jel o2">J</span><span class="o2">fi</span>
 <span class="c fej"># [-] Ellenőrzés: ami még fut vagy pénzbe kerül</span>
 <span class="s">echo &#x27;== ELLENŐRZÉS: AMI MÉG MEGVAN ==&#x27;</span>
 <span class="s">aws ec2 describe-instances --filters Name=instance-state-name,Values=pending,running,stopping,stopped --query &quot;Reservations[].Instances[].{Nev:Tags[?Key==&#x27;Name&#x27;]|[0].Value,Azonosito:InstanceId,Allapot:State.Name}&quot; --output table</span>
@@ -1077,6 +1083,7 @@ bash 12_tavoli.sh 2&gt;&amp;1 | tee 12_tavoli.log</span></pre></div>
 <span class="s">aws ec2 describe-nat-gateways --filter Name=state,Values=available,pending --query &#x27;NatGateways[].{NAT:NatGatewayId,Allapot:State}&#x27; --output table</span>
 <span class="s">aws elbv2 describe-load-balancers --query &#x27;LoadBalancers[].{Eloszto:LoadBalancerName,Allapot:State.Code}&#x27; --output table</span>
 <span class="s">aws rds describe-db-instances --query &#x27;DBInstances[].{Adatbazis:DBInstanceIdentifier,Allapot:DBInstanceStatus}&#x27; --output table</span>
+<span class="s">aws rds describe-db-snapshots --snapshot-type manual --query &#x27;DBSnapshots[].{AdatbazisKep:DBSnapshotIdentifier,Allapot:Status}&#x27; --output table</span>
 <span class="s">aws s3 ls</span>
 <span class="s burok">VEGE
 bash 13_torles.sh 2&gt;&amp;1 | tee 13_torles.log</span></pre></div>

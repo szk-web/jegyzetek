@@ -8,6 +8,7 @@ REGIO='us-east-1'                     # melyik régióban
 #LEMEZ_TORLES='adat'                  # ha lemezt és a pillanatképeit kell törölni - nevek szóközzel
 #TERHELES_TORLES='bolt'               # ha a 8. blokk elosztóját és gépeit kell törölni - a neve
 #ADATBAZIS_TORLES='vizsga-db'         # ha RDS-adatbázist kell törölni - a neve
+#DB_KEP_TORLES='vizsga-db'            # ha az adatbázis kézzel készített pillanatképei sem kellenek - az adatbázis neve
 #TAROLO_TORLES='szk-vizsga'           # ha S3-tárolót kell törölni, minden fájljával - a neve (fiókszám nélkül)
 #FUGGVENY_TORLES='udvozlo'            # ha Lambda-függvényt kell törölni - a neve
 #HALOZAT_TORLES='vizsga'              # ha a 2. blokk hálózatát kell törölni (előbb a benne lévő gépeket!) - a PROJEKT neve
@@ -27,7 +28,7 @@ if [ -n "$TERHELES_TORLES" ]; then
     L=$(aws elbv2 describe-load-balancers --names "$t-lb" --query 'LoadBalancers[0].LoadBalancerArn' --output text 2>/dev/null)
     [ -n "$L" ] && aws elbv2 delete-load-balancer --load-balancer-arn "$L" && aws elbv2 wait load-balancers-deleted --load-balancer-arns "$L"
     G=$(aws elbv2 describe-target-groups --names "$t-tg" --query 'TargetGroups[0].TargetGroupArn' --output text 2>/dev/null)
-    [ -n "$G" ] && aws elbv2 delete-target-group --target-group-arn "$G" >/dev/null
+    [ -n "$G" ] && for k in $(seq 12); do aws elbv2 delete-target-group --target-group-arn "$G" >/dev/null 2>&1 && break; sleep 10; done      # az elosztó törlése után még pár másodpercig foglalt
     aws ec2 delete-launch-template --launch-template-name "$t-sablon" >/dev/null; echo "Törölve: $t (elosztó, skálázás)"
 fi
 # [GEP_TORLES] Gépek törlése, fix címmel
@@ -46,6 +47,10 @@ for n in $LEMEZ_TORLES; do
 done
 # [ADATBAZIS_TORLES] Adatbázis, végső mentés nélkül
 for n in $ADATBAZIS_TORLES; do aws rds delete-db-instance --db-instance-identifier "$n" --skip-final-snapshot --delete-automated-backups >/dev/null && echo "Törlöm, 5-10 perc: $n" && aws rds wait db-instance-deleted --db-instance-identifier "$n"; done
+# [DB_KEP_TORLES] Az adatbázis kézi pillanatképei
+for n in $DB_KEP_TORLES; do
+    for s in $(aws rds describe-db-snapshots --db-instance-identifier "$n" --snapshot-type manual --query 'DBSnapshots[].DBSnapshotIdentifier' --output text); do aws rds delete-db-snapshot --db-snapshot-identifier "$s" >/dev/null && echo "Pillanatkép törölve: $s"; done
+done
 # [TAROLO_TORLES] Tároló, minden fájllal és régi verzióval
 for n in $TAROLO_TORLES; do
     b="$n-$(aws sts get-caller-identity --query Account --output text)"; aws s3 rm "s3://$b" --recursive --quiet
@@ -81,4 +86,5 @@ aws ec2 describe-addresses --query 'Addresses[].{FixCim:PublicIp,Gep:InstanceId}
 aws ec2 describe-nat-gateways --filter Name=state,Values=available,pending --query 'NatGateways[].{NAT:NatGatewayId,Allapot:State}' --output table
 aws elbv2 describe-load-balancers --query 'LoadBalancers[].{Eloszto:LoadBalancerName,Allapot:State.Code}' --output table
 aws rds describe-db-instances --query 'DBInstances[].{Adatbazis:DBInstanceIdentifier,Allapot:DBInstanceStatus}' --output table
+aws rds describe-db-snapshots --snapshot-type manual --query 'DBSnapshots[].{AdatbazisKep:DBSnapshotIdentifier,Allapot:Status}' --output table
 aws s3 ls
