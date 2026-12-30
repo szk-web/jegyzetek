@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL – Szili Kinga jegyzetei</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:30px auto;padding:0 16px;color:#1f2937;line-height:1.5}
+h1{font-size:26px;margin-bottom:4px}
+.al{color:#6b7280;margin-top:0}
+h2{font-size:18px;margin-top:28px;border-bottom:2px solid #e5e7eb;padding-bottom:4px}
+ul.k{list-style:none;padding:0}
+ul.k li{margin:8px 0;padding:10px 14px;border:1px solid #e5e7eb;border-radius:8px}
+li a{font-weight:600;color:#2563eb;text-decoration:none}
+li span{display:block;color:#6b7280;font-size:14px}
+.jel{display:inline-block!important;font-size:12px!important;padding:1px 8px;border-radius:10px;background:#dcfce7;color:#166534!important;margin-left:6px}
+.blk{margin:10px 0;border:1px solid #d7dbe0;border-left:6px solid #111827;border-radius:6px;overflow:hidden}
+.lab{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;background:#f6f7f9;font:600 12px Segoe UI,sans-serif}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:2px 9px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13.5px/1.55 Consolas,monospace;overflow-x:auto}
+.t{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{border:1px solid #d7dbe0;padding:5px 10px;text-align:left;vertical-align:top}th{background:#f1f3f6}small{color:#6b7280}
+code{font:600 13.5px Consolas,monospace;color:#8a3300}
+</style>
+</head>
+<body>
+<p><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal (témakörök)</a></p>
+<h1>SQL</h1>
+<p class="al">SQL Server (T-SQL) az SSMS-ben, a MySQL-eltérésekkel együtt. A vizsgán két SQL-feladat van, egy kész adatbázison.</p>
+
+<h2>Jegyzet</h2>
+<ul class="k">
+<li><a href="osszefoglalo.html">Témakörös összefoglaló</a><span class="jel">új</span><span>Kereső („Mit kér a feladat?”), 15 kitölthető sablon színes lehetőségekkel, 128 kész példa, függvények, gyakori hibák, MySQL-eltérések</span></li>
+<li><a href="https://claude.ai/artifact/ULRgkByPv3z5eF98KwdwnV">SQL puska</a><span>A saját órai jegyzeted, magyarázatokkal (bejelentkezés után, csak neked nyílik meg)</span></li>
+</ul>
+
+<h2 id="gyakorlo">Gyakorló adatbázisok</h2>
+<p>Egy beillesztés, és mind a négy adatbázis a saját SQL Serveredre kerül. Nem kérdez semmit; ha elrontottad az adatokat, futtasd újra. Hol? A saját gépeden: Start gombon jobb klikk → <b>Terminal (Admin)</b>.</p>
+<div class="blk"><div class="lab"><span>GAZDAGÉP – gyakorló adatbázisok létrehozása</span><button type="button">Másolás</button></div><pre>Invoke-WebRequest -UseBasicParsing https://szk-web.github.io/jegyzetek/sql/gyakorlo.ps1 -OutFile &quot;$env:TEMP\gyakorlo.ps1&quot;
+Set-ExecutionPolicy Bypass -Scope Process -Force
+&amp; &quot;$env:TEMP\gyakorlo.ps1&quot;</pre></div>
+<p><b>Elvárt:</b> a végén táblánként a sorok száma, és <code>KESZ</code>. Az SSMS-ben: Databases → jobb klikk → Refresh.</p>
+<div class="t"><table><tr><th>Adatbázis</th><th>Mire jó?</th></tr>
+<tr><td><b>Gyakorlo</b></td><td>Az összefoglaló minden példája ezen fut. Fájlként: <a href="gyakorlo.sql">gyakorlo.sql</a></td></tr>
+<tr><td><b>foldrajz</b></td><td><a href="https://infojegyzet.hu/webszerkesztes/mysql/orszagok/">Országok: 65 feladat</a> (könnyebb: szűrés, rendezés, számolás)</td></tr>
+<tr><td><b>tagdij</b></td><td><a href="https://infojegyzet.hu/webszerkesztes/mysql/tagdij/">Tagdíj: 23 feladat</a> (két tábla összekapcsolása, dátumok)</td></tr>
+<tr><td><b>repter</b></td><td><a href="https://infojegyzet.hu/webszerkesztes/mysql/repter/">Reptér: 41 feladat</a> (négy nagy tábla, 1–3 perc betölteni)</td></tr></table></div>
+
+<h2>A Gyakorlo adatbázis táblái</h2>
+<div class="t"><table><tr><th>Tábla</th><th>Oszlopok</th><th>Kapcsolat (ebből lesz a JOIN)</th></tr><tr><td><b>Categories</b><br><small>kategóriák, 6 sor</small></td><td>CategoryID, CategoryName, Description</td><td></td></tr><tr><td><b>Suppliers</b><br><small>szállítók, 5 sor</small></td><td>SupplierID, SupplierName, ContactName, Address, City, PostalCode, Country, Phone</td><td></td></tr><tr><td><b>Products</b><br><small>termékek, 13 sor</small></td><td>ProductID, ProductName, SupplierID, CategoryID, Unit, Price</td><td>SupplierID → Suppliers, CategoryID → Categories</td></tr><tr><td><b>Customers</b><br><small>vevők, 12 sor</small></td><td>CustomerID, CustomerName, ContactName, Address, City, PostalCode, Country</td><td></td></tr><tr><td><b>Employees</b><br><small>dolgozók, 4 sor</small></td><td>EmployeeID, LastName, FirstName, BirthDate, Notes</td><td></td></tr><tr><td><b>Shippers</b><br><small>fuvarozók, 3 sor</small></td><td>ShipperID, ShipperName, Phone</td><td></td></tr><tr><td><b>Orders</b><br><small>rendelések, 19 sor</small></td><td>OrderID, CustomerID, EmployeeID, OrderDate, ShipperID</td><td>CustomerID → Customers, EmployeeID → Employees, ShipperID → Shippers</td></tr><tr><td><b>OrderDetails</b><br><small>a rendelések tételei, 35 sor</small></td><td>OrderDetailID, OrderID, ProductID, Quantity</td><td>OrderID → Orders, ProductID → Products</td></tr></table></div>
+
+<h2 id="proba">A sablonok próbája a saját SQL Servereden</h2>
+<p>Az összefoglaló minden sablonját és példáját lefuttatja, és összeveti a várt eredménnyel. Külön adatbázist hoz létre (<code>Proba_Gyakorlo</code>), a végén törli, a többihez nem nyúl. Pár perc, nem kérdez semmit. Hol? <b>Terminal (Admin)</b>, a saját gépeden.</p>
+<div class="blk"><div class="lab"><span>GAZDAGÉP – SQL-próba</span><button type="button">Másolás</button></div><pre>Invoke-WebRequest -UseBasicParsing https://szk-web.github.io/jegyzetek/sql/sql-proba.ps1 -OutFile &quot;$env:TEMP\sql-proba.ps1&quot;
+Set-ExecutionPolicy Bypass -Scope Process -Force
+&amp; &quot;$env:TEMP\sql-proba.ps1&quot;</pre></div>
+<p>A végén kinyílik a <code>C:\SQL-proba</code> mappa: a <code>sql-proba-eredmeny.txt</code> fájlt húzd be a chatbe.</p>
+<script>document.querySelectorAll('.lab button').forEach(function(b){b.onclick=function(){var t=b.closest('.blk').querySelector('pre').textContent;function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}})</script>
+</body>
+</html>
