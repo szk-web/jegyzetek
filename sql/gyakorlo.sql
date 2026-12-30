@@ -68,6 +68,14 @@ CREATE TABLE OrderDetails (
     ProductID int FOREIGN KEY REFERENCES Products(ProductID),
     Quantity int NOT NULL
 );
+CREATE TABLE orszagok (
+    id int IDENTITY(1,1) PRIMARY KEY,
+    orszag nvarchar(40) NOT NULL,
+    fovaros nvarchar(40),
+    terulet decimal(11,2),
+    nepesseg int,
+    autojel nvarchar(3)
+);
 INSERT INTO Categories (CategoryName, Description) VALUES
 (N'Beverages', N'Italok'),
 (N'Condiments', N'Fűszerek, szószok'),
@@ -173,4 +181,13 @@ INSERT INTO OrderDetails (OrderID, ProductID, Quantity) VALUES
 (10265, 2, 14),
 (10266, 8, 20),
 (10266, 5, 5);
+INSERT INTO orszagok (orszag, fovaros, terulet, nepesseg, autojel) VALUES
+(N'Magyarország', N'Budapest', 93030.00, 9600, N'H'),
+(N'Japán', N'Tokió', 377975.00, 124000, N'J'),
+(N'Málta', N'Valletta', 316.00, 540, N'M'),
+(N'Monaco', N'Monaco', 2.02, 39, N'MC'),
+(N'Ausztrália', N'Canberra', 7692024.00, 26600, N'AUS'),
+(N'Kína', N'Peking', 9596961.00, 1410000, N'CHN'),
+(N'India', N'Újdelhi', 3287263.00, 1430000, N'IND'),
+(N'Tuvalu', N'Funafuti', 26.00, 11, N'TV');
 GO

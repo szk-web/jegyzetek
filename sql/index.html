@@ -25,11 +25,11 @@ code{font:600 13.5px Consolas,monospace;color:#8a3300}
 <body>
 <p><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal (témakörök)</a></p>
 <h1>SQL</h1>
-<p class="al">SQL Server (T-SQL) az SSMS-ben, a MySQL-eltérésekkel együtt. A vizsgán két SQL-feladat van, egy kész adatbázison.</p>
+<p class="al">SQL Server (SSMS) és MySQL (phpMyAdmin): az összefoglaló tetején egy gombbal váltasz. A vizsgán két SQL-feladat van, egy kész adatbázison.</p>
 
 <h2>Jegyzet</h2>
 <ul class="k">
-<li><a href="osszefoglalo.html">Témakörös összefoglaló</a><span class="jel">új</span><span>Kereső („Mit kér a feladat?”), 15 kitölthető sablon színes lehetőségekkel, 137 kész példa, függvények, gyakori hibák, MySQL-eltérések</span></li>
+<li><a href="osszefoglalo.html">Témakörös összefoglaló</a><span class="jel">új</span><span>Kereső („Mit kér a feladat?”), 15 kitölthető sablon színes lehetőségekkel, 144 kész példa, függvények, gyakori hibák – SQL Serverre és MySQL-re is</span></li>
 <li><b class="sajat" data-ut="sajat/sql-puska.pdf">SQL puska</b><span>A saját órai jegyzeted, magyarázatokkal – a pendrive-os csomagban van</span></li>
 </ul>
 
@@ -40,16 +40,16 @@ Set-ExecutionPolicy Bypass -Scope Process -Force
 &amp; &quot;$env:TEMP\gyakorlo.ps1&quot;</pre></div>
 <p><b>Elvárt:</b> a végén táblánként a sorok száma, és <code>KESZ</code>. Az SSMS-ben: Databases → jobb klikk → Refresh.</p>
 <div class="t"><table><tr><th>Adatbázis</th><th>Mire jó?</th></tr>
-<tr><td><b>Gyakorlo</b></td><td>Az összefoglaló minden példája ezen fut. Fájlként: <a href="gyakorlo.sql">gyakorlo.sql</a></td></tr>
+<tr><td><b>Gyakorlo</b></td><td>Az összefoglaló minden példája ezen fut. Fájlként: <a href="gyakorlo.sql">gyakorlo.sql</a> (SSMS), <a href="gyakorlo-mysql.sql" download>gyakorlo-mysql.sql</a> (phpMyAdmin: Importálás)</td></tr>
 <tr><td><b>foldrajz</b></td><td><a href="https://infojegyzet.hu/webszerkesztes/mysql/orszagok/">Országok: 65 feladat</a> (könnyebb: szűrés, rendezés, számolás)</td></tr>
 <tr><td><b>tagdij</b></td><td><a href="https://infojegyzet.hu/webszerkesztes/mysql/tagdij/">Tagdíj: 23 feladat</a> (két tábla összekapcsolása, dátumok)</td></tr>
 <tr><td><b>repter</b></td><td><a href="https://infojegyzet.hu/webszerkesztes/mysql/repter/">Reptér: 41 feladat</a> (négy nagy tábla, 1–3 perc betölteni)</td></tr></table></div>
 
 <h2>A Gyakorlo adatbázis táblái</h2>
-<div class="t"><table><tr><th>Tábla</th><th>Oszlopok</th><th>Kapcsolat (ebből lesz a JOIN)</th></tr><tr><td><b>Categories</b><br><small>kategóriák, 6 sor</small></td><td>CategoryID, CategoryName, Description</td><td></td></tr><tr><td><b>Suppliers</b><br><small>szállítók, 5 sor</small></td><td>SupplierID, SupplierName, ContactName, Address, City, PostalCode, Country, Phone</td><td></td></tr><tr><td><b>Products</b><br><small>termékek, 13 sor</small></td><td>ProductID, ProductName, SupplierID, CategoryID, Unit, Price</td><td>SupplierID → Suppliers, CategoryID → Categories</td></tr><tr><td><b>Customers</b><br><small>vevők, 12 sor</small></td><td>CustomerID, CustomerName, ContactName, Address, City, PostalCode, Country</td><td></td></tr><tr><td><b>Employees</b><br><small>dolgozók, 4 sor</small></td><td>EmployeeID, LastName, FirstName, BirthDate, Notes</td><td></td></tr><tr><td><b>Shippers</b><br><small>fuvarozók, 3 sor</small></td><td>ShipperID, ShipperName, Phone</td><td></td></tr><tr><td><b>Orders</b><br><small>rendelések, 19 sor</small></td><td>OrderID, CustomerID, EmployeeID, OrderDate, ShipperID</td><td>CustomerID → Customers, EmployeeID → Employees, ShipperID → Shippers</td></tr><tr><td><b>OrderDetails</b><br><small>a rendelések tételei, 35 sor</small></td><td>OrderDetailID, OrderID, ProductID, Quantity</td><td>OrderID → Orders, ProductID → Products</td></tr></table></div>
+<div class="t"><table><tr><th>Tábla</th><th>Oszlopok</th><th>Kapcsolat (ebből lesz a JOIN)</th></tr><tr><td><b>Categories</b><br><small>kategóriák, 6 sor</small></td><td>CategoryID, CategoryName, Description</td><td></td></tr><tr><td><b>Suppliers</b><br><small>szállítók, 5 sor</small></td><td>SupplierID, SupplierName, ContactName, Address, City, PostalCode, Country, Phone</td><td></td></tr><tr><td><b>Products</b><br><small>termékek, 13 sor</small></td><td>ProductID, ProductName, SupplierID, CategoryID, Unit, Price</td><td>SupplierID → Suppliers, CategoryID → Categories</td></tr><tr><td><b>Customers</b><br><small>vevők, 12 sor</small></td><td>CustomerID, CustomerName, ContactName, Address, City, PostalCode, Country</td><td></td></tr><tr><td><b>Employees</b><br><small>dolgozók, 4 sor</small></td><td>EmployeeID, LastName, FirstName, BirthDate, Notes</td><td></td></tr><tr><td><b>Shippers</b><br><small>fuvarozók, 3 sor</small></td><td>ShipperID, ShipperName, Phone</td><td></td></tr><tr><td><b>Orders</b><br><small>rendelések, 19 sor</small></td><td>OrderID, CustomerID, EmployeeID, OrderDate, ShipperID</td><td>CustomerID → Customers, EmployeeID → Employees, ShipperID → Shippers</td></tr><tr><td><b>OrderDetails</b><br><small>a rendelések tételei, 35 sor</small></td><td>OrderDetailID, OrderID, ProductID, Quantity</td><td>OrderID → Orders, ProductID → Products</td></tr><tr><td><b>orszagok</b><br><small>országok; a terület km²-ben, a népesség ezer főben, 8 sor</small></td><td>id, orszag, fovaros, terulet, nepesseg, autojel</td><td></td></tr></table></div>
 
 <!--proba--><h2 id="proba">A sablonok próbája a saját SQL Servereden</h2>
-<p><b>December 30-án lefutott a te SQL Server 2025 Expresseden: minden sablon és az akkori 128 példa működik.</b> Azóta a puskád alapján 7 példával és 21 függvénnyel bővült, ezek miatt egyszer még futtasd le (2–3 perc).</p>
+<p><b>December 30-án lefutott a te SQL Server 2025 Expresseden: minden sablon és az akkori 128 példa működik.</b> Azóta bővült (új példák, függvények), és a jogok meg a mentés blokkja egyszerűbb lett, ezek miatt egyszer még futtasd le (2–3 perc).</p>
 <p>Az összefoglaló minden sablonját és példáját lefuttatja, és összeveti a várt eredménnyel. Külön adatbázist hoz létre (<code>Proba_Gyakorlo</code>), a végén törli, a többihez nem nyúl. Pár perc, nem kérdez semmit. Hol? <b>Terminal (Admin)</b>, a saját gépeden.</p>
 <div class="blk"><div class="lab"><span>GAZDAGÉP – SQL-próba</span><button type="button">Másolás</button></div><pre>Invoke-WebRequest -UseBasicParsing https://szk-web.github.io/jegyzetek/sql/sql-proba.ps1 -OutFile &quot;$env:TEMP\sql-proba.ps1&quot;
 Set-ExecutionPolicy Bypass -Scope Process -Force
