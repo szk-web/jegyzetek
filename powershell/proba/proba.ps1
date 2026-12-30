@@ -762,7 +762,7 @@ if ($FELH) { $x.Credential = New-Object System.Management.Automation.PSCredentia
 $KI = Invoke-Command @x -ScriptBlock ([scriptblock]::Create("$PARANCSOK")) | Out-String -Width 160
 $KI
 # [KIMENET] Mentés fájlba
-if ($KIMENET) { $KI | Out-File $KIMENET -Encoding UTF8; Get-Item $KIMENET | Format-Table FullName, Length -AutoSize }
+if ($KIMENET) { if (-not (Test-Path (Split-Path $KIMENET))) { New-Item -ItemType Directory -Path (Split-Path $KIMENET) -Force | Out-Null }; $KI | Out-File $KIMENET -Encoding UTF8; Get-Item $KIMENET | Format-Table FullName, Length -AutoSize }
 "Interaktiv munkamenet: Enter-PSSession $SZERVER - kilepes: Exit-PSSession"
 '@
 $SZKRIPT['s01b_tartomany'] = @'
@@ -868,7 +868,7 @@ foreach ($s in sorok $SORSZAMOZOTT) {
     foreach ($i in [int]$tol..[int]$ig) { felhasznalo ($e + $i.ToString("D$($tol.Length)")) "OU=$o,$GYOKER" "G_$o" }
 }
 # [CSV_FAJL CSV_OSZLOP CSV_TELJES CSV_JEL CSV_TARTALOM] Felhasználók CSV-ből; minden új OU a csoportjával együtt elkészül
-if ($CSV_TARTALOM) { if (-not $CSV_FAJL) { $CSV_FAJL = 'C:\dolgozok.csv' }; $CSV_TARTALOM | Out-File $CSV_FAJL -Encoding UTF8 }
+if ($CSV_TARTALOM) { if (-not $CSV_FAJL) { $CSV_FAJL = 'C:\dolgozok.csv' }; if (-not (Test-Path (Split-Path $CSV_FAJL))) { New-Item -ItemType Directory -Path (Split-Path $CSV_FAJL) -Force | Out-Null }; $CSV_TARTALOM | Out-File $CSV_FAJL -Encoding UTF8 }
 if ($CSV_FAJL) {
     if (-not $CSV_JEL) { $CSV_JEL = ',' }
     if (-not $CSV_OSZLOP) { $CSV_OSZLOP = '3 4' }
@@ -1796,7 +1796,7 @@ $SZKRIPT['s15_tuzfal'] = @'
 # 15_tuzfal.ps1 - SZERVER vagy KLIENS: tűzfalszabályok. Újra is futtatható.
 # ===== VÁLTOZÓK =====
 # soronként egy engedély:  port/protokoll | honnan     ('honnan' nélkül: bárhonnan) · több port: 800,8443/tcp · tartomány: 50000-50100/tcp
-$ENGEDELY='8080/tcp
+$ENGEDELY='8080/tcp | 192.168.50.0/24
 3306/tcp | 192.168.50.0/24'
 $BE='igen'                           # ha a tűzfalat mindhárom profilon be kell kapcsolni
 #$KI='igen'                           # ha a feladat szerint a tűzfal legyen teljesen kikapcsolva
@@ -1818,6 +1818,11 @@ foreach ($s in sorok $ENGEDELY) {
     $p, $h = $s -split '\|' | ForEach-Object { $_.Trim() }; $port, $prot = $p -split '/'
     $x = @{}; if ($h) { $x.RemoteAddress = $h }
     New-NetFirewallRule -DisplayName "Vizsga be $p" -Direction Inbound -Protocol $prot -LocalPort ($port -split ',') -Action Allow @x | Out-Null
+    # ha ezt a portot egy másik szabály (webszerver, megosztás) már megnyitotta, az is csak innen engedjen
+    if ($h) {
+        Get-NetFirewallPortFilter -Protocol $prot.ToUpper() | Where-Object { $_.LocalPort -in ($port -split ',') } | Get-NetFirewallRule |
+            Where-Object { $_.Direction -eq 'Inbound' -and $_.Action -eq 'Allow' } | Set-NetFirewallRule -RemoteAddress $h
+    }
 }
 # [BEJOVO_TILTVA] Minden bejövő tiltva egy profilon
 if ($BEJOVO_TILTVA) { Set-NetFirewallProfile -Profile $BEJOVO_TILTVA -DefaultInboundAction Block -Enabled True }
@@ -2283,7 +2288,7 @@ function riport {
         if ($PC.DomainRole -ge 2) { lista 'Szerepkorok' (Get-WindowsFeature | Where-Object { $_.Installed -and $_.FeatureType -eq 'Role' } | Select-Object Name, DisplayName) }
     }
 }
-foreach ($u in $TXT, $CSV, $HTML) { if ($u) { New-Item -ItemType Directory -Path (Split-Path $u) -Force | Out-Null } }
+foreach ($u in $TXT, $CSV, $HTML) { if ($u -and -not (Test-Path (Split-Path $u))) { New-Item -ItemType Directory -Path (Split-Path $u) -Force | Out-Null } }
 $KI = riport; $KI
 # [TXT] Szövegfájlba is
 if ($TXT) { $KI | Out-File $TXT -Encoding UTF8 }
@@ -2413,7 +2418,7 @@ if ($PROXY_KI) { Set-ItemProperty -Path $REG -Name ProxyEnable -Value 0; netsh w
 # [NYILVANOS_TILTVA] Nyilvános profil: bejövő tiltva
 if ($NYILVANOS_TILTVA) { Set-NetFirewallProfile -Profile Public -Enabled True -DefaultInboundAction Block }
 # [FOLYAMATLISTA] Futó folyamatok listája
-if ($FOLYAMATLISTA) { Get-Process | Out-File $FOLYAMATLISTA -Encoding UTF8; Get-Item $FOLYAMATLISTA | Format-Table FullName, Length, LastWriteTime -AutoSize }
+if ($FOLYAMATLISTA) { if (-not (Test-Path (Split-Path $FOLYAMATLISTA))) { New-Item -ItemType Directory -Path (Split-Path $FOLYAMATLISTA) -Force | Out-Null }; Get-Process | Out-File $FOLYAMATLISTA -Encoding UTF8; Get-Item $FOLYAMATLISTA | Format-Table FullName, Length, LastWriteTime -AutoSize }
 # [TAVOLI_ASZTAL] Távoli asztal a tartományi felhasználóknak
 if ($TAVOLI_ASZTAL) { Add-LocalGroupMember -Group 'Remote Desktop Users' -Member $TAVOLI_ASZTAL -ErrorAction SilentlyContinue }
 # [-] Ellenőrzés
@@ -2450,7 +2455,7 @@ if ($PROXY_KI) { Set-ItemProperty -Path $REG -Name ProxyEnable -Value 0; netsh w
 # [NYILVANOS_TILTVA] Nyilvános profil: bejövő tiltva
 if ($NYILVANOS_TILTVA) { Set-NetFirewallProfile -Profile Public -Enabled True -DefaultInboundAction Block }
 # [FOLYAMATLISTA] Futó folyamatok listája
-if ($FOLYAMATLISTA) { Get-Process | Out-File $FOLYAMATLISTA -Encoding UTF8; Get-Item $FOLYAMATLISTA | Format-Table FullName, Length, LastWriteTime -AutoSize }
+if ($FOLYAMATLISTA) { if (-not (Test-Path (Split-Path $FOLYAMATLISTA))) { New-Item -ItemType Directory -Path (Split-Path $FOLYAMATLISTA) -Force | Out-Null }; Get-Process | Out-File $FOLYAMATLISTA -Encoding UTF8; Get-Item $FOLYAMATLISTA | Format-Table FullName, Length, LastWriteTime -AutoSize }
 # [TAVOLI_ASZTAL] Távoli asztal a tartományi felhasználóknak
 if ($TAVOLI_ASZTAL) { Add-LocalGroupMember -Group 'Remote Desktop Users' -Member $TAVOLI_ASZTAL -ErrorAction SilentlyContinue }
 # [-] Ellenőrzés
@@ -2484,7 +2489,7 @@ if ($FELH) { $x.Credential = New-Object System.Management.Automation.PSCredentia
 $KI = Invoke-Command @x -ScriptBlock ([scriptblock]::Create("$PARANCSOK")) | Out-String -Width 160
 $KI
 # [KIMENET] Mentés fájlba
-if ($KIMENET) { $KI | Out-File $KIMENET -Encoding UTF8; Get-Item $KIMENET | Format-Table FullName, Length -AutoSize }
+if ($KIMENET) { if (-not (Test-Path (Split-Path $KIMENET))) { New-Item -ItemType Directory -Path (Split-Path $KIMENET) -Force | Out-Null }; $KI | Out-File $KIMENET -Encoding UTF8; Get-Item $KIMENET | Format-Table FullName, Length -AutoSize }
 "Interaktiv munkamenet: Enter-PSSession $SZERVER - kilepes: Exit-PSSession"
 '@
 $SZKRIPT['k21_ellenorzes'] = @'
@@ -2762,7 +2767,7 @@ function riport {
         if ($PC.DomainRole -ge 2) { lista 'Szerepkorok' (Get-WindowsFeature | Where-Object { $_.Installed -and $_.FeatureType -eq 'Role' } | Select-Object Name, DisplayName) }
     }
 }
-foreach ($u in $TXT, $CSV, $HTML) { if ($u) { New-Item -ItemType Directory -Path (Split-Path $u) -Force | Out-Null } }
+foreach ($u in $TXT, $CSV, $HTML) { if ($u -and -not (Test-Path (Split-Path $u))) { New-Item -ItemType Directory -Path (Split-Path $u) -Force | Out-Null } }
 $KI = riport; $KI
 # [TXT] Szövegfájlba is
 if ($TXT) { $KI | Out-File $TXT -Encoding UTF8 }
@@ -2799,6 +2804,11 @@ foreach ($s in sorok $ENGEDELY) {
     $p, $h = $s -split '\|' | ForEach-Object { $_.Trim() }; $port, $prot = $p -split '/'
     $x = @{}; if ($h) { $x.RemoteAddress = $h }
     New-NetFirewallRule -DisplayName "Vizsga be $p" -Direction Inbound -Protocol $prot -LocalPort ($port -split ',') -Action Allow @x | Out-Null
+    # ha ezt a portot egy másik szabály (webszerver, megosztás) már megnyitotta, az is csak innen engedjen
+    if ($h) {
+        Get-NetFirewallPortFilter -Protocol $prot.ToUpper() | Where-Object { $_.LocalPort -in ($port -split ',') } | Get-NetFirewallRule |
+            Where-Object { $_.Direction -eq 'Inbound' -and $_.Action -eq 'Allow' } | Set-NetFirewallRule -RemoteAddress $h
+    }
 }
 # [BEJOVO_TILTVA] Minden bejövő tiltva egy profilon
 if ($BEJOVO_TILTVA) { Set-NetFirewallProfile -Profile $BEJOVO_TILTVA -DefaultInboundAction Block -Enabled True }
@@ -3169,7 +3179,7 @@ function osszegzes {                               # a végeredmény a képerny�
     Write-Host "   Ezt a fajlt huzd be a chatbe:  $FAJL" -ForegroundColor Yellow
     explorer.exe "/select,$FAJL"
 }
-$GEPINFO = ''; $VERZIO = '2026-12-30 / 9'
+$GEPINFO = ''; $VERZIO = '2026-12-30 / 10'
 
 # ---------- előfeltételek
 if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { ki 'Rendszergazdai PowerShell kell (Start gomb, jobb klikk, Terminal (Admin)).' Red; return }

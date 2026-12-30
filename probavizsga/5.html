@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>5. próbavizsga – Mancs Állatorvosi Rendelő</title><style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:30px auto;padding:0 16px;color:#1f2937;line-height:1.5}
+h1{font-size:26px;margin-bottom:4px}.al{color:#6b7280;margin-top:0}
+h2{font-size:18px;margin-top:28px;border-bottom:2px solid #e5e7eb;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+td,th{border:1px solid #e5e7eb;padding:7px 10px;text-align:left;vertical-align:top}th{background:#f3f4f6}
+a{color:#2563eb;text-decoration:none}
+.jel{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#dcfce7;color:#166534;white-space:nowrap}
+.most{background:#dbeafe;color:#1e40af}.var{background:#f3f4f6;color:#4b5563}.ha{background:#fef9c3;color:#854d0e}
+.z{border-left:4px solid #16a34a;background:#f0fdf4;padding:7px 12px;border-radius:4px}
+.kt{overflow-x:auto}.pr{border-left:4px solid #d97706;background:#fff7e6;padding:7px 12px;border-radius:4px}li{margin:3px 0}
+code{font:600 13.5px Consolas,monospace;color:#8a3300;background:#f6f7f9;padding:1px 5px;border-radius:4px}
+.ora{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:#111827;color:#fff;padding:9px 14px;border-radius:8px;margin:14px 0}
+.ora b{font:700 22px Consolas,monospace}.ora button{font:600 14px Segoe UI,Arial,sans-serif;border:0;border-radius:6px;padding:6px 14px;background:#facc15;color:#111827;cursor:pointer}.ora button.m{background:#374151;color:#fff}.ora.le b{color:#fca5a5}
+.pt{width:44px;text-align:center;white-space:nowrap}.sz{width:26px;text-align:center;color:#6b7280}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid #1747c7;border-radius:6px;overflow:hidden}.lab{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 12.5px Segoe UI,sans-serif;padding:5px 10px;background:#f6f7f9}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:2px 9px;cursor:pointer}.blk pre{margin:0;padding:10px 12px;font:13px/1.5 Consolas,monospace;overflow:auto;max-height:460px;white-space:pre}
+details{margin:8px 0}summary{cursor:pointer;color:#2563eb;font-weight:600}select{font:14px Segoe UI,sans-serif;padding:2px}.ered td,.ered th{font-size:13.5px;padding:3px 9px}.ered{width:auto}
+h2 .p{float:right;font-size:14px;font-weight:600;color:#6b7280}:focus-visible{outline:3px solid #60a5fa;outline-offset:1px}@media print{.ora,.lab button{display:none}}</style></head><body>
+<p><a href="../index.html">← Főoldal</a> · <a href="index.html">Próbavizsgák</a></p><h1>5. próbavizsga – Mancs Állatorvosi Rendelő</h1><p class="al">5 feladat, 100 pont, 180 perc. A sikerhez 51 pont kell.</p>
+<div class="ora" data-k="pv5-ora"><b>180:00</b><button type="button">Indítás</button><button type="button" class="m" hidden>Újrakezdés</button><span></span></div>
+<h2>Mielőtt elindítod az órát</h2>
+<ul><li><b>Adatbázis a 3. és 4. feladathoz:</b> SSMS → New Query → beillesztés → F5. Létrejön a <b>Rendelo</b> adatbázis.<details><summary>Az adatbázis-készítő szkript</summary><div class="blk"><div class="lab"><span>SQL Server (SSMS)</span><button type="button">Másolás</button></div><pre>-- Rendelo – a(z) 5. próbavizsga adatbázisa. SSMS: New Query, beillesztés, F5. Újra is futtatható: a régit törli, és elölről hozza létre.
+USE master;
+GO
+IF DB_ID(N&#x27;Rendelo&#x27;) IS NOT NULL
+BEGIN
+    ALTER DATABASE Rendelo SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+    DROP DATABASE Rendelo;
+END
+GO
+CREATE DATABASE Rendelo;
+GO
+USE Rendelo;
+GO
+CREATE TABLE gazdik (
+    id int IDENTITY(1,1) PRIMARY KEY,
+    nev nvarchar(60) NOT NULL,
+    telefon nvarchar(20),
+    varos nvarchar(40) NOT NULL
+);
+CREATE TABLE allatok (
+    id int IDENTITY(1,1) PRIMARY KEY,
+    gazdi_id int FOREIGN KEY REFERENCES gazdik(id),
+    nev nvarchar(40) NOT NULL,
+    faj nvarchar(20) NOT NULL,
+    szuletett date,
+    suly decimal(5,1) NOT NULL
+);
+CREATE TABLE orvosok (
+    id int IDENTITY(1,1) PRIMARY KEY,
+    nev nvarchar(60) NOT NULL,
+    szakterulet nvarchar(40) NOT NULL
+);
+CREATE TABLE vizsgalatok (
+    id int IDENTITY(1,1) PRIMARY KEY,
+    allat_id int FOREIGN KEY REFERENCES allatok(id),
+    orvos_id int FOREIGN KEY REFERENCES orvosok(id),
+    nap date NOT NULL,
+    ok nvarchar(60) NOT NULL,
+    dij int NOT NULL
+);
+INSERT INTO gazdik (nev, telefon, varos) VALUES
+(N&#x27;Fekete Ádám&#x27;, N&#x27;30/555-0301&#x27;, N&#x27;Pécs&#x27;),
+(N&#x27;Szalai Nóra&#x27;, N&#x27;20/555-0302&#x27;, N&#x27;Pécs&#x27;),
+(N&#x27;Barabás Lili&#x27;, N&#x27;70/555-0303&#x27;, N&#x27;Komló&#x27;),
+(N&#x27;Oláh Gergely&#x27;, N&#x27;20/555-0304&#x27;, N&#x27;Pécs&#x27;),
+(N&#x27;Vincze Rita&#x27;, NULL, N&#x27;Szigetvár&#x27;),
+(N&#x27;Kerekes Máté&#x27;, N&#x27;30/555-0306&#x27;, N&#x27;Pécs&#x27;),
+(N&#x27;Bodnár Eszter&#x27;, N&#x27;20/555-0307&#x27;, N&#x27;Komló&#x27;),
+(N&#x27;Halász Levente&#x27;, N&#x27;30/555-0308&#x27;, N&#x27;Mohács&#x27;),
+(N&#x27;Somogyi Kinga&#x27;, N&#x27;20/555-0309&#x27;, N&#x27;Pécs&#x27;),
+(N&#x27;Pintér Dávid&#x27;, N&#x27;70/555-0310&#x27;, N&#x27;Szigetvár&#x27;),
+(N&#x27;Gáspár Judit&#x27;, N&#x27;30/555-0311&#x27;, N&#x27;Mohács&#x27;),
+(N&#x27;Dudás Bálint&#x27;, NULL, N&#x27;Pécs&#x27;);
+INSERT INTO allatok (gazdi_id, nev, faj, szuletett, suly) VALUES
+(1, N&#x27;Bodri&#x27;, N&#x27;kutya&#x27;, &#x27;20180412&#x27;, 24.5),
+(1, N&#x27;Cirmos&#x27;, N&#x27;macska&#x27;, &#x27;20200601&#x27;, 4.2),
+(2, N&#x27;Füles&#x27;, N&#x27;nyúl&#x27;, &#x27;20230214&#x27;, 2.1),
+(3, N&#x27;Rex&#x27;, N&#x27;kutya&#x27;, &#x27;20150930&#x27;, 31.0),
+(3, N&#x27;Morzsi&#x27;, N&#x27;kutya&#x27;, &#x27;20211105&#x27;, 8.4),
+(4, N&#x27;Szotyi&#x27;, N&#x27;papagáj&#x27;, NULL, 0.1),
+(5, N&#x27;Luna&#x27;, N&#x27;macska&#x27;, &#x27;20220819&#x27;, 3.8),
+(6, N&#x27;Buksi&#x27;, N&#x27;kutya&#x27;, &#x27;20190123&#x27;, 18.7),
+(6, N&#x27;Mici&#x27;, N&#x27;macska&#x27;, &#x27;20160508&#x27;, 5.6),
+(6, N&#x27;Csipet&#x27;, N&#x27;tengerimalac&#x27;, &#x27;20241002&#x27;, 0.9),
+(7, N&#x27;Tódor&#x27;, N&#x27;macska&#x27;, &#x27;20170317&#x27;, 6.3),
+(8, N&#x27;Zeusz&#x27;, N&#x27;kutya&#x27;, &#x27;20201211&#x27;, 42.0),
+(9, N&#x27;Pamacs&#x27;, N&#x27;nyúl&#x27;, &#x27;20240425&#x27;, 1.7),
+(9, N&#x27;Maszat&#x27;, N&#x27;macska&#x27;, &#x27;20230707&#x27;, 4.9),
+(10, N&#x27;Betyár&#x27;, N&#x27;kutya&#x27;, &#x27;20140228&#x27;, 27.3),
+(11, N&#x27;Gizi&#x27;, N&#x27;macska&#x27;, &#x27;20250615&#x27;, 3.1),
+(11, N&#x27;Dió&#x27;, N&#x27;kutya&#x27;, &#x27;20220303&#x27;, 11.8),
+(12, N&#x27;Kormos&#x27;, N&#x27;macska&#x27;, &#x27;20210909&#x27;, 5.0),
+(2, N&#x27;Bella&#x27;, N&#x27;kutya&#x27;, &#x27;20250120&#x27;, 14.6),
+(4, N&#x27;Hópihe&#x27;, N&#x27;nyúl&#x27;, &#x27;20251111&#x27;, 1.2);
+INSERT INTO orvosok (nev, szakterulet) VALUES
+(N&#x27;Dr. Király Ágota&#x27;, N&#x27;sebészet&#x27;),
+(N&#x27;Dr. Mészáros Pál&#x27;, N&#x27;belgyógyászat&#x27;),
+(N&#x27;Dr. Hornyák Edit&#x27;, N&#x27;kisemlősök&#x27;),
+(N&#x27;Dr. Sárközi Márk&#x27;, N&#x27;fogászat&#x27;);
+INSERT INTO vizsgalatok (allat_id, orvos_id, nap, ok, dij) VALUES
+(1, 2, &#x27;20241126&#x27;, N&#x27;chip beültetése&#x27;, 7500),
+(4, 1, &#x27;20241213&#x27;, N&#x27;műtét&#x27;, 97500),
+(8, 2, &#x27;20250105&#x27;, N&#x27;fülgyulladás&#x27;, 11400),
+(2, 2, &#x27;20250114&#x27;, N&#x27;oltás&#x27;, 10000),
+(12, 2, &#x27;20250123&#x27;, N&#x27;kontroll&#x27;, 6000),
+(15, 2, &#x27;20250214&#x27;, N&#x27;oltás&#x27;, 11000),
+(5, 2, &#x27;20250306&#x27;, N&#x27;sántítás&#x27;, 13000),
+(3, 3, &#x27;20250319&#x27;, N&#x27;műtét&#x27;, 96500),
+(7, 2, &#x27;20250404&#x27;, N&#x27;oltás&#x27;, 10500),
+(9, 2, &#x27;20250415&#x27;, N&#x27;vérvétel&#x27;, 14800),
+(1, 2, &#x27;20250430&#x27;, N&#x27;vérvétel&#x27;, 14800),
+(11, 2, &#x27;20250520&#x27;, N&#x27;bőrkiütés&#x27;, 9400),
+(14, 2, &#x27;20250611&#x27;, N&#x27;oltás&#x27;, 9500),
+(17, 2, &#x27;20250627&#x27;, N&#x27;oltás&#x27;, 10500),
+(4, 4, &#x27;20250719&#x27;, N&#x27;fogkőeltávolítás&#x27;, 24500),
+(18, 2, &#x27;20250801&#x27;, N&#x27;bőrkiütés&#x27;, 9900),
+(10, 3, &#x27;20250822&#x27;, N&#x27;ivartalanítás&#x27;, 38500),
+(12, 2, &#x27;20250907&#x27;, N&#x27;bőrkiütés&#x27;, 9400),
+(8, 2, &#x27;20250916&#x27;, N&#x27;bőrkiütés&#x27;, 9900),
+(2, 2, &#x27;20250929&#x27;, N&#x27;oltás&#x27;, 9500),
+(15, 1, &#x27;20251020&#x27;, N&#x27;műtét&#x27;, 97000),
+(16, 2, &#x27;20251109&#x27;, N&#x27;sántítás&#x27;, 13500),
+(1, 1, &#x27;20251129&#x27;, N&#x27;műtét&#x27;, 96000),
+(19, 2, &#x27;20251208&#x27;, N&#x27;oltás&#x27;, 10000),
+(13, 3, &#x27;20251223&#x27;, N&#x27;vérvétel&#x27;, 16300),
+(7, 2, &#x27;20260112&#x27;, N&#x27;oltás&#x27;, 10000),
+(5, 2, &#x27;20260203&#x27;, N&#x27;bőrkiütés&#x27;, 8900),
+(4, 2, &#x27;20260214&#x27;, N&#x27;vérvétel&#x27;, 14800),
+(9, 2, &#x27;20260227&#x27;, N&#x27;sántítás&#x27;, 13500),
+(17, 2, &#x27;20260321&#x27;, N&#x27;oltás&#x27;, 10000),
+(11, 2, &#x27;20260406&#x27;, N&#x27;bőrkiütés&#x27;, 10400),
+(12, 2, &#x27;20260415&#x27;, N&#x27;kontroll&#x27;, 6000),
+(14, 1, &#x27;20260503&#x27;, N&#x27;műtét&#x27;, 96000),
+(8, 2, &#x27;20260523&#x27;, N&#x27;oltás&#x27;, 9500),
+(19, 2, &#x27;20260608&#x27;, N&#x27;oltás&#x27;, 11000),
+(16, 4, &#x27;20260617&#x27;, N&#x27;fogkőeltávolítás&#x27;, 25000),
+(3, 3, &#x27;20260628&#x27;, N&#x27;vérvétel&#x27;, 15800),
+(1, 1, &#x27;20260714&#x27;, N&#x27;műtét&#x27;, 96500),
+(15, 2, &#x27;20260724&#x27;, N&#x27;bőrkiütés&#x27;, 10400),
+(18, 2, &#x27;20260814&#x27;, N&#x27;oltás&#x27;, 9500),
+(4, 2, &#x27;20260903&#x27;, N&#x27;oltás&#x27;, 10000),
+(2, 4, &#x27;20260916&#x27;, N&#x27;fogkőeltávolítás&#x27;, 24500),
+(12, 1, &#x27;20261002&#x27;, N&#x27;ivartalanítás&#x27;, 38500),
+(7, 2, &#x27;20261024&#x27;, N&#x27;chip beültetése&#x27;, 7500),
+(17, 2, &#x27;20261116&#x27;, N&#x27;fülgyulladás&#x27;, 10900),
+(19, 2, &#x27;20261125&#x27;, N&#x27;bőrkiütés&#x27;, 8900),
+(9, 2, &#x27;20261210&#x27;, N&#x27;sántítás&#x27;, 12500),
+(5, 4, &#x27;20261228&#x27;, N&#x27;fogkőeltávolítás&#x27;, 25500);
+GO
+</pre></div></details>MySQL-hez: <a href="5-adatbazis-mysql.sql" download>5-adatbazis-mysql.sql</a>, phpMyAdmin → Importálás.</li><li><b>Nyisd meg</b> a jegyzeteket és a <a href="../megoldas.html">Megoldásom</a> oldalt. Ha maradt benne régi megoldás, töröld.</li><li><b>Szabad:</b> a saját jegyzeted, a böngésző, a Google. <b>Nem szabad:</b> az AI.</li></ul>
+<p class="z"><b>Mit adsz le?</b> Egyetlen <b>megoldas.txt</b> fájlt, benne mind az öt feladat. Azt pontozzák, hogy benne van-e minden szükséges parancs. Lefuttatni nem kötelező. Részpont is jár, ezért minden feladatba írj valamit.</p>
+<p>A Mancs Állatorvosi Rendelőben négy orvos dolgozik. Szeretnék, ha a Windows-szerverük magától jelentene az állapotáról, kapnak egy linuxos webszervert, az állatokat és a vizsgálatokat adatbázisban vezetik, és a honlapjuknak akkor is működnie kell, ha egy szerver kiesik.</p>
+<h2>1. feladat – A szerver felügyelete<span class="p">PowerShell · 20 pont</span></h2><p>Írj PowerShell-szkriptet, amely a szerveren kérdés nélkül lefut. Több szkript is lehet. <span class="al">(Windows Server 2025, nincs tartományban)</span></p>
+<div class="kt"><table><tr><th></th><th>Mit kér?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>Helyi csoportok és felhasználók: a <b>Recepcio</b> csoport tagja <b>barabas.lili</b>, az <b>Orvosok</b> csoporté <b>kiraly.agota</b> és <b>meszaros.pal</b>. A jelszavuk: <b>Rendelo2027!</b></td><td><span class="pt">3</span></td></tr><tr><td><span class="sz">2.</span></td><td>meszaros.pal helyi rendszergazda is legyen.</td><td><span class="pt">1</span></td></tr><tr><td><span class="sz">3.</span></td><td>Készíts saját parancsot <b>Get-RendeloAllapot</b> néven. Írja ki a processzor terhelését, a szabad memóriát, és a <b>Spooler</b>, a <b>W32Time</b> és a <b>LanmanServer</b> szolgáltatás állapotát. Minden új PowerShell-ablakban működjön.</td><td><span class="pt">4</span></td></tr><tr><td><span class="sz">4.</span></td><td>Készíts részletes jelentést: a gép neve és rendszere, a memória, a lemezek (<b>80 %</b> fölött figyelmeztessen), a helyi felhasználók és a rendszernapló utolsó <b>10</b> hibája. Weboldalként is mentsd el: <b>C:\Jelentes\jelentes.html</b></td><td><span class="pt">5</span></td></tr><tr><td><span class="sz">5.</span></td><td>A jelentés minden nap <b>7:00</b>-kor és a gép <b>indulásakor</b> is készüljön el magától.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">6.</span></td><td>A C:\Jelentes mappából készüljön zip a <b>C:\Mentes</b> mappába, a nevében a mai dátummal. A <b>14</b> napnál régebbiek törlődjenek.</td><td><span class="pt">3</span></td></tr><tr><td><span class="sz">7.</span></td><td>A <b>C:\Mentes\legutobbi.zip</b> mindig a legfrissebb zipre mutasson.</td><td><span class="pt">1</span></td></tr><tr><td><span class="sz">8.</span></td><td>Mindenki asztalán legyen parancsikon a jelentésre.</td><td><span class="pt">1</span></td></tr></table></div>
+<h2>2. feladat – Webszerver külön köteten, tűzfallal<span class="p">Bash · 20 pont</span></h2><p>Írj Bash-szkriptet, amely rootként, kérdés nélkül lefut. Több szkript is lehet. <span class="al">(Ubuntu Server, a rendszerlemez mellett két üres, 4 GB-os lemezzel; a belső hálózat 192.168.50.0/24)</span></p>
+<div class="kt"><table><tr><th></th><th>Mit kér?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>A két üres lemezből készíts kötetcsoportot (LVM) <b>webvg</b> néven, benne egy <b>6 GB</b>-os logikai kötetet <b>weblv</b> néven, ext4 fájlrendszerrel, a <b>/srv/web</b> mappába csatolva. Újraindítás után is maradjon meg.</td><td><span class="pt">4</span></td></tr><tr><td><span class="sz">2.</span></td><td>Telepíts Apache webszervert két oldallal:<br>· <b>www.mancs.local</b>, 80-as port, mappa: <b>/srv/web/www</b>, a szövege: Mancs Állatorvosi Rendelő<br>· <b>idopont.mancs.local</b>, 8080-as port, mappa: <b>/srv/web/idopont</b>, a szövege: Időpontkérés</td><td><span class="pt">4</span></td></tr><tr><td><span class="sz">3.</span></td><td>Az Apache gyári oldala ne legyen elérhető.</td><td><span class="pt">1</span></td></tr><tr><td><span class="sz">4.</span></td><td>A tűzfal csak ezt engedje be: <b>22-es</b> és <b>80-as</b> port bárhonnan, a <b>8080-as</b> csak a belső hálózatból.</td><td><span class="pt">3</span></td></tr><tr><td><span class="sz">5.</span></td><td>SSH-n a <b>root</b> ne léphessen be, csak a <b>vizsga</b> felhasználó.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">6.</span></td><td>A <b>/home/vizsga/web</b> szimbolikus link legyen a /srv/web mappára.</td><td><span class="pt">1</span></td></tr><tr><td><span class="sz">7.</span></td><td>A /srv/web mappa minden nap <b>2:00</b>-kor kerüljön tömörítve, dátummal a <b>/mentes</b> mappába. A <b>14</b> napnál régebbiek törlődjenek.</td><td><span class="pt">3</span></td></tr><tr><td><span class="sz">8.</span></td><td>A végén a szkript írja ki a lemezek szabad helyét, az <b>apache2</b> és az <b>ssh</b> állapotát, és a nyitott portokat.</td><td><span class="pt">2</span></td></tr></table></div>
+<h2>3. feladat – SQL: lekérdezések<span class="p">SQL · 20 pont</span></h2><p>Írd meg a lekérdezéseket a <b>Rendelo</b> adatbázishoz. <span class="al">(a Rendelo adatbázis)</span></p>
+<details><summary>A táblák és az oszlopok</summary><div class="kt"><table><tr><th>Tábla</th><th>Oszlopok</th></tr><tr><td><b>gazdik</b></td><td>id, nev, telefon, varos</td></tr><tr><td><b>allatok</b></td><td>id, gazdi_id, nev, faj, szuletett, suly</td></tr><tr><td><b>orvosok</b></td><td>id, nev, szakterulet</td></tr><tr><td><b>vizsgalatok</b></td><td>id, allat_id, orvos_id, nap, ok, dij</td></tr></table></div></details>
+<div class="kt"><table><tr><th></th><th>Mit kér?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>Az <b>5 kg-nál könnyebb macskák</b> neve és súlya, a legkönnyebb elöl.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">2.</span></td><td>Azok a gazdik (név, telefon), akiknek a telefonszáma <b>20/</b>-szal kezdődik.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">3.</span></td><td>Hány <b>különböző</b> állatfaj szerepel a nyilvántartásban?</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">4.</span></td><td>A kutyák neve és születési <b>éve</b>, a legidősebb elöl.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">5.</span></td><td>Fajonként hány állat van, és mennyi az átlagos súlyuk, egy tizedesre kerekítve? Csak az a faj kell, amelyikből <b>legalább kettő</b> van.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">6.</span></td><td>Orvosonként hány vizsgálat volt <b>2026-ban</b>, és mennyi a bevétel? A legnagyobb bevétel legyen elöl.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">7.</span></td><td>Mely állatok <b>nem jártak még</b> vizsgálaton? Az állat neve, faja és a gazdi neve.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">8.</span></td><td>Az a <b>három</b> gazdi, aki eddig a legtöbbet fizette a vizsgálatokért, és az összeg.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">9.</span></td><td>Mikor járt itt utoljára az egyes <b>kutyák</b> közül mindegyik? (név, a legutóbbi vizsgálat napja)</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">10.</span></td><td>Készíts <b>egyetlen</b> listát a gazdik és az orvosok nevéből. A második oszlop mondja meg, hogy gazdi vagy orvos.</td><td><span class="pt">2</span></td></tr></table></div>
+<h2>4. feladat – SQL: az adatbázis kezelése<span class="p">SQL · 20 pont</span></h2><p>Ugyanabban a <b>Rendelo</b> adatbázisban dolgozz tovább. <span class="al">(a Rendelo adatbázis)</span></p>
+<details><summary>A táblák és az oszlopok</summary><div class="kt"><table><tr><th>Tábla</th><th>Oszlopok</th></tr><tr><td><b>gazdik</b></td><td>id, nev, telefon, varos</td></tr><tr><td><b>allatok</b></td><td>id, gazdi_id, nev, faj, szuletett, suly</td></tr><tr><td><b>orvosok</b></td><td>id, nev, szakterulet</td></tr><tr><td><b>vizsgalatok</b></td><td>id, allat_id, orvos_id, nap, ok, dij</td></tr></table></div></details>
+<div class="kt"><table><tr><th></th><th>Mit kér?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>Hozd létre az <b>idopontok</b> táblát: <b>id</b> (magától növekvő elsődleges kulcs), <b>allat_id</b> és <b>orvos_id</b> (kötelező, az allatok és az orvosok táblára mutat), <b>mikor</b> (kötelező dátum és időpont), <b>megjegyzes</b> (legfeljebb 100 karakter). Ugyanahhoz az orvoshoz ugyanarra az időpontra csak egy foglalás lehessen.</td><td><span class="pt">5</span></td></tr><tr><td><span class="sz">2.</span></td><td>Vegyél fel két időpontot: az <b>1-es</b> állat a <b>2-es</b> orvoshoz 2027. február 1-jén 9:00-ra · a <b>7-es</b> állat az <b>1-es</b> orvoshoz ugyanaznap 9:30-ra, megjegyzés: éhgyomorra.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">3.</span></td><td>Az orvosok táblába kerüljön egy új oszlop: <b>email</b>, legfeljebb 80 karakter.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">4.</span></td><td><b>Dr. Hornyák Edit</b> e-mail-címe: hornyak@mancs.pelda</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">5.</span></td><td>Töröld a <b>2025 előtti</b> vizsgálatokat.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">6.</span></td><td>Készíts nézetet <b>allat_lista</b> néven: az állat neve, faja, a gazdi neve és telefonszáma.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">7.</span></td><td>Naplózd a díjak változását: hozz létre egy <b>dijnaplo</b> táblát (a vizsgálat azonosítója, a régi díj, az új díj, és hogy mikor történt), és egy <b>triggert</b>, amely minden díjváltozást beleír. Próbáld ki: a <b>10-es</b> vizsgálat díja legyen 500 Ft-tal több.</td><td><span class="pt">5</span></td></tr></table></div>
+<h2>5. feladat – Webszerver, amely nem áll le<span class="p">felhő · 20 pont</span></h2><p>Írj szkriptet AWS CLI-vel, amely a CloudShellben kérdés nélkül lefut. (Azure-ban is megoldhatod, ugyanezekkel a pontokkal.) <span class="al">(AWS, us-east-1 régió, CloudShell)</span></p>
+<div class="kt"><table><tr><th></th><th>Mit kér?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>Saját virtuális hálózat (VPC) <b>mancs</b> néven, a címtartománya <b>10.30.0.0/16</b>, benne <b>két</b> nyilvános alhálózat két különböző zónában: <b>10.30.1.0/24</b> és <b>10.30.2.0/24</b>.</td><td><span class="pt">4</span></td></tr><tr><td><span class="sz">2.</span></td><td>Terheléselosztó (ALB) a <b>80-as</b> porton, amely a két alhálózatban lévő webszerverek között osztja szét a kéréseket.</td><td><span class="pt">5</span></td></tr><tr><td><span class="sz">3.</span></td><td>Mindig <b>legalább 2, legfeljebb 4</b> webszerver fusson, magától pótolva. A kezdőlapjuk címsora: <b>Mancs Állatorvosi Rendelő</b></td><td><span class="pt">4</span></td></tr><tr><td><span class="sz">4.</span></td><td>A webszervereket közvetlenül ne lehessen elérni, csak a terheléselosztón át.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">5.</span></td><td>A gépek száma igazodjon a terheléshez: a cél <b>60 %</b> processzorhasználat.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">6.</span></td><td>A gépek és a hálózat adatai kerüljenek fájlba, és ebből készüljön <b>tömörített</b> csomag is.</td><td><span class="pt">3</span></td></tr></table></div>
+<h2>Kész vagy?</h2><p>Töltsd le a <b>megoldas.txt</b>-t a <a href="../megoldas.html">Megoldásom</a> oldalról, és <b>csak utána</b> nyisd meg: <a href="5-megoldas.html">megoldás és pontozó</a>.</p>
+<script>(function(){document.querySelectorAll('.lab button').forEach(function(b){b.onclick=function(){var t=b.closest('.blk').querySelector('pre').textContent;function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}});
+function be(k){try{return localStorage.getItem(k)}catch(e){return null}}function ki(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+var o=document.querySelector('.ora[data-k]');if(o){var K=o.dataset.k,sz=o.querySelector('b'),g=o.querySelector('button'),u=o.querySelector('.m'),h=o.querySelector('span'),t0=+be(K)||0,idz=0;
+ function mut(){var m=t0?Math.max(0,10800-Math.floor((Date.now()-t0)/1000)):10800;sz.textContent=Math.floor(m/60)+':'+('0'+m%60).slice(-2);g.hidden=!!t0;u.hidden=!t0;o.classList.toggle('le',t0&&m<900);h.textContent=!t0?'180 perc':m?'Ebből az utolsó 30 perc az átnézésé':'Lejárt az idő: mentsd a megoldas.txt fájlt';}
+ g.onclick=function(){t0=Date.now();ki(K,t0);mut()};u.onclick=function(){if(u.dataset.b){t0=0;ki(K,null);u.textContent='Újrakezdés';delete u.dataset.b}else{u.dataset.b=1;u.textContent='Biztosan nullázod?';setTimeout(function(){u.textContent='Újrakezdés';delete u.dataset.b},4000)}mut()};mut();setInterval(mut,1000)}
+var p=document.querySelector('.ora[data-p]');if(p){var KP=p.dataset.p,S=[].slice.call(document.querySelectorAll('select[data-i]')),r=JSON.parse(be(KP)||'{}');S.forEach(function(s){if(r[s.dataset.i]!==undefined)s.value=r[s.dataset.i];s.onchange=function(){r[s.dataset.i]=s.value;ki(KP,JSON.stringify(r));ossz()}});
+ function ossz(){var f={},n=0,v=0;S.forEach(function(s){var x=+s.value||0;if(s.value!=='')v++;n+=x;f[s.dataset.f]=(f[s.dataset.f]||0)+x});document.querySelectorAll('[data-fo]').forEach(function(x){x.textContent=(f[x.dataset.fo]||0)+' / 20 pont'});
+ p.querySelector('b').textContent=n+' / 100';p.querySelector('span').textContent=!v?'Pontozd le magad: minden sorban válaszd ki, mennyi jár':n<51?'elégtelen (1), 51 pont kell':n<61?'elégséges (2)':n<71?'közepes (3)':n<81?'jó (4)':'jeles (5)'}ossz();p.querySelector('button').onclick=function(){r={};ki(KP,null);S.forEach(function(s){s.value=''});ossz()}}})()</script>
+</body></html>

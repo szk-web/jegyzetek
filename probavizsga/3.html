@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>3. próbavizsga – Panoráma Panzió</title><style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:30px auto;padding:0 16px;color:#1f2937;line-height:1.5}
+h1{font-size:26px;margin-bottom:4px}.al{color:#6b7280;margin-top:0}
+h2{font-size:18px;margin-top:28px;border-bottom:2px solid #e5e7eb;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+td,th{border:1px solid #e5e7eb;padding:7px 10px;text-align:left;vertical-align:top}th{background:#f3f4f6}
+a{color:#2563eb;text-decoration:none}
+.jel{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#dcfce7;color:#166534;white-space:nowrap}
+.most{background:#dbeafe;color:#1e40af}.var{background:#f3f4f6;color:#4b5563}.ha{background:#fef9c3;color:#854d0e}
+.z{border-left:4px solid #16a34a;background:#f0fdf4;padding:7px 12px;border-radius:4px}
+.kt{overflow-x:auto}.pr{border-left:4px solid #d97706;background:#fff7e6;padding:7px 12px;border-radius:4px}li{margin:3px 0}
+code{font:600 13.5px Consolas,monospace;color:#8a3300;background:#f6f7f9;padding:1px 5px;border-radius:4px}
+.ora{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:#111827;color:#fff;padding:9px 14px;border-radius:8px;margin:14px 0}
+.ora b{font:700 22px Consolas,monospace}.ora button{font:600 14px Segoe UI,Arial,sans-serif;border:0;border-radius:6px;padding:6px 14px;background:#facc15;color:#111827;cursor:pointer}.ora button.m{background:#374151;color:#fff}.ora.le b{color:#fca5a5}
+.pt{width:44px;text-align:center;white-space:nowrap}.sz{width:26px;text-align:center;color:#6b7280}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid #1747c7;border-radius:6px;overflow:hidden}.lab{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 12.5px Segoe UI,sans-serif;padding:5px 10px;background:#f6f7f9}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:2px 9px;cursor:pointer}.blk pre{margin:0;padding:10px 12px;font:13px/1.5 Consolas,monospace;overflow:auto;max-height:460px;white-space:pre}
+details{margin:8px 0}summary{cursor:pointer;color:#2563eb;font-weight:600}select{font:14px Segoe UI,sans-serif;padding:2px}.ered td,.ered th{font-size:13.5px;padding:3px 9px}.ered{width:auto}
+h2 .p{float:right;font-size:14px;font-weight:600;color:#6b7280}:focus-visible{outline:3px solid #60a5fa;outline-offset:1px}@media print{.ora,.lab button{display:none}}</style></head><body>
+<p><a href="../index.html">← Főoldal</a> · <a href="index.html">Próbavizsgák</a></p><h1>3. próbavizsga – Panoráma Panzió</h1><p class="al">5 feladat, 100 pont, 180 perc. A sikerhez 51 pont kell.</p>
+<div class="ora" data-k="pv3-ora"><b>180:00</b><button type="button">Indítás</button><button type="button" class="m" hidden>Újrakezdés</button><span></span></div>
+<h2>Mielőtt elindítod az órát</h2>
+<ul><li><b>Adatbázis a 3. és 4. feladathoz:</b> SSMS → New Query → beillesztés → F5. Létrejön a <b>Panzio</b> adatbázis.<details><summary>Az adatbázis-készítő szkript</summary><div class="blk"><div class="lab"><span>SQL Server (SSMS)</span><button type="button">Másolás</button></div><pre>-- Panzio – a(z) 3. próbavizsga adatbázisa. SSMS: New Query, beillesztés, F5. Újra is futtatható: a régit törli, és elölről hozza létre.
+USE master;
+GO
+IF DB_ID(N&#x27;Panzio&#x27;) IS NOT NULL
+BEGIN
+    ALTER DATABASE Panzio SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+    DROP DATABASE Panzio;
+END
+GO
+CREATE DATABASE Panzio;
+GO
+USE Panzio;
+GO
+CREATE TABLE szobak (
+    id int IDENTITY(1,1) PRIMARY KEY,
+    szam int NOT NULL,
+    tipus nvarchar(30) NOT NULL,
+    ferohely int NOT NULL,
+    ar int NOT NULL
+);
+CREATE TABLE vendegek (
+    id int IDENTITY(1,1) PRIMARY KEY,
+    nev nvarchar(60) NOT NULL,
+    orszag nvarchar(40) NOT NULL,
+    email nvarchar(80)
+);
+CREATE TABLE foglalasok (
+    id int IDENTITY(1,1) PRIMARY KEY,
+    vendeg_id int FOREIGN KEY REFERENCES vendegek(id),
+    szoba_id int FOREIGN KEY REFERENCES szobak(id),
+    erkezes date NOT NULL,
+    tavozas date NOT NULL,
+    fo int NOT NULL,
+    fizetve int NOT NULL
+);
+CREATE TABLE fogyasztasok (
+    id int IDENTITY(1,1) PRIMARY KEY,
+    foglalas_id int FOREIGN KEY REFERENCES foglalasok(id),
+    megnevezes nvarchar(40) NOT NULL,
+    db int NOT NULL,
+    ar int NOT NULL
+);
+INSERT INTO szobak (szam, tipus, ferohely, ar) VALUES
+(101, N&#x27;egyágyas&#x27;, 1, 14500),
+(102, N&#x27;kétágyas&#x27;, 2, 21900),
+(103, N&#x27;kétágyas&#x27;, 2, 21900),
+(104, N&#x27;kétágyas balkonos&#x27;, 2, 25900),
+(201, N&#x27;kétágyas balkonos&#x27;, 2, 26900),
+(202, N&#x27;háromágyas&#x27;, 3, 29900),
+(203, N&#x27;családi&#x27;, 4, 38500),
+(204, N&#x27;családi balkonos&#x27;, 5, 44900),
+(301, N&#x27;lakosztály&#x27;, 2, 54900),
+(302, N&#x27;manzárd&#x27;, 2, 18900);
+INSERT INTO vendegek (nev, orszag, email) VALUES
+(N&#x27;Kelemen Dóra&#x27;, N&#x27;Magyarország&#x27;, N&#x27;dora.kelemen@posta.pelda&#x27;),
+(N&#x27;Hans Weber&#x27;, N&#x27;Németország&#x27;, N&#x27;h.weber@mail.pelda&#x27;),
+(N&#x27;Papp Zsolt&#x27;, N&#x27;Magyarország&#x27;, NULL),
+(N&#x27;Maria Novak&#x27;, N&#x27;Szlovákia&#x27;, N&#x27;m.novak@mail.pelda&#x27;),
+(N&#x27;Kovács Lilla&#x27;, N&#x27;Magyarország&#x27;, N&#x27;lilla.kovacs@posta.pelda&#x27;),
+(N&#x27;Pierre Martin&#x27;, N&#x27;Franciaország&#x27;, NULL),
+(N&#x27;Juhász Erika&#x27;, N&#x27;Magyarország&#x27;, N&#x27;erika.juhasz@posta.pelda&#x27;),
+(N&#x27;Anna Schmidt&#x27;, N&#x27;Németország&#x27;, N&#x27;a.schmidt@mail.pelda&#x27;),
+(N&#x27;Tomasz Kowalski&#x27;, N&#x27;Lengyelország&#x27;, N&#x27;t.kowalski@mail.pelda&#x27;),
+(N&#x27;Kiss Balázs&#x27;, N&#x27;Magyarország&#x27;, NULL),
+(N&#x27;Jan Dvorak&#x27;, N&#x27;Csehország&#x27;, N&#x27;j.dvorak@mail.pelda&#x27;),
+(N&#x27;Szűcs Réka&#x27;, N&#x27;Magyarország&#x27;, N&#x27;reka.szucs@posta.pelda&#x27;),
+(N&#x27;Katarzyna Zielinska&#x27;, N&#x27;Lengyelország&#x27;, NULL),
+(N&#x27;Balla István&#x27;, N&#x27;Magyarország&#x27;, N&#x27;istvan.balla@posta.pelda&#x27;),
+(N&#x27;Lukas Bauer&#x27;, N&#x27;Ausztria&#x27;, N&#x27;l.bauer@mail.pelda&#x27;),
+(N&#x27;Klein Judit&#x27;, N&#x27;Magyarország&#x27;, N&#x27;judit.klein@posta.pelda&#x27;);
+INSERT INTO foglalasok (vendeg_id, szoba_id, erkezes, tavozas, fo, fizetve) VALUES
+(1, 3, &#x27;20250522&#x27;, &#x27;20250526&#x27;, 1, 1),
+(2, 7, &#x27;20250611&#x27;, &#x27;20250615&#x27;, 4, 1),
+(5, 7, &#x27;20250621&#x27;, &#x27;20250625&#x27;, 2, 1),
+(7, 5, &#x27;20250628&#x27;, &#x27;20250702&#x27;, 1, 1),
+(4, 1, &#x27;20250714&#x27;, &#x27;20250721&#x27;, 1, 1),
+(9, 5, &#x27;20250723&#x27;, &#x27;20250725&#x27;, 2, 1),
+(3, 1, &#x27;20250803&#x27;, &#x27;20250804&#x27;, 1, 1),
+(1, 4, &#x27;20250813&#x27;, &#x27;20250815&#x27;, 1, 1),
+(12, 3, &#x27;20250824&#x27;, &#x27;20250827&#x27;, 1, 1),
+(8, 3, &#x27;20250911&#x27;, &#x27;20250914&#x27;, 1, 1),
+(6, 1, &#x27;20250924&#x27;, &#x27;20250926&#x27;, 1, 1),
+(14, 9, &#x27;20251007&#x27;, &#x27;20251009&#x27;, 1, 1),
+(10, 9, &#x27;20251024&#x27;, &#x27;20251025&#x27;, 2, 1),
+(5, 9, &#x27;20251107&#x27;, &#x27;20251108&#x27;, 2, 1),
+(2, 5, &#x27;20251122&#x27;, &#x27;20251126&#x27;, 2, 1),
+(11, 6, &#x27;20251207&#x27;, &#x27;20251212&#x27;, 3, 1),
+(15, 8, &#x27;20251216&#x27;, &#x27;20251218&#x27;, 3, 1),
+(7, 8, &#x27;20251226&#x27;, &#x27;20251230&#x27;, 1, 1),
+(1, 8, &#x27;20260103&#x27;, &#x27;20260104&#x27;, 2, 1),
+(13, 8, &#x27;20260120&#x27;, &#x27;20260123&#x27;, 5, 1),
+(9, 5, &#x27;20260208&#x27;, &#x27;20260211&#x27;, 2, 1),
+(12, 7, &#x27;20260223&#x27;, &#x27;20260302&#x27;, 1, 1),
+(4, 6, &#x27;20260315&#x27;, &#x27;20260319&#x27;, 1, 1),
+(14, 2, &#x27;20260404&#x27;, &#x27;20260409&#x27;, 2, 1),
+(8, 8, &#x27;20260415&#x27;, &#x27;20260418&#x27;, 3, 1),
+(5, 4, &#x27;20260426&#x27;, &#x27;20260501&#x27;, 1, 1),
+(2, 3, &#x27;20260503&#x27;, &#x27;20260510&#x27;, 2, 1),
+(3, 5, &#x27;20260520&#x27;, &#x27;20260525&#x27;, 2, 1),
+(6, 2, &#x27;20260603&#x27;, &#x27;20260607&#x27;, 1, 1),
+(10, 3, &#x27;20260617&#x27;, &#x27;20260618&#x27;, 1, 1),
+(1, 1, &#x27;20260702&#x27;, &#x27;20260706&#x27;, 1, 1),
+(7, 9, &#x27;20260717&#x27;, &#x27;20260722&#x27;, 2, 0),
+(12, 5, &#x27;20260725&#x27;, &#x27;20260730&#x27;, 2, 1),
+(15, 6, &#x27;20260806&#x27;, &#x27;20260807&#x27;, 2, 1),
+(5, 8, &#x27;20260823&#x27;, &#x27;20260824&#x27;, 5, 1),
+(11, 5, &#x27;20260902&#x27;, &#x27;20260905&#x27;, 1, 1),
+(14, 4, &#x27;20260922&#x27;, &#x27;20260929&#x27;, 1, 0),
+(9, 2, &#x27;20261004&#x27;, &#x27;20261008&#x27;, 1, 1),
+(2, 1, &#x27;20261015&#x27;, &#x27;20261018&#x27;, 1, 0),
+(13, 7, &#x27;20261021&#x27;, &#x27;20261022&#x27;, 4, 0);
+INSERT INTO fogyasztasok (foglalas_id, megnevezes, db, ar) VALUES
+(1, N&#x27;reggeli&#x27;, 4, 3900),
+(1, N&#x27;parkolás&#x27;, 2, 2500),
+(1, N&#x27;szauna&#x27;, 3, 4500),
+(2, N&#x27;kerékpárbérlés&#x27;, 2, 5900),
+(2, N&#x27;szauna&#x27;, 3, 4500),
+(2, N&#x27;reggeli&#x27;, 16, 3900),
+(3, N&#x27;vacsora&#x27;, 8, 6500),
+(3, N&#x27;üdítő&#x27;, 3, 890),
+(3, N&#x27;kerékpárbérlés&#x27;, 1, 5900),
+(5, N&#x27;kerékpárbérlés&#x27;, 3, 5900),
+(5, N&#x27;masszázs&#x27;, 3, 12900),
+(7, N&#x27;parkolás&#x27;, 2, 2500),
+(7, N&#x27;masszázs&#x27;, 2, 12900),
+(8, N&#x27;reggeli&#x27;, 2, 3900),
+(8, N&#x27;vacsora&#x27;, 2, 6500),
+(9, N&#x27;vacsora&#x27;, 3, 6500),
+(9, N&#x27;reggeli&#x27;, 3, 3900),
+(9, N&#x27;parkolás&#x27;, 2, 2500),
+(10, N&#x27;kerékpárbérlés&#x27;, 1, 5900),
+(10, N&#x27;vacsora&#x27;, 3, 6500),
+(10, N&#x27;reggeli&#x27;, 3, 3900),
+(11, N&#x27;vacsora&#x27;, 2, 6500),
+(11, N&#x27;üdítő&#x27;, 1, 890),
+(13, N&#x27;kerékpárbérlés&#x27;, 3, 5900),
+(14, N&#x27;szauna&#x27;, 3, 4500),
+(15, N&#x27;üdítő&#x27;, 2, 890),
+(15, N&#x27;reggeli&#x27;, 8, 3900),
+(16, N&#x27;kerékpárbérlés&#x27;, 2, 5900),
+(16, N&#x27;szauna&#x27;, 1, 4500),
+(17, N&#x27;vacsora&#x27;, 6, 6500),
+(18, N&#x27;reggeli&#x27;, 4, 3900),
+(18, N&#x27;üdítő&#x27;, 2, 890),
+(20, N&#x27;parkolás&#x27;, 2, 2500),
+(20, N&#x27;szauna&#x27;, 3, 4500),
+(21, N&#x27;masszázs&#x27;, 1, 12900),
+(21, N&#x27;szauna&#x27;, 2, 4500),
+(21, N&#x27;reggeli&#x27;, 6, 3900),
+(22, N&#x27;reggeli&#x27;, 7, 3900),
+(22, N&#x27;vacsora&#x27;, 7, 6500),
+(23, N&#x27;reggeli&#x27;, 4, 3900),
+(24, N&#x27;parkolás&#x27;, 3, 2500),
+(25, N&#x27;vacsora&#x27;, 9, 6500),
+(27, N&#x27;reggeli&#x27;, 14, 3900),
+(27, N&#x27;masszázs&#x27;, 2, 12900),
+(28, N&#x27;vacsora&#x27;, 10, 6500),
+(28, N&#x27;parkolás&#x27;, 2, 2500),
+(29, N&#x27;reggeli&#x27;, 4, 3900),
+(29, N&#x27;szauna&#x27;, 2, 4500),
+(30, N&#x27;kerékpárbérlés&#x27;, 2, 5900),
+(30, N&#x27;reggeli&#x27;, 1, 3900),
+(31, N&#x27;vacsora&#x27;, 4, 6500),
+(32, N&#x27;vacsora&#x27;, 10, 6500),
+(32, N&#x27;üdítő&#x27;, 1, 890),
+(33, N&#x27;üdítő&#x27;, 2, 890),
+(33, N&#x27;kerékpárbérlés&#x27;, 3, 5900),
+(34, N&#x27;parkolás&#x27;, 1, 2500),
+(35, N&#x27;masszázs&#x27;, 2, 12900),
+(35, N&#x27;szauna&#x27;, 3, 4500),
+(38, N&#x27;reggeli&#x27;, 4, 3900),
+(40, N&#x27;masszázs&#x27;, 3, 12900);
+GO
+</pre></div></details>MySQL-hez: <a href="3-adatbazis-mysql.sql" download>3-adatbazis-mysql.sql</a>, phpMyAdmin → Importálás.</li><li><b>Nyisd meg</b> a jegyzeteket és a <a href="../megoldas.html">Megoldásom</a> oldalt. Ha maradt benne régi megoldás, töröld.</li><li><b>Szabad:</b> a saját jegyzeted, a böngésző, a Google. <b>Nem szabad:</b> az AI.</li></ul>
+<p class="z"><b>Mit adsz le?</b> Egyetlen <b>megoldas.txt</b> fájlt, benne mind az öt feladat. Azt pontozzák, hogy benne van-e minden szükséges parancs. Lefuttatni nem kötelező. Részpont is jár, ezért minden feladatba írj valamit.</p>
+<p>A Panoráma Panzió tíz szobával várja a vendégeit. Rendbe kell tenni a hálózatukat, kell egy biztonságos fájlszerver a recepciónak, a foglalásokat adatbázisban vezetik, és szeretnének egy egyszerű weboldalt a felhőben.</p>
+<h2>1. feladat – Névfeloldás és címkiosztás<span class="p">PowerShell · 20 pont</span></h2><p>Írj PowerShell-szkriptet, amely a szerveren kérdés nélkül lefut. Több szkript is lehet. <span class="al">(Windows Server 2025, a panorama.local tartomány vezérlője, a neve pan-srv, az IP-címe 192.168.50.1; a tartomány már kész)</span></p>
+<div class="kt"><table><tr><th></th><th>Mit kér?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>A <b>panorama.local</b> DNS-zónában szerepeljenek ezek a gépek: <b>pan-srv</b> 192.168.50.1 · <b>recepcio</b> 192.168.50.20 · <b>posta</b> 192.168.50.30 · <b>nyomtato</b> 192.168.50.110</td><td><span class="pt">3</span></td></tr><tr><td><span class="sz">2.</span></td><td>Legyen <b>fordított</b> keresési zóna is, a gépek rekordjaival.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">3.</span></td><td>A tartomány leveleit a <b>posta</b> nevű gép fogadja, a prioritása <b>10</b>.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">4.</span></td><td>A <b>www</b> név legyen a szerver másik neve (alias).</td><td><span class="pt">1</span></td></tr><tr><td><span class="sz">5.</span></td><td>A külső neveket a szerver a <b>8.8.8.8</b> és az <b>1.1.1.1</b> címen kérdezze meg.</td><td><span class="pt">1</span></td></tr><tr><td><span class="sz">6.</span></td><td>A szerver osszon IP-címet: a hatókör neve <b>Vendegek</b>, a címek <b>192.168.50.100–192.168.50.200</b>, kivéve a <b>150–160</b> közöttieket. A bérlet <b>12</b> órára szóljon.</td><td><span class="pt">4</span></td></tr><tr><td><span class="sz">7.</span></td><td>A kliensek ezt kapják meg: átjáró <b>192.168.50.254</b>, DNS-szerver <b>192.168.50.1</b>.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">8.</span></td><td>A nyomtató (MAC-címe 00-15-5D-0A-0B-0C) mindig a <b>192.168.50.110</b> címet kapja.</td><td><span class="pt">1</span></td></tr><tr><td><span class="sz">9.</span></td><td>A szkript írja ki a szerver IP-címét, átjáróját, DNS-szerverét és a DNS- és a DHCP-szolgáltatás állapotát, és mentse is el ide: <b>C:\Halozat\halozat.txt</b></td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">10.</span></td><td>A C:\Halozat mappából készüljön zip a <b>C:\Mentes</b> mappába, a nevében a mai dátummal.</td><td><span class="pt">2</span></td></tr></table></div>
+<h2>2. feladat – Fájlszerver tükrözött lemezeken<span class="p">Bash · 20 pont</span></h2><p>Írj Bash-szkriptet, amely rootként, kérdés nélkül lefut. Több szkript is lehet. <span class="al">(Ubuntu Server, a rendszerlemez mellett két üres, 5 GB-os lemezzel)</span></p>
+<div class="kt"><table><tr><th></th><th>Mit kér?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>A két üres lemezből készíts <b>tükrözött</b> RAID-et (RAID 1), ext4 fájlrendszerrel, az <b>/adat</b> mappába csatolva. Újraindítás után is maradjon meg.</td><td><span class="pt">4</span></td></tr><tr><td><span class="sz">2.</span></td><td>Csoportok: <b>recepcio</b> és <b>takaritas</b>. Felhasználók: <b>kelemen.dora</b> és <b>papp.zsolt</b> a recepcióban, <b>juhasz.erika</b> a takarításban. A jelszavuk: <b>Panzio2027!</b></td><td><span class="pt">3</span></td></tr><tr><td><span class="sz">3.</span></td><td>Megosztott mappák, amelyek Windowsról is elérhetők:<br>· <b>/adat/foglalasok</b>: a recepcio írhatja, a takaritas csak olvassa, a neve <b>Foglalasok</b><br>· <b>/adat/kozos</b>: mindkét csoport írhatja, a neve <b>Kozos</b></td><td><span class="pt">4</span></td></tr><tr><td><span class="sz">4.</span></td><td>A Kozos megosztásba ne lehessen <b>mp4</b> és <b>exe</b> fájlt tenni.</td><td><span class="pt">1</span></td></tr><tr><td><span class="sz">5.</span></td><td>Hozd létre az <b>/adat/foglalasok/hazirend.txt</b> fájlt, és legyen rá egy <b>hard link</b> az /adat/kozos mappában.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">6.</span></td><td>Készíts tömörített mentést az /adat mappáról a <b>/mentes</b> mappába, dátummal a nevében. A jogok is maradjanak meg benne.</td><td><span class="pt">3</span></td></tr><tr><td><span class="sz">7.</span></td><td>A <b>/mentes/legutobbi.tar.gz</b> szimbolikus link a legfrissebb mentésre mutasson.</td><td><span class="pt">1</span></td></tr><tr><td><span class="sz">8.</span></td><td>A végén a szkript írja ki a RAID állapotát és a lemezek szabad helyét.</td><td><span class="pt">2</span></td></tr></table></div>
+<h2>3. feladat – SQL: lekérdezések<span class="p">SQL · 20 pont</span></h2><p>Írd meg a lekérdezéseket a <b>Panzio</b> adatbázishoz. A foglalasok táblában a <b>fizetve</b> értéke 1, ha már fizettek, és 0, ha még nem. <span class="al">(a Panzio adatbázis)</span></p>
+<details><summary>A táblák és az oszlopok</summary><div class="kt"><table><tr><th>Tábla</th><th>Oszlopok</th></tr><tr><td><b>szobak</b></td><td>id, szam, tipus, ferohely, ar</td></tr><tr><td><b>vendegek</b></td><td>id, nev, orszag, email</td></tr><tr><td><b>foglalasok</b></td><td>id, vendeg_id, szoba_id, erkezes, tavozas, fo, fizetve</td></tr><tr><td><b>fogyasztasok</b></td><td>id, foglalas_id, megnevezes, db, ar</td></tr></table></div></details>
+<div class="kt"><table><tr><th></th><th>Mit kér?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>A <b>legalább 3</b> férőhelyes szobák száma, típusa és ára, a legolcsóbb elöl.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">2.</span></td><td>A <b>külföldi</b> vendégek neve és országa, ország szerint, azon belül név szerint rendezve.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">3.</span></td><td>Azok a foglalások (azonosító, érkezés, távozás), ahol a vendég <b>2026 júliusában vagy augusztusában</b> érkezett.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">4.</span></td><td>Azok a vendégek, akiknek a neve <b>K</b> betűvel kezdődik.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">5.</span></td><td>Kik <b>nem fizettek</b> még? A vendég neve, a szoba száma és az érkezés napja.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">6.</span></td><td>Hány <b>éjszakát</b> töltöttek összesen a vendégek a panzióban?</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">7.</span></td><td>Országonként hány vendég van? Csak azok az országok kellenek, ahonnan <b>legalább ketten</b> jöttek.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">8.</span></td><td>Szobánként (száma, típusa) hány foglalás volt, és mennyi a szállásdíj összesen (éjszakák × a szoba ára)? A legnagyobb bevétel legyen elöl.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">9.</span></td><td>Melyik szobát <b>nem</b> foglalta le még senki?</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">10.</span></td><td>Az a <b>három</b> vendég, aki a legtöbbet költötte fogyasztásra (db × ár), és az összeg.</td><td><span class="pt">2</span></td></tr></table></div>
+<h2>4. feladat – SQL: az adatbázis kezelése<span class="p">SQL · 20 pont</span></h2><p>Ugyanabban a <b>Panzio</b> adatbázisban dolgozz tovább. <span class="al">(a Panzio adatbázis)</span></p>
+<details><summary>A táblák és az oszlopok</summary><div class="kt"><table><tr><th>Tábla</th><th>Oszlopok</th></tr><tr><td><b>szobak</b></td><td>id, szam, tipus, ferohely, ar</td></tr><tr><td><b>vendegek</b></td><td>id, nev, orszag, email</td></tr><tr><td><b>foglalasok</b></td><td>id, vendeg_id, szoba_id, erkezes, tavozas, fo, fizetve</td></tr><tr><td><b>fogyasztasok</b></td><td>id, foglalas_id, megnevezes, db, ar</td></tr></table></div></details>
+<div class="kt"><table><tr><th></th><th>Mit kér?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>Vedd fel az új vendéget: <b>Farkas Nóra</b>, Magyarország, nora.farkas@posta.pelda</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">2.</span></td><td>Foglalj neki szobát: a <b>102-es</b> szoba, 2027. április 3-tól április 6-ig, 2 fő, még nem fizetett.</td><td><span class="pt">3</span></td></tr><tr><td><span class="sz">3.</span></td><td>A <b>balkonos</b> szobák ára emelkedjen 1500 Ft-tal.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">4.</span></td><td>A <b>40-es</b> foglalást lemondták: töröld a hozzá tartozó fogyasztásokkal együtt.</td><td><span class="pt">3</span></td></tr><tr><td><span class="sz">5.</span></td><td>Hozd létre az <b>ertekelesek</b> táblát: <b>id</b> (magától növekvő elsődleges kulcs), <b>foglalas_id</b> (kötelező, a foglalasok táblára mutat), <b>csillag</b> (csak 1 és 5 közötti szám lehet), <b>szoveg</b> (legfeljebb 200 karakter), <b>mikor</b> (dátum, alapértéke a mai nap).</td><td><span class="pt">4</span></td></tr><tr><td><span class="sz">6.</span></td><td>Vegyél fel két értékelést: az <b>5-ös</b> foglaláshoz 5 csillag, „Csodás a kilátás.” · a <b>9-es</b> foglaláshoz 4 csillag, szöveg nélkül.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">7.</span></td><td>A vendegek táblába kerüljön egy új oszlop: <b>hirlevel</b>, értéke 0 vagy 1 lehet, alapértéke 0.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">8.</span></td><td>Készíts tárolt eljárást <b>vendeg_foglalasai</b> néven: a megadott nevű vendég foglalásait írja ki (szobaszám, érkezés, távozás). Futtasd le Kovács Lilla nevével.</td><td><span class="pt">2</span></td></tr></table></div>
+<h2>5. feladat – Tároló, weboldal és függvény a felhőben<span class="p">felhő · 20 pont</span></h2><p>Írj szkriptet AWS CLI-vel, amely a CloudShellben kérdés nélkül lefut. (Azure-ban is megoldhatod, ugyanezekkel a pontokkal.) <span class="al">(AWS, us-east-1 régió, CloudShell)</span></p>
+<div class="kt"><table><tr><th></th><th>Mit kér?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>S3-tároló <b>panorama-panzio</b> néven. (A végére kerülhet szám, hogy egyedi legyen.)</td><td><span class="pt">3</span></td></tr><tr><td><span class="sz">2.</span></td><td>Készíts egy <b>arlista.txt</b> fájlt két-három szoba árával, és töltsd fel a tárolóba <b>tömörítve</b>.</td><td><span class="pt">3</span></td></tr><tr><td><span class="sz">3.</span></td><td>A felülírt és törölt fájlok régi változata is maradjon meg.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">4.</span></td><td>A <b>90</b> napnál régebbi fájlok maguktól törlődjenek.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">5.</span></td><td>A tárolóból nyíljon meg egy nyilvános weboldal ezzel a címsorral: <b>Panoráma Panzió – kilátás a hegyekre</b></td><td><span class="pt">3</span></td></tr><tr><td><span class="sz">6.</span></td><td>Készíts szerver nélküli függvényt (Lambda) <b>foglalas</b> néven, amely ezt adja vissza: <b>Köszönjük a foglalást!</b></td><td><span class="pt">4</span></td></tr><tr><td><span class="sz">7.</span></td><td>A függvény böngészőből is meghívható legyen.</td><td><span class="pt">1</span></td></tr><tr><td><span class="sz">8.</span></td><td>A végén a szkript írja ki a tárolók adatait.</td><td><span class="pt">2</span></td></tr></table></div>
+<h2>Kész vagy?</h2><p>Töltsd le a <b>megoldas.txt</b>-t a <a href="../megoldas.html">Megoldásom</a> oldalról, és <b>csak utána</b> nyisd meg: <a href="3-megoldas.html">megoldás és pontozó</a>.</p>
+<script>(function(){document.querySelectorAll('.lab button').forEach(function(b){b.onclick=function(){var t=b.closest('.blk').querySelector('pre').textContent;function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}});
+function be(k){try{return localStorage.getItem(k)}catch(e){return null}}function ki(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+var o=document.querySelector('.ora[data-k]');if(o){var K=o.dataset.k,sz=o.querySelector('b'),g=o.querySelector('button'),u=o.querySelector('.m'),h=o.querySelector('span'),t0=+be(K)||0,idz=0;
+ function mut(){var m=t0?Math.max(0,10800-Math.floor((Date.now()-t0)/1000)):10800;sz.textContent=Math.floor(m/60)+':'+('0'+m%60).slice(-2);g.hidden=!!t0;u.hidden=!t0;o.classList.toggle('le',t0&&m<900);h.textContent=!t0?'180 perc':m?'Ebből az utolsó 30 perc az átnézésé':'Lejárt az idő: mentsd a megoldas.txt fájlt';}
+ g.onclick=function(){t0=Date.now();ki(K,t0);mut()};u.onclick=function(){if(u.dataset.b){t0=0;ki(K,null);u.textContent='Újrakezdés';delete u.dataset.b}else{u.dataset.b=1;u.textContent='Biztosan nullázod?';setTimeout(function(){u.textContent='Újrakezdés';delete u.dataset.b},4000)}mut()};mut();setInterval(mut,1000)}
+var p=document.querySelector('.ora[data-p]');if(p){var KP=p.dataset.p,S=[].slice.call(document.querySelectorAll('select[data-i]')),r=JSON.parse(be(KP)||'{}');S.forEach(function(s){if(r[s.dataset.i]!==undefined)s.value=r[s.dataset.i];s.onchange=function(){r[s.dataset.i]=s.value;ki(KP,JSON.stringify(r));ossz()}});
+ function ossz(){var f={},n=0,v=0;S.forEach(function(s){var x=+s.value||0;if(s.value!=='')v++;n+=x;f[s.dataset.f]=(f[s.dataset.f]||0)+x});document.querySelectorAll('[data-fo]').forEach(function(x){x.textContent=(f[x.dataset.fo]||0)+' / 20 pont'});
+ p.querySelector('b').textContent=n+' / 100';p.querySelector('span').textContent=!v?'Pontozd le magad: minden sorban válaszd ki, mennyi jár':n<51?'elégtelen (1), 51 pont kell':n<61?'elégséges (2)':n<71?'közepes (3)':n<81?'jó (4)':'jeles (5)'}ossz();p.querySelector('button').onclick=function(){r={};ki(KP,null);S.forEach(function(s){s.value=''});ossz()}}})()</script>
+</body></html>

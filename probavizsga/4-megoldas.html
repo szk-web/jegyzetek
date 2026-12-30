@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>4. próbavizsga – megoldás</title><style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:30px auto;padding:0 16px;color:#1f2937;line-height:1.5}
+h1{font-size:26px;margin-bottom:4px}.al{color:#6b7280;margin-top:0}
+h2{font-size:18px;margin-top:28px;border-bottom:2px solid #e5e7eb;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+td,th{border:1px solid #e5e7eb;padding:7px 10px;text-align:left;vertical-align:top}th{background:#f3f4f6}
+a{color:#2563eb;text-decoration:none}
+.jel{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#dcfce7;color:#166534;white-space:nowrap}
+.most{background:#dbeafe;color:#1e40af}.var{background:#f3f4f6;color:#4b5563}.ha{background:#fef9c3;color:#854d0e}
+.z{border-left:4px solid #16a34a;background:#f0fdf4;padding:7px 12px;border-radius:4px}
+.kt{overflow-x:auto}.pr{border-left:4px solid #d97706;background:#fff7e6;padding:7px 12px;border-radius:4px}li{margin:3px 0}
+code{font:600 13.5px Consolas,monospace;color:#8a3300;background:#f6f7f9;padding:1px 5px;border-radius:4px}
+.ora{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:#111827;color:#fff;padding:9px 14px;border-radius:8px;margin:14px 0}
+.ora b{font:700 22px Consolas,monospace}.ora button{font:600 14px Segoe UI,Arial,sans-serif;border:0;border-radius:6px;padding:6px 14px;background:#facc15;color:#111827;cursor:pointer}.ora button.m{background:#374151;color:#fff}.ora.le b{color:#fca5a5}
+.pt{width:44px;text-align:center;white-space:nowrap}.sz{width:26px;text-align:center;color:#6b7280}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid #1747c7;border-radius:6px;overflow:hidden}.lab{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 12.5px Segoe UI,sans-serif;padding:5px 10px;background:#f6f7f9}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:2px 9px;cursor:pointer}.blk pre{margin:0;padding:10px 12px;font:13px/1.5 Consolas,monospace;overflow:auto;max-height:460px;white-space:pre}
+details{margin:8px 0}summary{cursor:pointer;color:#2563eb;font-weight:600}select{font:14px Segoe UI,sans-serif;padding:2px}.ered td,.ered th{font-size:13.5px;padding:3px 9px}.ered{width:auto}
+h2 .p{float:right;font-size:14px;font-weight:600;color:#6b7280}:focus-visible{outline:3px solid #60a5fa;outline-offset:1px}@media print{.ora,.lab button{display:none}}</style></head><body>
+<p><a href="../index.html">← Főoldal</a> · <a href="index.html">Próbavizsgák</a> · <a href="4.html">a feladatlap</a></p><h1>4. próbavizsga – megoldás és pontozó</h1><p class="al">Fürge Futár</p>
+<div class="ora" data-p="pv4-pont"><b>0 / 100</b><span></span><button type="button" class="m">Törlés</button></div>
+<p>Nyisd meg mellé a saját megoldas.txt fájlodat. Minden sornál nézd meg, <b>benne van-e, ami kell hozzá</b>, és válaszd ki a pontot. A feladatban kért értékeknek is stimmelniük kell. Más parancs is jó, ha ugyanazt csinálja.</p>
+<h2>1. feladat – Webszerver tükrözött lemezeken<span class="p" data-fo="1">0 / 20 pont</span></h2>
+<div class="kt"><table><tr><th></th><th>Mit kért?</th><th>Mi kell hozzá a txt-ben?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>A két üres lemezből készíts <b>tükrözött</b> kötetet (RAID 1): a neve <b>Adat</b>, a betűjele <b>R:</b>, a fájlrendszere NTFS.</td><td>New-StoragePool · New-VirtualDisk -ResiliencySettingName Mirror · Initialize-Disk, New-Partition, Format-Volume</td><td><select data-i="1.1" data-f="1" aria-label="1. feladat, 1. pont"><option value="">–</option><option>4</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">2.</span></td><td>Telepíts webszervert (IIS) két oldallal:<br>· <b>www.furgefutar.local</b>, 80-as port, mappa: <b>R:\web\www</b>, a szövege: Fürge Futár – másnapra ott van<br>· <b>belso.furgefutar.local</b>, 8080-as port, mappa: <b>R:\web\belso</b>, a szövege: Belső oldal</td><td>Install-WindowsFeature Web-Server · New-Item mappák, index.html · New-Website -Port … -HostHeader … -PhysicalPath …</td><td><select data-i="1.2" data-f="1" aria-label="1. feladat, 2. pont"><option value="">–</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">3.</span></td><td>Az IIS gyári oldala ne fusson.</td><td>Stop-Website (vagy Remove-Website) &#x27;Default Web Site&#x27;</td><td><select data-i="1.3" data-f="1" aria-label="1. feladat, 3. pont"><option value="">–</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">4.</span></td><td>A <b>8080-as</b> port csak a <b>192.168.50.0/24</b> hálózatból legyen elérhető.</td><td>New-NetFirewallRule vagy Set-NetFirewallRule: -LocalPort 8080 -RemoteAddress 192.168.50.0/24</td><td><select data-i="1.4" data-f="1" aria-label="1. feladat, 4. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">5.</span></td><td>A tűzfal legyen bekapcsolva mindhárom profilon.</td><td>Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True</td><td><select data-i="1.5" data-f="1" aria-label="1. feladat, 5. pont"><option value="">–</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">6.</span></td><td>A szerver távoli asztalon is elérhető legyen.</td><td>fDenyTSConnections = 0 · Enable-NetFirewallRule (Remote Desktop)</td><td><select data-i="1.6" data-f="1" aria-label="1. feladat, 6. pont"><option value="">–</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">7.</span></td><td>A <b>C:\Web</b> szimbolikus link legyen az R:\web mappára.</td><td>New-Item -ItemType SymbolicLink</td><td><select data-i="1.7" data-f="1" aria-label="1. feladat, 7. pont"><option value="">–</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">8.</span></td><td>Az R:\web mappából készüljön zip a <b>C:\Mentes</b> mappába, a nevében a mai dátummal.</td><td>Compress-Archive · Get-Date a fájlnévben</td><td><select data-i="1.8" data-f="1" aria-label="1. feladat, 8. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">9.</span></td><td>A végén a szkript írja ki a lemezek méretét és szabad helyét, a webszolgáltatás (<b>W3SVC</b>) állapotát és a nyitott portokat.</td><td>Get-Volume vagy Win32_LogicalDisk · Get-Service W3SVC · Get-NetTCPConnection -State Listen</td><td><select data-i="1.9" data-f="1" aria-label="1. feladat, 9. pont"><option value="">–</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr></table></div>
+<p class="pr">A tűzfal a weboldalak <b>után</b> jön, mert az oldalak létrehozása is nyit portokat.</p>
+<p><b>A jegyzetből ezek a blokkok kellenek:</b></p><div class="kt"><table><tr><th>Blokk</th><th>Kék értékek</th><th>Bekapcsolt betűk</th></tr><tr><td><a href="../powershell/osszefoglalo-uj.html#b5" style="white-space:nowrap"><b>5. blokk</b></a></td><td><b>SZINT</b> = 1<br><b>LEMEZEK</b> = 10<br><b>CIMKE</b> = Adat<br><b>BETU</b> = R</td><td>–</td></tr><tr><td><a href="../powershell/osszefoglalo-uj.html#b11" style="white-space:nowrap"><b>11. blokk</b></a></td><td><b>OLDALAK</b> = www.furgefutar.local | 80 | R:\web\www | Fürge Futár – másnapra ott van<br>belso.furgefutar.local | 8080 | R:\web\belso | Belső oldal</td><td><b>A ALAPOLDAL_KI</b></td></tr><tr><td><a href="../powershell/osszefoglalo-uj.html#b14" style="white-space:nowrap"><b>14. blokk</b></a></td><td>–</td><td><b>A RDP</b></td></tr><tr><td><a href="../powershell/osszefoglalo-uj.html#b16c" style="white-space:nowrap"><b>16/C. blokk</b></a></td><td>–</td><td><b>B SYMLINK</b> = R:\web -&gt; C:\Web</td></tr><tr><td><a href="../powershell/osszefoglalo-uj.html#b16b" style="white-space:nowrap"><b>16/B. blokk</b></a></td><td><b>MIT</b> = R:\web<br><b>HOVA</b> = C:\Mentes</td><td>–</td></tr><tr><td><a href="../powershell/osszefoglalo-uj.html#b15" style="white-space:nowrap"><b>15. blokk</b></a></td><td><b>ENGEDELY</b> = 80/tcp<br>8080/tcp | 192.168.50.0/24</td><td><b>A BE</b></td></tr><tr><td><a href="../powershell/osszefoglalo-uj.html#b23" style="white-space:nowrap"><b>23. blokk</b></a></td><td><b>CIM</b> = A webszerver állapota</td><td><b>D LEMEZ</b> = 80 · <b>G SZOLGALTATASOK</b> = W3SVC · <b>J PORTOK</b></td></tr></table></div>
+<details><summary>A kész szkript: 05_raid.ps1</summary><div class="blk"><div class="lab"><span>05_raid.ps1</span><button type="button">Másolás</button></div><pre># 05_raid.ps1 - SZERVER: RAID tárolóhelyekkel (Storage Spaces). Lemezenként legalább 4 GB kell.
+# Futtatás: rendszergazdai PowerShell: Set-ExecutionPolicy Bypass -Scope Process -Force; .\05_raid.ps1
+# ===== VÁLTOZÓK =====
+$SZINT=1                              # 0 = csíkozás · 1 = tükör (2 lemeztől) · 5 = paritás (3 lemeztől) · 10 = csíkozott tükör (4 lemeztől)
+$LEMEZEK=10                           # a lemezek mérete GB-ban: az összes ilyen méretű szabad lemezt felhasználja
+$CIMKE=&#x27;Adat&#x27;                         # a kötet neve és címkéje
+$BETU=&#x27;R&#x27;                             # meghajtóbetű
+# ===== PARANCSOK =====
+# A szabad lemezek és a szint
+$PD = @(Get-PhysicalDisk -CanPool $true | Where-Object { [math]::Round($_.Size / 1GB) -eq $LEMEZEK })
+&quot;Szabad lemez: $($PD.Count) db&quot;
+if ($PD.Count -lt 2) { &#x27;HIBA: nincs eleg szabad lemez&#x27;; Get-PhysicalDisk | Format-Table FriendlyName, CanPool, CannotPoolReason, @{n=&#x27;GB&#x27;; e={$_.Size / 1GB}} -AutoSize; exit }
+$TIPUS = @{ 0 = &#x27;Simple&#x27;; 1 = &#x27;Mirror&#x27;; 5 = &#x27;Parity&#x27;; 10 = &#x27;Mirror&#x27; }[[int]$SZINT]
+New-StoragePool -FriendlyName &#x27;RAIDPool&#x27; -StorageSubsystemFriendlyName &#x27;Windows Storage*&#x27; -PhysicalDisks $PD | Out-Null
+# Virtuális lemez, partíció, formázás
+$x = @{}
+if ([int]$SZINT -eq 10) { $x.NumberOfColumns = 2 }
+New-VirtualDisk -StoragePoolFriendlyName &#x27;RAIDPool&#x27; -FriendlyName $CIMKE -ResiliencySettingName $TIPUS -UseMaximumSize -ProvisioningType Fixed @x | Out-Null
+Get-VirtualDisk -FriendlyName $CIMKE | Get-Disk | Initialize-Disk -PartitionStyle GPT -PassThru |
+    New-Partition -DriveLetter $BETU -UseMaximumSize | Format-Volume -FileSystem NTFS -NewFileSystemLabel $CIMKE -Confirm:$false | Out-Null
+# Ellenőrzés
+&#x27;== ELLENORZES ==&#x27;
+Get-VirtualDisk | Format-Table FriendlyName, ResiliencySettingName, OperationalStatus, HealthStatus, @{n=&#x27;GB&#x27;; e={[math]::Round($_.Size / 1GB, 2)}} -AutoSize
+Get-StoragePool -IsPrimordial $false | Get-PhysicalDisk | Format-Table FriendlyName, Usage, OperationalStatus, @{n=&#x27;GB&#x27;; e={[math]::Round($_.Size / 1GB, 2)}} -AutoSize
+Get-Volume -DriveLetter $BETU | Format-Table DriveLetter, FileSystemLabel, @{n=&#x27;GB&#x27;; e={[math]::Round($_.Size / 1GB, 2)}} -AutoSize</pre></div></details>
+<details><summary>A kész szkript: 11_web.ps1</summary><div class="blk"><div class="lab"><span>11_web.ps1</span><button type="button">Másolás</button></div><pre># 11_web.ps1 - SZERVER: IIS webszerver, több webhely név vagy port alapján, http és https. Újra is futtatható.
+# Futtatás: rendszergazdai PowerShell: Set-ExecutionPolicy Bypass -Scope Process -Force; .\11_web.ps1
+# ===== VÁLTOZÓK =====
+# soronként egy webhely:  név | port | mappa | szöveg az oldalra     (https-hez a port: 443/https)
+$OLDALAK=&#x27;www.furgefutar.local | 80 | R:\web\www | Fürge Futár – másnapra ott van
+belso.furgefutar.local | 8080 | R:\web\belso | Belső oldal&#x27;
+$ALAPOLDAL_KI=&#x27;igen&#x27;                  # az IIS gyári oldala ne fusson
+# ===== PARANCSOK =====
+# Telepítés és a segéd
+if (-not (Get-WindowsFeature Web-Server).Installed) { Install-WindowsFeature -Name Web-Server -IncludeManagementTools | Out-Null }
+Import-Module WebAdministration
+function sorok($s) { $s -split &#x27;\r?\n&#x27; | ForEach-Object { $_.Trim() } | Where-Object { $_ } }
+# A gyári oldal leállítása
+Stop-Website -Name &#x27;Default Web Site&#x27;; Set-ItemProperty &#x27;IIS:\Sites\Default Web Site&#x27; -Name serverAutoStart -Value $false
+# Webhelyek: mappa, oldal, kötés, tűzfal
+foreach ($s in sorok $OLDALAK) {
+    $nev, $port, $mappa, $szoveg = $s -split &#x27;\|&#x27; | ForEach-Object { $_.Trim() }
+    $port, $prot = $port -split &#x27;/&#x27;; $ssl = $prot -eq &#x27;https&#x27;
+    New-Item -ItemType Directory -Path $mappa -Force | Out-Null
+    if (-not (Test-Path &quot;$mappa\index.html&quot;)) { &quot;&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=`&quot;utf-8`&quot;&gt;&lt;title&gt;$nev&lt;/title&gt;&lt;/head&gt;&lt;body&gt;&lt;h1&gt;$szoveg&lt;/h1&gt;&lt;p&gt;$nev&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;&quot; | Out-File &quot;$mappa\index.html&quot; -Encoding UTF8 }
+    icacls $mappa /grant &#x27;IIS_IUSRS:(OI)(CI)RX&#x27; &#x27;IUSR:(OI)(CI)RX&#x27; | Out-Null
+    if (Get-Website | Where-Object Name -eq &quot;$nev-$port&quot;) { Remove-Website -Name &quot;$nev-$port&quot; }
+    if ($ssl) {
+        New-Website -Name &quot;$nev-$port&quot; -Port $port -HostHeader $nev -PhysicalPath $mappa -Ssl | Out-Null
+        $cert = Get-ChildItem Cert:\LocalMachine\My | Where-Object Subject -eq &quot;CN=$nev&quot; | Select-Object -First 1
+        if (-not $cert) { $cert = New-SelfSignedCertificate -DnsName $nev, $env:COMPUTERNAME -CertStoreLocation Cert:\LocalMachine\My }
+        (Get-WebBinding -Name &quot;$nev-$port&quot; -Protocol https).AddSslCertificate($cert.Thumbprint, &#x27;My&#x27;)
+    } else { New-Website -Name &quot;$nev-$port&quot; -Port $port -HostHeader $nev -PhysicalPath $mappa | Out-Null }
+    if (-not (Get-NetFirewallRule -DisplayName &quot;Web $port&quot; -ErrorAction SilentlyContinue)) { New-NetFirewallRule -DisplayName &quot;Web $port&quot; -Direction Inbound -Protocol TCP -LocalPort $port -Action Allow | Out-Null }
+}
+# Ellenőrzés
+&#x27;== ELLENORZES ==&#x27;
+Get-Website | Format-Table Name, State, PhysicalPath, @{n=&#x27;Kotes&#x27;; e={$_.Bindings.Collection.bindingInformation -join &#x27; &#x27;}} -AutoSize
+foreach ($s in sorok $OLDALAK) {
+    $nev, $port, $null = $s -split &#x27;\|&#x27; | ForEach-Object { $_.Trim() }; $port, $prot = $port -split &#x27;/&#x27;; if (-not $prot) { $prot = &#x27;http&#x27; }
+    &quot;${prot}://${nev}:$port -&gt; &quot; + (curl.exe -sk -o NUL -w &#x27;%{http_code}&#x27; --resolve &quot;${nev}:${port}:127.0.0.1&quot; &quot;${prot}://${nev}:$port/&quot;)      # 200 = jó
+}</pre></div></details>
+<details><summary>A kész szkript: 14_tavoli_eleres.ps1</summary><div class="blk"><div class="lab"><span>14_tavoli_eleres.ps1</span><button type="button">Másolás</button></div><pre># 14_tavoli_eleres.ps1 - SZERVER (vagy KLIENS): távoli asztal (RDP), PowerShell-távelérés (WinRM), SSH. Újra is futtatható.
+# Futtatás: rendszergazdai PowerShell: Set-ExecutionPolicy Bypass -Scope Process -Force; .\14_tavoli_eleres.ps1
+# ===== VÁLTOZÓK =====
+$RDP=&#x27;igen&#x27;                           # távoli asztal kell
+# ===== PARANCSOK =====
+function szavak($s) { &quot;$s&quot; -split &#x27;\s+&#x27; | Where-Object { $_ } }
+# Távoli asztal: bekapcsolás, tűzfal, jogosultak
+Set-ItemProperty -Path &#x27;HKLM:\System\CurrentControlSet\Control\Terminal Server&#x27; -Name fDenyTSConnections -Value 0
+Enable-NetFirewallRule -DisplayGroup &#x27;Remote Desktop&#x27;
+# Ellenőrzés: ezeken a portokon figyel (3389 = RDP · 5985 = WinRM · 22 = SSH)
+&#x27;== ELLENORZES ==&#x27;
+Get-NetTCPConnection -State Listen -LocalPort 3389, 5985, 22 -ErrorAction SilentlyContinue | Sort-Object LocalPort -Unique | Format-Table LocalPort, State -AutoSize
+Get-Service TermService, WinRM, sshd -ErrorAction SilentlyContinue | Format-Table Name, Status, StartType -AutoSize</pre></div></details>
+<details><summary>A kész szkript: 16c_linkek.ps1</summary><div class="blk"><div class="lab"><span>16c_linkek.ps1</span><button type="button">Másolás</button></div><pre># 16c_linkek.ps1 - SZERVER vagy KLIENS: hard link, szimbolikus link, parancsikon. Újra is futtatható.
+# Futtatás: rendszergazdai PowerShell: Set-ExecutionPolicy Bypass -Scope Process -Force; .\16c_linkek.ps1
+# ===== VÁLTOZÓK =====
+# soronként egy link:  meglévő fájl vagy mappa -&gt; a link helye és neve
+$SYMLINK=&#x27;R:\web -&gt; C:\Web&#x27;           # szimbolikus link kell - fájlra, mappára, másik meghajtóra is
+# ===== PARANCSOK =====
+# Segédek: soronként egy pár; a hely előkészítése (a régi linket lecseréli, teli mappát nem töröl)
+function sorok($s) { $s -split &#x27;\r?\n&#x27; | ForEach-Object { $_.Trim() } | Where-Object { $_ } }
+function hely($Uj) {
+    if (-not (Test-Path (Split-Path $Uj))) { New-Item -ItemType Directory -Path (Split-Path $Uj) -Force | Out-Null }
+    if (Test-Path $Uj) { (Get-Item $Uj -Force).Delete() }
+}
+# Szimbolikus link: csak mutató az eredetire
+foreach ($s in sorok $SYMLINK) {
+    $r, $u = $s -split &#x27;\s*-&gt;\s*&#x27;
+    hely $u
+    New-Item -ItemType SymbolicLink -Path $u -Target $r | Out-Null
+}
+# Ellenőrzés: a hard linknél minden név, a szimbolikusnál a cél
+&#x27;== ELLENORZES ==&#x27;
+foreach ($s in sorok $SYMLINK) { Get-Item ($s -split &#x27;\s*-&gt;\s*&#x27;)[1] | Format-Table FullName, LinkType, Target -AutoSize }</pre></div></details>
+<details><summary>A kész szkript: 16b_tomorites.ps1</summary><div class="blk"><div class="lab"><span>16b_tomorites.ps1</span><button type="button">Másolás</button></div><pre># 16b_tomorites.ps1 - SZERVER vagy KLIENS: tömörítés (zip) dátummal, kicsomagolás, időzítés. Újra is futtatható.
+# Futtatás: rendszergazdai PowerShell: Set-ExecutionPolicy Bypass -Scope Process -Force; .\16b_tomorites.ps1
+# ===== VÁLTOZÓK =====
+$MIT=&#x27;R:\web&#x27;                         # mit tömörítsen - mappa vagy fájl (több is vesszővel)
+$HOVA=&#x27;C:\Mentes&#x27;                     # ebbe a mappába kerül a zip, a neve: Ceg_2027-03-13.zip
+# ===== PARANCSOK =====
+# Mit tömörítünk
+$MIBOL = $MIT -split &#x27;\s*,\s*&#x27;
+$ZNEV = (Split-Path $MIBOL[0] -Leaf) -replace &#x27;\.\w+$&#x27;
+$F = &quot;$HOVA\${ZNEV}_$(Get-Date -Format &#x27;yyyy-MM-dd&#x27;).zip&quot;
+# Tömörítés; az azonos nevűt felülírja
+New-Item -ItemType Directory -Path $HOVA -Force | Out-Null
+Compress-Archive -Path $MIBOL -DestinationPath $F -Force
+# Ellenőrzés: a zipek, és a tartalom kicsomagolás nélkül
+&#x27;== ELLENORZES ==&#x27;
+Get-ChildItem $HOVA -Filter *.zip | Format-Table Name, Length, LastWriteTime -AutoSize
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$Z = [IO.Compression.ZipFile]::OpenRead($F); $Z.Entries | Select-Object -First 15 FullName, Length | Format-Table -AutoSize; &quot;A zipben: $($Z.Entries.Count) elem&quot;; $Z.Dispose()</pre></div></details>
+<details><summary>A kész szkript: 15_tuzfal.ps1</summary><div class="blk"><div class="lab"><span>15_tuzfal.ps1</span><button type="button">Másolás</button></div><pre># 15_tuzfal.ps1 - SZERVER vagy KLIENS: tűzfalszabályok. Újra is futtatható.
+# Futtatás: rendszergazdai PowerShell: Set-ExecutionPolicy Bypass -Scope Process -Force; .\15_tuzfal.ps1
+# ===== VÁLTOZÓK =====
+# soronként egy engedély:  port/protokoll | honnan     (&#x27;honnan&#x27; nélkül: bárhonnan) · több port: 800,8443/tcp · tartomány: 50000-50100/tcp
+$ENGEDELY=&#x27;80/tcp
+8080/tcp | 192.168.50.0/24&#x27;
+$BE=&#x27;igen&#x27;                            # a tűzfalat mindhárom profilon be kell kapcsolni
+# ===== PARANCSOK =====
+# A szabályok neve &quot;Vizsga ...&quot; - minden futás ezeket törli, és elölről építi fel
+function sorok($s) { $s -split &#x27;\r?\n&#x27; | ForEach-Object { $_.Trim() } | Where-Object { $_ } }
+function szavak($s) { &quot;$s&quot; -split &#x27;\s+&#x27; | Where-Object { $_ } }
+Get-NetFirewallRule -DisplayName &#x27;Vizsga *&#x27; -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+# Tűzfal bekapcsolása
+Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True
+# Engedélyezett portok
+foreach ($s in sorok $ENGEDELY) {
+    $p, $h = $s -split &#x27;\|&#x27; | ForEach-Object { $_.Trim() }; $port, $prot = $p -split &#x27;/&#x27;
+    $x = @{}; if ($h) { $x.RemoteAddress = $h }
+    New-NetFirewallRule -DisplayName &quot;Vizsga be $p&quot; -Direction Inbound -Protocol $prot -LocalPort ($port -split &#x27;,&#x27;) -Action Allow @x | Out-Null
+    # ha ezt a portot egy másik szabály (webszerver, megosztás) már megnyitotta, az is csak innen engedjen
+    if ($h) {
+        Get-NetFirewallPortFilter -Protocol $prot.ToUpper() | Where-Object { $_.LocalPort -in ($port -split &#x27;,&#x27;) } | Get-NetFirewallRule |
+            Where-Object { $_.Direction -eq &#x27;Inbound&#x27; -and $_.Action -eq &#x27;Allow&#x27; } | Set-NetFirewallRule -RemoteAddress $h
+    }
+}
+# Ellenőrzés
+&#x27;== ELLENORZES ==&#x27;
+Get-NetFirewallProfile | Format-Table Name, Enabled, DefaultInboundAction -AutoSize
+Get-NetFirewallRule -DisplayName &#x27;Vizsga *&#x27; -ErrorAction SilentlyContinue | Format-Table DisplayName, Direction, Action, @{n=&#x27;Port&#x27;; e={($_ | Get-NetFirewallPortFilter).LocalPort}}, @{n=&#x27;Honnan&#x27;; e={($_ | Get-NetFirewallAddressFilter).RemoteAddress}} -AutoSize</pre></div></details>
+<details><summary>A kész szkript: 23_rendszerinfo.ps1</summary><div class="blk"><div class="lab"><span>23_rendszerinfo.ps1</span><button type="button">Másolás</button></div><pre># 23_rendszerinfo.ps1 - A gép fő adatai a képernyőre, és ha kell, fájlba. Semmit nem állít át, bármikor futtatható.
+# Futtatás: rendszergazdai PowerShell: Set-ExecutionPolicy Bypass -Scope Process -Force; .\23_rendszerinfo.ps1
+# ===== VÁLTOZÓK =====
+$CIM=&#x27;A webszerver állapota&#x27;          # a riport címe
+# csak azt kapcsold be, ami a feladatban van
+$LEMEZ=80                             # ha a lemezek mérete, szabad helye kell - ennyi % fölött FIGYELEM
+$SZOLGALTATASOK=&#x27;W3SVC&#x27;               # a szolgáltatások állapota kell - nevek (a leállt automatikusakat mindig kiírja)
+$PORTOK=&#x27;igen&#x27;                        # a figyelt (nyitott) portok kellenek
+# ===== PARANCSOK =====
+# Kiírás: sor = név és érték, lista = táblázat; közben gyűjti a CSV és a HTML tartalmát
+$script:ADAT = @(); $script:OLDAL = @()
+function fej($C) { &quot;`r`n== $C ==&quot;; $script:OLDAL += &quot;&lt;h2&gt;$C&lt;/h2&gt;&quot; }
+function sor($N, $E) { &#x27;{0,-24} {1}&#x27; -f &quot;${N}:&quot;, $E; $script:ADAT += [pscustomobject]@{ Nev = $N; Ertek = &quot;$E&quot; }; $script:OLDAL += &quot;&lt;p&gt;&lt;b&gt;${N}:&lt;/b&gt; $E&lt;/p&gt;&quot; }
+function lista($N, $L) {
+    &quot;${N}:&quot;; $script:OLDAL += &quot;&lt;p&gt;&lt;b&gt;${N}:&lt;/b&gt;&lt;/p&gt;&quot;
+    if ($L) { ($L | Format-Table -AutoSize | Out-String -Width 160).Trim(); $script:OLDAL += $L | ConvertTo-Html -Fragment } else { &#x27;(nincs)&#x27;; $script:OLDAL += &#x27;&lt;p&gt;(nincs)&lt;/p&gt;&#x27; }
+}
+$OS = Get-CimInstance Win32_OperatingSystem; $PC = Get-CimInstance Win32_ComputerSystem
+function riport {
+    &quot;$CIM - $env:COMPUTERNAME - $(Get-Date -Format &#x27;yyyy-MM-dd HH:mm:ss&#x27;)&quot;
+    # Meghajtók (DriveType 3 = helyi lemez) és fizikai lemezek
+    fej &#x27;LEMEZ&#x27;
+    $meg = Get-CimInstance Win32_LogicalDisk -Filter &#x27;DriveType=3&#x27; | Where-Object Size | ForEach-Object {
+        [pscustomobject]@{ Meghajto = $_.DeviceID; Cimke = $_.VolumeName; GB = [math]::Round($_.Size / 1GB, 1); SzabadGB = [math]::Round($_.FreeSpace / 1GB, 1); FoglaltSzazalek = [math]::Round(100 - 100 * $_.FreeSpace / $_.Size) }
+    }
+    lista &#x27;Meghajtok&#x27; $meg
+    foreach ($m in $meg) { if ($m.FoglaltSzazalek -gt $LEMEZ) { sor &#x27;FIGYELEM&#x27; &quot;$($m.Meghajto) $($m.FoglaltSzazalek)% foglalt&quot; } }
+    lista &#x27;Fizikai lemezek&#x27; (Get-Disk | Sort-Object Number | Select-Object Number, FriendlyName, @{n=&#x27;GB&#x27;; e={[math]::Round($_.Size / 1GB, 1)}}, PartitionStyle, OperationalStatus)
+    # Fut-e, elindul-e magától
+    fej &#x27;SZOLGALTATASOK&#x27;
+    foreach ($s in $SZOLGALTATASOK -split &#x27;\s+&#x27;) { $x = Get-Service $s -ErrorAction SilentlyContinue; sor $s $(if ($x) { &quot;$($x.Status), inditas: $($x.StartType)&quot; } else { &#x27;nincs ilyen szolgaltatas&#x27; }) }
+    lista &#x27;Leallt, pedig automatikus&#x27; (Get-Service | Where-Object { $_.StartType -eq &#x27;Automatic&#x27; -and $_.Status -ne &#x27;Running&#x27; } | Select-Object Name, DisplayName)
+    # Melyik porton melyik program figyel
+    fej &#x27;FIGYELT PORTOK&#x27;
+    lista &#x27;TCP-portok&#x27; (Get-NetTCPConnection -State Listen | Sort-Object LocalPort -Unique | Select-Object LocalPort, @{n=&#x27;Program&#x27;; e={(Get-Process -Id $_.OwningProcess).Name}})
+}
+foreach ($u in $TXT, $CSV, $HTML) { if ($u -and -not (Test-Path (Split-Path $u))) { New-Item -ItemType Directory -Path (Split-Path $u) -Force | Out-Null } }
+$KI = riport; $KI
+# Ellenőrzés: a kért fájlok
+&quot;`r`n== ELLENORZES ==&quot;
+foreach ($u in $TXT, $CSV, $HTML) { if ($u) { Get-Item $u | Select-Object FullName, Length } }</pre></div></details>
+<h2>2. feladat – Névfeloldás és címkiosztás Linuxon<span class="p" data-fo="2">0 / 20 pont</span></h2>
+<div class="kt"><table><tr><th></th><th>Mit kért?</th><th>Mi kell hozzá a txt-ben?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>A gép neve <b>futar-srv</b>, a fix IP-címe <b>192.168.50.1/24</b>, az átjárója 192.168.50.254, a DNS-szervere 8.8.8.8.</td><td>hostnamectl set-hostname · netplan (addresses, routes, nameservers), netplan apply</td><td><select data-i="2.1" data-f="2" aria-label="2. feladat, 1. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">2.</span></td><td>Legyen DNS-szerver a <b>furgefutar.local</b> zónával, benne: <b>futar-srv</b> 192.168.50.1 · <b>iroda</b> 192.168.50.20 · <b>raktar</b> 192.168.50.30 · <b>posta</b> 192.168.50.40</td><td>bind9 · named.conf.local: zone · zónafájl: SOA, NS és négy A rekord</td><td><select data-i="2.2" data-f="2" aria-label="2. feladat, 2. pont"><option value="">–</option><option>4</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">3.</span></td><td>Legyen <b>fordított</b> zóna is, a gépek rekordjaival.</td><td>50.168.192.in-addr.arpa zóna · PTR rekordok</td><td><select data-i="2.3" data-f="2" aria-label="2. feladat, 3. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">4.</span></td><td>A <b>www</b> név legyen a szerver másik neve (alias).</td><td>www IN CNAME futar-srv</td><td><select data-i="2.4" data-f="2" aria-label="2. feladat, 4. pont"><option value="">–</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">5.</span></td><td>A tartomány leveleit a <b>posta</b> nevű gép fogadja, a prioritása <b>10</b>.</td><td>@ IN MX 10 posta</td><td><select data-i="2.5" data-f="2" aria-label="2. feladat, 5. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">6.</span></td><td>A külső neveket a szerver a <b>8.8.8.8</b> és az <b>1.1.1.1</b> címen kérdezze meg.</td><td>named.conf.options: forwarders</td><td><select data-i="2.6" data-f="2" aria-label="2. feladat, 6. pont"><option value="">–</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">7.</span></td><td>A szerver osszon IP-címet: <b>192.168.50.100–192.168.50.150</b>, kivéve a <b>120–125</b> közöttieket. A kliensek átjárója 192.168.50.254, a DNS-szerverük 192.168.50.1. A bérlet <b>8</b> órára szóljon.</td><td>isc-dhcp-server · dhcpd.conf: subnet, két range (100–119 és 126–150) · option routers, domain-name-servers · default-lease-time 28800</td><td><select data-i="2.7" data-f="2" aria-label="2. feladat, 7. pont"><option value="">–</option><option>4</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">8.</span></td><td>A szkript írja ki a gép hálózati adatait, és azt, hogy fut-e a DNS- és a DHCP-szolgáltatás.</td><td>ip addr, ip route · systemctl is-active named isc-dhcp-server</td><td><select data-i="2.8" data-f="2" aria-label="2. feladat, 8. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">9.</span></td><td>Az <b>/etc/bind</b> és az <b>/etc/dhcp</b> mappa minden <b>vasárnap 3:00</b>-kor kerüljön tömörítve, dátummal a <b>/mentes</b> mappába.</td><td>tar -czf · date a fájlnévben · cron: 0 3 * * 0</td><td><select data-i="2.9" data-f="2" aria-label="2. feladat, 9. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr></table></div>
+<p class="pr">A cronban a hét napja: 0 = vasárnap, 1 = hétfő … 6 = szombat.</p>
+<p><b>A jegyzetből ezek a blokkok kellenek:</b></p><div class="kt"><table><tr><th>Blokk</th><th>Kék értékek</th><th>Bekapcsolt betűk</th></tr><tr><td><a href="../bash/osszefoglalo.html#b1" style="white-space:nowrap"><b>1. blokk</b></a></td><td><b>NEV</b> = futar-srv<br><b>IP</b> = 192.168.50.1/24<br><b>ATJARO</b> = 192.168.50.254<br><b>DNS</b> = 8.8.8.8<br><b>IDOZONA</b> = Europe/Budapest</td><td>–</td></tr><tr><td><a href="../bash/osszefoglalo.html#b8" style="white-space:nowrap"><b>8. blokk</b></a></td><td><b>TARTOMANY</b> = furgefutar.local<br><b>GEPEK</b> = futar-srv:192.168.50.1<br>iroda:192.168.50.20<br>raktar:192.168.50.30<br>posta:192.168.50.40<br><b>TOVABBITO</b> = 8.8.8.8 1.1.1.1</td><td><b>B CNAMEK</b> = www:futar-srv · <b>C MX</b> = 10:posta</td></tr><tr><td><a href="../bash/osszefoglalo.html#b9" style="white-space:nowrap"><b>9. blokk</b></a></td><td><b>HALO</b> = 192.168.50.0/24<br><b>CIMEK</b> = 192.168.50.100-192.168.50.150<br><b>ATJARO</b> = 192.168.50.254<br><b>DNS</b> = 192.168.50.1</td><td><b>A KIZART</b> = 192.168.50.120-192.168.50.125 · <b>C BERLET_ORA</b> = 8</td></tr><tr><td><a href="../bash/osszefoglalo.html#b23" style="white-space:nowrap"><b>23. blokk</b></a></td><td><b>CIM</b> = A futárok szervere</td><td><b>E HALOZAT</b> · <b>G SZOLGALTATASOK</b> = named isc-dhcp-server</td></tr><tr><td><a href="../bash/osszefoglalo.html#b16b" style="white-space:nowrap"><b>16/B. blokk</b></a></td><td><b>MIT</b> = /etc/bind /etc/dhcp<br><b>HOVA</b> = /mentes</td><td><b>G IDOZITES</b> = 0 3 * * 0</td></tr></table></div>
+<details><summary>A kész szkript: 01_alap.sh</summary><div class="blk"><div class="lab"><span>01_alap.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 01_alap.sh - SZERVEREN ÉS KLIENSEN IS: hálózat, gépnév, időzóna. Újra is futtatható.
+# Futtatás: sudo bash 01_alap.sh
+# ===== VÁLTOZÓK =====
+NEV=&#x27;futar-srv&#x27;                       # a gép neve
+IP=&#x27;192.168.50.1/24&#x27;                  # fix cím/maszk (255.255.255.0 = /24) · ha DHCP-től kap címet: &#x27;dhcp&#x27;
+ATJARO=&#x27;192.168.50.254&#x27;               # átjáró (dhcp-nél nem számít)
+DNS=&#x27;8.8.8.8&#x27;                         # szerveren külső DNS · kliensen a szerver címe (dhcp-nél nem számít)
+IDOZONA=&#x27;Europe/Budapest&#x27;
+# ===== PARANCSOK =====
+# Háttérfrissítés ki (különben fogja az apt-ot): ha éppen fut, megvárjuk
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
+APT=&#x27;apt-get -y -q -o DPkg::Lock::Timeout=600&#x27;
+systemctl disable --now unattended-upgrades apt-daily.timer apt-daily-upgrade.timer 2&gt;/dev/null
+pkill -TERM unattended-upgr
+while pgrep unattended-upgr &gt;/dev/null; do echo &#x27;Háttérfrissítés: még fut, várok...&#x27;; sleep 5; done
+# Kártyák: a külső az, amelyiken az internet van, a belső a másik
+KULSO=$(ip route show default | awk &#x27;{print $5; exit}&#x27;)
+KARTYAK=$(ip -o link show | awk -F&#x27;: &#x27; &#x27;{sub(/@.*/,&quot;&quot;,$2); print $2}&#x27; | grep &#x27;^e&#x27;)
+[ -z &quot;$KULSO&quot; ] &amp;&amp; KULSO=$(echo &quot;$KARTYAK&quot; | head -1)
+BELSO=$(echo &quot;$KARTYAK&quot; | grep -vx &quot;$KULSO&quot; | head -1)
+# Gépnév, időzóna, apt csak IPv4-en, SSH jelszóval
+mkdir -p /etc/cloud/cloud.cfg.d
+echo &#x27;preserve_hostname: true&#x27; &gt; /etc/cloud/cloud.cfg.d/99-vizsga-hostname.cfg
+hostnamectl set-hostname &quot;$NEV&quot;
+sed -i &#x27;/^127\.0\.1\.1/d&#x27; /etc/hosts
+echo &quot;127.0.1.1 $NEV&quot; &gt;&gt; /etc/hosts
+timedatectl set-timezone &quot;$IDOZONA&quot;
+echo &#x27;Acquire::ForceIPv4 &quot;true&quot;;&#x27; &gt; /etc/apt/apt.conf.d/99-csak-ipv4
+echo &#x27;PasswordAuthentication yes&#x27; &gt; /etc/ssh/sshd_config.d/10-vizsga.conf
+# Hálózat tartósan (netplan); a telepítő régi hálózati fájljai félre
+mkdir -p /root/netplan-mentes
+mv /etc/netplan/*.yaml /root/netplan-mentes/ 2&gt;/dev/null
+echo &#x27;network: {config: disabled}&#x27; &gt; /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
+grep -qs &#x27;^zone&#x27; /etc/bind/named.conf.local &amp;&amp; DNS=&#x27;127.0.0.1&#x27;      # ha itt már fut a DNS-szerver, a sajátját használja
+N=/etc/netplan/01-vizsga.yaml
+printf &#x27;network:\n  version: 2\n  ethernets:\n    %s:\n&#x27; &quot;$KULSO&quot; &gt; $N
+chmod 600 $N
+printf &#x27;      dhcp4: false\n      addresses: [%s]\n&#x27; &quot;$IP&quot; &gt;&gt; $N
+printf &#x27;      routes: [{to: default, via: %s}]\n&#x27; &quot;$ATJARO&quot; &gt;&gt; $N
+printf &#x27;      nameservers:\n        addresses: [%s]\n&#x27; &quot;${DNS// /, }&quot; &gt;&gt; $N
+# A beállítások életbe léptetése
+netplan apply
+sleep 5
+resolvectl revert &quot;$KULSO&quot;      # a konzolon kézzel beírt DNS törlése
+sshd -t &amp;&amp; systemctl restart ssh
+# Ellenőrzés
+echo &#x27;== ELLENŐRZÉS ==&#x27;
+hostname -f                           # a gép (teljes) neve
+ip -4 -br addr | grep -v &#x27;^lo&#x27;        # a kártyák címei
+ip route | grep default               # az átjáró
+resolvectl dns                        # a DNS
+timedatectl | grep &#x27;Time zone&#x27;
+ping -c 2 -W 2 8.8.8.8 | grep received     # 2 received</pre></div></details>
+<details><summary>A kész szkript: 08_dns.sh</summary><div class="blk"><div class="lab"><span>08_dns.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 08_dns.sh - SZERVER: DNS (bind9): előre és fordított zóna, rekordok, továbbítók. Újra is futtatható (több tartományhoz többször).
+# Futtatás: sudo bash 08_dns.sh
+# ===== VÁLTOZÓK =====
+TARTOMANY=&#x27;furgefutar.local&#x27;
+# soronként név:IP - az ELSŐ sor maga a szerver (a fordított zóna is ebből készül)
+GEPEK=&#x27;futar-srv:192.168.50.1
+iroda:192.168.50.20
+raktar:192.168.50.30
+posta:192.168.50.40&#x27;
+TOVABBITO=&#x27;8.8.8.8 1.1.1.1&#x27;           # innen tudja a külső neveket (több is lehet szóközzel: &#x27;8.8.8.8 1.1.1.1&#x27;)
+CNAMEK=&#x27;www:futar-srv&#x27;                # alias (CNAME) kell - alias:melyik gépre mutat
+MX=&#x27;10:posta&#x27;                         # levelezőszerver (MX) kell - prioritás:gépnév (a gép legyen a GEPEK között)
+# ===== PARANCSOK =====
+# Telepítés
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
+APT=&#x27;apt-get -y -q -o DPkg::Lock::Timeout=600&#x27;
+$APT update
+$APT install bind9 bind9-utils bind9-dnsutils
+SRV=$(echo &quot;$GEPEK&quot; | head -1 | cut -d: -f1 | xargs)
+SRV_IP=$(echo &quot;$GEPEK&quot; | head -1 | cut -d: -f2 | xargs)
+# Beállítások: továbbítók, ki kérdezhet
+cat &gt; /etc/bind/named.conf.options &lt;&lt;VEGE2
+options {
+    directory &quot;/var/cache/bind&quot;;
+    listen-on { any; };
+    listen-on-v6 { none; };
+    allow-query { 127.0.0.1; localnets; };
+    recursion yes;
+    allow-recursion { 127.0.0.1; localnets; };
+    forwarders { $(for t in $TOVABBITO; do printf &#x27;%s; &#x27; &quot;$t&quot;; done)};
+    dnssec-validation auto;
+};
+VEGE2
+# Zónafájl eleje: SOA + NS; a sorozatszám minden futáskor nő
+zona() {   # zona &lt;zónanév&gt;
+    local F=/etc/bind/db.$1 REGI UJ
+    REGI=$(grep -oE &#x27;[0-9]{10}&#x27; &quot;$F&quot; 2&gt;/dev/null | head -1); UJ=$(date +%Y%m%d)01
+    [ -n &quot;$REGI&quot; ] &amp;&amp; [ &quot;$REGI&quot; -ge &quot;$UJ&quot; ] &amp;&amp; UJ=$((REGI + 1))
+    sed -i &quot;/^zone \&quot;$1\&quot;/,/^};/d&quot; /etc/bind/named.conf.local
+    printf &#x27;zone &quot;%s&quot; {\n    type master;\n    file &quot;%s&quot;;\n};\n&#x27; &quot;$1&quot; &quot;$F&quot; &gt;&gt; /etc/bind/named.conf.local
+    printf &#x27;$TTL 3600\n@ IN SOA %s.%s. admin.%s. ( %s 3600 900 604800 3600 )\n@ IN NS %s.%s.\n&#x27; $SRV $TARTOMANY $TARTOMANY $UJ $SRV $TARTOMANY &gt; &quot;$F&quot;
+}
+# Előre zóna (név -&gt; IP) és fordított zóna (IP -&gt; név)
+rekordok() {   # rekordok &lt;zóna&gt; &lt;név:IP lista&gt;
+    local N IP R
+    while IFS=: read -r N IP; do
+        N=$(echo $N); IP=$(echo $IP); [ -z &quot;$N&quot; ] &amp;&amp; continue
+        echo &quot;$N IN A $IP&quot; &gt;&gt; &quot;/etc/bind/db.$1&quot;
+        R=$(echo $IP | awk -F. &#x27;{print $3&quot;.&quot;$2&quot;.&quot;$1}&#x27;).in-addr.arpa
+        [[ &quot; $KESZ &quot; == *&quot; $R &quot;* ]] || { zona &quot;$R&quot;; KESZ+=&quot; $R&quot;; }
+        echo &quot;${IP##*.} IN PTR $N.$1.&quot; &gt;&gt; &quot;/etc/bind/db.$R&quot;
+    done &lt;&lt;&lt; &quot;$2&quot;
+}
+KESZ=&#x27;&#x27;; Z=/etc/bind/db.$TARTOMANY
+zona &quot;$TARTOMANY&quot;
+echo &quot;@ IN A $SRV_IP&quot; &gt;&gt; $Z
+rekordok &quot;$TARTOMANY&quot; &quot;$GEPEK&quot;
+# Alias nevek
+while IFS=: read -r A N; do [ -n &quot;$A&quot; ] &amp;&amp; echo &quot;$A IN CNAME $N&quot; &gt;&gt; $Z; done &lt;&lt;&lt; &quot;$CNAMEK&quot;
+# Levelezőszerver
+echo &quot;@ IN MX ${MX%%:*} ${MX#*:}&quot; &gt;&gt; $Z
+# Ellenőrzés, indítás; a szerver is a saját DNS-ét használja
+named-checkconf &amp;&amp; for z in $(grep -oP &#x27;^zone &quot;\K[^&quot;]+&#x27; /etc/bind/named.conf.local); do named-checkzone &quot;$z&quot; &quot;/etc/bind/db.$z&quot;; done
+systemctl restart named
+K=$(ip route show default | awk &#x27;{print $5; exit}&#x27;)
+N=/etc/netplan/01-vizsga.yaml
+if [ -f $N ]; then
+    sed -i &#x27;/^ *search:/d; /use-dns:/d&#x27; $N
+    if grep -q &#x27;nameservers:&#x27; $N; then sed -i &#x27;0,/addresses: \[[^/]*\]$/ s/^\( *\)addresses: \[[^/]*\]$/\1addresses: [127.0.0.1]\n\1search: [&#x27;&quot;$TARTOMANY&quot;&#x27;]/&#x27; $N
+    else sed -i &quot;s/dhcp4-overrides:.*/dhcp4-overrides: {use-dns: false}\n      nameservers:\n        addresses: [127.0.0.1]\n        search: [$TARTOMANY]/&quot; $N; fi
+    netplan apply; sleep 3; resolvectl revert &quot;$K&quot;
+fi
+echo &#x27;== ELLENŐRZÉS ==&#x27;
+systemctl is-active named
+echo &quot;$GEPEK&quot; | while IFS=: read -r n ip; do echo &quot;$n -&gt; $(dig +short @127.0.0.1 &quot;$n.$TARTOMANY&quot;) -&gt; $(dig +short @127.0.0.1 -x $ip)&quot;; done
+echo &quot;$CNAMEK&quot; | cut -d: -f1 | while read -r a; do [ -n &quot;$a&quot; ] &amp;&amp; echo &quot;$a -&gt; $(dig +short @127.0.0.1 &quot;$a.$TARTOMANY&quot; | xargs)&quot;; done
+echo &quot;MX: $(dig +short @127.0.0.1 MX &quot;$TARTOMANY&quot;)&quot;
+echo &quot;külső név (ubuntu.com): $(dig +short +time=3 +tries=1 @127.0.0.1 ubuntu.com | grep -v &quot;;;&quot; | head -1)&quot;
+resolvectl dns &quot;$K&quot;                   # 127.0.0.1</pre></div></details>
+<details><summary>A kész szkript: 09_dhcp.sh</summary><div class="blk"><div class="lab"><span>09_dhcp.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 09_dhcp.sh - SZERVER: DHCP (isc-dhcp-server): tartomány, kizárás, foglalás. Újra is futtatható.
+# Futtatás: sudo bash 09_dhcp.sh
+# ===== VÁLTOZÓK =====
+HALO=&#x27;192.168.50.0/24&#x27;                # melyik hálónak oszt címet (a szervernek ebben a hálóban fix címe van)
+CIMEK=&#x27;192.168.50.100-192.168.50.150&#x27; # a kiosztható címek: tól-ig (több tartomány szóközzel)
+ATJARO=&#x27;192.168.50.254&#x27;               # ezt az átjárót kapják a kliensek (ha a szerver az útválasztó: a szerver belső címe)
+DNS=&#x27;192.168.50.1&#x27;                    # ezt a DNS-t kapják (általában a szerver)
+KIZART=&#x27;192.168.50.120-192.168.50.125&#x27; # vannak kizárt címek - tól-ig vagy egy cím, szóközzel több is
+BERLET_ORA=&#x27;8&#x27;                        # meg van adva a bérleti idő - óra (8 nap = 192)
+# ===== PARANCSOK =====
+# Telepítés; segédek: IP-cím &lt;-&gt; szám
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
+APT=&#x27;apt-get -y -q -o DPkg::Lock::Timeout=600&#x27;
+$APT update
+$APT install isc-dhcp-server
+szam() { local a b c d; IFS=. read -r a b c d &lt;&lt;&lt; &quot;$1&quot;; echo $(((a &lt;&lt; 24) + (b &lt;&lt; 16) + (c &lt;&lt; 8) + d)); }
+cim() { echo &quot;$(($1 &gt;&gt; 24 &amp; 255)).$(($1 &gt;&gt; 16 &amp; 255)).$(($1 &gt;&gt; 8 &amp; 255)).$(($1 &amp; 255))&quot;; }
+KARTYA=$(ip -4 route show &quot;$HALO&quot; | grep -oP &#x27;dev \K\S+&#x27; | head -1)
+[ -z &quot;$KARTYA&quot; ] &amp;&amp; { echo &quot;HIBA: a szervernek nincs címe a(z) $HALO hálóban&quot;; ip -4 -br addr; exit 1; }
+MASZK=$(cim $((0xffffffff &lt;&lt; (32 - ${HALO#*/}) &amp; 0xffffffff)))
+# A kizárt címek kivágása: több kisebb tartomány lesz belőle
+TARTOMANYOK=&#x27;&#x27;
+for t in $CIMEK; do
+    A=$(szam &quot;${t%-*}&quot;); B=$(szam &quot;${t#*-}&quot;)
+    while read -r X Y; do
+        [ -z &quot;$X&quot; ] || [ &quot;$Y&quot; -lt &quot;$A&quot; ] || [ &quot;$X&quot; -gt &quot;$B&quot; ] &amp;&amp; continue
+        [ &quot;$X&quot; -gt &quot;$A&quot; ] &amp;&amp; TARTOMANYOK+=&quot;    range $(cim $A) $(cim $((X - 1)));&quot;$&#x27;\n&#x27;
+        A=$((Y + 1))
+    done &lt; &lt;(for k in $KIZART; do echo &quot;$(szam &quot;${k%-*}&quot;) $(szam &quot;${k#*-}&quot;)&quot;; done | sort -n)
+    [ &quot;$A&quot; -le &quot;$B&quot; ] &amp;&amp; TARTOMANYOK+=&quot;    range $(cim $A) $(cim $B);&quot;$&#x27;\n&#x27;
+done
+# A beállítófájl; csak a megfelelő kártyán oszt
+sed -i &quot;s/^INTERFACESv4=.*/INTERFACESv4=\&quot;$KARTYA\&quot;/&quot; /etc/default/isc-dhcp-server
+MP=$(($BERLET_ORA * 3600))
+TN=&#x27;&#x27;
+cat &gt; /etc/dhcp/dhcpd.conf &lt;&lt;VEGE2
+authoritative;
+default-lease-time $MP;
+max-lease-time $MP;
+subnet ${HALO%/*} netmask $MASZK {
+$TARTOMANYOK    option routers $ATJARO;
+    option domain-name-servers $(echo $DNS | tr &#x27; &#x27; &#x27;,&#x27;);
+$TN}
+VEGE2
+dhcpd -t -q -cf /etc/dhcp/dhcpd.conf &amp;&amp; echo &#x27;dhcpd.conf: rendben&#x27;
+systemctl disable -q --now isc-dhcp-server6 2&gt;/dev/null; systemctl reset-failed isc-dhcp-server6 2&gt;/dev/null      # az IPv6-os változat nem kell
+systemctl enable -q isc-dhcp-server
+systemctl restart isc-dhcp-server
+sleep 2
+# Ellenőrzés
+echo &#x27;== ELLENŐRZÉS ==&#x27;
+systemctl is-active isc-dhcp-server
+echo &quot;kártya: $KARTYA&quot;; grep -vE &#x27;^$&#x27; /etc/dhcp/dhcpd.conf
+echo &#x27;-- kiosztott címek:&#x27;
+awk &#x27;/^lease/ {ip = $2} /client-hostname/ {print ip, $2}&#x27; /var/lib/dhcp/dhcpd.leases | sort -u</pre></div></details>
+<details><summary>A kész szkript: 23_rendszerinfo.sh</summary><div class="blk"><div class="lab"><span>23_rendszerinfo.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 23_rendszerinfo.sh - A gép fő adatai a képernyőre, és ha kell, fájlba. Semmit nem állít át, bármikor futtatható.
+# Futtatás: sudo bash 23_rendszerinfo.sh
+# ===== VÁLTOZÓK =====
+CIM=&#x27;A futárok szervere&#x27;              # a riport címe
+# csak azt kapcsold be, ami a feladatban van
+HALOZAT=&#x27;igen&#x27;                        # az IP-cím, maszk, MAC-cím, átjáró, DNS kell
+SZOLGALTATASOK=&#x27;named isc-dhcp-server&#x27; # a szolgáltatások állapota kell - nevek (a hibásakat mindig kiírja)
+# ===== PARANCSOK =====
+# Kiírás: sor = név és érték, lista = több sor; közben gyűjti a CSV és a HTML tartalmát
+A=$(mktemp); O=$(mktemp)
+fej()   { printf &#x27;\n== %s ==\n&#x27; &quot;$1&quot;; echo &quot;&lt;h2&gt;$1&lt;/h2&gt;&quot; &gt;&gt; &quot;$O&quot;; }
+sor()   { printf &#x27;%s:%*s%s\n&#x27; &quot;$1&quot; $((24 - ${#1})) &#x27;&#x27; &quot;$2&quot;; echo &quot;$1;$2&quot; &gt;&gt; &quot;$A&quot;; echo &quot;&lt;p&gt;&lt;b&gt;$1:&lt;/b&gt; $2&lt;/p&gt;&quot; &gt;&gt; &quot;$O&quot;; }
+lista() { printf &#x27;%s:\n%s\n&#x27; &quot;$1&quot; &quot;${2:-(nincs)}&quot;; echo &quot;&lt;p&gt;&lt;b&gt;$1:&lt;/b&gt;&lt;/p&gt;&lt;pre&gt;$(echo &quot;${2:-(nincs)}&quot; | sed &#x27;s/&amp;/\&amp;amp;/g; s/&lt;/\&amp;lt;/g&#x27;)&lt;/pre&gt;&quot; &gt;&gt; &quot;$O&quot;; }
+riport() {
+    echo &quot;$CIM - $(hostname) - $(date &#x27;+%F %T&#x27;)&quot;
+    # Kártyánként IP-cím, maszk, MAC-cím; átjáró, DNS, internet
+    fej &#x27;HÁLÓZAT&#x27;
+    while read -r K IP; do sor &quot;Kártya $K&quot; &quot;IP: ${IP%/*} · maszk: /${IP#*/} · MAC: $(cat &quot;/sys/class/net/$K/address&quot;)&quot;; done &lt;&lt;&lt; &quot;$(ip -o -4 addr show scope global | awk &#x27;{print $2, $4}&#x27;)&quot;
+    sor &#x27;Átjáró&#x27; &quot;$(ip route | awk &#x27;/^default/ {print $3; exit}&#x27;)&quot;
+    sor &#x27;DNS&#x27; &quot;$(resolvectl dns | sed &#x27;s/^[^:]*: *//&#x27; | xargs)&quot;
+    sor &#x27;Internet&#x27; &quot;$(ping -c 1 -W 2 8.8.8.8 &gt;/dev/null 2&gt;&amp;1 &amp;&amp; echo elérhető || echo &#x27;nem elérhető&#x27;)&quot;
+    # Fut-e, elindul-e magától
+    fej &#x27;SZOLGÁLTATÁSOK&#x27;
+    for s in $SZOLGALTATASOK; do sor &quot;$s&quot; &quot;$(systemctl is-active &quot;$s&quot;), indulás magától: $(systemctl is-enabled &quot;$s&quot; 2&gt;/dev/null)&quot;; done
+    lista &#x27;Hibás szolgáltatások&#x27; &quot;$(systemctl --failed --no-legend --plain)&quot;
+}
+riport | tee &quot;/dev/null&quot;
+rm -f &quot;$A&quot; &quot;$O&quot;
+# Ellenőrzés: a kért fájlok
+printf &#x27;\n== ELLENŐRZÉS ==\n&#x27;
+true</pre></div></details>
+<details><summary>A kész szkript: 16b_tomorites.sh</summary><div class="blk"><div class="lab"><span>16b_tomorites.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 16b_tomorites.sh - SZERVER VAGY KLIENS: tömörítés (tar.gz vagy zip) dátummal, kicsomagolás, időzítés. Újra is futtatható.
+# Futtatás: sudo bash 16b_tomorites.sh
+# ===== VÁLTOZÓK =====
+MIT=&#x27;/etc/bind /etc/dhcp&#x27;             # mit tömörítsen - mappa vagy fájl (több is szóközzel)
+HOVA=&#x27;/mentes&#x27;                        # ebbe a mappába kerül, a neve: ceg_2027-03-13.tar.gz
+IDOZITES=&#x27;0 3 * * 0&#x27;                  # magától is fusson - perc óra nap hónap hétnap (itt: minden nap 18:00)
+# ===== PARANCSOK =====
+# Kérdés nélkül; LC_ALL: az ékezetes fájlnevek a zipben is jók legyenek
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a LC_ALL=C.UTF-8
+set -- $MIT; ZNEV=$(basename &quot;$1&quot;)
+VEG=&#x27;tar.gz&#x27;;
+F=&quot;$HOVA/${ZNEV}_$(date +%F).$VEG&quot;
+# Tömörítés; az azonos nevűt felülírja
+mkdir -p &quot;$HOVA&quot;
+R=(); for m in $MIT; do R+=(-C &quot;$(dirname &quot;$m&quot;)&quot; &quot;$(basename &quot;$m&quot;)&quot;); done
+tar -czpf &quot;$F&quot; &quot;${R[@]}&quot;
+# Időzítés: /etc/cron.d (nem kell hozzá a crontab -e); ennek a szkriptnek a másolatát futtatja
+apt-get -y -q -o DPkg::Lock::Timeout=600 install cron
+install -m 755 &quot;$0&quot; /usr/local/sbin/tomorites.sh 2&gt;/dev/null
+echo &quot;$IDOZITES root /usr/local/sbin/tomorites.sh &gt; /var/log/tomorites.log 2&gt;&amp;1&quot; &gt; /etc/cron.d/tomorites
+systemctl enable -q --now cron
+# Ellenőrzés: a fájlok, és a tartalom kicsomagolás nélkül
+echo &#x27;== ELLENŐRZÉS ==&#x27;
+ls -lh &quot;$HOVA&quot;
+tar -tzf &quot;$F&quot; | head -15
+cat /etc/cron.d/tomorites</pre></div></details>
+<h2>3. feladat – SQL: lekérdezések<span class="p" data-fo="3">0 / 20 pont</span></h2>
+<div class="kt"><table><tr><th></th><th>Mit kért?</th><th>Mi kell hozzá a txt-ben?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>A <b>10 kg-nál nehezebb</b> csomagok (azonosító, súly, díj). A legnehezebb legyen elöl, azonos súlynál a drágább.</td><td>WHERE suly &gt; 10 · ORDER BY suly DESC, dij DESC</td><td><select data-i="3.1" data-f="3" aria-label="3. feladat, 1. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">2.</span></td><td>Azok a <b>miskolci és nyíregyházi</b> ügyfelek (név, város, cím), akiknek <b>ismerjük a címét</b>.</td><td>varos IN (&#x27;Miskolc&#x27;, &#x27;Nyíregyháza&#x27;) AND cim IS NOT NULL</td><td><select data-i="3.2" data-f="3" aria-label="3. feladat, 2. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">3.</span></td><td>Melyik futárnál <b>nincs megadva</b> a jármű?</td><td>WHERE jarmu IS NULL (nem = NULL)</td><td><select data-i="3.3" data-f="3" aria-label="3. feladat, 3. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">4.</span></td><td>Mennyi a csomagok átlagos, legkisebb és legnagyobb díja? Az átlag egész forintra kerekítve.</td><td>ROUND(AVG(…), 0), MIN(dij), MAX(dij)</td><td><select data-i="3.4" data-f="3" aria-label="3. feladat, 4. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">5.</span></td><td>Hány csomag <b>könnyű</b> (2 kg alatt), <b>közepes</b> (2–10 kg) és <b>nehéz</b> (10 kg fölött)?</td><td>CASE WHEN … THEN … END · GROUP BY ugyanazzal a CASE-szel</td><td><select data-i="3.5" data-f="3" aria-label="3. feladat, 5. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">6.</span></td><td>A feladó városa szerint hány csomagot adtak fel <b>2026-ban</b>, és mennyi volt a díjuk összesen?</td><td>JOIN (felado_id) · YEAR(feladva) = 2026 · GROUP BY varos · COUNT, SUM</td><td><select data-i="3.6" data-f="3" aria-label="3. feladat, 6. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">7.</span></td><td>Azok a csomagok, amelyeknél a feladó és a címzett <b>ugyanabban a városban</b> lakik: azonosító, feladó, címzett, város.</td><td>az ugyfelek tábla kétszer, két különböző rövid néven · f.varos = c.varos</td><td><select data-i="3.7" data-f="3" aria-label="3. feladat, 7. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">8.</span></td><td>Hónaponként hány csomagot adtak fel <b>2026-ban</b>?</td><td>MONTH(feladva) · GROUP BY MONTH(feladva)</td><td><select data-i="3.8" data-f="3" aria-label="3. feladat, 8. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">9.</span></td><td>Mely csomagokat <b>nem sikerült még</b> átadni? (azonosító, a feladás napja)</td><td>NOT IN / NOT EXISTS (… sikeres = 1)</td><td><select data-i="3.9" data-f="3" aria-label="3. feladat, 9. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">10.</span></td><td>Futáronként hány kézbesítési próba volt, ebből hány sikeres, és ez hány százalék (egész számra kerekítve)?</td><td>JOIN · GROUP BY · COUNT(*), SUM(sikeres) · 100.0 * SUM(sikeres) / COUNT(*)</td><td><select data-i="3.10" data-f="3" aria-label="3. feladat, 10. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr></table></div>
+<p class="pr">A 10. feladatnál a 100<b>.0</b> azért kell, mert SQL Serverben egész szám osztva egésszel egész lesz: 7 / 10 = 0.</p>
+<details><summary>1. A 10 kg-nál nehezebb csomagok (azonosító, súly, díj). A legnehezebb legyen elöl, azonos súlynál a drágább.</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL</span><button type="button">Másolás</button></div><pre>SELECT id, suly, dij
+FROM csomagok
+WHERE suly &gt; 10
+ORDER BY suly DESC, dij DESC;</pre></div><p><b>Eredmény:</b></p><div class="kt"><table class="ered"><tr><th>id</th><th>suly</th><th>dij</th></tr><tr><td>26</td><td>24.0</td><td>5450</td></tr><tr><td>32</td><td>24.0</td><td>5450</td></tr><tr><td>43</td><td>24.0</td><td>5450</td></tr><tr><td>48</td><td>24.0</td><td>5450</td></tr><tr><td>47</td><td>24.0</td><td>4850</td></tr><tr><td>55</td><td>18.2</td><td>4630</td></tr><tr><td>30</td><td>14.5</td><td>4120</td></tr><tr><td>41</td><td>14.5</td><td>4120</td></tr><tr><td>49</td><td>14.5</td><td>4120</td></tr><tr><td>58</td><td>14.5</td><td>4120</td></tr><tr><td>7</td><td>14.5</td><td>3520</td></tr></table></div></details>
+<details><summary>2. Azok a miskolci és nyíregyházi ügyfelek (név, város, cím), akiknek ismerjük a címét.</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL (ott az N betű nélkül is jó)</span><button type="button">Másolás</button></div><pre>SELECT nev, varos, cim
+FROM ugyfelek
+WHERE varos IN (N&#x27;Miskolc&#x27;, N&#x27;Nyíregyháza&#x27;) AND cim IS NOT NULL;</pre></div><p><b>Eredmény:</b></p><div class="kt"><table class="ered"><tr><th>nev</th><th>varos</th><th>cim</th></tr><tr><td>Hegyi Pékség</td><td>Miskolc</td><td>Széchenyi utca 40.</td></tr><tr><td>Órás Műhely</td><td>Nyíregyháza</td><td>Bethlen utca 2.</td></tr></table></div></details>
+<details><summary>3. Melyik futárnál nincs megadva a jármű?</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL</span><button type="button">Másolás</button></div><pre>SELECT nev
+FROM futarok
+WHERE jarmu IS NULL;</pre></div><p><b>Eredmény:</b></p><div class="kt"><table class="ered"><tr><th>nev</th></tr><tr><td>Elek Tibor</td></tr></table></div></details>
+<details><summary>4. Mennyi a csomagok átlagos, legkisebb és legnagyobb díja? Az átlag egész forintra kerekítve.</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL</span><button type="button">Másolás</button></div><pre>SELECT ROUND(AVG(dij * 1.0), 0) AS atlag, MIN(dij) AS legkisebb, MAX(dij) AS legnagyobb
+FROM csomagok;</pre></div><p><b>Eredmény:</b></p><div class="kt"><table class="ered"><tr><th>atlag</th><th>legkisebb</th><th>legnagyobb</th></tr><tr><td>2914</td><td>1700</td><td>5450</td></tr></table></div></details>
+<details><summary>5. Hány csomag könnyű (2 kg alatt), közepes (2–10 kg) és nehéz (10 kg fölött)?</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL (ott az N betű nélkül is jó)</span><button type="button">Másolás</button></div><pre>SELECT CASE WHEN suly &lt; 2 THEN N&#x27;könnyű&#x27; WHEN suly &lt;= 10 THEN N&#x27;közepes&#x27; ELSE N&#x27;nehéz&#x27; END AS fajta, COUNT(*) AS db
+FROM csomagok
+GROUP BY CASE WHEN suly &lt; 2 THEN N&#x27;könnyű&#x27; WHEN suly &lt;= 10 THEN N&#x27;közepes&#x27; ELSE N&#x27;nehéz&#x27; END
+ORDER BY db DESC;</pre></div><p><b>Eredmény:</b></p><div class="kt"><table class="ered"><tr><th>fajta</th><th>db</th></tr><tr><td>közepes</td><td>27</td></tr><tr><td>könnyű</td><td>22</td></tr><tr><td>nehéz</td><td>11</td></tr></table></div></details>
+<details><summary>6. A feladó városa szerint hány csomagot adtak fel 2026-ban, és mennyi volt a díjuk összesen?</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL</span><button type="button">Másolás</button></div><pre>SELECT u.varos, COUNT(*) AS csomag, SUM(cs.dij) AS dij_osszesen
+FROM csomagok AS cs
+JOIN ugyfelek AS u ON u.id = cs.felado_id
+WHERE YEAR(cs.feladva) = 2026
+GROUP BY u.varos
+ORDER BY csomag DESC;</pre></div><p><b>Eredmény:</b></p><div class="kt"><table class="ered"><tr><th>varos</th><th>csomag</th><th>dij_osszesen</th></tr><tr><td>Budapest</td><td>16</td><td>48150</td></tr><tr><td>Debrecen</td><td>13</td><td>37640</td></tr><tr><td>Nyíregyháza</td><td>7</td><td>22370</td></tr><tr><td>Szolnok</td><td>6</td><td>15180</td></tr><tr><td>Miskolc</td><td>3</td><td>13660</td></tr></table></div></details>
+<details><summary>7. Azok a csomagok, amelyeknél a feladó és a címzett ugyanabban a városban lakik: azonosító, feladó, címzett, város.</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL</span><button type="button">Másolás</button></div><pre>SELECT cs.id, f.nev AS felado, c.nev AS cimzett, f.varos
+FROM csomagok AS cs
+JOIN ugyfelek AS f ON f.id = cs.felado_id
+JOIN ugyfelek AS c ON c.id = cs.cimzett_id
+WHERE f.varos = c.varos;</pre></div><p><b>Eredmény:</b></p><div class="kt"><table class="ered"><tr><th>id</th><th>felado</th><th>cimzett</th><th>varos</th></tr><tr><td>7</td><td>Napsugár Virágbolt</td><td>Bíró Ferenc</td><td>Debrecen</td></tr><tr><td>47</td><td>Kovács Emil</td><td>Major Zita</td><td>Budapest</td></tr><tr><td>46</td><td>Betű Könyvesbolt</td><td>Retro Lemezbolt</td><td>Budapest</td></tr><tr><td>28</td><td>Zsoldos Anita</td><td>Bíró Ferenc</td><td>Debrecen</td></tr><tr><td>3</td><td>Major Zita</td><td>Retro Lemezbolt</td><td>Budapest</td></tr><tr><td>15</td><td>Retro Lemezbolt</td><td>Betű Könyvesbolt</td><td>Budapest</td></tr></table></div></details>
+<details><summary>8. Hónaponként hány csomagot adtak fel 2026-ban?</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL</span><button type="button">Másolás</button></div><pre>SELECT MONTH(feladva) AS honap, COUNT(*) AS csomag
+FROM csomagok
+WHERE YEAR(feladva) = 2026
+GROUP BY MONTH(feladva)
+ORDER BY honap;</pre></div><p><b>Eredmény:</b></p><div class="kt"><table class="ered"><tr><th>honap</th><th>csomag</th></tr><tr><td>1</td><td>3</td></tr><tr><td>2</td><td>4</td></tr><tr><td>3</td><td>4</td></tr><tr><td>4</td><td>3</td></tr><tr><td>5</td><td>5</td></tr><tr><td>6</td><td>3</td></tr><tr><td>7</td><td>4</td></tr><tr><td>8</td><td>5</td></tr><tr><td>9</td><td>3</td></tr><tr><td>10</td><td>4</td></tr><tr><td>11</td><td>2</td></tr><tr><td>12</td><td>5</td></tr></table></div></details>
+<details><summary>9. Mely csomagokat nem sikerült még átadni? (azonosító, a feladás napja)</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL</span><button type="button">Másolás</button></div><pre>SELECT id, feladva
+FROM csomagok
+WHERE id NOT IN (SELECT csomag_id FROM kezbesitesek WHERE sikeres = 1);</pre></div><p><b>Eredmény:</b></p><div class="kt"><table class="ered"><tr><th>id</th><th>feladva</th></tr><tr><td>23</td><td>2026-03-03</td></tr><tr><td>41</td><td>2026-07-31</td></tr><tr><td>59</td><td>2026-12-20</td></tr><tr><td>60</td><td>2026-12-26</td></tr></table></div></details>
+<details><summary>10. Futáronként hány kézbesítési próba volt, ebből hány sikeres, és ez hány százalék (egész számra kerekítve)?</summary><div class="blk"><div class="lab"><span>SQL Server</span><button type="button">Másolás</button></div><pre>SELECT f.nev, COUNT(*) AS proba, SUM(k.sikeres) AS sikeres,
+    CAST(ROUND(100.0 * SUM(k.sikeres) / COUNT(*), 0) AS int) AS szazalek
+FROM kezbesitesek AS k
+JOIN futarok AS f ON f.id = k.futar_id
+GROUP BY f.nev
+ORDER BY szazalek DESC;</pre></div><div class="blk"><div class="lab"><span>MySQL</span><button type="button">Másolás</button></div><pre>SELECT f.nev, COUNT(*) AS proba, SUM(k.sikeres) AS sikeres,
+    CAST(ROUND(100.0 * SUM(k.sikeres) / COUNT(*), 0) AS signed) AS szazalek
+FROM kezbesitesek AS k
+JOIN futarok AS f ON f.id = k.futar_id
+GROUP BY f.nev
+ORDER BY szazalek DESC;</pre></div><p><b>Eredmény:</b></p><div class="kt"><table class="ered"><tr><th>nev</th><th>proba</th><th>sikeres</th><th>szazalek</th></tr><tr><td>Bakos Hanna</td><td>20</td><td>16</td><td>80</td></tr><tr><td>Dobos Emese</td><td>9</td><td>7</td><td>78</td></tr><tr><td>Czakó Bence</td><td>13</td><td>10</td><td>77</td></tr><tr><td>Antal Dénes</td><td>22</td><td>16</td><td>73</td></tr><tr><td>Forgó Regina</td><td>10</td><td>7</td><td>70</td></tr></table></div></details>
+<h2>4. feladat – SQL: az adatbázis kezelése<span class="p" data-fo="4">0 / 20 pont</span></h2>
+<div class="kt"><table><tr><th></th><th>Mit kért?</th><th>Mi kell hozzá a txt-ben?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>Hozd létre a <b>jarmuvek</b> táblát: <b>id</b> (magától növekvő elsődleges kulcs), <b>rendszam</b> (kötelező, legfeljebb 10 karakter, nem ismétlődhet), <b>teherbiras</b> (egész szám, nagyobb nullánál), <b>futar_id</b> (a futarok táblára mutat, lehet üres).</td><td>CREATE TABLE · IDENTITY (AUTO_INCREMENT), PRIMARY KEY · NOT NULL UNIQUE · CHECK (teherbiras &gt; 0) · FOREIGN KEY</td><td><select data-i="4.1" data-f="4" aria-label="4. feladat, 1. pont"><option value="">–</option><option>4</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">2.</span></td><td>Vegyél fel két járművet: <b>AAKL-214</b>, 900 kg, az 1-es futáré · <b>AABT-871</b>, 750 kg, még senkié.</td><td>INSERT INTO jarmuvek · a másodiknál a futar_id NULL, vagy kimarad</td><td><select data-i="4.2" data-f="4" aria-label="4. feladat, 2. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">3.</span></td><td><b>Elek Tibor</b> robogót kapott: írd be a futarok táblába.</td><td>UPDATE futarok SET jarmu = &#x27;robogó&#x27; WHERE nev = &#x27;Elek Tibor&#x27;</td><td><select data-i="4.3" data-f="4" aria-label="4. feladat, 3. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">4.</span></td><td>A <b>Miskolcról</b> feladott csomagok díja csökkenjen 10 %-kal, egész forintra kerekítve.</td><td>UPDATE csomagok SET dij = ROUND(dij * 0.9, 0) WHERE felado_id IN (SELECT id FROM ugyfelek WHERE varos = &#x27;Miskolc&#x27;)</td><td><select data-i="4.4" data-f="4" aria-label="4. feladat, 4. pont"><option value="">–</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">5.</span></td><td>Töröld a <b>2026 előtti sikertelen</b> kézbesítési próbákat.</td><td>DELETE FROM kezbesitesek WHERE sikeres = 0 AND nap &lt; &#x27;2026-01-01&#x27;</td><td><select data-i="4.5" data-f="4" aria-label="4. feladat, 5. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">6.</span></td><td>Hozz létre egy <b>diszpecser</b> nevű felhasználót (jelszó: <b>Futar2027!</b>). A csomagok táblát csak olvashatja, a kezbesitesek táblát olvashatja, és új sort is felvehet bele. A többi táblához ne férjen hozzá.</td><td>CREATE LOGIN + CREATE USER · GRANT SELECT ON csomagok · GRANT SELECT, INSERT ON kezbesitesek</td><td><select data-i="4.6" data-f="4" aria-label="4. feladat, 6. pont"><option value="">–</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">7.</span></td><td>Készíts biztonsági mentést az adatbázisról fájlba, és állítsd vissza belőle <b>FutarProba</b> néven, úgy, hogy az eredeti is megmaradjon.</td><td>BACKUP DATABASE · RESTORE DATABASE FutarProba … WITH MOVE (MySQL: mysqldump, majd visszatöltés egy új adatbázisba)</td><td><select data-i="4.7" data-f="4" aria-label="4. feladat, 7. pont"><option value="">–</option><option>4</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr></table></div>
+<p class="pr">A mentés és a visszaállítás a jegyzetben egyben is megvan: 12. blokk, DB = Futar, és a B betű: UJ = FutarProba.</p>
+<details><summary>1. Hozd létre a jarmuvek táblát: id (magától növekvő elsődleges kulcs), rendszam (kötelező, legfeljebb 10 karakter, nem ismétlődhet), teherbiras (egész szám, nagyobb nullánál), futar_id (a futarok táblára mutat, lehet üres).</summary><div class="blk"><div class="lab"><span>SQL Server</span><button type="button">Másolás</button></div><pre>CREATE TABLE jarmuvek (
+    id int IDENTITY(1,1) PRIMARY KEY,
+    rendszam varchar(10) NOT NULL UNIQUE,
+    teherbiras int NOT NULL CHECK (teherbiras &gt; 0),
+    futar_id int NULL FOREIGN KEY REFERENCES futarok(id)
+);</pre></div><div class="blk"><div class="lab"><span>MySQL</span><button type="button">Másolás</button></div><pre>CREATE TABLE jarmuvek (
+    id int AUTO_INCREMENT PRIMARY KEY,
+    rendszam varchar(10) NOT NULL UNIQUE,
+    teherbiras int NOT NULL CHECK (teherbiras &gt; 0),
+    futar_id int NULL,
+    FOREIGN KEY (futar_id) REFERENCES futarok(id)
+);</pre></div></details>
+<details><summary>2. Vegyél fel két járművet: AAKL-214, 900 kg, az 1-es futáré · AABT-871, 750 kg, még senkié.</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL</span><button type="button">Másolás</button></div><pre>INSERT INTO jarmuvek (rendszam, teherbiras, futar_id)
+VALUES (&#x27;AAKL-214&#x27;, 900, 1), (&#x27;AABT-871&#x27;, 750, NULL);</pre></div><p><b>Eredmény:</b> 2 sor változik.</p><p>Utána a táblában:</p><div class="kt"><table class="ered"><tr><th>id</th><th>rendszam</th><th>teherbiras</th><th>futar_id</th></tr><tr><td>1</td><td>AAKL-214</td><td>900</td><td>1</td></tr><tr><td>2</td><td>AABT-871</td><td>750</td><td>NULL</td></tr></table></div></details>
+<details><summary>3. Elek Tibor robogót kapott: írd be a futarok táblába.</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL (ott az N betű nélkül is jó)</span><button type="button">Másolás</button></div><pre>UPDATE futarok
+SET jarmu = N&#x27;robogó&#x27;
+WHERE nev = N&#x27;Elek Tibor&#x27;;</pre></div><p><b>Eredmény:</b> 1 sor változik.</p></details>
+<details><summary>4. A Miskolcról feladott csomagok díja csökkenjen 10 %-kal, egész forintra kerekítve.</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL (ott az N betű nélkül is jó)</span><button type="button">Másolás</button></div><pre>UPDATE csomagok
+SET dij = ROUND(dij * 0.9, 0)
+WHERE felado_id IN (SELECT id FROM ugyfelek WHERE varos = N&#x27;Miskolc&#x27;);</pre></div><p><b>Eredmény:</b> 5 sor változik.</p><p>Utána a táblában:</p><div class="kt"><table class="ered"><tr><th>id</th><th>dij</th></tr><tr><td>2</td><td>2826</td></tr><tr><td>13</td><td>2277</td></tr><tr><td>26</td><td>4905</td></tr><tr><td>32</td><td>4905</td></tr><tr><td>57</td><td>2484</td></tr></table></div></details>
+<details><summary>5. Töröld a 2026 előtti sikertelen kézbesítési próbákat.</summary><div class="blk"><div class="lab"><span>SQL Server és MySQL</span><button type="button">Másolás</button></div><pre>DELETE FROM kezbesitesek
+WHERE sikeres = 0 AND nap &lt; &#x27;2026-01-01&#x27;;</pre></div><p><b>Eredmény:</b> 3 sor változik.</p><p>Utána a táblában:</p><div class="kt"><table class="ered"><tr><th>maradt</th></tr><tr><td>71</td></tr></table></div></details>
+<details><summary>6. Hozz létre egy diszpecser nevű felhasználót (jelszó: Futar2027!). A csomagok táblát csak olvashatja, a kezbesitesek táblát olvashatja, és új sort is felvehet bele. A többi táblához ne férjen hozzá.</summary><div class="blk"><div class="lab"><span>SQL Server</span><button type="button">Másolás</button></div><pre>CREATE LOGIN diszpecser WITH PASSWORD = N&#x27;Futar2027!&#x27;, CHECK_POLICY = OFF;
+CREATE USER diszpecser FOR LOGIN diszpecser;
+GRANT SELECT ON csomagok TO diszpecser;
+GRANT SELECT, INSERT ON kezbesitesek TO diszpecser;</pre></div><div class="blk"><div class="lab"><span>MySQL</span><button type="button">Másolás</button></div><pre>CREATE USER &#x27;diszpecser&#x27;@&#x27;localhost&#x27; IDENTIFIED BY &#x27;Futar2027!&#x27;;
+GRANT SELECT ON Futar.csomagok TO &#x27;diszpecser&#x27;@&#x27;localhost&#x27;;
+GRANT SELECT, INSERT ON Futar.kezbesitesek TO &#x27;diszpecser&#x27;@&#x27;localhost&#x27;;</pre></div></details>
+<details><summary>7. Készíts biztonsági mentést az adatbázisról fájlba, és állítsd vissza belőle FutarProba néven, úgy, hogy az eredeti is megmaradjon.</summary><div class="blk"><div class="lab"><span>SQL Server</span><button type="button">Másolás</button></div><pre>BACKUP DATABASE Futar TO DISK = N&#x27;Futar.bak&#x27; WITH INIT;
+DECLARE @HOVA nvarchar(260) = CAST(SERVERPROPERTY(&#x27;InstanceDefaultDataPath&#x27;) AS nvarchar(260));
+DECLARE @MDF nvarchar(260) = @HOVA + N&#x27;FutarProba.mdf&#x27;, @LDF nvarchar(260) = @HOVA + N&#x27;FutarProba.ldf&#x27;;
+RESTORE DATABASE FutarProba FROM DISK = N&#x27;Futar.bak&#x27;
+WITH MOVE N&#x27;Futar&#x27; TO @MDF, MOVE N&#x27;Futar_log&#x27; TO @LDF, REPLACE;</pre></div><div class="blk"><div class="lab"><span>MySQL</span><button type="button">Másolás</button></div><pre>-- parancssorból, nem az SQL-ablakból:
+-- mysqldump -u root -p Futar &gt; Futar.sql
+-- mysql -u root -p -e &quot;CREATE DATABASE FutarProba&quot;
+-- mysql -u root -p FutarProba &lt; Futar.sql</pre></div></details>
+<h2>5. feladat – Adatbázis a felhőben<span class="p" data-fo="5">0 / 20 pont</span></h2>
+<div class="kt"><table><tr><th></th><th>Mit kért?</th><th>Mi kell hozzá a txt-ben?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>Virtuális gép <b>futar-app</b> néven: Amazon Linux, t3.micro.</td><td>aws ec2 run-instances · &#8209;&#8209;instance-type t3.micro · a Name címke</td><td><select data-i="5.1" data-f="5" aria-label="5. feladat, 1. pont"><option value="">–</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">2.</span></td><td>Kívülről csak a <b>22-es</b> és a <b>80-as</b> portja legyen elérhető.</td><td>create-security-group · authorize-security-group-ingress 22, 80</td><td><select data-i="5.2" data-f="5" aria-label="5. feladat, 2. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">3.</span></td><td>Kezelt adatbázis (RDS) <b>futar-db</b> néven: MySQL, db.t3.micro, a rendszergazdája <b>dbadmin</b>, a jelszava <b>Futar2027</b>, benne egy üres adatbázis <b>futar</b> néven.</td><td>aws rds create-db-instance · &#8209;&#8209;engine mysql, &#8209;&#8209;db-instance-class, &#8209;&#8209;master-username, &#8209;&#8209;master-user-password, &#8209;&#8209;db-name</td><td><select data-i="5.3" data-f="5" aria-label="5. feladat, 3. pont"><option value="">–</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">4.</span></td><td>Az adatbázist csak a futar-app gép érhesse el.</td><td>authorize-security-group-ingress 3306 &#8209;&#8209;source-group (a gép csoportja) · &#8209;&#8209;no-publicly-accessible</td><td><select data-i="5.4" data-f="5" aria-label="5. feladat, 4. pont"><option value="">–</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">5.</span></td><td>Az adatbázisról készüljön pillanatkép.</td><td>aws rds create-db-snapshot</td><td><select data-i="5.5" data-f="5" aria-label="5. feladat, 5. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">6.</span></td><td>A gépek és az adatbázisok adatai kerüljenek fájlba, és ez a fájl <b>tömörítve</b> egy <b>futar-mentes</b> nevű S3-tárolóba.</td><td>describe-instances, describe-db-instances &gt; fájl · tar -czf · aws s3 mb, aws s3 cp</td><td><select data-i="5.6" data-f="5" aria-label="5. feladat, 6. pont"><option value="">–</option><option>4</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">7.</span></td><td>A végén állítsd le a virtuális gépet.</td><td>stop-instances</td><td><select data-i="5.7" data-f="5" aria-label="5. feladat, 7. pont"><option value="">–</option><option>1</option><option>0</option></select></td></tr></table></div>
+<p class="pr">Az adatbázis létrehozása 5–10 perc, közben a szkript vár. A próbavizsga után a 13. blokkal törölj mindent: az RDS akkor is fogyasztja a keretet, ha nem használod.</p>
+<p><b>A jegyzetből ezek a blokkok kellenek:</b></p><div class="kt"><table><tr><th>Blokk</th><th>Kék értékek</th><th>Bekapcsolt betűk</th></tr><tr><td><a href="../aws/osszefoglalo.html#b4" style="white-space:nowrap"><b>4. blokk</b></a></td><td><b>NEV</b> = futar-app</td><td>–</td></tr><tr><td><a href="../aws/osszefoglalo.html#b7" style="white-space:nowrap"><b>7. blokk</b></a></td><td><b>NEV</b> = futar-db<br><b>MOTOR</b> = mysql<br><b>FELHASZNALO</b> = dbadmin<br><b>JELSZO</b> = Futar2027<br><b>ADATBAZIS</b> = futar</td><td><b>C CSAK_INNEN</b> = futar-app-sg · <b>F PILLANATKEP</b></td></tr><tr><td><a href="../aws/osszefoglalo.html#b1" style="white-space:nowrap"><b>1. blokk</b></a></td><td>–</td><td><b>A GEPEK</b> · <b>G ADATBAZISOK</b> · <b>J TOMORIT</b> = futar-adatok.tar.gz</td></tr><tr><td><a href="../aws/osszefoglalo.html#b6" style="white-space:nowrap"><b>6. blokk</b></a></td><td><b>TAROLO</b> = futar-mentes</td><td><b>A FELTOLT</b> = /home/cloudshell-user/futar-adatok.tar.gz</td></tr><tr><td><a href="../aws/osszefoglalo.html#b13" style="white-space:nowrap"><b>13. blokk</b></a></td><td>–</td><td><b>A LEALLIT</b> = futar-app</td></tr></table></div>
+<details><summary>A kész szkript: 04_gep.sh</summary><div class="blk"><div class="lab"><span>04_gep.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 04_gep.sh - AWS: virtuális gép (EC2): kulcs, tűzfal, gép, webszerver, fix cím. Újra is futtatható.
+# Futtatás: AWS CloudShell: bash 04_gep.sh
+# ===== VÁLTOZÓK =====
+REGIO=&#x27;us-east-1&#x27;                     # melyik régióban
+NEV=&#x27;futar-app&#x27;                       # a gép neve; több egyforma gép szóközzel: &#x27;web1 web2&#x27;
+RENDSZER=&#x27;amazon&#x27;                     # amazon · ubuntu · windows
+TIPUS=&#x27;t3.micro&#x27;                      # a gép mérete (Windowshoz: t3.medium)
+PORTOK=&#x27;22 80&#x27;                        # bárhonnan elérhető portok (Windowshoz: 3389)
+# ===== PARANCSOK =====
+# A kimenet ne álljon meg lapozni
+export AWS_PAGER=&#x27;&#x27; AWS_REGION=&quot;$REGIO&quot; AWS_DEFAULT_REGION=&quot;$REGIO&quot;
+# Kulcs a belépéshez: ~/vizsga-kulcs.pem
+if [ ! -s ~/vizsga-kulcs.pem ]; then
+    aws ec2 delete-key-pair --key-name vizsga-kulcs &gt;/dev/null 2&gt;&amp;1
+    (umask 077; aws ec2 create-key-pair --key-name vizsga-kulcs --query KeyMaterial --output text &gt; ~/vizsga-kulcs.pem)
+fi
+# A rendszer legfrissebb képe (AMI) és a belépő felhasználó neve
+  U=&#x27;/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64&#x27;; FH=ec2-user; KI=amazon; MINTA=&#x27;al2023-ami-2023.*-x86_64&#x27;
+for u in $U; do
+    AMI=$(aws ssm get-parameters --names &quot;$u&quot; --query &#x27;Parameters[0].Value&#x27; --output text 2&gt;/dev/null)
+    [ &quot;${AMI:-None}&quot; != None ] &amp;&amp; break
+done
+[ &quot;${AMI:-None}&quot; = None ] &amp;&amp; AMI=$(aws ec2 describe-images --owners &quot;$KI&quot; --filters &quot;Name=name,Values=$MINTA&quot; Name=state,Values=available --query &#x27;sort_by(Images,&amp;CreationDate)[-1].ImageId&#x27; --output text)
+echo &quot;Rendszerkép: $AMI&quot;
+# Hálózat: az alap, vagy a saját
+VSZ=&#x27;Name=isDefault,Values=true&#x27;; ASZ=&#x27;Name=default-for-az,Values=true&#x27;; NYILV=true
+VPC=$(aws ec2 describe-vpcs --filters &quot;$VSZ&quot; --query &#x27;Vpcs[0].VpcId&#x27; --output text)
+ALH=$(aws ec2 describe-subnets --filters &quot;Name=vpc-id,Values=$VPC&quot; &quot;$ASZ&quot; --query &#x27;sort_by(Subnets,&amp;AvailabilityZone)[0].SubnetId&#x27; --output text)
+[ &quot;$ALH&quot; = None ] &amp;&amp; { echo &quot;NINCS ILYEN HÁLÓZAT VAGY ALHÁLÓZAT ($VSZ, $ASZ)&quot;; exit 1; }
+# Tűzfal (security group) a megadott portokkal
+SGN=&quot;${NEV%% *}-sg&quot;
+SG=$(aws ec2 describe-security-groups --filters &quot;Name=vpc-id,Values=$VPC&quot; &quot;Name=group-name,Values=$SGN&quot; --query &#x27;SecurityGroups[0].GroupId&#x27; --output text)
+[ &quot;$SG&quot; = None ] &amp;&amp; SG=$(aws ec2 create-security-group --group-name &quot;$SGN&quot; --description &quot;$SGN&quot; --vpc-id &quot;$VPC&quot; --query GroupId --output text)
+for p in $PORTOK; do aws ec2 authorize-security-group-ingress --group-id &quot;$SG&quot; --protocol tcp --port &quot;$p&quot; --cidr 0.0.0.0/0 &gt;/dev/null 2&gt;&amp;1; done
+OPC=()
+# A gépek létrehozása; ami már van, azt elindítja
+GEPEK=&#x27;&#x27;
+for n in $NEV; do
+    I=$(aws ec2 describe-instances --filters &quot;Name=tag:Name,Values=$n&quot; Name=instance-state-name,Values=pending,running,stopping,stopped --query &#x27;Reservations[0].Instances[0].InstanceId&#x27; --output text)
+    if [ &quot;$I&quot; != None ]; then
+        echo &quot;Már van $n ($I), elindítom&quot;
+        [ &quot;$(aws ec2 describe-instances --instance-ids &quot;$I&quot; --query &#x27;Reservations[0].Instances[0].State.Name&#x27; --output text)&quot; = stopping ] &amp;&amp; aws ec2 wait instance-stopped --instance-ids &quot;$I&quot;
+        aws ec2 start-instances --instance-ids &quot;$I&quot; &gt;/dev/null
+    else
+        I=$(aws ec2 run-instances --image-id &quot;$AMI&quot; --instance-type &quot;$TIPUS&quot; --key-name vizsga-kulcs &quot;${OPC[@]}&quot; \
+            --network-interfaces &quot;DeviceIndex=0,SubnetId=$ALH,Groups=$SG,AssociatePublicIpAddress=$NYILV&quot; \
+            --tag-specifications &quot;ResourceType=instance,Tags=[{Key=Name,Value=$n},{Key=Belepes,Value=$FH}]&quot; --query &#x27;Instances[0].InstanceId&#x27; --output text)
+    fi
+    [ -z &quot;$I&quot; ] &amp;&amp; { echo &quot;NEM JÖTT LÉTRE: $n (a hiba fent)&quot;; continue; }
+    aws ec2 wait instance-running --instance-ids &quot;$I&quot;; GEPEK=&quot;$GEPEK $I&quot;
+done
+# Ellenőrzés
+echo &#x27;== ELLENŐRZÉS ==&#x27;
+[ -z &quot;$GEPEK&quot; ] &amp;&amp; exit 1
+aws ec2 describe-instances --instance-ids $GEPEK --query &quot;Reservations[].Instances[].{Nev:Tags[?Key==&#x27;Name&#x27;]|[0].Value,Azonosito:InstanceId,Tipus:InstanceType,Allapot:State.Name,Kulso:PublicIpAddress,Belso:PrivateIpAddress}&quot; --output table
+for i in $GEPEK; do
+    IP=$(aws ec2 describe-instances --instance-ids &quot;$i&quot; --query &#x27;Reservations[0].Instances[0].PublicIpAddress&#x27; --output text)
+    [ &quot;$IP&quot; = None ] &amp;&amp; { echo &quot;$i: nincs nyilvános címe, csak a hálózaton belülről érhető el&quot;; continue; }
+    if [[ &quot; $PORTOK &quot; == *&#x27; 22 &#x27;* ]]; then
+        for k in $(seq 24); do ssh -i ~/vizsga-kulcs.pem -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5 &quot;$FH@$IP&quot; &#x27;hostname; . /etc/os-release; echo &quot;$PRETTY_NAME&quot;; free -h | head -2; df -h /&#x27; &amp;&amp; break; sleep 5; done
+        echo &quot;Belépés: ssh -i ~/vizsga-kulcs.pem $FH@$IP&quot;
+    fi
+done</pre></div></details>
+<details><summary>A kész szkript: 07_adatbazis.sh</summary><div class="blk"><div class="lab"><span>07_adatbazis.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 07_adatbazis.sh - AWS: kezelt adatbázis (RDS): létrehozás, elérés, betöltés, pillanatkép. Újra is futtatható. A létrehozás 5-10 perc.
+# Futtatás: AWS CloudShell: bash 07_adatbazis.sh
+# ===== VÁLTOZÓK =====
+REGIO=&#x27;us-east-1&#x27;                     # melyik régióban
+NEV=&#x27;futar-db&#x27;                        # az adatbázis-szerver neve
+MOTOR=&#x27;mysql&#x27;                         # mysql · mariadb · postgres
+FELHASZNALO=&#x27;dbadmin&#x27;                 # a rendszergazda neve
+JELSZO=&#x27;Futar2027&#x27;                    # a jelszava (legalább 8 karakter)
+ADATBAZIS=&#x27;futar&#x27;                     # ezt az üres adatbázist létrehozza benne
+CSAK_INNEN=&#x27;futar-app-sg&#x27;             # csak egy gépcsoport érheti el - a security group neve
+PILLANATKEP=&#x27;igen&#x27;                    # pillanatkép (mentés) is kell
+# ===== PARANCSOK =====
+# A kimenet ne álljon meg lapozni
+export AWS_PAGER=&#x27;&#x27; AWS_REGION=&quot;$REGIO&quot; AWS_DEFAULT_REGION=&quot;$REGIO&quot;
+PORT=3306;
+VSZ=&#x27;Name=isDefault,Values=true&#x27;; OPC=()
+VPC=$(aws ec2 describe-vpcs --filters &quot;$VSZ&quot; --query &#x27;Vpcs[0].VpcId&#x27; --output text)
+csoport(){ aws ec2 describe-security-groups --filters &quot;Name=vpc-id,Values=$VPC&quot; &quot;Name=group-name,Values=$1&quot; --query &#x27;SecurityGroups[0].GroupId&#x27; --output text; }
+# Tűzfal: csak az adatbázis portja, alapból a hálózaton belülről
+SG=$(csoport &quot;$NEV-sg&quot;)
+[ &quot;$SG&quot; = None ] &amp;&amp; SG=$(aws ec2 create-security-group --group-name &quot;$NEV-sg&quot; --description &quot;$NEV&quot; --vpc-id &quot;$VPC&quot; --query GroupId --output text)
+HONNAN=(--cidr &quot;$(aws ec2 describe-vpcs --vpc-ids &quot;$VPC&quot; --query &#x27;Vpcs[0].CidrBlock&#x27; --output text)&quot;)
+# Csak egy gépcsoportból
+HONNAN=(--source-group &quot;$(csoport &quot;$CSAK_INNEN&quot;)&quot;)
+aws ec2 authorize-security-group-ingress --group-id &quot;$SG&quot; --protocol tcp --port $PORT &quot;${HONNAN[@]}&quot; &gt;/dev/null 2&gt;&amp;1
+NY=--no-publicly-accessible
+# Az adatbázis-szerver; ha már van, marad
+if ! aws rds describe-db-instances --db-instance-identifier &quot;$NEV&quot; &gt;/dev/null 2&gt;&amp;1; then
+    aws rds create-db-instance --db-instance-identifier &quot;$NEV&quot; --engine &quot;$MOTOR&quot; --db-instance-class &quot;db.t3.micro&quot; --allocated-storage 20 --storage-type gp2 \
+        --master-username &quot;$FELHASZNALO&quot; --master-user-password &quot;$JELSZO&quot; --db-name &quot;$ADATBAZIS&quot; --vpc-security-group-ids &quot;$SG&quot; --backup-retention-period 1 --no-multi-az $NY &quot;${OPC[@]}&quot; &gt;/dev/null || exit 1
+fi
+echo &#x27;Várok, míg elkészül (5-10 perc)…&#x27;; aws rds wait db-instance-available --db-instance-identifier &quot;$NEV&quot;
+CIM=$(aws rds describe-db-instances --db-instance-identifier &quot;$NEV&quot; --query &#x27;DBInstances[0].Endpoint.Address&#x27; --output text)
+# Pillanatkép dátummal
+K=&quot;$NEV-$(date +%Y%m%d-%H%M)&quot;; aws rds create-db-snapshot --db-instance-identifier &quot;$NEV&quot; --db-snapshot-identifier &quot;$K&quot; &gt;/dev/null
+aws rds wait db-snapshot-available --db-snapshot-identifier &quot;$K&quot;
+# Ellenőrzés
+echo &#x27;== ELLENŐRZÉS ==&#x27;
+aws rds describe-db-instances --db-instance-identifier &quot;$NEV&quot; --query &#x27;DBInstances[].{Nev:DBInstanceIdentifier,Motor:Engine,Meret:DBInstanceClass,GB:AllocatedStorage,Allapot:DBInstanceStatus,Nyilvanos:PubliclyAccessible}&#x27; --output table
+echo &quot;Cím: $CIM   port: $PORT   felhasználó: $FELHASZNALO   adatbázis: $ADATBAZIS&quot;
+echo &quot;Belépés: mysql -h $CIM -u $FELHASZNALO -p$JELSZO $ADATBAZIS&quot;
+# A pillanatképek
+aws rds describe-db-snapshots --db-instance-identifier &quot;$NEV&quot; --query &#x27;DBSnapshots[].{Nev:DBSnapshotIdentifier,Fajta:SnapshotType,Allapot:Status}&#x27; --output table</pre></div></details>
+<details><summary>A kész szkript: 01_adatok.sh</summary><div class="blk"><div class="lab"><span>01_adatok.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 01_adatok.sh - AWS: a felhőben lévő dolgok fő adatai. Semmit nem változtat, bármikor futtatható.
+# Futtatás: AWS CloudShell: bash 01_adatok.sh
+# ===== VÁLTOZÓK =====
+REGIO=&#x27;us-east-1&#x27;                     # melyik régióban
+GEPEK=&#x27;igen&#x27;                          # a virtuális gépek kellenek: név, típus, állapot, címek
+ADATBAZISOK=&#x27;igen&#x27;                    # az RDS-adatbázisok kellenek
+TOMORIT=&#x27;futar-adatok.tar.gz&#x27;         # az eredmény tömörítve is kell - fájlnév
+# ===== PARANCSOK =====
+# A kimenet ne álljon meg lapozni
+export AWS_PAGER=&#x27;&#x27; AWS_REGION=&quot;$REGIO&quot; AWS_DEFAULT_REGION=&quot;$REGIO&quot;
+gyujt(){
+echo &quot;== FIÓK, RÉGIÓ ($(date &#x27;+%Y-%m-%d %H:%M&#x27;)) ==&quot;
+aws sts get-caller-identity --query &#x27;{Fiok:Account,Ki:Arn}&#x27; --output table
+echo &quot;Régió: $REGIO&quot;
+# Virtuális gépek (EC2)
+echo &#x27;== VIRTUÁLIS GÉPEK ==&#x27;
+aws ec2 describe-instances --query &quot;Reservations[].Instances[].{Nev:Tags[?Key==&#x27;Name&#x27;]|[0].Value,Azonosito:InstanceId,Tipus:InstanceType,Allapot:State.Name,Kulso:PublicIpAddress,Belso:PrivateIpAddress,Zona:Placement.AvailabilityZone}&quot; --output table
+# Adatbázisok (RDS)
+echo &#x27;== ADATBÁZISOK ==&#x27;
+aws rds describe-db-instances --query &#x27;DBInstances[].{Nev:DBInstanceIdentifier,Motor:Engine,Meret:DBInstanceClass,GB:AllocatedStorage,Allapot:DBInstanceStatus,Cim:Endpoint.Address}&#x27; --output table
+# Mindez a képernyőre és fájlba is
+}
+gyujt 2&gt;&amp;1 | tee adatok.txt
+# Az eredmény tömörítve
+tar -czf &quot;$TOMORIT&quot; adatok.txt &amp;&amp; tar -tzf &quot;$TOMORIT&quot;
+# A kész fájlok
+ls -lh adatok.txt $TOMORIT</pre></div></details>
+<details><summary>A kész szkript: 06_tarolo.sh</summary><div class="blk"><div class="lab"><span>06_tarolo.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 06_tarolo.sh - AWS: tároló (S3): feltöltés, tömörített mentés, letöltés, weboldal, megosztás. Újra is futtatható.
+# Futtatás: AWS CloudShell: bash 06_tarolo.sh
+# ===== VÁLTOZÓK =====
+REGIO=&#x27;us-east-1&#x27;                     # melyik régióban
+TAROLO=&#x27;futar-mentes&#x27;                 # a tároló neve: kisbetű, szám, kötőjel. A végére magától odakerül a fiókszám (egyedinek kell lennie)
+FELTOLT=&#x27;/home/cloudshell-user/futar-adatok.tar.gz&#x27; # fájlt vagy mappát kell feltölteni - útvonal
+# ===== PARANCSOK =====
+# A kimenet ne álljon meg lapozni
+export AWS_PAGER=&#x27;&#x27; AWS_REGION=&quot;$REGIO&quot; AWS_DEFAULT_REGION=&quot;$REGIO&quot;
+# A tároló; ha már van, azt használja
+T=&quot;$TAROLO-$(aws sts get-caller-identity --query Account --output text)&quot;
+aws s3api head-bucket --bucket &quot;$T&quot; &gt;/dev/null 2&gt;&amp;1 || aws s3 mb &quot;s3://$T&quot;
+# Feltöltés: fájl, mappa, vagy tömörítve
+B=$(basename &quot;$FELTOLT&quot;)
+if [ ! -e &quot;$FELTOLT&quot; ]; then echo &quot;NINCS ILYEN: $FELTOLT&quot;
+elif [ -d &quot;$FELTOLT&quot; ]; then aws s3 sync &quot;$FELTOLT&quot; &quot;s3://$T/$B/&quot; --no-progress
+else aws s3 cp &quot;$FELTOLT&quot; &quot;s3://$T/$B&quot; --no-progress
+fi
+# Ellenőrzés
+echo &#x27;== ELLENŐRZÉS ==&#x27;
+echo &quot;Tároló: $T&quot;
+aws s3 ls &quot;s3://$T&quot; --recursive --summarize --human-readable</pre></div></details>
+<details><summary>A kész szkript: 13_torles.sh</summary><div class="blk"><div class="lab"><span>13_torles.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 13_torles.sh - AWS: leállítás, indítás, törlés. Alapból csak megmutatja, mi fut; csak azt törli, amit bekapcsolsz.
+# Futtatás: AWS CloudShell: bash 13_torles.sh
+# ===== VÁLTOZÓK =====
+REGIO=&#x27;us-east-1&#x27;                     # melyik régióban
+LEALLIT=&#x27;futar-app&#x27;                   # gépet kell leállítani (a lemeze megmarad) - nevek szóközzel
+# ===== PARANCSOK =====
+# A kimenet ne álljon meg lapozni
+export AWS_PAGER=&#x27;&#x27; AWS_REGION=&quot;$REGIO&quot; AWS_DEFAULT_REGION=&quot;$REGIO&quot;
+gep(){ aws ec2 describe-instances --filters &quot;Name=tag:Name,Values=$1&quot; Name=instance-state-name,Values=pending,running,stopping,stopped --query &#x27;Reservations[].Instances[].InstanceId&#x27; --output text; }
+# Leállítás
+for n in $LEALLIT; do i=$(gep &quot;$n&quot;); [ -n &quot;$i&quot; ] &amp;&amp; aws ec2 stop-instances --instance-ids $i &gt;/dev/null &amp;&amp; aws ec2 wait instance-stopped --instance-ids $i &amp;&amp; echo &quot;Leállítva: $n&quot;; done
+# Ellenőrzés: ami még fut vagy pénzbe kerül
+echo &#x27;== ELLENŐRZÉS: AMI MÉG MEGVAN ==&#x27;
+aws ec2 describe-instances --filters Name=instance-state-name,Values=pending,running,stopping,stopped --query &quot;Reservations[].Instances[].{Nev:Tags[?Key==&#x27;Name&#x27;]|[0].Value,Azonosito:InstanceId,Allapot:State.Name}&quot; --output table
+aws ec2 describe-volumes --query &quot;Volumes[].{Lemez:Tags[?Key==&#x27;Name&#x27;]|[0].Value,Azonosito:VolumeId,GB:Size,Allapot:State}&quot; --output table
+aws ec2 describe-addresses --query &#x27;Addresses[].{FixCim:PublicIp,Gep:InstanceId}&#x27; --output table
+aws ec2 describe-nat-gateways --filter Name=state,Values=available,pending --query &#x27;NatGateways[].{NAT:NatGatewayId,Allapot:State}&#x27; --output table
+aws elbv2 describe-load-balancers --query &#x27;LoadBalancers[].{Eloszto:LoadBalancerName,Allapot:State.Code}&#x27; --output table
+aws rds describe-db-instances --query &#x27;DBInstances[].{Adatbazis:DBInstanceIdentifier,Allapot:DBInstanceStatus}&#x27; --output table
+aws rds describe-db-snapshots --snapshot-type manual --query &#x27;DBSnapshots[].{AdatbazisKep:DBSnapshotIdentifier,Allapot:Status}&#x27; --output table
+aws s3 ls</pre></div></details>
+<script>(function(){document.querySelectorAll('.lab button').forEach(function(b){b.onclick=function(){var t=b.closest('.blk').querySelector('pre').textContent;function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}});
+function be(k){try{return localStorage.getItem(k)}catch(e){return null}}function ki(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+var o=document.querySelector('.ora[data-k]');if(o){var K=o.dataset.k,sz=o.querySelector('b'),g=o.querySelector('button'),u=o.querySelector('.m'),h=o.querySelector('span'),t0=+be(K)||0,idz=0;
+ function mut(){var m=t0?Math.max(0,10800-Math.floor((Date.now()-t0)/1000)):10800;sz.textContent=Math.floor(m/60)+':'+('0'+m%60).slice(-2);g.hidden=!!t0;u.hidden=!t0;o.classList.toggle('le',t0&&m<900);h.textContent=!t0?'180 perc':m?'Ebből az utolsó 30 perc az átnézésé':'Lejárt az idő: mentsd a megoldas.txt fájlt';}
+ g.onclick=function(){t0=Date.now();ki(K,t0);mut()};u.onclick=function(){if(u.dataset.b){t0=0;ki(K,null);u.textContent='Újrakezdés';delete u.dataset.b}else{u.dataset.b=1;u.textContent='Biztosan nullázod?';setTimeout(function(){u.textContent='Újrakezdés';delete u.dataset.b},4000)}mut()};mut();setInterval(mut,1000)}
+var p=document.querySelector('.ora[data-p]');if(p){var KP=p.dataset.p,S=[].slice.call(document.querySelectorAll('select[data-i]')),r=JSON.parse(be(KP)||'{}');S.forEach(function(s){if(r[s.dataset.i]!==undefined)s.value=r[s.dataset.i];s.onchange=function(){r[s.dataset.i]=s.value;ki(KP,JSON.stringify(r));ossz()}});
+ function ossz(){var f={},n=0,v=0;S.forEach(function(s){var x=+s.value||0;if(s.value!=='')v++;n+=x;f[s.dataset.f]=(f[s.dataset.f]||0)+x});document.querySelectorAll('[data-fo]').forEach(function(x){x.textContent=(f[x.dataset.fo]||0)+' / 20 pont'});
+ p.querySelector('b').textContent=n+' / 100';p.querySelector('span').textContent=!v?'Pontozd le magad: minden sorban válaszd ki, mennyi jár':n<51?'elégtelen (1), 51 pont kell':n<61?'elégséges (2)':n<71?'közepes (3)':n<81?'jó (4)':'jeles (5)'}ossz();p.querySelector('button').onclick=function(){r={};ki(KP,null);S.forEach(function(s){s.value=''});ossz()}}})()</script>
+</body></html>

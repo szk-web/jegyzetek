@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>4. próbavizsga – Fürge Futár</title><style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:30px auto;padding:0 16px;color:#1f2937;line-height:1.5}
+h1{font-size:26px;margin-bottom:4px}.al{color:#6b7280;margin-top:0}
+h2{font-size:18px;margin-top:28px;border-bottom:2px solid #e5e7eb;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+td,th{border:1px solid #e5e7eb;padding:7px 10px;text-align:left;vertical-align:top}th{background:#f3f4f6}
+a{color:#2563eb;text-decoration:none}
+.jel{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#dcfce7;color:#166534;white-space:nowrap}
+.most{background:#dbeafe;color:#1e40af}.var{background:#f3f4f6;color:#4b5563}.ha{background:#fef9c3;color:#854d0e}
+.z{border-left:4px solid #16a34a;background:#f0fdf4;padding:7px 12px;border-radius:4px}
+.kt{overflow-x:auto}.pr{border-left:4px solid #d97706;background:#fff7e6;padding:7px 12px;border-radius:4px}li{margin:3px 0}
+code{font:600 13.5px Consolas,monospace;color:#8a3300;background:#f6f7f9;padding:1px 5px;border-radius:4px}
+.ora{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:#111827;color:#fff;padding:9px 14px;border-radius:8px;margin:14px 0}
+.ora b{font:700 22px Consolas,monospace}.ora button{font:600 14px Segoe UI,Arial,sans-serif;border:0;border-radius:6px;padding:6px 14px;background:#facc15;color:#111827;cursor:pointer}.ora button.m{background:#374151;color:#fff}.ora.le b{color:#fca5a5}
+.pt{width:44px;text-align:center;white-space:nowrap}.sz{width:26px;text-align:center;color:#6b7280}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid #1747c7;border-radius:6px;overflow:hidden}.lab{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 12.5px Segoe UI,sans-serif;padding:5px 10px;background:#f6f7f9}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:2px 9px;cursor:pointer}.blk pre{margin:0;padding:10px 12px;font:13px/1.5 Consolas,monospace;overflow:auto;max-height:460px;white-space:pre}
+details{margin:8px 0}summary{cursor:pointer;color:#2563eb;font-weight:600}select{font:14px Segoe UI,sans-serif;padding:2px}.ered td,.ered th{font-size:13.5px;padding:3px 9px}.ered{width:auto}
+h2 .p{float:right;font-size:14px;font-weight:600;color:#6b7280}:focus-visible{outline:3px solid #60a5fa;outline-offset:1px}@media print{.ora,.lab button{display:none}}</style></head><body>
+<p><a href="../index.html">← Főoldal</a> · <a href="index.html">Próbavizsgák</a></p><h1>4. próbavizsga – Fürge Futár</h1><p class="al">5 feladat, 100 pont, 180 perc. A sikerhez 51 pont kell.</p>
+<div class="ora" data-k="pv4-ora"><b>180:00</b><button type="button">Indítás</button><button type="button" class="m" hidden>Újrakezdés</button><span></span></div>
+<h2>Mielőtt elindítod az órát</h2>
+<ul><li><b>Adatbázis a 3. és 4. feladathoz:</b> SSMS → New Query → beillesztés → F5. Létrejön a <b>Futar</b> adatbázis.<details><summary>Az adatbázis-készítő szkript</summary><div class="blk"><div class="lab"><span>SQL Server (SSMS)</span><button type="button">Másolás</button></div><pre>-- Futar – a(z) 4. próbavizsga adatbázisa. SSMS: New Query, beillesztés, F5. Újra is futtatható: a régit törli, és elölről hozza létre.
+USE master;
+GO
+IF DB_ID(N&#x27;Futar&#x27;) IS NOT NULL
+BEGIN
+    ALTER DATABASE Futar SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+    DROP DATABASE Futar;
+END
+GO
+CREATE DATABASE Futar;
+GO
+USE Futar;
+GO
+CREATE TABLE futarok (
+    id int IDENTITY(1,1) PRIMARY KEY,
+    nev nvarchar(60) NOT NULL,
+    jarmu nvarchar(30),
+    belepett date NOT NULL
+);
+CREATE TABLE ugyfelek (
+    id int IDENTITY(1,1) PRIMARY KEY,
+    nev nvarchar(60) NOT NULL,
+    varos nvarchar(40) NOT NULL,
+    cim nvarchar(80)
+);
+CREATE TABLE csomagok (
+    id int IDENTITY(1,1) PRIMARY KEY,
+    felado_id int FOREIGN KEY REFERENCES ugyfelek(id),
+    cimzett_id int FOREIGN KEY REFERENCES ugyfelek(id),
+    suly decimal(5,1) NOT NULL,
+    dij int NOT NULL,
+    feladva date NOT NULL
+);
+CREATE TABLE kezbesitesek (
+    id int IDENTITY(1,1) PRIMARY KEY,
+    csomag_id int FOREIGN KEY REFERENCES csomagok(id),
+    futar_id int FOREIGN KEY REFERENCES futarok(id),
+    nap date NOT NULL,
+    sikeres int NOT NULL
+);
+INSERT INTO futarok (nev, jarmu, belepett) VALUES
+(N&#x27;Antal Dénes&#x27;, N&#x27;furgon&#x27;, &#x27;20190506&#x27;),
+(N&#x27;Bakos Hanna&#x27;, N&#x27;kerékpár&#x27;, &#x27;20220301&#x27;),
+(N&#x27;Czakó Bence&#x27;, N&#x27;furgon&#x27;, &#x27;20201012&#x27;),
+(N&#x27;Dobos Emese&#x27;, N&#x27;robogó&#x27;, &#x27;20230717&#x27;),
+(N&#x27;Elek Tibor&#x27;, NULL, &#x27;20261201&#x27;),
+(N&#x27;Forgó Regina&#x27;, N&#x27;kerékpár&#x27;, &#x27;20240422&#x27;);
+INSERT INTO ugyfelek (nev, varos, cim) VALUES
+(N&#x27;Napsugár Virágbolt&#x27;, N&#x27;Debrecen&#x27;, N&#x27;Piac utca 12.&#x27;),
+(N&#x27;Hegyi Pékség&#x27;, N&#x27;Miskolc&#x27;, N&#x27;Széchenyi utca 40.&#x27;),
+(N&#x27;Kovács Emil&#x27;, N&#x27;Budapest&#x27;, N&#x27;Üllői út 101.&#x27;),
+(N&#x27;Betű Könyvesbolt&#x27;, N&#x27;Budapest&#x27;, N&#x27;Múzeum körút 7.&#x27;),
+(N&#x27;Zsoldos Anita&#x27;, N&#x27;Debrecen&#x27;, N&#x27;Kossuth utca 3.&#x27;),
+(N&#x27;Tiszta Fogászat&#x27;, N&#x27;Szolnok&#x27;, N&#x27;Baross út 18.&#x27;),
+(N&#x27;Lakatos Gábor&#x27;, N&#x27;Miskolc&#x27;, NULL),
+(N&#x27;Gombos Varroda&#x27;, N&#x27;Szolnok&#x27;, N&#x27;Ady Endre út 5.&#x27;),
+(N&#x27;Major Zita&#x27;, N&#x27;Budapest&#x27;, N&#x27;Bartók Béla út 66.&#x27;),
+(N&#x27;Retro Lemezbolt&#x27;, N&#x27;Budapest&#x27;, N&#x27;Wesselényi utca 22.&#x27;),
+(N&#x27;Bíró Ferenc&#x27;, N&#x27;Debrecen&#x27;, N&#x27;Csapó utca 81.&#x27;),
+(N&#x27;Vadas Kertészet&#x27;, N&#x27;Nyíregyháza&#x27;, NULL),
+(N&#x27;Simon Olga&#x27;, N&#x27;Szolnok&#x27;, N&#x27;Tószegi út 9.&#x27;),
+(N&#x27;Órás Műhely&#x27;, N&#x27;Nyíregyháza&#x27;, N&#x27;Bethlen utca 2.&#x27;);
+INSERT INTO csomagok (felado_id, cimzett_id, suly, dij, feladva) VALUES
+(12, 8, N&#x27;7.5&#x27;, 3140, &#x27;20250913&#x27;),
+(7, 9, N&#x27;7.5&#x27;, 3140, &#x27;20250916&#x27;),
+(9, 10, N&#x27;1.5&#x27;, 1700, &#x27;20250925&#x27;),
+(3, 1, N&#x27;4.8&#x27;, 2760, &#x27;20251004&#x27;),
+(11, 4, N&#x27;9.1&#x27;, 3360, &#x27;20251007&#x27;),
+(13, 2, N&#x27;0.4&#x27;, 2140, &#x27;20251015&#x27;),
+(1, 11, N&#x27;14.5&#x27;, 3520, &#x27;20251026&#x27;),
+(1, 14, N&#x27;2.5&#x27;, 2440, &#x27;20251031&#x27;),
+(11, 9, N&#x27;0.4&#x27;, 2140, &#x27;20251106&#x27;),
+(8, 2, N&#x27;3.2&#x27;, 2530, &#x27;20251109&#x27;),
+(1, 7, N&#x27;0.6&#x27;, 2170, &#x27;20251121&#x27;),
+(9, 8, N&#x27;1.2&#x27;, 2250, &#x27;20251130&#x27;),
+(2, 5, N&#x27;3.2&#x27;, 2530, &#x27;20251211&#x27;),
+(11, 14, N&#x27;1.5&#x27;, 2300, &#x27;20251220&#x27;),
+(10, 4, N&#x27;1.5&#x27;, 1700, &#x27;20251231&#x27;),
+(11, 3, N&#x27;2.5&#x27;, 2440, &#x27;20260112&#x27;),
+(8, 5, N&#x27;0.8&#x27;, 2200, &#x27;20260117&#x27;),
+(9, 5, N&#x27;2.5&#x27;, 2440, &#x27;20260125&#x27;),
+(9, 8, N&#x27;0.6&#x27;, 2170, &#x27;20260202&#x27;),
+(12, 6, N&#x27;3.2&#x27;, 2530, &#x27;20260211&#x27;),
+(8, 7, N&#x27;9.1&#x27;, 3360, &#x27;20260214&#x27;),
+(10, 14, N&#x27;4.8&#x27;, 2760, &#x27;20260220&#x27;),
+(3, 5, N&#x27;1.9&#x27;, 2350, &#x27;20260303&#x27;),
+(13, 3, N&#x27;6.0&#x27;, 2930, &#x27;20260309&#x27;),
+(14, 1, N&#x27;1.5&#x27;, 2300, &#x27;20260314&#x27;),
+(2, 14, N&#x27;24.0&#x27;, 5450, &#x27;20260325&#x27;),
+(9, 6, N&#x27;0.8&#x27;, 2200, &#x27;20260403&#x27;),
+(5, 11, N&#x27;2.5&#x27;, 1840, &#x27;20260415&#x27;),
+(11, 2, N&#x27;3.2&#x27;, 2530, &#x27;20260427&#x27;),
+(10, 6, N&#x27;14.5&#x27;, 4120, &#x27;20260502&#x27;),
+(5, 4, N&#x27;6.0&#x27;, 2930, &#x27;20260508&#x27;),
+(2, 10, N&#x27;24.0&#x27;, 5450, &#x27;20260520&#x27;),
+(3, 7, N&#x27;1.9&#x27;, 2350, &#x27;20260526&#x27;),
+(3, 2, N&#x27;0.8&#x27;, 2200, &#x27;20260531&#x27;),
+(1, 3, N&#x27;4.8&#x27;, 2760, &#x27;20260612&#x27;),
+(5, 12, N&#x27;1.5&#x27;, 2300, &#x27;20260618&#x27;),
+(1, 4, N&#x27;0.4&#x27;, 2140, &#x27;20260629&#x27;),
+(6, 1, N&#x27;1.2&#x27;, 2250, &#x27;20260710&#x27;),
+(1, 13, N&#x27;7.5&#x27;, 3140, &#x27;20260718&#x27;),
+(9, 6, N&#x27;9.1&#x27;, 3360, &#x27;20260726&#x27;),
+(9, 14, N&#x27;14.5&#x27;, 4120, &#x27;20260731&#x27;),
+(14, 7, N&#x27;3.2&#x27;, 2530, &#x27;20260805&#x27;),
+(14, 13, N&#x27;24.0&#x27;, 5450, &#x27;20260808&#x27;),
+(1, 10, N&#x27;3.2&#x27;, 2530, &#x27;20260813&#x27;),
+(14, 13, N&#x27;7.5&#x27;, 3140, &#x27;20260821&#x27;),
+(4, 10, N&#x27;1.9&#x27;, 1750, &#x27;20260829&#x27;),
+(3, 9, N&#x27;24.0&#x27;, 4850, &#x27;20260904&#x27;),
+(11, 7, N&#x27;24.0&#x27;, 5450, &#x27;20260913&#x27;),
+(1, 3, N&#x27;14.5&#x27;, 4120, &#x27;20260925&#x27;),
+(6, 3, N&#x27;0.4&#x27;, 2140, &#x27;20261006&#x27;),
+(14, 8, N&#x27;1.5&#x27;, 2300, &#x27;20261009&#x27;),
+(4, 5, N&#x27;9.1&#x27;, 3360, &#x27;20261021&#x27;),
+(1, 4, N&#x27;6.0&#x27;, 2930, &#x27;20261030&#x27;),
+(11, 9, N&#x27;3.2&#x27;, 2530, &#x27;20261111&#x27;),
+(10, 6, N&#x27;18.2&#x27;, 4630, &#x27;20261119&#x27;),
+(13, 4, N&#x27;1.5&#x27;, 2300, &#x27;20261201&#x27;),
+(2, 4, N&#x27;4.8&#x27;, 2760, &#x27;20261209&#x27;),
+(14, 2, N&#x27;14.5&#x27;, 4120, &#x27;20261215&#x27;),
+(4, 8, N&#x27;7.5&#x27;, 3140, &#x27;20261220&#x27;),
+(9, 12, N&#x27;1.9&#x27;, 2350, &#x27;20261226&#x27;);
+INSERT INTO kezbesitesek (csomag_id, futar_id, nap, sikeres) VALUES
+(1, 3, &#x27;20250915&#x27;, 1),
+(2, 1, &#x27;20250917&#x27;, 1),
+(3, 2, &#x27;20250927&#x27;, 1),
+(4, 6, &#x27;20251005&#x27;, 1),
+(5, 1, &#x27;20251009&#x27;, 1),
+(6, 2, &#x27;20251016&#x27;, 1),
+(7, 3, &#x27;20251027&#x27;, 1),
+(8, 1, &#x27;20251102&#x27;, 1),
+(9, 2, &#x27;20251107&#x27;, 1),
+(10, 4, &#x27;20251110&#x27;, 1),
+(11, 2, &#x27;20251122&#x27;, 0),
+(11, 2, &#x27;20251124&#x27;, 1),
+(12, 2, &#x27;20251202&#x27;, 1),
+(13, 2, &#x27;20251213&#x27;, 0),
+(13, 6, &#x27;20251215&#x27;, 0),
+(13, 4, &#x27;20251217&#x27;, 1),
+(14, 2, &#x27;20251221&#x27;, 1),
+(15, 2, &#x27;20260102&#x27;, 1),
+(16, 6, &#x27;20260113&#x27;, 1),
+(17, 4, &#x27;20260118&#x27;, 1),
+(18, 6, &#x27;20260126&#x27;, 1),
+(19, 2, &#x27;20260203&#x27;, 1),
+(20, 2, &#x27;20260213&#x27;, 1),
+(21, 3, &#x27;20260215&#x27;, 1),
+(22, 6, &#x27;20260221&#x27;, 1),
+(23, 2, &#x27;20260304&#x27;, 0),
+(23, 6, &#x27;20260306&#x27;, 0),
+(23, 4, &#x27;20260307&#x27;, 0),
+(24, 3, &#x27;20260311&#x27;, 1),
+(25, 2, &#x27;20260315&#x27;, 1),
+(26, 1, &#x27;20260326&#x27;, 1),
+(27, 4, &#x27;20260404&#x27;, 1),
+(28, 2, &#x27;20260417&#x27;, 1),
+(29, 2, &#x27;20260428&#x27;, 1),
+(30, 1, &#x27;20260504&#x27;, 1),
+(31, 1, &#x27;20260510&#x27;, 1),
+(32, 3, &#x27;20260521&#x27;, 1),
+(33, 4, &#x27;20260528&#x27;, 1),
+(34, 2, &#x27;20260602&#x27;, 1),
+(35, 4, &#x27;20260614&#x27;, 1),
+(36, 2, &#x27;20260619&#x27;, 1),
+(37, 6, &#x27;20260630&#x27;, 1),
+(38, 1, &#x27;20260712&#x27;, 1),
+(39, 1, &#x27;20260719&#x27;, 0),
+(39, 1, &#x27;20260720&#x27;, 1),
+(40, 3, &#x27;20260728&#x27;, 1),
+(41, 1, &#x27;20260801&#x27;, 0),
+(41, 3, &#x27;20260803&#x27;, 0),
+(41, 3, &#x27;20260804&#x27;, 0),
+(42, 6, &#x27;20260806&#x27;, 1),
+(43, 3, &#x27;20260809&#x27;, 1),
+(44, 6, &#x27;20260814&#x27;, 1),
+(45, 1, &#x27;20260822&#x27;, 0),
+(45, 3, &#x27;20260824&#x27;, 1),
+(46, 2, &#x27;20260831&#x27;, 1),
+(47, 1, &#x27;20260906&#x27;, 1),
+(48, 3, &#x27;20260914&#x27;, 0),
+(48, 1, &#x27;20260916&#x27;, 0),
+(48, 1, &#x27;20260917&#x27;, 1),
+(49, 1, &#x27;20260927&#x27;, 1),
+(50, 2, &#x27;20261008&#x27;, 1),
+(51, 1, &#x27;20261011&#x27;, 1),
+(52, 3, &#x27;20261023&#x27;, 1),
+(53, 1, &#x27;20261031&#x27;, 1),
+(54, 2, &#x27;20261112&#x27;, 0),
+(54, 1, &#x27;20261113&#x27;, 1),
+(55, 1, &#x27;20261120&#x27;, 0),
+(55, 1, &#x27;20261121&#x27;, 0),
+(55, 3, &#x27;20261122&#x27;, 1),
+(56, 6, &#x27;20261202&#x27;, 0),
+(56, 4, &#x27;20261203&#x27;, 0),
+(56, 1, &#x27;20261205&#x27;, 1),
+(57, 4, &#x27;20261210&#x27;, 1),
+(58, 1, &#x27;20261216&#x27;, 1);
+GO
+</pre></div></details>MySQL-hez: <a href="4-adatbazis-mysql.sql" download>4-adatbazis-mysql.sql</a>, phpMyAdmin → Importálás.</li><li><b>Nyisd meg</b> a jegyzeteket és a <a href="../megoldas.html">Megoldásom</a> oldalt. Ha maradt benne régi megoldás, töröld.</li><li><b>Szabad:</b> a saját jegyzeted, a böngésző, a Google. <b>Nem szabad:</b> az AI.</li></ul>
+<p class="z"><b>Mit adsz le?</b> Egyetlen <b>megoldas.txt</b> fájlt, benne mind az öt feladat. Azt pontozzák, hogy benne van-e minden szükséges parancs. Lefuttatni nem kötelező. Részpont is jár, ezért minden feladatba írj valamit.</p>
+<p>A Fürge Futár öt városban szállít csomagokat. Új webszervert kapnak tükrözött lemezekkel, a linuxos gépük osztja majd a hálózati címeket és neveket, a csomagokat adatbázisban követik, és egy részét a felhőbe költöztetik.</p>
+<h2>1. feladat – Webszerver tükrözött lemezeken<span class="p">PowerShell · 20 pont</span></h2><p>Írj PowerShell-szkriptet, amely a szerveren kérdés nélkül lefut. Több szkript is lehet. <span class="al">(Windows Server 2025, nincs tartományban; a rendszerlemez mellett két üres, 10 GB-os lemez van benne)</span></p>
+<div class="kt"><table><tr><th></th><th>Mit kér?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>A két üres lemezből készíts <b>tükrözött</b> kötetet (RAID 1): a neve <b>Adat</b>, a betűjele <b>R:</b>, a fájlrendszere NTFS.</td><td><span class="pt">4</span></td></tr><tr><td><span class="sz">2.</span></td><td>Telepíts webszervert (IIS) két oldallal:<br>· <b>www.furgefutar.local</b>, 80-as port, mappa: <b>R:\web\www</b>, a szövege: Fürge Futár – másnapra ott van<br>· <b>belso.furgefutar.local</b>, 8080-as port, mappa: <b>R:\web\belso</b>, a szövege: Belső oldal</td><td><span class="pt">5</span></td></tr><tr><td><span class="sz">3.</span></td><td>Az IIS gyári oldala ne fusson.</td><td><span class="pt">1</span></td></tr><tr><td><span class="sz">4.</span></td><td>A <b>8080-as</b> port csak a <b>192.168.50.0/24</b> hálózatból legyen elérhető.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">5.</span></td><td>A tűzfal legyen bekapcsolva mindhárom profilon.</td><td><span class="pt">1</span></td></tr><tr><td><span class="sz">6.</span></td><td>A szerver távoli asztalon is elérhető legyen.</td><td><span class="pt">1</span></td></tr><tr><td><span class="sz">7.</span></td><td>A <b>C:\Web</b> szimbolikus link legyen az R:\web mappára.</td><td><span class="pt">1</span></td></tr><tr><td><span class="sz">8.</span></td><td>Az R:\web mappából készüljön zip a <b>C:\Mentes</b> mappába, a nevében a mai dátummal.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">9.</span></td><td>A végén a szkript írja ki a lemezek méretét és szabad helyét, a webszolgáltatás (<b>W3SVC</b>) állapotát és a nyitott portokat.</td><td><span class="pt">3</span></td></tr></table></div>
+<h2>2. feladat – Névfeloldás és címkiosztás Linuxon<span class="p">Bash · 20 pont</span></h2><p>Írj Bash-szkriptet, amely rootként, kérdés nélkül lefut. Több szkript is lehet. <span class="al">(Ubuntu Server)</span></p>
+<div class="kt"><table><tr><th></th><th>Mit kér?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>A gép neve <b>futar-srv</b>, a fix IP-címe <b>192.168.50.1/24</b>, az átjárója 192.168.50.254, a DNS-szervere 8.8.8.8.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">2.</span></td><td>Legyen DNS-szerver a <b>furgefutar.local</b> zónával, benne: <b>futar-srv</b> 192.168.50.1 · <b>iroda</b> 192.168.50.20 · <b>raktar</b> 192.168.50.30 · <b>posta</b> 192.168.50.40</td><td><span class="pt">4</span></td></tr><tr><td><span class="sz">3.</span></td><td>Legyen <b>fordított</b> zóna is, a gépek rekordjaival.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">4.</span></td><td>A <b>www</b> név legyen a szerver másik neve (alias).</td><td><span class="pt">1</span></td></tr><tr><td><span class="sz">5.</span></td><td>A tartomány leveleit a <b>posta</b> nevű gép fogadja, a prioritása <b>10</b>.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">6.</span></td><td>A külső neveket a szerver a <b>8.8.8.8</b> és az <b>1.1.1.1</b> címen kérdezze meg.</td><td><span class="pt">1</span></td></tr><tr><td><span class="sz">7.</span></td><td>A szerver osszon IP-címet: <b>192.168.50.100–192.168.50.150</b>, kivéve a <b>120–125</b> közöttieket. A kliensek átjárója 192.168.50.254, a DNS-szerverük 192.168.50.1. A bérlet <b>8</b> órára szóljon.</td><td><span class="pt">4</span></td></tr><tr><td><span class="sz">8.</span></td><td>A szkript írja ki a gép hálózati adatait, és azt, hogy fut-e a DNS- és a DHCP-szolgáltatás.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">9.</span></td><td>Az <b>/etc/bind</b> és az <b>/etc/dhcp</b> mappa minden <b>vasárnap 3:00</b>-kor kerüljön tömörítve, dátummal a <b>/mentes</b> mappába.</td><td><span class="pt">2</span></td></tr></table></div>
+<h2>3. feladat – SQL: lekérdezések<span class="p">SQL · 20 pont</span></h2><p>Írd meg a lekérdezéseket a <b>Futar</b> adatbázishoz. A kezbesitesek táblában a <b>sikeres</b> értéke 1, ha átadták a csomagot, és 0, ha nem. <span class="al">(a Futar adatbázis)</span></p>
+<details><summary>A táblák és az oszlopok</summary><div class="kt"><table><tr><th>Tábla</th><th>Oszlopok</th></tr><tr><td><b>futarok</b></td><td>id, nev, jarmu, belepett</td></tr><tr><td><b>ugyfelek</b></td><td>id, nev, varos, cim</td></tr><tr><td><b>csomagok</b></td><td>id, felado_id, cimzett_id, suly, dij, feladva</td></tr><tr><td><b>kezbesitesek</b></td><td>id, csomag_id, futar_id, nap, sikeres</td></tr></table></div></details>
+<div class="kt"><table><tr><th></th><th>Mit kér?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>A <b>10 kg-nál nehezebb</b> csomagok (azonosító, súly, díj). A legnehezebb legyen elöl, azonos súlynál a drágább.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">2.</span></td><td>Azok a <b>miskolci és nyíregyházi</b> ügyfelek (név, város, cím), akiknek <b>ismerjük a címét</b>.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">3.</span></td><td>Melyik futárnál <b>nincs megadva</b> a jármű?</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">4.</span></td><td>Mennyi a csomagok átlagos, legkisebb és legnagyobb díja? Az átlag egész forintra kerekítve.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">5.</span></td><td>Hány csomag <b>könnyű</b> (2 kg alatt), <b>közepes</b> (2–10 kg) és <b>nehéz</b> (10 kg fölött)?</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">6.</span></td><td>A feladó városa szerint hány csomagot adtak fel <b>2026-ban</b>, és mennyi volt a díjuk összesen?</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">7.</span></td><td>Azok a csomagok, amelyeknél a feladó és a címzett <b>ugyanabban a városban</b> lakik: azonosító, feladó, címzett, város.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">8.</span></td><td>Hónaponként hány csomagot adtak fel <b>2026-ban</b>?</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">9.</span></td><td>Mely csomagokat <b>nem sikerült még</b> átadni? (azonosító, a feladás napja)</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">10.</span></td><td>Futáronként hány kézbesítési próba volt, ebből hány sikeres, és ez hány százalék (egész számra kerekítve)?</td><td><span class="pt">2</span></td></tr></table></div>
+<h2>4. feladat – SQL: az adatbázis kezelése<span class="p">SQL · 20 pont</span></h2><p>Ugyanabban a <b>Futar</b> adatbázisban dolgozz tovább. <span class="al">(a Futar adatbázis)</span></p>
+<details><summary>A táblák és az oszlopok</summary><div class="kt"><table><tr><th>Tábla</th><th>Oszlopok</th></tr><tr><td><b>futarok</b></td><td>id, nev, jarmu, belepett</td></tr><tr><td><b>ugyfelek</b></td><td>id, nev, varos, cim</td></tr><tr><td><b>csomagok</b></td><td>id, felado_id, cimzett_id, suly, dij, feladva</td></tr><tr><td><b>kezbesitesek</b></td><td>id, csomag_id, futar_id, nap, sikeres</td></tr></table></div></details>
+<div class="kt"><table><tr><th></th><th>Mit kér?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>Hozd létre a <b>jarmuvek</b> táblát: <b>id</b> (magától növekvő elsődleges kulcs), <b>rendszam</b> (kötelező, legfeljebb 10 karakter, nem ismétlődhet), <b>teherbiras</b> (egész szám, nagyobb nullánál), <b>futar_id</b> (a futarok táblára mutat, lehet üres).</td><td><span class="pt">4</span></td></tr><tr><td><span class="sz">2.</span></td><td>Vegyél fel két járművet: <b>AAKL-214</b>, 900 kg, az 1-es futáré · <b>AABT-871</b>, 750 kg, még senkié.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">3.</span></td><td><b>Elek Tibor</b> robogót kapott: írd be a futarok táblába.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">4.</span></td><td>A <b>Miskolcról</b> feladott csomagok díja csökkenjen 10 %-kal, egész forintra kerekítve.</td><td><span class="pt">3</span></td></tr><tr><td><span class="sz">5.</span></td><td>Töröld a <b>2026 előtti sikertelen</b> kézbesítési próbákat.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">6.</span></td><td>Hozz létre egy <b>diszpecser</b> nevű felhasználót (jelszó: <b>Futar2027!</b>). A csomagok táblát csak olvashatja, a kezbesitesek táblát olvashatja, és új sort is felvehet bele. A többi táblához ne férjen hozzá.</td><td><span class="pt">3</span></td></tr><tr><td><span class="sz">7.</span></td><td>Készíts biztonsági mentést az adatbázisról fájlba, és állítsd vissza belőle <b>FutarProba</b> néven, úgy, hogy az eredeti is megmaradjon.</td><td><span class="pt">4</span></td></tr></table></div>
+<h2>5. feladat – Adatbázis a felhőben<span class="p">felhő · 20 pont</span></h2><p>Írj szkriptet AWS CLI-vel, amely a CloudShellben kérdés nélkül lefut. (Azure-ban is megoldhatod, ugyanezekkel a pontokkal.) <span class="al">(AWS, us-east-1 régió, CloudShell)</span></p>
+<div class="kt"><table><tr><th></th><th>Mit kér?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>Virtuális gép <b>futar-app</b> néven: Amazon Linux, t3.micro.</td><td><span class="pt">3</span></td></tr><tr><td><span class="sz">2.</span></td><td>Kívülről csak a <b>22-es</b> és a <b>80-as</b> portja legyen elérhető.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">3.</span></td><td>Kezelt adatbázis (RDS) <b>futar-db</b> néven: MySQL, db.t3.micro, a rendszergazdája <b>dbadmin</b>, a jelszava <b>Futar2027</b>, benne egy üres adatbázis <b>futar</b> néven.</td><td><span class="pt">5</span></td></tr><tr><td><span class="sz">4.</span></td><td>Az adatbázist csak a futar-app gép érhesse el.</td><td><span class="pt">3</span></td></tr><tr><td><span class="sz">5.</span></td><td>Az adatbázisról készüljön pillanatkép.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">6.</span></td><td>A gépek és az adatbázisok adatai kerüljenek fájlba, és ez a fájl <b>tömörítve</b> egy <b>futar-mentes</b> nevű S3-tárolóba.</td><td><span class="pt">4</span></td></tr><tr><td><span class="sz">7.</span></td><td>A végén állítsd le a virtuális gépet.</td><td><span class="pt">1</span></td></tr></table></div>
+<h2>Kész vagy?</h2><p>Töltsd le a <b>megoldas.txt</b>-t a <a href="../megoldas.html">Megoldásom</a> oldalról, és <b>csak utána</b> nyisd meg: <a href="4-megoldas.html">megoldás és pontozó</a>.</p>
+<script>(function(){document.querySelectorAll('.lab button').forEach(function(b){b.onclick=function(){var t=b.closest('.blk').querySelector('pre').textContent;function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}});
+function be(k){try{return localStorage.getItem(k)}catch(e){return null}}function ki(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+var o=document.querySelector('.ora[data-k]');if(o){var K=o.dataset.k,sz=o.querySelector('b'),g=o.querySelector('button'),u=o.querySelector('.m'),h=o.querySelector('span'),t0=+be(K)||0,idz=0;
+ function mut(){var m=t0?Math.max(0,10800-Math.floor((Date.now()-t0)/1000)):10800;sz.textContent=Math.floor(m/60)+':'+('0'+m%60).slice(-2);g.hidden=!!t0;u.hidden=!t0;o.classList.toggle('le',t0&&m<900);h.textContent=!t0?'180 perc':m?'Ebből az utolsó 30 perc az átnézésé':'Lejárt az idő: mentsd a megoldas.txt fájlt';}
+ g.onclick=function(){t0=Date.now();ki(K,t0);mut()};u.onclick=function(){if(u.dataset.b){t0=0;ki(K,null);u.textContent='Újrakezdés';delete u.dataset.b}else{u.dataset.b=1;u.textContent='Biztosan nullázod?';setTimeout(function(){u.textContent='Újrakezdés';delete u.dataset.b},4000)}mut()};mut();setInterval(mut,1000)}
+var p=document.querySelector('.ora[data-p]');if(p){var KP=p.dataset.p,S=[].slice.call(document.querySelectorAll('select[data-i]')),r=JSON.parse(be(KP)||'{}');S.forEach(function(s){if(r[s.dataset.i]!==undefined)s.value=r[s.dataset.i];s.onchange=function(){r[s.dataset.i]=s.value;ki(KP,JSON.stringify(r));ossz()}});
+ function ossz(){var f={},n=0,v=0;S.forEach(function(s){var x=+s.value||0;if(s.value!=='')v++;n+=x;f[s.dataset.f]=(f[s.dataset.f]||0)+x});document.querySelectorAll('[data-fo]').forEach(function(x){x.textContent=(f[x.dataset.fo]||0)+' / 20 pont'});
+ p.querySelector('b').textContent=n+' / 100';p.querySelector('span').textContent=!v?'Pontozd le magad: minden sorban válaszd ki, mennyi jár':n<51?'elégtelen (1), 51 pont kell':n<61?'elégséges (2)':n<71?'közepes (3)':n<81?'jó (4)':'jeles (5)'}ossz();p.querySelector('button').onclick=function(){r={};ki(KP,null);S.forEach(function(s){s.value=''});ossz()}}})()</script>
+</body></html>

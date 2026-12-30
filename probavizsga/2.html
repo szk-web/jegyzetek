@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2. próbavizsga – Két Kerék Szerviz</title><style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:30px auto;padding:0 16px;color:#1f2937;line-height:1.5}
+h1{font-size:26px;margin-bottom:4px}.al{color:#6b7280;margin-top:0}
+h2{font-size:18px;margin-top:28px;border-bottom:2px solid #e5e7eb;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+td,th{border:1px solid #e5e7eb;padding:7px 10px;text-align:left;vertical-align:top}th{background:#f3f4f6}
+a{color:#2563eb;text-decoration:none}
+.jel{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#dcfce7;color:#166534;white-space:nowrap}
+.most{background:#dbeafe;color:#1e40af}.var{background:#f3f4f6;color:#4b5563}.ha{background:#fef9c3;color:#854d0e}
+.z{border-left:4px solid #16a34a;background:#f0fdf4;padding:7px 12px;border-radius:4px}
+.kt{overflow-x:auto}.pr{border-left:4px solid #d97706;background:#fff7e6;padding:7px 12px;border-radius:4px}li{margin:3px 0}
+code{font:600 13.5px Consolas,monospace;color:#8a3300;background:#f6f7f9;padding:1px 5px;border-radius:4px}
+.ora{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:#111827;color:#fff;padding:9px 14px;border-radius:8px;margin:14px 0}
+.ora b{font:700 22px Consolas,monospace}.ora button{font:600 14px Segoe UI,Arial,sans-serif;border:0;border-radius:6px;padding:6px 14px;background:#facc15;color:#111827;cursor:pointer}.ora button.m{background:#374151;color:#fff}.ora.le b{color:#fca5a5}
+.pt{width:44px;text-align:center;white-space:nowrap}.sz{width:26px;text-align:center;color:#6b7280}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid #1747c7;border-radius:6px;overflow:hidden}.lab{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 12.5px Segoe UI,sans-serif;padding:5px 10px;background:#f6f7f9}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:2px 9px;cursor:pointer}.blk pre{margin:0;padding:10px 12px;font:13px/1.5 Consolas,monospace;overflow:auto;max-height:460px;white-space:pre}
+details{margin:8px 0}summary{cursor:pointer;color:#2563eb;font-weight:600}select{font:14px Segoe UI,sans-serif;padding:2px}.ered td,.ered th{font-size:13.5px;padding:3px 9px}.ered{width:auto}
+h2 .p{float:right;font-size:14px;font-weight:600;color:#6b7280}:focus-visible{outline:3px solid #60a5fa;outline-offset:1px}@media print{.ora,.lab button{display:none}}</style></head><body>
+<p><a href="../index.html">← Főoldal</a> · <a href="index.html">Próbavizsgák</a></p><h1>2. próbavizsga – Két Kerék Szerviz</h1><p class="al">5 feladat, 100 pont, 180 perc. A sikerhez 51 pont kell.</p>
+<div class="ora" data-k="pv2-ora"><b>180:00</b><button type="button">Indítás</button><button type="button" class="m" hidden>Újrakezdés</button><span></span></div>
+<h2>Mielőtt elindítod az órát</h2>
+<ul><li><b>Adatbázis a 3. és 4. feladathoz:</b> SSMS → New Query → beillesztés → F5. Létrejön a <b>Szerviz</b> adatbázis.<details><summary>Az adatbázis-készítő szkript</summary><div class="blk"><div class="lab"><span>SQL Server (SSMS)</span><button type="button">Másolás</button></div><pre>-- Szerviz – a(z) 2. próbavizsga adatbázisa. SSMS: New Query, beillesztés, F5. Újra is futtatható: a régit törli, és elölről hozza létre.
+USE master;
+GO
+IF DB_ID(N&#x27;Szerviz&#x27;) IS NOT NULL
+BEGIN
+    ALTER DATABASE Szerviz SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+    DROP DATABASE Szerviz;
+END
+GO
+CREATE DATABASE Szerviz;
+GO
+USE Szerviz;
+GO
+CREATE TABLE ugyfelek (
+    id int IDENTITY(1,1) PRIMARY KEY,
+    nev nvarchar(60) NOT NULL,
+    telefon nvarchar(20),
+    varos nvarchar(40)
+);
+CREATE TABLE kerekparok (
+    id int IDENTITY(1,1) PRIMARY KEY,
+    ugyfel_id int FOREIGN KEY REFERENCES ugyfelek(id),
+    marka nvarchar(30) NOT NULL,
+    tipus nvarchar(40),
+    evjarat int
+);
+CREATE TABLE szerelok (
+    id int IDENTITY(1,1) PRIMARY KEY,
+    nev nvarchar(60) NOT NULL,
+    oradij int NOT NULL,
+    belepett date
+);
+CREATE TABLE javitasok (
+    id int IDENTITY(1,1) PRIMARY KEY,
+    kerekpar_id int FOREIGN KEY REFERENCES kerekparok(id),
+    szerelo_id int FOREIGN KEY REFERENCES szerelok(id),
+    felvetel date NOT NULL,
+    kesz date,
+    leiras nvarchar(80),
+    munkaora decimal(4,1) NOT NULL,
+    alkatresz_ar int NOT NULL
+);
+INSERT INTO ugyfelek (nev, telefon, varos) VALUES
+(N&#x27;Barta Zoltán&#x27;, N&#x27;30/555-0101&#x27;, N&#x27;Eger&#x27;),
+(N&#x27;Csonka Ágnes&#x27;, N&#x27;20/555-0102&#x27;, N&#x27;Eger&#x27;),
+(N&#x27;Deák Milán&#x27;, NULL, N&#x27;Gyöngyös&#x27;),
+(N&#x27;Erdős Tamara&#x27;, N&#x27;70/555-0104&#x27;, N&#x27;Eger&#x27;),
+(N&#x27;Fodor Imre&#x27;, N&#x27;30/555-0105&#x27;, N&#x27;Füzesabony&#x27;),
+(N&#x27;Gulyás Petra&#x27;, N&#x27;20/555-0106&#x27;, N&#x27;Eger&#x27;),
+(N&#x27;Hajdu Norbert&#x27;, NULL, N&#x27;Gyöngyös&#x27;),
+(N&#x27;Illés Kata&#x27;, N&#x27;30/555-0108&#x27;, N&#x27;Eger&#x27;),
+(N&#x27;Jakab Rudolf&#x27;, N&#x27;70/555-0109&#x27;, N&#x27;Heves&#x27;),
+(N&#x27;Kelemen Sára&#x27;, N&#x27;20/555-0110&#x27;, N&#x27;Eger&#x27;),
+(N&#x27;Lengyel Máté&#x27;, N&#x27;30/555-0111&#x27;, N&#x27;Füzesabony&#x27;),
+(N&#x27;Magyar Dorina&#x27;, N&#x27;30/555-0112&#x27;, N&#x27;Eger&#x27;),
+(N&#x27;Novák Ervin&#x27;, NULL, N&#x27;Heves&#x27;),
+(N&#x27;Orbán Lívia&#x27;, N&#x27;20/555-0114&#x27;, N&#x27;Eger&#x27;),
+(N&#x27;Pásztor Ádám&#x27;, N&#x27;70/555-0115&#x27;, N&#x27;Gyöngyös&#x27;),
+(N&#x27;Rózsa Vivien&#x27;, N&#x27;30/555-0116&#x27;, N&#x27;Eger&#x27;);
+INSERT INTO kerekparok (ugyfel_id, marka, tipus, evjarat) VALUES
+(1, N&#x27;Schwinn&#x27;, N&#x27;városi&#x27;, 2019),
+(1, N&#x27;Merida&#x27;, N&#x27;hegyi&#x27;, 2021),
+(2, N&#x27;Csepel&#x27;, N&#x27;túra&#x27;, 1998),
+(3, N&#x27;Cube&#x27;, N&#x27;hegyi&#x27;, 2022),
+(4, N&#x27;Schwinn&#x27;, N&#x27;trekking&#x27;, 2017),
+(5, N&#x27;KTM&#x27;, N&#x27;trekking&#x27;, 2020),
+(5, N&#x27;Schwinn&#x27;, N&#x27;gyerek&#x27;, 2023),
+(6, N&#x27;Merida&#x27;, N&#x27;országúti&#x27;, 2018),
+(7, N&#x27;Trek&#x27;, N&#x27;országúti&#x27;, 2024),
+(8, N&#x27;Schwinn&#x27;, N&#x27;városi&#x27;, 2012),
+(8, N&#x27;Cube&#x27;, N&#x27;trekking&#x27;, 2020),
+(9, N&#x27;Csepel&#x27;, N&#x27;városi&#x27;, 2005),
+(10, N&#x27;Merida&#x27;, N&#x27;hegyi&#x27;, 2016),
+(10, N&#x27;KTM&#x27;, N&#x27;városi&#x27;, 2022),
+(11, N&#x27;Cube&#x27;, N&#x27;országúti&#x27;, 2021),
+(12, N&#x27;Schwinn&#x27;, N&#x27;hegyi&#x27;, 2014),
+(12, N&#x27;Merida&#x27;, N&#x27;trekking&#x27;, 2023),
+(14, N&#x27;Trek&#x27;, N&#x27;városi&#x27;, 2011),
+(14, N&#x27;Schwinn&#x27;, N&#x27;városi&#x27;, 2020),
+(15, N&#x27;Merida&#x27;, N&#x27;városi&#x27;, 2019),
+(15, N&#x27;Cube&#x27;, N&#x27;hegyi&#x27;, 2025),
+(4, N&#x27;KTM&#x27;, N&#x27;hegyi&#x27;, 2024);
+INSERT INTO szerelok (nev, oradij, belepett) VALUES
+(N&#x27;Bognár Attila&#x27;, 6800, &#x27;20140401&#x27;),
+(N&#x27;Hegedűs Laura&#x27;, 6200, &#x27;20180917&#x27;),
+(N&#x27;Sipos Gergő&#x27;, 5600, &#x27;20210308&#x27;),
+(N&#x27;Török Dávid&#x27;, 5200, &#x27;20240603&#x27;),
+(N&#x27;Bíró Ákos&#x27;, 4800, &#x27;20261214&#x27;);
+INSERT INTO javitasok (kerekpar_id, szerelo_id, felvetel, kesz, leiras, munkaora, alkatresz_ar) VALUES
+(17, 2, &#x27;20250320&#x27;, &#x27;20250325&#x27;, N&#x27;defekt javítása&#x27;, N&#x27;1.0&#x27;, 1800),
+(14, 2, &#x27;20250331&#x27;, &#x27;20250410&#x27;, N&#x27;bowdenek cseréje&#x27;, N&#x27;2.0&#x27;, 4100),
+(8, 1, &#x27;20250409&#x27;, &#x27;20250414&#x27;, N&#x27;defekt javítása&#x27;, N&#x27;0.5&#x27;, 3150),
+(3, 3, &#x27;20250502&#x27;, &#x27;20250506&#x27;, N&#x27;teljes átvizsgálás&#x27;, N&#x27;2.0&#x27;, 0),
+(9, 2, &#x27;20250517&#x27;, &#x27;20250527&#x27;, N&#x27;váltó beállítása&#x27;, N&#x27;1.0&#x27;, 0),
+(7, 2, &#x27;20250611&#x27;, &#x27;20250614&#x27;, N&#x27;váltó beállítása&#x27;, N&#x27;1.0&#x27;, 0),
+(13, 1, &#x27;20250619&#x27;, &#x27;20250623&#x27;, N&#x27;kormány cseréje&#x27;, N&#x27;1.0&#x27;, 13400),
+(22, 2, &#x27;20250715&#x27;, &#x27;20250716&#x27;, N&#x27;váltó beállítása&#x27;, N&#x27;1.0&#x27;, 0),
+(15, 4, &#x27;20250801&#x27;, &#x27;20250811&#x27;, N&#x27;hidraulikus fék légtelenítése&#x27;, N&#x27;2.0&#x27;, 5150),
+(10, 3, &#x27;20250821&#x27;, &#x27;20250822&#x27;, N&#x27;fékbetét cseréje&#x27;, N&#x27;1.0&#x27;, 4500),
+(18, 2, &#x27;20250910&#x27;, &#x27;20250916&#x27;, N&#x27;bowdenek cseréje&#x27;, N&#x27;1.5&#x27;, 4100),
+(16, 3, &#x27;20250921&#x27;, &#x27;20250928&#x27;, N&#x27;váltó beállítása&#x27;, N&#x27;1.0&#x27;, 0),
+(1, 1, &#x27;20251007&#x27;, &#x27;20251013&#x27;, N&#x27;kormány cseréje&#x27;, N&#x27;1.0&#x27;, 12950),
+(2, 1, &#x27;20251031&#x27;, &#x27;20251101&#x27;, N&#x27;elektromos rásegítés beszerelése&#x27;, N&#x27;5.5&#x27;, 149350),
+(21, 3, &#x27;20251108&#x27;, &#x27;20251114&#x27;, N&#x27;defekt javítása&#x27;, N&#x27;0.5&#x27;, 2550),
+(22, 2, &#x27;20251125&#x27;, &#x27;20251204&#x27;, N&#x27;lánc és fogaskoszorú cseréje&#x27;, N&#x27;1.5&#x27;, 16950),
+(13, 2, &#x27;20251208&#x27;, &#x27;20251210&#x27;, N&#x27;váz festése&#x27;, N&#x27;6.0&#x27;, 18450),
+(19, 2, &#x27;20251217&#x27;, &#x27;20251225&#x27;, N&#x27;kormány cseréje&#x27;, N&#x27;1.5&#x27;, 13250),
+(14, 1, &#x27;20260109&#x27;, &#x27;20260120&#x27;, N&#x27;váz festése&#x27;, N&#x27;6.0&#x27;, 18450),
+(10, 2, &#x27;20260204&#x27;, &#x27;20260211&#x27;, N&#x27;váz festése&#x27;, N&#x27;6.5&#x27;, 19200),
+(16, 4, &#x27;20260226&#x27;, &#x27;20260303&#x27;, N&#x27;elektromos rásegítés beszerelése&#x27;, N&#x27;6.0&#x27;, 148000),
+(20, 3, &#x27;20260322&#x27;, &#x27;20260330&#x27;, N&#x27;hátsó kerék cseréje&#x27;, N&#x27;1.5&#x27;, 25500),
+(12, 1, &#x27;20260409&#x27;, &#x27;20260418&#x27;, N&#x27;fékbetét cseréje&#x27;, N&#x27;1.0&#x27;, 4350),
+(16, 3, &#x27;20260430&#x27;, &#x27;20260510&#x27;, N&#x27;bowdenek cseréje&#x27;, N&#x27;2.0&#x27;, 3650),
+(1, 1, &#x27;20260510&#x27;, &#x27;20260514&#x27;, N&#x27;fékbetét cseréje&#x27;, N&#x27;1.0&#x27;, 4650),
+(8, 2, &#x27;20260523&#x27;, &#x27;20260526&#x27;, N&#x27;kerékcentrírozás&#x27;, N&#x27;1.5&#x27;, 0),
+(13, 3, &#x27;20260602&#x27;, &#x27;20260607&#x27;, N&#x27;váz festése&#x27;, N&#x27;6.5&#x27;, 18750),
+(11, 2, &#x27;20260626&#x27;, &#x27;20260704&#x27;, N&#x27;kerékcentrírozás&#x27;, N&#x27;1.5&#x27;, 0),
+(3, 4, &#x27;20260714&#x27;, &#x27;20260715&#x27;, N&#x27;teljes átvizsgálás&#x27;, N&#x27;2.0&#x27;, 0),
+(11, 4, &#x27;20260725&#x27;, &#x27;20260728&#x27;, N&#x27;váltó beállítása&#x27;, N&#x27;1.0&#x27;, 0),
+(6, 1, &#x27;20260808&#x27;, &#x27;20260812&#x27;, N&#x27;lánc és fogaskoszorú cseréje&#x27;, N&#x27;2.0&#x27;, 18150),
+(10, 2, &#x27;20260818&#x27;, &#x27;20260823&#x27;, N&#x27;hátsó kerék cseréje&#x27;, N&#x27;2.0&#x27;, 26550),
+(19, 3, &#x27;20261202&#x27;, NULL, N&#x27;fékbetét cseréje&#x27;, N&#x27;1.0&#x27;, 5100),
+(5, 1, &#x27;20261209&#x27;, NULL, N&#x27;kerékcentrírozás&#x27;, N&#x27;2.0&#x27;, 0),
+(4, 1, &#x27;20261211&#x27;, &#x27;20261215&#x27;, N&#x27;váltó beállítása&#x27;, N&#x27;1.0&#x27;, 0),
+(5, 2, &#x27;20261217&#x27;, NULL, N&#x27;váz festése&#x27;, N&#x27;6.0&#x27;, 19200);
+GO
+</pre></div></details>MySQL-hez: <a href="2-adatbazis-mysql.sql" download>2-adatbazis-mysql.sql</a>, phpMyAdmin → Importálás.</li><li><b>Nyisd meg</b> a jegyzeteket és a <a href="../megoldas.html">Megoldásom</a> oldalt. Ha maradt benne régi megoldás, töröld.</li><li><b>Szabad:</b> a saját jegyzeted, a böngésző, a Google. <b>Nem szabad:</b> az AI.</li></ul>
+<p class="z"><b>Mit adsz le?</b> Egyetlen <b>megoldas.txt</b> fájlt, benne mind az öt feladat. Azt pontozzák, hogy benne van-e minden szükséges parancs. Lefuttatni nem kötelező. Részpont is jár, ezért minden feladatba írj valamit.</p>
+<p>A Két Kerék Szerviz kerékpárokat javít Egerben. Most vettek egy Windows-szervert a műhelynek és az irodának, van egy linuxos gépük is, az ügyfeleiket és a javításokat adatbázisban vezetik, és szeretnének megjelenni az interneten.</p>
+<h2>1. feladat – Felhasználók, mappák, mentés<span class="p">PowerShell · 20 pont</span></h2><p>Írj PowerShell-szkriptet, amely a szerveren kérdés nélkül lefut. Több szkript is lehet. <span class="al">(Windows Server 2025, a ketkerek.local tartomány vezérlője; a tartomány már kész)</span></p>
+<div class="kt"><table><tr><th></th><th>Mit kér?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>A szkript hozza létre a <b>C:\dolgozok.csv</b> fájlt, pontosan ezzel a tartalommal:<br><code>Vezeteknev,Keresztnev,Felhasznalonev,Osztaly</code><br><code>Bognár,Attila,bognar.attila,Muhely</code><br><code>Hegedűs,Laura,hegedus.laura,Muhely</code><br><code>Sipos,Gergő,sipos.gergo,Muhely</code><br><code>Kőrösi,Emma,korosi.emma,Iroda</code><br><code>Vida,Olivér,vida.oliver,Iroda</code></td><td><span class="pt">1</span></td></tr><tr><td><span class="sz">2.</span></td><td>Ebből a fájlból jöjjenek létre a felhasználók, teljes névvel, mindenki a saját osztálya szervezeti egységében, a <b>Szerviz</b> OU alatt. A jelszavuk: <b>Kerekpar2027!</b></td><td><span class="pt">4</span></td></tr><tr><td><span class="sz">3.</span></td><td>Osztályonként legyen egy csoport (<b>G_Muhely</b>, <b>G_Iroda</b>), tagjai az osztály dolgozói.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">4.</span></td><td>A jelszó legalább <b>10</b> karakter legyen. <b>3</b> rossz próbálkozás után <b>30</b> percre záródjon le a fiók.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">5.</span></td><td>Megosztott mappák:<br>· <b>C:\Szerviz\Munkalapok</b>: a G_Muhely írhatja, a G_Iroda csak olvassa<br>· <b>C:\Szerviz\Szamlak</b>: csak a G_Iroda éri el, és a megosztás legyen rejtett<br>· <b>C:\Szerviz\Kozos</b>: mindenki írhatja</td><td><span class="pt">4</span></td></tr><tr><td><span class="sz">6.</span></td><td>A Kozos megosztás belépéskor mindenkinél a <b>K:</b> meghajtó legyen.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">7.</span></td><td>A C:\Szerviz mappa minden nap <b>20:00</b>-kor kerüljön tömörítve, dátummal a <b>C:\Mentes</b> mappába. A <b>30</b> napnál régebbi zipek törlődjenek.</td><td><span class="pt">3</span></td></tr><tr><td><span class="sz">8.</span></td><td>A végén a szkript írja ki a felhasználókat és a lemezek szabad helyét.</td><td><span class="pt">2</span></td></tr></table></div>
+<h2>2. feladat – Állapotjelentés a linuxos gépről<span class="p">Bash · 20 pont</span></h2><p>Írj Bash-szkriptet, amely rootként, kérdés nélkül lefut. Több szkript is lehet. <span class="al">(Ubuntu Server)</span></p>
+<div class="kt"><table><tr><th></th><th>Mit kér?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>A gép neve <b>szerviz-srv</b>, a fix IP-címe <b>192.168.50.1/24</b>, az átjárója 192.168.50.254, a DNS-szervere 8.8.8.8, az időzónája Budapest.</td><td><span class="pt">3</span></td></tr><tr><td><span class="sz">2.</span></td><td>A jelentés írja ki a gép nevét, az operációs rendszert, a verzióját, és hogy mióta fut a gép.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">3.</span></td><td>Írja ki a processzor típusát és a memória méretét, szabad részét.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">4.</span></td><td>Írja ki a lemezek méretét, szabad helyét, és figyelmeztessen, ha valamelyik <b>75 %</b>-nál jobban tele van.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">5.</span></td><td>Írja ki az IP-címet, a MAC-címet, az átjárót és a DNS-szervert.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">6.</span></td><td>Írja ki a <b>6</b> legtöbb memóriát használó folyamatot, és azt, hogy fut-e az <b>ssh</b> és a <b>cron</b> szolgáltatás.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">7.</span></td><td>A jelentés kerüljön fájlba is: <b>/root/jelentes/allapot.txt</b> és <b>/root/jelentes/allapot.html</b></td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">8.</span></td><td>Minden nap <b>6:15</b>-kor magától készüljön új jelentés.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">9.</span></td><td>Utána, <b>6:30</b>-kor a /root/jelentes mappa kerüljön tömörítve, dátummal a <b>/mentes</b> mappába. A <b>30</b> napnál régebbiek törlődjenek.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">10.</span></td><td>A <b>/mentes/legutobbi.tar.gz</b> szimbolikus link mindig a legfrissebb csomagra mutasson.</td><td><span class="pt">1</span></td></tr></table></div>
+<h2>3. feladat – SQL: lekérdezések<span class="p">SQL · 20 pont</span></h2><p>Írd meg a lekérdezéseket a <b>Szerviz</b> adatbázishoz. <span class="al">(a Szerviz adatbázis)</span></p>
+<details><summary>A táblák és az oszlopok</summary><div class="kt"><table><tr><th>Tábla</th><th>Oszlopok</th></tr><tr><td><b>ugyfelek</b></td><td>id, nev, telefon, varos</td></tr><tr><td><b>kerekparok</b></td><td>id, ugyfel_id, marka, tipus, evjarat</td></tr><tr><td><b>szerelok</b></td><td>id, nev, oradij, belepett</td></tr><tr><td><b>javitasok</b></td><td>id, kerekpar_id, szerelo_id, felvetel, kesz, leiras, munkaora, alkatresz_ar</td></tr></table></div></details>
+<div class="kt"><table><tr><th></th><th>Mit kér?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>Azok a szerelők (név, óradíj), akiknek az óradíja több mint 5500 Ft. A legdrágább legyen elöl.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">2.</span></td><td>Az <b>Egerben vagy Hevesen</b> lakó ügyfelek neve, városa és telefonszáma, név szerint rendezve.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">3.</span></td><td>Milyen <b>cserét</b> kértek már? Azok a javítások kellenek, amelyek leírásában benne van a „cseréje” szó. Mindegyik csak egyszer szerepeljen.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">4.</span></td><td>Hány javítás <b>nincs még kész</b>?</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">5.</span></td><td>Mennyi volt az alkatrészek összértéke a <b>2026-ban</b> felvett javításoknál?</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">6.</span></td><td>Márkánként hány kerékpárt tartanak nyilván, és melyik évből való a legrégebbi? Az elöl álljon, amelyikből a legtöbb van.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">7.</span></td><td>Szerelőnként összesen hány órát dolgoztak, és mennyi ennek a munkadíja (óra × óradíj)?</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">8.</span></td><td>A <b>három</b> legdrágább javítás: az ügyfél neve, a javítás leírása és a teljes ára (munkadíj + alkatrész).</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">9.</span></td><td>Mely ügyfeleknek <b>nincs</b> kerékpárja a nyilvántartásban?</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">10.</span></td><td>Mely javításoknál került az alkatrész többe, mint az <b>átlagos</b> alkatrészár? (leírás, alkatrész ára)</td><td><span class="pt">2</span></td></tr></table></div>
+<h2>4. feladat – SQL: az adatbázis kezelése<span class="p">SQL · 20 pont</span></h2><p>Ugyanabban a <b>Szerviz</b> adatbázisban dolgozz tovább. <span class="al">(a Szerviz adatbázis)</span></p>
+<details><summary>A táblák és az oszlopok</summary><div class="kt"><table><tr><th>Tábla</th><th>Oszlopok</th></tr><tr><td><b>ugyfelek</b></td><td>id, nev, telefon, varos</td></tr><tr><td><b>kerekparok</b></td><td>id, ugyfel_id, marka, tipus, evjarat</td></tr><tr><td><b>szerelok</b></td><td>id, nev, oradij, belepett</td></tr><tr><td><b>javitasok</b></td><td>id, kerekpar_id, szerelo_id, felvetel, kesz, leiras, munkaora, alkatresz_ar</td></tr></table></div></details>
+<div class="kt"><table><tr><th></th><th>Mit kér?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>Új ügyfél érkezett: <b>Varga Noémi</b>, Eger, 30/555-0199. Vedd fel őt és a kerékpárját is: Cube, trekking, 2026-os.</td><td><span class="pt">3</span></td></tr><tr><td><span class="sz">2.</span></td><td>A <b>34-es</b> számú javítás elkészült: a kesz mezőbe kerüljön a mai nap.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">3.</span></td><td>A <b>2020 előtt</b> belépett szerelők óradíja emelkedjen 400 Ft-tal.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">4.</span></td><td>Hozd létre az <b>alkatreszek</b> táblát: <b>id</b> (magától növekvő elsődleges kulcs), <b>nev</b> (kötelező szöveg, nem ismétlődhet), <b>ar</b> (egész szám, nagyobb nullánál), <b>raktaron</b> (egész szám, alapértéke 0).</td><td><span class="pt">4</span></td></tr><tr><td><span class="sz">5.</span></td><td>Vegyél fel két alkatrészt: <b>lánc</b>, 8900 Ft, 12 darab · <b>csengő</b>, 1500 Ft (a darabszám az alapértékét kapja).</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">6.</span></td><td>Készíts nézetet <b>folyamatban</b> néven a még el nem készült javításokról: az ügyfél neve, telefonszáma, a kerékpár márkája, a javítás leírása és a felvétel napja.</td><td><span class="pt">3</span></td></tr><tr><td><span class="sz">7.</span></td><td>Töröld azokat az ügyfeleket, akiknek nincs kerékpárja.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">8.</span></td><td>A felvétel napja szerint gyakran keresnek: készíts <b>indexet</b> a javitasok tábla felvetel oszlopára.</td><td><span class="pt">2</span></td></tr></table></div>
+<h2>5. feladat – Saját hálózat és webszerver a felhőben<span class="p">felhő · 20 pont</span></h2><p>Írj szkriptet AWS CLI-vel, amely a CloudShellben kérdés nélkül lefut. (Azure-ban is megoldhatod, ugyanezekkel a pontokkal.) <span class="al">(AWS, us-east-1 régió, CloudShell)</span></p>
+<div class="kt"><table><tr><th></th><th>Mit kér?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>Saját virtuális hálózat (VPC) <b>szerviz</b> néven, a címtartománya <b>10.20.0.0/16</b>.</td><td><span class="pt">3</span></td></tr><tr><td><span class="sz">2.</span></td><td>Benne egy nyilvános alhálózat: <b>10.20.1.0/24</b>, amelynek van internetkijárata.</td><td><span class="pt">4</span></td></tr><tr><td><span class="sz">3.</span></td><td>És egy belső alhálózat: <b>10.20.11.0/24</b>, amely kívülről nem érhető el.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">4.</span></td><td>A nyilvános alhálózatban egy virtuális gép <b>szerviz-web</b> néven: Ubuntu, t3.micro.</td><td><span class="pt">3</span></td></tr><tr><td><span class="sz">5.</span></td><td>Kívülről csak a <b>22-es</b> és a <b>80-as</b> port legyen elérhető.</td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">6.</span></td><td>Fusson rajta webszerver, a kezdőlapon ezzel a címsorral: <b>Két Kerék Szerviz</b></td><td><span class="pt">2</span></td></tr><tr><td><span class="sz">7.</span></td><td>A gépnek <b>fix</b> nyilvános IP-címe legyen.</td><td><span class="pt">1</span></td></tr><tr><td><span class="sz">8.</span></td><td>A gépek és a hálózat adatai kerüljenek fájlba, és ebből készüljön <b>tömörített</b> csomag is.</td><td><span class="pt">3</span></td></tr></table></div>
+<h2>Kész vagy?</h2><p>Töltsd le a <b>megoldas.txt</b>-t a <a href="../megoldas.html">Megoldásom</a> oldalról, és <b>csak utána</b> nyisd meg: <a href="2-megoldas.html">megoldás és pontozó</a>.</p>
+<script>(function(){document.querySelectorAll('.lab button').forEach(function(b){b.onclick=function(){var t=b.closest('.blk').querySelector('pre').textContent;function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}});
+function be(k){try{return localStorage.getItem(k)}catch(e){return null}}function ki(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+var o=document.querySelector('.ora[data-k]');if(o){var K=o.dataset.k,sz=o.querySelector('b'),g=o.querySelector('button'),u=o.querySelector('.m'),h=o.querySelector('span'),t0=+be(K)||0,idz=0;
+ function mut(){var m=t0?Math.max(0,10800-Math.floor((Date.now()-t0)/1000)):10800;sz.textContent=Math.floor(m/60)+':'+('0'+m%60).slice(-2);g.hidden=!!t0;u.hidden=!t0;o.classList.toggle('le',t0&&m<900);h.textContent=!t0?'180 perc':m?'Ebből az utolsó 30 perc az átnézésé':'Lejárt az idő: mentsd a megoldas.txt fájlt';}
+ g.onclick=function(){t0=Date.now();ki(K,t0);mut()};u.onclick=function(){if(u.dataset.b){t0=0;ki(K,null);u.textContent='Újrakezdés';delete u.dataset.b}else{u.dataset.b=1;u.textContent='Biztosan nullázod?';setTimeout(function(){u.textContent='Újrakezdés';delete u.dataset.b},4000)}mut()};mut();setInterval(mut,1000)}
+var p=document.querySelector('.ora[data-p]');if(p){var KP=p.dataset.p,S=[].slice.call(document.querySelectorAll('select[data-i]')),r=JSON.parse(be(KP)||'{}');S.forEach(function(s){if(r[s.dataset.i]!==undefined)s.value=r[s.dataset.i];s.onchange=function(){r[s.dataset.i]=s.value;ki(KP,JSON.stringify(r));ossz()}});
+ function ossz(){var f={},n=0,v=0;S.forEach(function(s){var x=+s.value||0;if(s.value!=='')v++;n+=x;f[s.dataset.f]=(f[s.dataset.f]||0)+x});document.querySelectorAll('[data-fo]').forEach(function(x){x.textContent=(f[x.dataset.fo]||0)+' / 20 pont'});
+ p.querySelector('b').textContent=n+' / 100';p.querySelector('span').textContent=!v?'Pontozd le magad: minden sorban válaszd ki, mennyi jár':n<51?'elégtelen (1), 51 pont kell':n<61?'elégséges (2)':n<71?'közepes (3)':n<81?'jó (4)':'jeles (5)'}ossz();p.querySelector('button').onclick=function(){r={};ki(KP,null);S.forEach(function(s){s.value=''});ossz()}}})()</script>
+</body></html>

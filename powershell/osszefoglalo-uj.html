@@ -476,7 +476,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\01c_tartomanyba.ps1 *&gt;&am
 <span class="jel o1">A</span><span class="o1">    foreach ($i in [int]$tol..[int]$ig) { felhasznalo ($e + $i.ToString(&quot;D$($tol.Length)&quot;)) &quot;OU=$o,$GYOKER&quot; &quot;G_$o&quot; }</span>
 <span class="jel o1">A</span><span class="o1">}</span>
 <span class="jel o2">B</span><span class="o2"># [CSV_FAJL CSV_OSZLOP CSV_TELJES CSV_JEL CSV_TARTALOM] Felhasználók CSV-ből; minden új OU a csoportjával együtt elkészül</span>
-<span class="jel o2">B</span><span class="o2">if ($CSV_TARTALOM) { if (-not $CSV_FAJL) { $CSV_FAJL = &#x27;C:\dolgozok.csv&#x27; }; $CSV_TARTALOM | Out-File $CSV_FAJL -Encoding UTF8 }</span>
+<span class="jel o2">B</span><span class="o2">if ($CSV_TARTALOM) { if (-not $CSV_FAJL) { $CSV_FAJL = &#x27;C:\dolgozok.csv&#x27; }; if (-not (Test-Path (Split-Path $CSV_FAJL))) { New-Item -ItemType Directory -Path (Split-Path $CSV_FAJL) -Force | Out-Null }; $CSV_TARTALOM | Out-File $CSV_FAJL -Encoding UTF8 }</span>
 <span class="jel o2">B</span><span class="o2">if ($CSV_FAJL) {</span>
 <span class="jel o2">B</span><span class="o2">    if (-not $CSV_JEL) { $CSV_JEL = &#x27;,&#x27; }</span>
 <span class="jel o2">B</span><span class="o2">    if (-not $CSV_OSZLOP) { $CSV_OSZLOP = &#x27;3 4&#x27; }</span>
@@ -1353,7 +1353,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\13_ido.ps1 *&gt;&amp;1 | Tee
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\14_tavoli_eleres.ps1 *&gt;&amp;1 | Tee-Object 14_tavoli_eleres.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): a figyelő portok (3389, 5985, 22) · a szolgáltatások Running.</p>
 <p class="jo">✔ Gyakorló feladatban is szerepelt: RDP: Gyak6, WinRM: Gyak8.</p>
-<h2 id="b15">15. TŰZFAL<a class="fel" href="#kereso">↑ kereső</a></h2><p><b>A szerveren mindig utoljára.</b> Egy új megosztás vagy szerepkör visszakapcsol gyári szabályokat, például a pinget. A szerepkörök (AD, DNS, DHCP, megosztás, web) a saját szabályaikat maguk engedélyezik: azokat ide nem kell felvenni.</p>
+<h2 id="b15">15. TŰZFAL<a class="fel" href="#kereso">↑ kereső</a></h2><p><b>A szerveren mindig utoljára.</b> Egy új megosztás vagy szerepkör visszakapcsol gyári szabályokat, például a pinget. A szerepkörök (AD, DNS, DHCP, megosztás, web) a saját szabályaikat maguk engedélyezik: azokat ide nem kell felvenni. Ha egy portnál megadod, honnan érhető el, a többi szabály is oda szűkül.</p>
 <div class="blk sab S"><div class="lab"><span>SZERVER / KLIENS – 15_tuzfal.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
 <span class="s burok">@&#x27;</span>
 <span class="c"># 15_tuzfal.ps1 - SZERVER vagy KLIENS: tűzfalszabályok. Újra is futtatható.</span>
@@ -1381,6 +1381,11 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\14_tavoli_eleres.ps1 *&gt;&a
 <span class="s">    $p, $h = $s -split &#x27;\|&#x27; | ForEach-Object { $_.Trim() }; $port, $prot = $p -split &#x27;/&#x27;</span>
 <span class="s">    $x = @{}; if ($h) { $x.RemoteAddress = $h }</span>
 <span class="s">    New-NetFirewallRule -DisplayName &quot;Vizsga be $p&quot; -Direction Inbound -Protocol $prot -LocalPort ($port -split &#x27;,&#x27;) -Action Allow @x | Out-Null</span>
+<span class="c">    # ha ezt a portot egy másik szabály (webszerver, megosztás) már megnyitotta, az is csak innen engedjen</span>
+<span class="s">    if ($h) {</span>
+<span class="s">        Get-NetFirewallPortFilter -Protocol $prot.ToUpper() | Where-Object { $_.LocalPort -in ($port -split &#x27;,&#x27;) } | Get-NetFirewallRule |</span>
+<span class="s">            Where-Object { $_.Direction -eq &#x27;Inbound&#x27; -and $_.Action -eq &#x27;Allow&#x27; } | Set-NetFirewallRule -RemoteAddress $h</span>
+<span class="s">    }</span>
 <span class="s">}</span>
 <span class="jel o3">C</span><span class="o3"># [BEJOVO_TILTVA] Minden bejövő tiltva egy profilon</span>
 <span class="jel o3">C</span><span class="o3">if ($BEJOVO_TILTVA) { Set-NetFirewallProfile -Profile $BEJOVO_TILTVA -DefaultInboundAction Block -Enabled True }</span>
@@ -1676,7 +1681,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\19_kliens_meghajtok.ps1 *&gt
 <span class="jel o4">D</span><span class="o4"># [NYILVANOS_TILTVA] Nyilvános profil: bejövő tiltva</span>
 <span class="jel o4">D</span><span class="o4">if ($NYILVANOS_TILTVA) { Set-NetFirewallProfile -Profile Public -Enabled True -DefaultInboundAction Block }</span>
 <span class="jel o5">E</span><span class="o5"># [FOLYAMATLISTA] Futó folyamatok listája</span>
-<span class="jel o5">E</span><span class="o5">if ($FOLYAMATLISTA) { Get-Process | Out-File $FOLYAMATLISTA -Encoding UTF8; Get-Item $FOLYAMATLISTA | Format-Table FullName, Length, LastWriteTime -AutoSize }</span>
+<span class="jel o5">E</span><span class="o5">if ($FOLYAMATLISTA) { if (-not (Test-Path (Split-Path $FOLYAMATLISTA))) { New-Item -ItemType Directory -Path (Split-Path $FOLYAMATLISTA) -Force | Out-Null }; Get-Process | Out-File $FOLYAMATLISTA -Encoding UTF8; Get-Item $FOLYAMATLISTA | Format-Table FullName, Length, LastWriteTime -AutoSize }</span>
 <span class="jel o6">F</span><span class="o6"># [TAVOLI_ASZTAL] Távoli asztal a tartományi felhasználóknak</span>
 <span class="jel o6">F</span><span class="o6">if ($TAVOLI_ASZTAL) { Add-LocalGroupMember -Group &#x27;Remote Desktop Users&#x27; -Member $TAVOLI_ASZTAL -ErrorAction SilentlyContinue }</span>
 <span class="c fej"># [-] Ellenőrzés</span>
@@ -1715,7 +1720,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\19b_kliens_beallitasok.ps1 *
 <span class="w">$KI = Invoke-Command @x -ScriptBlock ([scriptblock]::Create(&quot;$PARANCSOK&quot;)) | Out-String -Width 160</span>
 <span class="w">$KI</span>
 <span class="jel o3">C</span><span class="o3"># [KIMENET] Mentés fájlba</span>
-<span class="jel o3">C</span><span class="o3">if ($KIMENET) { $KI | Out-File $KIMENET -Encoding UTF8; Get-Item $KIMENET | Format-Table FullName, Length -AutoSize }</span>
+<span class="jel o3">C</span><span class="o3">if ($KIMENET) { if (-not (Test-Path (Split-Path $KIMENET))) { New-Item -ItemType Directory -Path (Split-Path $KIMENET) -Force | Out-Null }; $KI | Out-File $KIMENET -Encoding UTF8; Get-Item $KIMENET | Format-Table FullName, Length -AutoSize }</span>
 <span class="jel o3">C</span><span class="o3">&quot;Interaktiv munkamenet: Enter-PSSession $SZERVER - kilepes: Exit-PSSession&quot;</span>
 <span class="w burok">&#x27;@ | Out-File 20_tavoli.ps1 -Encoding UTF8
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\20_tavoli.ps1 *&gt;&amp;1 | Tee-Object 20_tavoli.log</span></pre></div>
@@ -1937,7 +1942,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\22_szerver_ellenorzes.ps1 *&
 <span class="jel o3">K</span><span class="o3">        if ($PC.DomainRole -ge 2) { lista &#x27;Szerepkorok&#x27; (Get-WindowsFeature | Where-Object { $_.Installed -and $_.FeatureType -eq &#x27;Role&#x27; } | Select-Object Name, DisplayName) }</span>
 <span class="jel o3">K</span><span class="o3">    }</span>
 <span class="s">}</span>
-<span class="jel o4">L</span><span class="s">foreach ($u in <span class="tok o4">$TXT</span>, <span class="tok o5">$CSV</span>, <span class="tok o6">$HTML</span>) { if ($u) { New-Item -ItemType Directory -Path (Split-Path $u) -Force | Out-Null } }</span>
+<span class="jel o4">L</span><span class="s">foreach ($u in <span class="tok o4">$TXT</span>, <span class="tok o5">$CSV</span>, <span class="tok o6">$HTML</span>) { if ($u -and -not (Test-Path (Split-Path $u))) { New-Item -ItemType Directory -Path (Split-Path $u) -Force | Out-Null } }</span>
 <span class="s">$KI = riport; $KI</span>
 <span class="jel o4">L</span><span class="o4"># [TXT] Szövegfájlba is</span>
 <span class="jel o4">L</span><span class="o4">if ($TXT) { $KI | Out-File $TXT -Encoding UTF8 }</span>

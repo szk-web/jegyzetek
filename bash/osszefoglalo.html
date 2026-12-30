@@ -454,7 +454,7 @@ echo &#x27;Password123&#x27; | sudo -S bash 01_alap.sh 2&gt;&amp;1 | tee 01_alap
 <span class="jel o2">B</span><span class="o2">    for i in $(seq -w &quot;${TOLIG%-*}&quot; &quot;${TOLIG#*-}&quot;); do letrehoz &quot;$ELOTAG$i&quot; &quot;$CS&quot;; done</span>
 <span class="jel o2">B</span><span class="o2">fi</span>
 <span class="jel o3">C</span><span class="o3"># [CSV_FAJL CSV_OSZLOP CSV_TELJES CSV_ELOTAG CSV_JEL CSV_TARTALOM] Felhasználók CSV-ből (az első sor, a fejléc kimarad)</span>
-<span class="jel o3">C</span><span class="o3">[ -n &quot;$CSV_TARTALOM&quot; ] &amp;&amp; echo &quot;$CSV_TARTALOM&quot; &gt; &quot;${CSV_FAJL:=/root/dolgozok.csv}&quot;</span>
+<span class="jel o3">C</span><span class="o3">[ -n &quot;$CSV_TARTALOM&quot; ] &amp;&amp; mkdir -p &quot;$(dirname &quot;${CSV_FAJL:=/root/dolgozok.csv}&quot;)&quot; &amp;&amp; echo &quot;$CSV_TARTALOM&quot; &gt; &quot;$CSV_FAJL&quot;</span>
 <span class="jel o3">C</span><span class="o3">if [ -n &quot;$CSV_FAJL&quot; ]; then</span>
 <span class="jel o3">C</span><span class="o3">    read -r N C &lt;&lt;&lt; &quot;${CSV_OSZLOP:-1 2}&quot;</span>
 <span class="jel o3">C</span><span class="o3">    while IFS=&#x27;|&#x27; read -r f CS T; do</span>
@@ -1579,8 +1579,10 @@ echo &#x27;Password123&#x27; | sudo -S bash 16c_linkek.sh 2&gt;&amp;1 | tee 16c_
 <button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#INDULASKOR=&#x27;igen&#x27;<span class="c">                    # ha a gép indulásakor is fusson</span></span>
 <button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#KI_FUTTATJA=&#x27;vizsga&#x27;<span class="c">                 # ha nem a root nevében kell futnia - felhasználó</span></span></span>
 <span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="jel o3">C</span><span class="o3"># [KI_FUTTATJA] A /root mappába csak a root írhat: ilyenkor az eredmény a felhasználó home mappájába kerül</span>
+<span class="jel o3">C</span><span class="o3">[ -n &quot;$KI_FUTTATJA&quot; ] &amp;&amp; [[ $KIMENET == /root/* ]] &amp;&amp; KIMENET=&quot;$(getent passwd &quot;$KI_FUTTATJA&quot; | cut -d: -f6)/$(basename &quot;$KIMENET&quot;)&quot;</span>
 <span class="c fej"># [NEV PARANCSOK KIMENET] A riport-szkript létrehozása</span>
-<span class="s">F=&quot;/usr/local/sbin/$NEV.sh&quot;</span>
+<span class="s">F=&quot;/usr/local/sbin/$NEV.sh&quot;; mkdir -p &quot;$(dirname &quot;$KIMENET&quot;)&quot;</span>
 <span class="s">printf &#x27;#!/bin/bash\n{\n%s\n} &gt; &quot;%s&quot; 2&gt;&amp;1\n&#x27; &quot;$PARANCSOK&quot; &quot;$KIMENET&quot; &gt; &quot;$F&quot;</span>
 <span class="s">chmod 755 &quot;$F&quot;</span>
 <span class="s">bash -n &quot;$F&quot; &amp;&amp; &quot;$F&quot;</span>
@@ -1597,7 +1599,7 @@ echo &#x27;Password123&#x27; | sudo -S bash 16c_linkek.sh 2&gt;&amp;1 | tee 16c_
 <span class="s">fi</span>
 <span class="c fej"># [-] Ellenőrzés</span>
 <span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
-<span class="s">cat &quot;$KIMENET&quot;</span>
+<span class="s">echo &quot;-- az eredmény: $KIMENET&quot;; cat &quot;$KIMENET&quot;</span>
 <span class="s">echo &#x27;-- időzítés:&#x27;; cat &quot;/etc/cron.d/$NEV&quot; 2&gt;/dev/null</span>
 <span class="s burok">VEGE
 echo &#x27;Password123&#x27; | sudo -S bash 17_utemezes.sh 2&gt;&amp;1 | tee 17_utemezes.log</span></pre></div>
@@ -1747,7 +1749,7 @@ echo &#x27;Password123&#x27; | sudo -S bash 20_tavoli.sh 2&gt;&amp;1 | tee 20_ta
 <span class="w">APT=&#x27;apt-get -y -q -o DPkg::Lock::Timeout=600&#x27;</span>
 <span class="w">$APT update</span>
 <span class="w">$APT install smbclient curl</span>
-<span class="jel o1">A</span><span class="o1">[ -n &quot;$NAPLO&quot; ] &amp;&amp; exec &gt; &gt;(tee &quot;$NAPLO&quot;) 2&gt;&amp;1</span>
+<span class="jel o1">A</span><span class="o1">[ -n &quot;$NAPLO&quot; ] &amp;&amp; mkdir -p &quot;$(dirname &quot;$NAPLO&quot;)&quot; &amp;&amp; exec &gt; &gt;(tee &quot;$NAPLO&quot;) 2&gt;&amp;1</span>
 <span class="w">jo() { if [ &quot;$1&quot; = 0 ]; then echo &quot;OK    $2&quot;; else echo &quot;HIBA  $2&quot;; fi; }</span>
 <span class="w">nem() { if [ &quot;$1&quot; != 0 ]; then echo &quot;OK    $2&quot;; else echo &quot;HIBA  $2&quot;; fi; }</span>
 <span class="w">echo &quot;== ELLENŐRZÉS: $(hostname) -&gt; $SZERVER, $(date &#x27;+%F %T&#x27;) ==&quot;</span>
@@ -1905,6 +1907,8 @@ echo &#x27;Password123&#x27; | sudo -S bash 22_szerver_ellenorzes.sh 2&gt;&amp;1
 <span class="jel o3">K</span><span class="o3">        lista &#x27;Utoljára telepítve&#x27; &quot;$(grep -h &#x27; install &#x27; /var/log/dpkg.log | tail -5 | awk &#x27;{print $1, $4, $6}&#x27;)&quot;</span>
 <span class="jel o3">K</span><span class="o3">    fi</span>
 <span class="s">}</span>
+<span class="c fej"># [-] A fájlok mappája, ha még nincs</span>
+<span class="jel o4">L</span><span class="s">for f in &quot;<span class="tok o4">$TXT</span>&quot; &quot;<span class="tok o5">$CSV</span>&quot; &quot;<span class="tok o6">$HTML</span>&quot;; do [ -n &quot;$f&quot; ] &amp;&amp; mkdir -p &quot;$(dirname &quot;$f&quot;)&quot;; done</span>
 <span class="jel o4">L</span><span class="o4"># [TXT] Képernyőre, és ha kell, szövegfájlba is</span>
 <span class="jel o4">L</span><span class="o4">riport | tee &quot;${TXT:-/dev/null}&quot;</span>
 <span class="jel o5">M</span><span class="o5"># [CSV] Név;érték soronként</span>
