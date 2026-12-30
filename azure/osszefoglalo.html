@@ -1,0 +1,877 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Azure – témakörös összefoglaló</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+
+.g1 .s,.g1 .w,.g1 .h,p .g1{color:#b58900} .g2 .s,.g2 .w,.g2 .h,p .g2{color:#8b4513}
+.g3 .s,.g3 .w,.g3 .h,p .g3{color:#c2255c} .g4 .s,.g4 .w,.g4 .h,p .g4{color:#7048e8}
+p .g1,p .g2,p .g3,p .g4{font-weight:700}
+.c b{color:#b42318;font-style:normal}
+table.t{border-collapse:collapse;margin:8px 0;font-size:14px}
+table.t td,table.t th{border:1px solid #d7dbe0;padding:4px 10px;text-align:left;vertical-align:top}
+table.t th{background:#f1f3f6}
+code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4px;border-radius:3px}
+.o1{background:#ffd3e4;color:#9c1049!important;font-weight:600} .o1 *{color:#9c1049!important}
+.o2{background:#fff08a;color:#5f4a00!important;font-weight:600} .o2 *{color:#5f4a00!important}
+.o3{background:#dfd2ff;color:#4a1fb0!important;font-weight:600} .o3 *{color:#4a1fb0!important}
+.o4{background:#ffcf9e;color:#8a3300!important;font-weight:600} .o4 *{color:#8a3300!important}
+.o5{background:#aef0ea;color:#07544e!important;font-weight:600} .o5 *{color:#07544e!important}
+.o6{background:#e3cdb8;color:#553010!important;font-weight:600} .o6 *{color:#553010!important}
+.o7{background:#dcf28f;color:#405800!important;font-weight:600} .o7 *{color:#405800!important}
+.o8{background:#564a73;color:#ffffff!important;font-weight:600} .o8 *{color:#ffffff!important}
+.sab pre{padding-left:44px;position:relative}
+.kap,.jel{position:absolute;left:6px;width:30px;box-sizing:border-box;text-align:center;font:700 11px/16px Segoe UI,sans-serif;border-radius:4px;user-select:none;-webkit-user-select:none;height:17px;padding:0}
+.kap{border:1.5px solid currentColor;cursor:pointer}
+.kap.be{box-shadow:inset 0 0 0 2px #111;border-color:#111}
+.tok{border-radius:3px;padding:0 1px}
+.kap:focus-visible{outline:3px solid #1747c7}
+.valt{display:block;background:#f8faff;margin:0 -12px 0 -44px;padding:4px 12px 4px 44px;border-top:1px dashed #b9c4dc;border-bottom:1px dashed #b9c4dc;outline:none}
+.blk.W .valt{background:#f6fbf7}
+.ki{opacity:.78}
+.fej{font-weight:700;font-style:normal}
+.jelm{display:flex;gap:6px 14px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px;font:600 13px Segoe UI,sans-serif}
+.jelm .p{padding:1px 7px;border-radius:4px}
+@media(max-width:760px){table{display:block;max-width:100%;overflow-x:auto}}
+@media print{.kap{border:none}}
+
+.pr{border-left:4px solid #d97706;background:#fff7e6;padding:7px 12px;border-radius:4px}
+#ker{width:100%;box-sizing:border-box;font:16px Segoe UI,sans-serif;padding:9px 12px;border:2px solid #1747c7;border-radius:6px;margin:6px 0}
+.kt{max-height:520px;overflow:auto;border:1px solid #d7dbe0;border-radius:6px}
+.ker{width:100%;margin:0} .ker .p{padding:1px 8px;border-radius:4px;white-space:nowrap;font:600 13px Consolas,monospace} .ker .be{padding-left:26px}
+.ker .alap{background:#dce6ff;color:#1747c7} .ker .hogy{font:13px Consolas,monospace;color:#444}
+.ker .fo td{background:#eef1f6;font-weight:700} .ker .fo a{color:#1747c7} .ker .vS{color:#1747c7;font:600 13px Consolas,monospace;background:#eef1f6} .ker .vW{color:#11803a;font:600 13px Consolas,monospace}
+.ker thead th{position:sticky;top:0} h2 .fel{float:right;font:600 13px Segoe UI,sans-serif;color:#1747c7;text-decoration:none}
+ol.lep li{margin:4px 0} @media print{#ker,.fel{display:none}.kt{max-height:none}}
+code{font:600 13.5px Consolas,monospace;color:#8a3300}.t td code{white-space:pre-wrap}:target{outline:3px solid #ffd84d;outline-offset:2px}</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">AWS tartalomjegyzék</a></div>
+<h1>TÉMAKÖRÖS ÖSSZEFOGLALÓ – AZURE (BASH, AZURE CLI)</h1>
+<p class="pr"><b>Tartalék az <a href="../aws/osszefoglalo.html">AWS</a> mellé.</b> Ugyanaz a felépítés, ugyanazok a blokkszámok. Minden parancs átment az Azure saját parancsellenőrzőjén, de igazi Azure-ban még nem futott: ha az Azure mellett döntesz, előbb próbáljuk ki.</p>
+<div class="jelm"><span style="color:#1747c7">■ kék = alap váz: mindig lefut</span><span class="p o1">A</span><span class="p o2">B</span><span class="p o3">C</span><span class="p o4">D</span><span class="p o5">E</span><span class="p o6">F</span><span class="p o7">G</span><span class="p o8">H</span><span>színes = lehetőség: a változó és a hozzá tartozó parancs ugyanaz a szín és betű</span><span style="color:#7a7f87">■ szürke = magyarázat</span></div>
+<ol class="lep"><li><b>Keresd meg</b> a feladat szavát a keresőben, és kattints a blokkra.</li><li><b>Töltsd ki</b> a halványkék sávot, itt az oldalon. A betűre kattintva kapcsolod be, amit a feladat kér (eltűnik a # az elejéről).</li><li><b>Másolás</b> → beillesztés a Cloud Shellbe. A blokk létrehozza és lefuttatja a szkriptet, naplózza, és semmit nem kérdez. Újra is futtatható. A leadandó txt-be: <b>+ Megoldáshoz</b>.</li></ol>
+<h2 id="kereso">KERESŐ: MIT KÉR A FELADAT?</h2>
+<input id="ker" type="search" placeholder="Írd be a feladat egy szavát: gép, lemez, tömörítés, nyitott port, riasztás…" autocomplete="off"><div class="kt"><table class="t ker"><thead><tr><th>Mit kér a feladat?</th><th>Hol van (blokk, betű: változó)</th></tr></thead><tbody><tr class="fo" data-k="mi van a felhőben? fő adatok egy szkripttel rendszerinformáció információ lista kiír megjelenít riport gépek lemezek hálózat portok tároló adatbázis felhasználók csv tömörítés"><td><a href="#b1">1. MI VAN A FELHŐBEN? FŐ ADATOK EGY SZKRIPTTEL</a></td><td class="vS">csak a régió</td></tr>
+<tr data-k="ha csak egy erőforráscsoport kell (nélküle az egész előfizetés) csoport rendszerinformáció"><td class="be">ha csak egy erőforráscsoport kell</td><td><a href="#b1" style="text-decoration:none"><span class="p o1">1. blokk, A: CSOPORT</span></a></td></tr>
+<tr data-k="ha a virtuális gépek kellenek: név, méret, állapot, címek gepek rendszerinformáció"><td class="be">ha a virtuális gépek kellenek</td><td><a href="#b1" style="text-decoration:none"><span class="p o2">1. blokk, B: GEPEK</span></a></td></tr>
+<tr data-k="ha a gépek processzorterhelése is kell (az elmúlt óra átlaga) terheles rendszerinformáció"><td class="be">ha a gépek processzorterhelése is kell</td><td><a href="#b1" style="text-decoration:none"><span class="p o3">1. blokk, C: TERHELES</span></a></td></tr>
+<tr data-k="ha a lemezek kellenek: méret, állapot lemezek rendszerinformáció"><td class="be">ha a lemezek kellenek</td><td><a href="#b1" style="text-decoration:none"><span class="p o4">1. blokk, D: LEMEZEK</span></a></td></tr>
+<tr data-k="ha a hálózat kell: vnetek és alhálózatok halozat rendszerinformáció"><td class="be">ha a hálózat kell</td><td><a href="#b1" style="text-decoration:none"><span class="p o5">1. blokk, E: HALOZAT</span></a></td></tr>
+<tr data-k="ha a nyitott portok kellenek (nsg-szabályok) tuzfal rendszerinformáció"><td class="be">ha a nyitott portok kellenek</td><td><a href="#b1" style="text-decoration:none"><span class="p o6">1. blokk, F: TUZFAL</span></a></td></tr>
+<tr data-k="ha a tárfiókok kellenek tarolok rendszerinformáció"><td class="be">ha a tárfiókok kellenek</td><td><a href="#b1" style="text-decoration:none"><span class="p o7">1. blokk, G: TAROLOK</span></a></td></tr>
+<tr data-k="ha az adatbázis-szerverek kellenek adatbazisok rendszerinformáció"><td class="be">ha az adatbázis-szerverek kellenek</td><td><a href="#b1" style="text-decoration:none"><span class="p o8">1. blokk, H: ADATBAZISOK</span></a></td></tr>
+<tr data-k="ha a felhasználók kellenek (microsoft entra) felhasznalok rendszerinformáció"><td class="be">ha a felhasználók kellenek</td><td><a href="#b1" style="text-decoration:none"><span class="p o1">1. blokk, I: FELHASZNALOK</span></a></td></tr>
+<tr data-k="ha a gépek listája csv-fájlba is kell - fájlnév csv rendszerinformáció"><td class="be">ha a gépek listája CSV-fájlba is kell</td><td><a href="#b1" style="text-decoration:none"><span class="p o2">1. blokk, J: CSV</span></a></td></tr>
+<tr data-k="ha az eredmény tömörítve is kell - fájlnév tomorit rendszerinformáció"><td class="be">ha az eredmény tömörítve is kell</td><td><a href="#b1" style="text-decoration:none"><span class="p o3">1. blokk, K: TOMORIT</span></a></td></tr>
+<tr class="fo" data-k="saját hálózat (vnet) vnet hálózat alhálózat subnet nat gateway peering összekötés belső"><td><a href="#b2">2. SAJÁT HÁLÓZAT (VNET)</a></td><td class="vS">CSOPORT, PROJEKT, HALO, NYILVANOS1</td></tr>
+<tr data-k="ha második is kell (neve: nyilvanos2) nyilvanos2 vnet"><td class="be">ha második is kell</td><td><a href="#b2" style="text-decoration:none"><span class="p o1">2. blokk, A: NYILVANOS2</span></a></td></tr>
+<tr data-k="ha belső alhálózat is kell: innen nincs internet (neve: belso1) belso1 vnet"><td class="be">ha belső alhálózat is kell</td><td><a href="#b2" style="text-decoration:none"><span class="p o2">2. blokk, B: BELSO1</span></a></td></tr>
+<tr data-k="ha a belső gépek kiléphessenek az internetre (nat gateway, óránként pénzbe kerül!) nat vnet"><td class="be">ha a belső gépek kiléphessenek az internetre</td><td><a href="#b2" style="text-decoration:none"><span class="p o3">2. blokk, C: NAT</span></a></td></tr>
+<tr data-k="ha össze kell kötni egy másik hálózattal (peering) - annak a neve, ugyanebben a csoportban tarshalo vnet"><td class="be">ha össze kell kötni egy másik hálózattal</td><td><a href="#b2" style="text-decoration:none"><span class="p o4">2. blokk, D: TARSHALO</span></a></td></tr>
+<tr class="fo" data-k="tűzfal (nsg) tűzfal port nsg security group engedélyezés tiltás ping csak innen bezár"><td><a href="#b3">3. TŰZFAL (NSG)</a></td><td class="vS">CSOPORT, NEV, PORTOK</td></tr>
+<tr data-k="ha egy port csak egy hálózatból - port|honnan, szóközzel több is csak_innen tűzfal"><td class="be">ha egy port csak egy hálózatból</td><td><a href="#b3" style="text-decoration:none"><span class="p o1">3. blokk, A: CSAK_INNEN</span></a></td></tr>
+<tr data-k="ha udp-port is kell - portok szóközzel udp tűzfal"><td class="be">ha UDP-port is kell</td><td><a href="#b3" style="text-decoration:none"><span class="p o2">3. blokk, B: UDP</span></a></td></tr>
+<tr data-k="ha a gép pingelhető legyen ping tűzfal"><td class="be">ha a gép pingelhető legyen</td><td><a href="#b3" style="text-decoration:none"><span class="p o3">3. blokk, C: PING</span></a></td></tr>
+<tr data-k="ha kifelé tiltani kell egy portot - port tilt_ki tűzfal"><td class="be">ha kifelé tiltani kell egy portot</td><td><a href="#b3" style="text-decoration:none"><span class="p o4">3. blokk, D: TILT_KI</span></a></td></tr>
+<tr data-k="ha egy bárhonnan nyitott portot be kell zárni - port lezar tűzfal"><td class="be">ha egy bárhonnan nyitott portot be kell zárni</td><td><a href="#b3" style="text-decoration:none"><span class="p o5">3. blokk, E: LEZAR</span></a></td></tr>
+<tr data-k="ha egy gépre kell rátenni - a gép neve gep tűzfal"><td class="be">ha egy gépre kell rátenni</td><td><a href="#b3" style="text-decoration:none"><span class="p o6">3. blokk, F: GEP</span></a></td></tr>
+<tr data-k="ha egy egész alhálózatra kell rátenni - hálózat|alhálózat alhalozat tűzfal"><td class="be">ha egy egész alhálózatra kell rátenni</td><td><a href="#b3" style="text-decoration:none"><span class="p o7">3. blokk, G: ALHALOZAT</span></a></td></tr>
+<tr class="fo" data-k="virtuális gép virtuális gép vm szerver linux windows ubuntu webszerver kulcs jelszó custom data fix cím identity"><td><a href="#b4">4. VIRTUÁLIS GÉP</a></td><td class="vS">CSOPORT, NEV, RENDSZER, MERET, PORTOK, FELHASZNALO</td></tr>
+<tr data-k="ha több egyforma gép kell nev &#x27;web1 web2 web3&#x27; virtuális"><td class="be">ha több egyforma gép kell</td><td><a href="#b4" style="text-decoration:none"><span class="p alap">4. blokk: NEV</span></a> <span class="hogy">&#x27;web1 web2 web3&#x27;</span></td></tr>
+<tr data-k="ha windows-gép kell rendszer &#x27;win2022datacenter&#x27;, meret=&#x27;standard_b2s&#x27;, portok=&#x27;3389&#x27;, és a jelszo virtuális"><td class="be">ha Windows-gép kell</td><td><a href="#b4" style="text-decoration:none"><span class="p alap">4. blokk: RENDSZER</span></a> <span class="hogy">&#x27;Win2022Datacenter&#x27;, MERET=&#x27;Standard_B2s&#x27;, PORTOK=&#x27;3389&#x27;, és a JELSZO</span></td></tr>
+<tr data-k="ha erősebb gép kell meret &#x27;standard_b2s&#x27; (4 gb) · &#x27;standard_b2ms&#x27; (8 gb) virtuális"><td class="be">ha erősebb gép kell</td><td><a href="#b4" style="text-decoration:none"><span class="p alap">4. blokk: MERET</span></a> <span class="hogy">&#x27;Standard_B2s&#x27; (4 GB) · &#x27;Standard_B2ms&#x27; (8 GB)</span></td></tr>
+<tr data-k="ha jelszóval kell belépni (windowsnál kötelező): legalább 12 karakter, nagybetű, kisbetű, szám jelszo virtuális"><td class="be">ha jelszóval kell belépni</td><td><a href="#b4" style="text-decoration:none"><span class="p o1">4. blokk, A: JELSZO</span></a></td></tr>
+<tr data-k="ha a 2. blokk saját hálózatába kell - hálózat|alhálózat halozat virtuális"><td class="be">ha a 2. blokk saját hálózatába kell</td><td><a href="#b4" style="text-decoration:none"><span class="p o2">4. blokk, B: HALOZAT</span></a></td></tr>
+<tr data-k="ha ne legyen nyilvános címe (belső gép) nincs_kulso_ip virtuális"><td class="be">ha ne legyen nyilvános címe</td><td><a href="#b4" style="text-decoration:none"><span class="p o3">4. blokk, C: NINCS_KULSO_IP</span></a></td></tr>
+<tr data-k="ha nagyobb rendszerlemez kell - gb lemez_gb virtuális"><td class="be">ha nagyobb rendszerlemez kell</td><td><a href="#b4" style="text-decoration:none"><span class="p o4">4. blokk, D: LEMEZ_GB</span></a></td></tr>
+<tr data-k="ha webszerver is kell rá, ezzel a kezdőlappal web virtuális"><td class="be">ha webszerver is kell rá, ezzel a kezdőlappal</td><td><a href="#b4" style="text-decoration:none"><span class="p o5">4. blokk, E: WEB</span></a></td></tr>
+<tr data-k="ha az első induláskor a saját szkripted fusson le rajta (linux) - fájl indulo_szkript virtuális"><td class="be">ha az első induláskor a saját szkripted fusson le rajta</td><td><a href="#b4" style="text-decoration:none"><span class="p o6">4. blokk, F: INDULO_SZKRIPT</span></a></td></tr>
+<tr data-k="ha neve is legyen az interneten: szk-web1.westeurope.cloudapp.azure.com (egyedinek kell lennie) nevcim virtuális"><td class="be">ha neve is legyen az interneten</td><td><a href="#b4" style="text-decoration:none"><span class="p o7">4. blokk, G: NEVCIM</span></a></td></tr>
+<tr data-k="ha a gép más azure-szolgáltatást is elér jelszó nélkül (managed identity, olvasási jog a csoportra) szerepkor virtuális"><td class="be">ha a gép más Azure-szolgáltatást is elér jelszó nélkül</td><td><a href="#b4" style="text-decoration:none"><span class="p o8">4. blokk, H: SZEREPKOR</span></a></td></tr>
+<tr class="fo" data-k="lemez, pillanatkép lemez managed disk kötet csatolás növelés bővítés snapshot pillanatkép mentés visszaállítás"><td><a href="#b5">5. LEMEZ, PILLANATKÉP</a></td><td class="vS">CSOPORT, GEP, LEMEZ, MERET_GB</td></tr>
+<tr data-k="ha meglévő lemezt kell növelni meret_gb az új, nagyobb méret lemez"><td class="be">ha meglévő lemezt kell növelni</td><td><a href="#b5" style="text-decoration:none"><span class="p alap">5. blokk: MERET_GB</span></a> <span class="hogy">az új, nagyobb méret</span></td></tr>
+<tr data-k="ha az új lemez egy pillanatképből készüljön - a pillanatkép neve kepbol lemez"><td class="be">ha az új lemez egy pillanatképből készüljön</td><td><a href="#b5" style="text-decoration:none"><span class="p o1">5. blokk, A: KEPBOL</span></a></td></tr>
+<tr data-k="ha a gépen belül is használatba kell venni (linux): formázás, csatolás - mappa mappa lemez"><td class="be">ha a gépen belül is használatba kell venni</td><td><a href="#b5" style="text-decoration:none"><span class="p o2">5. blokk, B: MAPPA</span></a></td></tr>
+<tr data-k="ha pillanatkép (snapshot) is kell róla pillanatkep lemez"><td class="be">ha pillanatkép</td><td><a href="#b5" style="text-decoration:none"><span class="p o3">5. blokk, C: PILLANATKEP</span></a></td></tr>
+<tr class="fo" data-k="tároló (blob): feltöltés, mentés, weboldal blob storage tároló container tárfiók feltöltés letöltés mentés tömörítés tar gz verzió weboldal statikus megosztás link sas"><td><a href="#b6">6. TÁROLÓ (BLOB): FELTÖLTÉS, MENTÉS, WEBOLDAL</a></td><td class="vS">CSOPORT, FIOK, TAROLO</td></tr>
+<tr data-k="ha fájlt vagy mappát kell feltölteni - útvonal feltolt blob"><td class="be">ha fájlt vagy mappát kell feltölteni</td><td><a href="#b6" style="text-decoration:none"><span class="p o1">6. blokk, A: FELTOLT</span></a></td></tr>
+<tr data-k="ha a feltolt tömörítve, dátummal kerüljön fel (.tar.gz) tomorit blob"><td class="be">ha a FELTOLT tömörítve, dátummal kerüljön fel</td><td><a href="#b6" style="text-decoration:none"><span class="p o2">6. blokk, B: TOMORIT</span></a></td></tr>
+<tr data-k="ha a tároló tartalmát le is kell tölteni - mappa letolt blob"><td class="be">ha a tároló tartalmát le is kell tölteni</td><td><a href="#b6" style="text-decoration:none"><span class="p o3">6. blokk, C: LETOLT</span></a></td></tr>
+<tr data-k="ha a felülírt, törölt fájlok régi változata is maradjon meg verziok blob"><td class="be">ha a felülírt, törölt fájlok régi változata is maradjon meg</td><td><a href="#b6" style="text-decoration:none"><span class="p o4">6. blokk, D: VERZIOK</span></a></td></tr>
+<tr data-k="ha a régi fájlok maguktól törlődjenek - hány nap után torles_nap blob"><td class="be">ha a régi fájlok maguktól törlődjenek</td><td><a href="#b6" style="text-decoration:none"><span class="p o5">6. blokk, E: TORLES_NAP</span></a></td></tr>
+<tr data-k="ha nyilvános weboldal kell a tárolóból, ezzel a kezdőlappal weboldal blob"><td class="be">ha nyilvános weboldal kell a tárolóból, ezzel a kezdőlappal</td><td><a href="#b6" style="text-decoration:none"><span class="p o6">6. blokk, F: WEBOLDAL</span></a></td></tr>
+<tr data-k="ha egy feltöltött fájlt ideiglenes linkkel kell megosztani (24 óra) - fájl neve a tárolóban megoszt blob"><td class="be">ha egy feltöltött fájlt ideiglenes linkkel kell megosztani</td><td><a href="#b6" style="text-decoration:none"><span class="p o7">6. blokk, G: MEGOSZT</span></a></td></tr>
+<tr class="fo" data-k="kezelt adatbázis (mysql, postgresql, azure sql) adatbázis mysql postgres sql server azure sql kezelt betöltés tűzfal"><td><a href="#b7">7. KEZELT ADATBÁZIS (MYSQL, POSTGRESQL, AZURE SQL)</a></td><td class="vS">CSOPORT, NEV, MOTOR, FELHASZNALO, JELSZO, ADATBAZIS</td></tr>
+<tr data-k="ha postgresql vagy sql server kell motor &#x27;postgres&#x27; · &#x27;mssql&#x27; adatbázis"><td class="be">ha PostgreSQL vagy SQL Server kell</td><td><a href="#b7" style="text-decoration:none"><span class="p alap">7. blokk: MOTOR</span></a> <span class="hogy">&#x27;postgres&#x27; · &#x27;mssql&#x27;</span></td></tr>
+<tr data-k="ha innen, a cloud shellből is el kell érni sajat_ip adatbázis"><td class="be">ha innen, a Cloud Shellből is el kell érni</td><td><a href="#b7" style="text-decoration:none"><span class="p o1">7. blokk, A: SAJAT_IP</span></a></td></tr>
+<tr data-k="ha bárhonnan el kell érni mindenki adatbázis"><td class="be">ha bárhonnan el kell érni</td><td><a href="#b7" style="text-decoration:none"><span class="p o2">7. blokk, B: MINDENKI</span></a></td></tr>
+<tr data-k="ha egy .sql fájlt be kell tölteni (a sajat_ip vagy a mindenki is kell) - fájl betolt adatbázis"><td class="be">ha egy .sql fájlt be kell tölteni</td><td><a href="#b7" style="text-decoration:none"><span class="p o3">7. blokk, C: BETOLT</span></a></td></tr>
+<tr class="fo" data-k="terheléselosztó, automatikus skálázás load balancer terheléselosztó scale set vmss autoscale skálázás rendelkezésre állás magas több gép"><td><a href="#b8">8. TERHELÉSELOSZTÓ, AUTOMATIKUS SKÁLÁZÁS</a></td><td class="vS">CSOPORT, NEV, OLDAL, RENDSZER, MERET, DB</td></tr>
+<tr data-k="ha a gépek száma a terhelést kövesse - e fölött újat indít (cpu %) cel_cpu load"><td class="be">ha a gépek száma a terhelést kövesse</td><td><a href="#b8" style="text-decoration:none"><span class="p o1">8. blokk, A: CEL_CPU</span></a></td></tr>
+<tr data-k="- és legfeljebb ennyi lehet (a db a legkevesebb) max load"><td class="be">- és legfeljebb ennyi lehet</td><td><a href="#b8" style="text-decoration:none"><span class="p o2">8. blokk, B: MAX</span></a></td></tr>
+<tr class="fo" data-k="figyelés, riasztás (azure monitor) monitor riasztás figyelés monitorozás cpu email értesítés leállítás auto shutdown"><td><a href="#b9">9. FIGYELÉS, RIASZTÁS (AZURE MONITOR)</a></td><td class="vS">CSOPORT, GEP, CPU</td></tr>
+<tr data-k="ha e-mailt is küldjön email monitor"><td class="be">ha e-mailt is küldjön</td><td><a href="#b9" style="text-decoration:none"><span class="p o1">9. blokk, A: EMAIL</span></a></td></tr>
+<tr data-k="ha azt is jelezze, ha a gép nem elérhető kieses monitor"><td class="be">ha azt is jelezze, ha a gép nem elérhető</td><td><a href="#b9" style="text-decoration:none"><span class="p o2">9. blokk, B: KIESES</span></a></td></tr>
+<tr data-k="ha minden nap magától álljon le a gép - óra és perc (utc, nálunk +1 vagy +2 óra) leallit monitor"><td class="be">ha minden nap magától álljon le a gép</td><td><a href="#b9" style="text-decoration:none"><span class="p o3">9. blokk, C: LEALLIT</span></a></td></tr>
+<tr data-k="ha a gép processzorának utolsó 3 órája is kell, 5 percenként naplo monitor"><td class="be">ha a gép processzorának utolsó 3 órája is kell, 5 percenként</td><td><a href="#b9" style="text-decoration:none"><span class="p o4">9. blokk, D: NAPLO</span></a></td></tr>
+<tr class="fo" data-k="konténer gép nélkül (container instances) konténer docker container image aci serverless szerver nélküli"><td><a href="#b10">10. KONTÉNER GÉP NÉLKÜL (CONTAINER INSTANCES)</a></td><td class="vS">CSOPORT, NEV, KEP, PORT</td></tr>
+<tr data-k="ha neve is legyen az interneten (egyedinek kell lennie) nevcim konténer"><td class="be">ha neve is legyen az interneten</td><td><a href="#b10" style="text-decoration:none"><span class="p o1">10. blokk, A: NEVCIM</span></a></td></tr>
+<tr data-k="ha környezeti változókat kell átadni - név=érték szóközzel valtozok konténer"><td class="be">ha környezeti változókat kell átadni</td><td><a href="#b10" style="text-decoration:none"><span class="p o2">10. blokk, B: VALTOZOK</span></a></td></tr>
+<tr data-k="ha futás közben egy parancsot is le kell benne futtatni parancs konténer"><td class="be">ha futás közben egy parancsot is le kell benne futtatni</td><td><a href="#b10" style="text-decoration:none"><span class="p o3">10. blokk, C: PARANCS</span></a></td></tr>
+<tr class="fo" data-k="felhasználók, jogok (entra id, rbac) felhasználó csoport jog szerepkör role rbac entra iam jelszó"><td><a href="#b11">11. FELHASZNÁLÓK, JOGOK (ENTRA ID, RBAC)</a></td><td class="vS">CSOPORT, TAGOK_CSOPORTJA, FELHASZNALOK, JELSZO, SZEREP</td></tr>
+<tr data-k="ha a jog az egész előfizetésre szóljon, ne csak a csoportra elofizetes felhasználó"><td class="be">ha a jog az egész előfizetésre szóljon, ne csak a csoportra</td><td><a href="#b11" style="text-decoration:none"><span class="p o1">11. blokk, A: ELOFIZETES</span></a></td></tr>
+<tr data-k="ha egy korábban adott jogot vissza kell venni - a szerep neve elvesz felhasználó"><td class="be">ha egy korábban adott jogot vissza kell venni</td><td><a href="#b11" style="text-decoration:none"><span class="p o2">11. blokk, B: ELVESZ</span></a></td></tr>
+<tr class="fo" data-k="parancs, szkript futtatása a felhős gépeken távoli run command szkript futtatás rendszerinformáció több gép"><td><a href="#b12">12. PARANCS, SZKRIPT FUTTATÁSA A FELHŐS GÉPEKEN</a></td><td class="vS">CSOPORT, GEPEK, PARANCS</td></tr>
+<tr data-k="ha egy egész szkript fusson - fájl (a bash-jegyzet bármelyik blokkja jó) szkript távoli"><td class="be">ha egy egész szkript fusson</td><td><a href="#b12" style="text-decoration:none"><span class="p o1">12. blokk, A: SZKRIPT</span></a></td></tr>
+<tr data-k="ha a gépek windowsosak windows távoli"><td class="be">ha a gépek windowsosak</td><td><a href="#b12" style="text-decoration:none"><span class="p o2">12. blokk, B: WINDOWS</span></a></td></tr>
+<tr data-k="ha az eredmény tömörítve is kell (.tar.gz) tomorit távoli"><td class="be">ha az eredmény tömörítve is kell</td><td><a href="#b12" style="text-decoration:none"><span class="p o3">12. blokk, C: TOMORIT</span></a></td></tr>
+<tr class="fo" data-k="leállítás, indítás, törlés törlés leállítás indítás takarítás költség deallocate delete"><td><a href="#b13">13. LEÁLLÍTÁS, INDÍTÁS, TÖRLÉS</a></td><td class="vS">CSOPORT</td></tr>
+<tr data-k="ha gépet kell leállítani úgy, hogy ne kerüljön pénzbe (a lemeze megmarad) - nevek szóközzel leallit törlés"><td class="be">ha gépet kell leállítani úgy, hogy ne kerüljön pénzbe</td><td><a href="#b13" style="text-decoration:none"><span class="p o1">13. blokk, A: LEALLIT</span></a></td></tr>
+<tr data-k="ha leállított gépet kell elindítani - nevek szóközzel indit törlés"><td class="be">ha leállított gépet kell elindítani</td><td><a href="#b13" style="text-decoration:none"><span class="p o2">13. blokk, B: INDIT</span></a></td></tr>
+<tr data-k="ha gépet kell véglegesen törölni, a lemezével, címével, tűzfalával - nevek szóközzel gep_torles törlés"><td class="be">ha gépet kell véglegesen törölni, a lemezével, címével, tűzfalával</td><td><a href="#b13" style="text-decoration:none"><span class="p o3">13. blokk, C: GEP_TORLES</span></a></td></tr>
+<tr data-k="ha adatlemezt kell törölni - nevek szóközzel lemez_torles törlés"><td class="be">ha adatlemezt kell törölni</td><td><a href="#b13" style="text-decoration:none"><span class="p o4">13. blokk, D: LEMEZ_TORLES</span></a></td></tr>
+<tr data-k="ha az egész erőforráscsoport törölhető, mindennel, ami benne van (10 perc is lehet) mindent_torol törlés"><td class="be">ha az egész erőforráscsoport törölhető, mindennel, ami benne van</td><td><a href="#b13" style="text-decoration:none"><span class="p o5">13. blokk, E: MINDENT_TOROL</span></a></td></tr>
+<tr data-k="hiba requestdisallowedbyazure, requestdisallowedbypolicy az előfizetés ezt a régiót nem engedi (diák- és próbafióknál gyakori)"><td class="be">RequestDisallowedByAzure, RequestDisallowedByPolicy</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
+<tr data-k="hiba skunotavailable ebben a régióban most nincs ilyen méretű gép"><td class="be">SkuNotAvailable</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
+<tr data-k="hiba quotaexceeded elfogyott a keret (processzormagok, címek)"><td class="be">QuotaExceeded</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
+<tr data-k="hiba missingsubscriptionregistration a szolgáltatás még nincs bekapcsolva az előfizetésben"><td class="be">MissingSubscriptionRegistration</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
+<tr data-k="hiba invalidresourcegrouplocation ilyen nevű csoport már van, másik régióban"><td class="be">InvalidResourceGroupLocation</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
+<tr data-k="hiba storageaccountalreadytaken, dnsrecordinuse ezt a nevet a világon már más használja"><td class="be">StorageAccountAlreadyTaken, DnsRecordInUse</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
+<tr data-k="hiba resourcenotfound, resourcegroupnotfound nincs ilyen nevű, vagy másik csoportban van"><td class="be">ResourceNotFound, ResourceGroupNotFound</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
+<tr data-k="hiba authorizationfailed nincs jogod hozzá ebben az előfizetésben"><td class="be">AuthorizationFailed</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
+<tr data-k="hiba please run &#x27;az login&#x27; lejárt a belépés"><td class="be">Please run &#x27;az login&#x27;</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
+<tr data-k="hiba ssh: connection timed out a 22-es port nincs nyitva, vagy a gépnek nincs nyilvános címe"><td class="be">ssh: Connection timed out</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
+<tr data-k="hiba ssh: permission denied (publickey) nem ott vagy, ahol a kulcs készült, vagy rossz a név"><td class="be">ssh: Permission denied (publickey)</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
+<tr data-k="hiba password must be between 12-72 characters gyenge a jelszó"><td class="be">password must be between 12-72 characters</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr></tbody></table></div>
+<h2>SORREND VIZSGÁN</h2><p><a href="#b1">1. mi van már ott</a> → (<a href="#b2">2. hálózat</a>, ha kéri) → <a href="#b4">4. gép</a> → <a href="#b5">5. lemez</a> → <a href="#b6">6. tároló</a> → (<a href="#b7">7. adatbázis</a>, <a href="#b8">8. elosztó</a>, ha kéri) → <a href="#b9">9. figyelés</a> → <a href="#b12">12. adatok a gépről</a> → <a href="#b1">1. fő adatok fájlba</a> → <b><a href="#b13">13. a végén takarítás</a></b></p>
+<h2 id="b0">0. A LEGELEJE: BELÉPÉS, CLOUD SHELL</h2><ol class="lep"><li><b>portal.azure.com</b> → belépés.</li><li>Fent, a kereső mellett a <b>Cloud Shell</b> ikon <b>[&gt;_]</b> → <b>Bash</b> → <b>No storage account required</b> → az előfizetés kiválasztása → <b>Apply</b>. Az <code>az</code> parancs már be van jelentkezve.</li><li>Fájl feltöltése a gépedről: <b>Manage files → Upload</b>. Letöltés: Manage files → Download.</li><li>Minden egy <b>erőforráscsoportba</b> (resource group) kerül. A végén azt az egyet kell törölni, és minden eltűnik vele.</li></ol>
+<div class="blk S"><div class="lab"><span>CLOUD SHELL – jó helyen vagyok-e</span><button type="button">Másolás</button></div><pre>az account show --output table<span class="c">                    # melyik előfizetésben vagyok</span>
+az account list --output table<span class="c">                    # ha több előfizetésem van</span>
+az policy assignment list --query &quot;[].parameters.listOfAllowedLocations.value[]&quot; --output tsv<span class="c">      # melyik régiókat engedi (üres: bármelyiket)</span></pre></div>
+<p>Ha 20 percig nem nyomsz billentyűt, a Cloud Shell bezárul, és tárfiók nélkül a fájljaid is elvesznek. Hosszabb várakozásnál néha nyomj egy Entert.</p>
+<h3>Egy Azure-parancs részei</h3>
+<div style="overflow-x:auto"><table class="t" style="width:100%"><tr><th>Rész</th><th>Mit jelent?</th></tr><tr><td><code>az</code></td><td>a program</td></tr><tr><td><code>vm</code></td><td>melyik szolgáltatás: vm, disk, network vnet, storage, mysql…</td></tr><tr><td><code>create</code></td><td>mit csináljon: list/show = kiír, create = létrehoz, update = módosít, delete = töröl</td></tr><tr><td><code>--resource-group vizsga</code></td><td>melyik erőforráscsoportban (rövidítve: -g)</td></tr><tr><td><code>--name web1</code></td><td>a neve (rövidítve: -n)</td></tr><tr><td><code>--query &#x27;[].name&#x27;</code></td><td>a válaszból csak ez kell</td></tr><tr><td><code>--output table</code></td><td>táblázat · tsv = sima szöveg szkripthez · json = minden · none = ne írjon ki semmit</td></tr></table></div>
+<h2 id="b1">1. MI VAN A FELHŐBEN? FŐ ADATOK EGY SZKRIPTTEL<a class="fel" href="#kereso">↑ kereső</a></h2><p><b>Ezzel kezdd.</b> Semmit nem változtat, csak kiírja, mi fut, milyen címmel, milyen nyitott portokkal. Ha a feladat a felhős rendszer fő adatait kéri, ez a megoldás.</p>
+<div class="blk sab S"><div class="lab"><span>AZURE CLOUD SHELL – 01_adatok.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 01_adatok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 01_adatok.sh - AZURE: a felhőben lévő dolgok fő adatai. Semmit nem változtat, bármikor futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#CSOPORT=&#x27;vizsga&#x27;<span class="c">                     # ha csak egy erőforráscsoport kell (nélküle az egész előfizetés)</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#GEPEK=&#x27;igen&#x27;<span class="c">                         # ha a virtuális gépek kellenek: név, méret, állapot, címek</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#TERHELES=&#x27;igen&#x27;<span class="c">                      # ha a gépek processzorterhelése is kell (az elmúlt óra átlaga)</span></span>
+<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#LEMEZEK=&#x27;igen&#x27;<span class="c">                       # ha a lemezek kellenek: méret, állapot</span></span>
+<button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">E</button><span class="o5 ki">#HALOZAT=&#x27;igen&#x27;<span class="c">                       # ha a hálózat kell: VNetek és alhálózatok</span></span>
+<button type="button" class="kap o6" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">F</button><span class="o6 ki">#TUZFAL=&#x27;igen&#x27;<span class="c">                        # ha a nyitott portok kellenek (NSG-szabályok)</span></span>
+<button type="button" class="kap o7" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">G</button><span class="o7 ki">#TAROLOK=&#x27;igen&#x27;<span class="c">                       # ha a tárfiókok kellenek</span></span>
+<button type="button" class="kap o8" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">H</button><span class="o8 ki">#ADATBAZISOK=&#x27;igen&#x27;<span class="c">                   # ha az adatbázis-szerverek kellenek</span></span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">I</button><span class="o1 ki">#FELHASZNALOK=&#x27;igen&#x27;<span class="c">                  # ha a felhasználók kellenek (Microsoft Entra)</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">J</button><span class="o2 ki">#CSV=&#x27;gepek.csv&#x27;<span class="c">                      # ha a gépek listája CSV-fájlba is kell - fájlnév</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">K</button><span class="o3 ki">#TOMORIT=&#x27;adatok.tar.gz&#x27;<span class="c">              # ha az eredmény tömörítve is kell - fájlnév</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="s">CS=()</span>
+<span class="jel o1">A</span><span class="o1"># [CSOPORT] Csak ez az erőforráscsoport</span>
+<span class="jel o1">A</span><span class="o1">[ -n &quot;$CSOPORT&quot; ] &amp;&amp; CS=(--resource-group &quot;$CSOPORT&quot;)</span>
+<span class="jel o1">A</span><span class="o1">F=&quot;azure_$(date +%Y-%m-%d_%H%M).txt&quot;</span>
+<span class="jel o1">A</span><span class="o1">{</span>
+<span class="jel o1">A</span><span class="o1">echo &quot;== FIÓK ==&quot;; date &#x27;+%Y-%m-%d %H:%M&#x27;</span>
+<span class="jel o1">A</span><span class="o1">az account show --query &#x27;{Elofizetes:name,Azonosito:id,Felhasznalo:user.name}&#x27; --output table</span>
+<span class="jel o1">A</span><span class="o1">echo; echo &#x27;== ERŐFORRÁSCSOPORTOK ==&#x27;</span>
+<span class="jel o1">A</span><span class="o1">az group list --query &#x27;[].{Nev:name,Regio:location,Allapot:properties.provisioningState}&#x27; --output table</span>
+<span class="jel o2">B</span><span class="o2"># [GEPEK] Virtuális gépek</span>
+<span class="jel o2">B</span><span class="o2">if [ -n &quot;$GEPEK&quot; ]; then</span>
+<span class="jel o2">B</span><span class="o2">    echo; echo &#x27;== GÉPEK ==&#x27;</span>
+<span class="jel o2">B</span><span class="o2">    az vm list &quot;${CS[@]}&quot; --show-details --query &#x27;[].{Nev:name,Csoport:resourceGroup,Meret:hardwareProfile.vmSize,Allapot:powerState,Kulso:publicIps,Belso:privateIps}&#x27; --output table</span>
+<span class="jel o2">B</span><span class="o2">fi</span>
+<span class="jel o3">C</span><span class="o3"># [TERHELES] Processzorterhelés az elmúlt órában</span>
+<span class="jel o3">C</span><span class="o3">if [ -n &quot;$TERHELES&quot; ]; then</span>
+<span class="jel o3">C</span><span class="o3">    echo; echo &#x27;== PROCESSZOR, az elmúlt óra átlaga % ==&#x27;</span>
+<span class="jel o3">C</span><span class="o3">    for i in $(az vm list &quot;${CS[@]}&quot; --query &#x27;[].id&#x27; --output tsv); do</span>
+<span class="jel o3">C</span><span class="o3">        echo &quot;${i##*/}: $(az monitor metrics list --resource &quot;$i&quot; --metric &#x27;Percentage CPU&#x27; --interval PT1H --aggregation Average --query &#x27;value[0].timeseries[0].data[-1].average&#x27; --output tsv)&quot;</span>
+<span class="jel o3">C</span><span class="o3">    done</span>
+<span class="jel o3">C</span><span class="o3">fi</span>
+<span class="jel o4">D</span><span class="o4"># [LEMEZEK] Lemezek</span>
+<span class="jel o4">D</span><span class="o4">if [ -n &quot;$LEMEZEK&quot; ]; then</span>
+<span class="jel o4">D</span><span class="o4">    echo; echo &#x27;== LEMEZEK ==&#x27;</span>
+<span class="jel o4">D</span><span class="o4">    for c in ${CSOPORT:-$(az group list --query &#x27;[].name&#x27; --output tsv)}; do az disk list --resource-group &quot;$c&quot; --query &#x27;[].{Nev:name,Csoport:resourceGroup,GB:diskSizeGB,Tipus:sku.name,Allapot:diskState}&#x27; --output table; done</span>
+<span class="jel o4">D</span><span class="o4">fi</span>
+<span class="jel o5">E</span><span class="o5"># [HALOZAT] Hálózatok, alhálózatok</span>
+<span class="jel o5">E</span><span class="o5">if [ -n &quot;$HALOZAT&quot; ]; then</span>
+<span class="jel o5">E</span><span class="o5">    echo; echo &#x27;== HÁLÓZAT ==&#x27;</span>
+<span class="jel o5">E</span><span class="o5">    az network vnet list &quot;${CS[@]}&quot; --query &#x27;[].{Nev:name,Csoport:resourceGroup,Cim:addressSpace.addressPrefixes[0]}&#x27; --output table</span>
+<span class="jel o5">E</span><span class="o5">    az network vnet list &quot;${CS[@]}&quot; --query &#x27;[].subnets[].{Alhalozat:name,Cim:addressPrefix||addressPrefixes[0]}&#x27; --output table</span>
+<span class="jel o5">E</span><span class="o5">fi</span>
+<span class="jel o6">F</span><span class="o6"># [TUZFAL] Tűzfalszabályok</span>
+<span class="jel o6">F</span><span class="o6">if [ -n &quot;$TUZFAL&quot; ]; then</span>
+<span class="jel o6">F</span><span class="o6">    echo; echo &#x27;== TŰZFAL ==&#x27;</span>
+<span class="jel o6">F</span><span class="o6">    az network nsg list &quot;${CS[@]}&quot; --query &#x27;[].securityRules[].{Szabaly:name,Port:destinationPortRange,Honnan:sourceAddressPrefix,Mit:access,Irany:direction}&#x27; --output table</span>
+<span class="jel o6">F</span><span class="o6">fi</span>
+<span class="jel o7">G</span><span class="o7"># [TAROLOK] Tárfiókok</span>
+<span class="jel o7">G</span><span class="o7">if [ -n &quot;$TAROLOK&quot; ]; then</span>
+<span class="jel o7">G</span><span class="o7">    echo; echo &#x27;== TÁRFIÓKOK ==&#x27;</span>
+<span class="jel o7">G</span><span class="o7">    az storage account list &quot;${CS[@]}&quot; --query &#x27;[].{Nev:name,Csoport:resourceGroup,Tipus:sku.name,Cim:primaryEndpoints.blob}&#x27; --output table</span>
+<span class="jel o7">G</span><span class="o7">fi</span>
+<span class="jel o8">H</span><span class="o8"># [ADATBAZISOK] Adatbázis-szerverek</span>
+<span class="jel o8">H</span><span class="o8">if [ -n &quot;$ADATBAZISOK&quot; ]; then</span>
+<span class="jel o8">H</span><span class="o8">    echo; echo &#x27;== ADATBÁZISOK ==&#x27;</span>
+<span class="jel o8">H</span><span class="o8">    az resource list &quot;${CS[@]}&quot; --query &quot;[?contains(type,&#x27;DBforMySQL&#x27;)||contains(type,&#x27;DBforPostgreSQL&#x27;)||contains(type,&#x27;Microsoft.Sql/&#x27;)].{Nev:name,Tipus:type,Regio:location}&quot; --output table</span>
+<span class="jel o8">H</span><span class="o8">fi</span>
+<span class="jel o1">I</span><span class="o1"># [FELHASZNALOK] Felhasználók</span>
+<span class="jel o1">I</span><span class="o1">if [ -n &quot;$FELHASZNALOK&quot; ]; then</span>
+<span class="jel o1">I</span><span class="o1">    echo; echo &#x27;== FELHASZNÁLÓK ==&#x27;</span>
+<span class="jel o1">I</span><span class="o1">    az ad user list --query &#x27;[].{Nev:displayName,Belepes:userPrincipalName}&#x27; --output table</span>
+<span class="jel o1">I</span><span class="o1">fi</span>
+<span class="jel o1">I</span><span class="o1">} 2&gt;&amp;1 | tee &quot;$F&quot;</span>
+<span class="jel o2">J</span><span class="o2"># [CSV] A gépek CSV-ben (vessző az elválasztó)</span>
+<span class="jel o2">J</span><span class="o2">if [ -n &quot;$CSV&quot; ]; then</span>
+<span class="jel o2">J</span><span class="o2">    { echo &#x27;nev,csoport,meret,allapot,kulso_ip,belso_ip&#x27;; az vm list &quot;${CS[@]}&quot; --show-details --query &#x27;[].[name,resourceGroup,hardwareProfile.vmSize,powerState,publicIps,privateIps]&#x27; --output tsv | tr &#x27;\t&#x27; &#x27;,&#x27;; } &gt; &quot;$CSV&quot;</span>
+<span class="jel o2">J</span><span class="o2">fi</span>
+<span class="jel o3">K</span><span class="o3"># [TOMORIT] Minden eredmény tömörítve</span>
+<span class="jel o3">K</span><span class="o3">[ -n &quot;$TOMORIT&quot; ] &amp;&amp; tar -czf &quot;$TOMORIT&quot; &quot;$F&quot; $CSV</span>
+<span class="c fej"># [-] Ellenőrzés</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="jel o2">J</span><span class="s">ls -lh &quot;$F&quot; <span class="tok o2">$CSV</span> <span class="tok o3">$TOMORIT</span></span>
+<span class="s burok">VEGE
+bash 01_adatok.sh 2&gt;&amp;1 | tee 01_adatok.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a kért listák egymás alatt · a végén a fájlok neve és mérete.</p>
+<h2 id="b2">2. SAJÁT HÁLÓZAT (VNET)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha a feladat saját hálózatot, alhálózatot kér. Ha nem kér, hagyd ki: a 4. blokk magától készít egyet.</p>
+<div class="blk sab S"><div class="lab"><span>AZURE CLOUD SHELL – 02_halozat.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 02_halozat.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 02_halozat.sh - AZURE: saját hálózat (VNet): alhálózatok, internetkijárat. Újra is futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">REGIO=&#x27;westeurope&#x27;</span><span class="c">                    # melyik régióban</span>
+<span class="s">CSOPORT=&#x27;vizsga&#x27;</span><span class="c">                      # erőforráscsoport: minden ebbe kerül, és a végén egyben törölhető</span>
+<span class="s">PROJEKT=&#x27;vizsga&#x27;</span><span class="c">                      # a hálózat neve ebből lesz: vizsga-vnet</span>
+<span class="s">HALO=&#x27;10.0.0.0/16&#x27;</span><span class="c">                    # a teljes hálózat címtartománya</span>
+<span class="s">NYILVANOS1=&#x27;10.0.1.0/24&#x27;</span><span class="c">              # első alhálózat (neve: nyilvanos1)</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#NYILVANOS2=&#x27;10.0.2.0/24&#x27;<span class="c">             # ha második is kell (neve: nyilvanos2)</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#BELSO1=&#x27;10.0.11.0/24&#x27;<span class="c">                # ha belső alhálózat is kell: innen nincs internet (neve: belso1)</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#NAT=&#x27;igen&#x27;<span class="c">                           # ha a belső gépek kiléphessenek az internetre (NAT gateway, óránként pénzbe kerül!)</span></span>
+<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#TARSHALO=&#x27;masik-vnet&#x27;<span class="c">                # ha össze kell kötni egy másik hálózattal (peering) - annak a neve, ugyanebben a csoportban</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="s">az group create --name &quot;$CSOPORT&quot; --location &quot;$REGIO&quot; --output none</span>
+<span class="s">V=&quot;$PROJEKT-vnet&quot;</span>
+<span class="c fej"># [HALO NYILVANOS1] A hálózat az első alhálózattal</span>
+<span class="s">az network vnet show --resource-group &quot;$CSOPORT&quot; --name &quot;$V&quot; --output none 2&gt;/dev/null ||</span>
+<span class="s">    az network vnet create --resource-group &quot;$CSOPORT&quot; --name &quot;$V&quot; --location &quot;$REGIO&quot; --address-prefixes &quot;$HALO&quot; --subnet-name nyilvanos1 --subnet-prefixes &quot;$NYILVANOS1&quot; --output none</span>
+<span class="s">alhalo() {</span><span class="c">                            # alhalo név cím [további kapcsolók]</span>
+<span class="s">    local n=$1 c=$2; shift 2</span>
+<span class="s">    az network vnet subnet show --resource-group &quot;$CSOPORT&quot; --vnet-name &quot;$V&quot; --name &quot;$n&quot; --output none 2&gt;/dev/null ||</span>
+<span class="s">        az network vnet subnet create --resource-group &quot;$CSOPORT&quot; --vnet-name &quot;$V&quot; --name &quot;$n&quot; --address-prefixes &quot;$c&quot; &quot;$@&quot; --output none</span>
+<span class="s">}</span>
+<span class="jel o1">A</span><span class="o1"># [NYILVANOS2] Második alhálózat</span>
+<span class="jel o1">A</span><span class="o1">[ -n &quot;$NYILVANOS2&quot; ] &amp;&amp; alhalo nyilvanos2 &quot;$NYILVANOS2&quot;</span>
+<span class="jel o2">B</span><span class="o2"># [BELSO1] Belső alhálózat: a gépei maguktól nem érik el az internetet</span>
+<span class="jel o2">B</span><span class="o2">[ -n &quot;$BELSO1&quot; ] &amp;&amp; alhalo belso1 &quot;$BELSO1&quot; --default-outbound false</span>
+<span class="jel o3">C</span><span class="o3"># [NAT] NAT gateway a belső alhálózatnak</span>
+<span class="jel o3">C</span><span class="o3">if [ -n &quot;$NAT&quot; ]; then</span>
+<span class="jel o3">C</span><span class="o3">    az network public-ip create --resource-group &quot;$CSOPORT&quot; --name &quot;$PROJEKT-nat-ip&quot; --location &quot;$REGIO&quot; --sku Standard --allocation-method Static --output none</span>
+<span class="jel o3">C</span><span class="o3">    az network nat gateway create --resource-group &quot;$CSOPORT&quot; --name &quot;$PROJEKT-nat&quot; --location &quot;$REGIO&quot; --public-ip-addresses &quot;$PROJEKT-nat-ip&quot; --idle-timeout 10 --output none</span>
+<span class="jel o3">C</span><span class="o3">    az network vnet subnet update --resource-group &quot;$CSOPORT&quot; --vnet-name &quot;$V&quot; --name belso1 --nat-gateway &quot;$PROJEKT-nat&quot; --output none</span>
+<span class="jel o3">C</span><span class="o3">fi</span>
+<span class="jel o4">D</span><span class="o4"># [TARSHALO] Összekötés egy másik hálózattal, mindkét irányból</span>
+<span class="jel o4">D</span><span class="o4">if [ -n &quot;$TARSHALO&quot; ]; then</span>
+<span class="jel o4">D</span><span class="o4">    az network vnet peering create --resource-group &quot;$CSOPORT&quot; --name &quot;$V-$TARSHALO&quot; --vnet-name &quot;$V&quot; --remote-vnet &quot;$TARSHALO&quot; --allow-vnet-access --output none</span>
+<span class="jel o4">D</span><span class="o4">    az network vnet peering create --resource-group &quot;$CSOPORT&quot; --name &quot;$TARSHALO-$V&quot; --vnet-name &quot;$TARSHALO&quot; --remote-vnet &quot;$V&quot; --allow-vnet-access --output none</span>
+<span class="jel o4">D</span><span class="o4">fi</span>
+<span class="c fej"># [-] Ellenőrzés</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">az network vnet show --resource-group &quot;$CSOPORT&quot; --name &quot;$V&quot; --query &#x27;{Nev:name,Cim:addressSpace.addressPrefixes[0],Allapot:provisioningState}&#x27; --output table</span>
+<span class="s">az network vnet subnet list --resource-group &quot;$CSOPORT&quot; --vnet-name &quot;$V&quot; --query &quot;[].{Alhalozat:name,Cim:addressPrefix||addressPrefixes[0],NAT:natGateway.id!=null}&quot; --output table</span>
+<span class="jel o4">D</span><span class="o4"># [TARSHALO] Az összekötés állapota</span>
+<span class="jel o4">D</span><span class="o4">[ -n &quot;$TARSHALO&quot; ] &amp;&amp; az network vnet peering list --resource-group &quot;$CSOPORT&quot; --vnet-name &quot;$V&quot; --query &#x27;[].{Osszekotes:name,Allapot:peeringState}&#x27; --output table</span>
+<span class="jel o4">D</span><span class="o4">exit 0</span>
+<span class="s burok">VEGE
+bash 02_halozat.sh 2&gt;&amp;1 | tee 02_halozat.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a VNet Succeeded · alhálózatonként a cím · NAT: True, ahol kérted.</p>
+<h2 id="b3">3. TŰZFAL (NSG)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha külön tűzfalszabályok kellenek. Egyszerű esetben nem kell: a 4. blokk a PORTOK alapján magától létrehozza.</p>
+<div class="blk sab S"><div class="lab"><span>AZURE CLOUD SHELL – 03_tuzfal.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 03_tuzfal.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 03_tuzfal.sh - AZURE: tűzfal (NSG, network security group): melyik port honnan érhető el. Újra is futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">REGIO=&#x27;westeurope&#x27;</span><span class="c">                    # melyik régióban</span>
+<span class="s">CSOPORT=&#x27;vizsga&#x27;</span><span class="c">                      # erőforráscsoport</span>
+<span class="s">NEV=&#x27;web-nsg&#x27;</span><span class="c">                         # a tűzfal neve; ha nincs, létrehozza</span>
+<span class="s">PORTOK=&#x27;22 80 443&#x27;</span><span class="c">                    # bárhonnan elérhető portok (ha nincs ilyen: &#x27;&#x27;)</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#CSAK_INNEN=&#x27;3306|10.0.0.0/16&#x27;<span class="c">        # ha egy port csak egy hálózatból - port|honnan, szóközzel több is</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#UDP=&#x27;53&#x27;<span class="c">                             # ha UDP-port is kell - portok szóközzel</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#PING=&#x27;igen&#x27;<span class="c">                          # ha a gép pingelhető legyen</span></span>
+<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#TILT_KI=&#x27;25&#x27;<span class="c">                         # ha kifelé tiltani kell egy portot - port</span></span>
+<button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">E</button><span class="o5 ki">#LEZAR=&#x27;22&#x27;<span class="c">                           # ha egy bárhonnan nyitott portot be kell zárni - port</span></span>
+<button type="button" class="kap o6" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">F</button><span class="o6 ki">#GEP=&#x27;web1&#x27;<span class="c">                           # ha egy gépre kell rátenni - a gép neve</span></span>
+<button type="button" class="kap o7" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">G</button><span class="o7 ki">#ALHALOZAT=&#x27;vizsga-vnet|belso1&#x27;<span class="c">       # ha egy egész alhálózatra kell rátenni - hálózat|alhálózat</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="s">az group create --name &quot;$CSOPORT&quot; --location &quot;$REGIO&quot; --output none</span>
+<span class="s">az network nsg show --resource-group &quot;$CSOPORT&quot; --name &quot;$NEV&quot; --output none 2&gt;/dev/null ||</span>
+<span class="s">    az network nsg create --resource-group &quot;$CSOPORT&quot; --name &quot;$NEV&quot; --location &quot;$REGIO&quot; --output none</span>
+<span class="s">szabaly() {</span><span class="c">                           # szabaly név port protokoll honnan irány mit   (a kisebb priority az erősebb)</span>
+<span class="s">    local p; p=$(az network nsg rule list --resource-group &quot;$CSOPORT&quot; --nsg-name &quot;$NEV&quot; --query &quot;[?name==&#x27;$1&#x27;].priority|[0]&quot; --output tsv)</span>
+<span class="s">    [ -z &quot;$p&quot; ] &amp;&amp; p=$(az network nsg rule list --resource-group &quot;$CSOPORT&quot; --nsg-name &quot;$NEV&quot; --query &quot;max([?direction==&#x27;$5&#x27;].priority)&quot; --output tsv) &amp;&amp; p=$(( ${p:-290} + 10 ))</span>
+<span class="s">    az network nsg rule create --resource-group &quot;$CSOPORT&quot; --nsg-name &quot;$NEV&quot; --name &quot;$1&quot; --priority &quot;$p&quot; --destination-port-ranges &quot;$2&quot; --protocol &quot;$3&quot; --source-address-prefixes &quot;$4&quot; --direction &quot;$5&quot; --access &quot;$6&quot; --output none</span>
+<span class="s">}</span>
+<span class="c fej"># [PORTOK] Bárhonnan elérhető portok</span>
+<span class="s">for p in $PORTOK; do szabaly &quot;be-tcp-$p&quot; &quot;$p&quot; Tcp &#x27;*&#x27; Inbound Allow; done</span>
+<span class="jel o1">A</span><span class="o1"># [CSAK_INNEN] Csak egy hálózatból</span>
+<span class="jel o1">A</span><span class="o1">for x in $CSAK_INNEN; do szabaly &quot;be-${x%%|*}-$(echo &quot;${x#*|}&quot; | tr &#x27;./&#x27; &#x27;--&#x27;)&quot; &quot;${x%%|*}&quot; Tcp &quot;${x#*|}&quot; Inbound Allow; done</span>
+<span class="jel o2">B</span><span class="o2"># [UDP] UDP-portok</span>
+<span class="jel o2">B</span><span class="o2">for p in $UDP; do szabaly &quot;be-udp-$p&quot; &quot;$p&quot; Udp &#x27;*&#x27; Inbound Allow; done</span>
+<span class="jel o3">C</span><span class="o3"># [PING] Ping</span>
+<span class="jel o3">C</span><span class="o3">[ -n &quot;$PING&quot; ] &amp;&amp; szabaly be-ping &#x27;*&#x27; Icmp &#x27;*&#x27; Inbound Allow</span>
+<span class="jel o4">D</span><span class="o4"># [TILT_KI] Kifelé tiltott port</span>
+<span class="jel o4">D</span><span class="o4">for p in $TILT_KI; do szabaly &quot;ki-tilt-$p&quot; &quot;$p&quot; &#x27;*&#x27; &#x27;*&#x27; Outbound Deny; done</span>
+<span class="jel o5">E</span><span class="o5"># [LEZAR] Nyitott port bezárása</span>
+<span class="jel o5">E</span><span class="o5">for p in $LEZAR; do az network nsg rule delete --resource-group &quot;$CSOPORT&quot; --nsg-name &quot;$NEV&quot; --name &quot;be-tcp-$p&quot;; done</span>
+<span class="jel o6">F</span><span class="o6"># [GEP] A gép hálókártyájára</span>
+<span class="jel o6">F</span><span class="o6">if [ -n &quot;$GEP&quot; ]; then</span>
+<span class="jel o6">F</span><span class="o6">    K=$(az vm show --resource-group &quot;$CSOPORT&quot; --name &quot;$GEP&quot; --query &#x27;networkProfile.networkInterfaces[0].id&#x27; --output tsv)</span>
+<span class="jel o6">F</span><span class="o6">    az network nic update --ids &quot;$K&quot; --network-security-group &quot;$NEV&quot; --output none</span>
+<span class="jel o6">F</span><span class="o6">fi</span>
+<span class="jel o7">G</span><span class="o7"># [ALHALOZAT] Az egész alhálózatra</span>
+<span class="jel o7">G</span><span class="o7">[ -n &quot;$ALHALOZAT&quot; ] &amp;&amp; az network vnet subnet update --resource-group &quot;$CSOPORT&quot; --vnet-name &quot;${ALHALOZAT%%|*}&quot; --name &quot;${ALHALOZAT#*|}&quot; --network-security-group &quot;$NEV&quot; --output none</span>
+<span class="c fej"># [-] Ellenőrzés</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">az network nsg rule list --resource-group &quot;$CSOPORT&quot; --nsg-name &quot;$NEV&quot; --query &#x27;sort_by([],&amp;priority)[].{Erosseg:priority,Szabaly:name,Port:destinationPortRange,Protokoll:protocol,Honnan:sourceAddressPrefix,Irany:direction,Mit:access}&#x27; --output table</span>
+<span class="s burok">VEGE
+bash 03_tuzfal.sh 2&gt;&amp;1 | tee 03_tuzfal.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): soronként egy szabály: port, honnan (* = bárhonnan), Allow vagy Deny. A kisebb szám az erősebb.</p>
+<h2 id="b4">4. VIRTUÁLIS GÉP<a class="fel" href="#kereso">↑ kereső</a></h2><p><b>A leggyakoribb felhős feladat.</b> Létrehozza a kulcsot, a tűzfalat és a gépet, belép rá, és kiírja a belépő sort.</p>
+<div class="blk sab S"><div class="lab"><span>AZURE CLOUD SHELL – 04_gep.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 04_gep.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 04_gep.sh - AZURE: virtuális gép: kulcs, tűzfal, gép, webszerver, fix cím. Újra is futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">REGIO=&#x27;westeurope&#x27;</span><span class="c">                    # melyik régióban</span>
+<span class="s">CSOPORT=&#x27;vizsga&#x27;</span><span class="c">                      # erőforráscsoport: minden ebbe kerül</span>
+<span class="s">NEV=&#x27;web1&#x27;</span><span class="c">                            # a gép neve; több egyforma gép szóközzel: &#x27;web1 web2&#x27;</span>
+<span class="s">RENDSZER=&#x27;Ubuntu2404&#x27;</span><span class="c">                 # Ubuntu2404 · Debian11 · Win2022Datacenter</span>
+<span class="s">MERET=&#x27;Standard_B1s&#x27;</span><span class="c">                  # a gép mérete (Windowshoz: Standard_B2s)</span>
+<span class="s">PORTOK=&#x27;22 80&#x27;</span><span class="c">                        # bárhonnan elérhető portok (Windowshoz: 3389)</span>
+<span class="s">FELHASZNALO=&#x27;azureuser&#x27;</span><span class="c">               # a belépő neve (admin, root nem lehet)</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#JELSZO=&#x27;Vizsga-Jelszo2026&#x27;<span class="c">           # ha jelszóval kell belépni (Windowsnál kötelező): legalább 12 karakter, nagybetű, kisbetű, szám</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#HALOZAT=&#x27;vizsga-vnet|nyilvanos1&#x27;<span class="c">     # ha a 2. blokk saját hálózatába kell - hálózat|alhálózat</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#NINCS_KULSO_IP=&#x27;igen&#x27;<span class="c">                # ha ne legyen nyilvános címe (belső gép)</span></span>
+<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#LEMEZ_GB=&#x27;64&#x27;<span class="c">                        # ha nagyobb rendszerlemez kell - GB</span></span>
+<button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">E</button><span class="o5 ki">#WEB=&#x27;&lt;h1&gt;Szia!&lt;/h1&gt;&#x27;<span class="c">                 # ha webszerver is kell rá, ezzel a kezdőlappal</span></span>
+<button type="button" class="kap o6" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">F</button><span class="o6 ki">#INDULO_SZKRIPT=&#x27;telepit.sh&#x27;<span class="c">          # ha az első induláskor a saját szkripted fusson le rajta (Linux) - fájl</span></span>
+<button type="button" class="kap o7" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">G</button><span class="o7 ki">#NEVCIM=&#x27;szk-web1&#x27;<span class="c">                    # ha neve is legyen az interneten: szk-web1.westeurope.cloudapp.azure.com (egyedinek kell lennie)</span></span>
+<button type="button" class="kap o8" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">H</button><span class="o8 ki">#SZEREPKOR=&#x27;igen&#x27;<span class="c">                     # ha a gép más Azure-szolgáltatást is elér jelszó nélkül (managed identity, olvasási jog a csoportra)</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="s">az group create --name &quot;$CSOPORT&quot; --location &quot;$REGIO&quot; --output none</span>
+<span class="s">OPC=(--generate-ssh-keys)</span>
+<span class="jel o1">A</span><span class="o1"># [JELSZO] Belépés jelszóval (Linuxon a kulcs is működik)</span>
+<span class="jel o1">A</span><span class="o1">if [ -n &quot;$JELSZO&quot; ]; then case $RENDSZER in Win*) OPC=(--admin-password &quot;$JELSZO&quot;);; *) OPC=(--admin-password &quot;$JELSZO&quot; --generate-ssh-keys --authentication-type all);; esac; fi</span>
+<span class="jel o2">B</span><span class="o2"># [HALOZAT] Saját hálózat</span>
+<span class="jel o2">B</span><span class="o2">[ -n &quot;$HALOZAT&quot; ] &amp;&amp; OPC+=(--vnet-name &quot;${HALOZAT%%|*}&quot; --subnet &quot;${HALOZAT#*|}&quot;)</span>
+<span class="jel o4">D</span><span class="o4"># [LEMEZ_GB] Nagyobb rendszerlemez</span>
+<span class="jel o4">D</span><span class="o4">[ -n &quot;$LEMEZ_GB&quot; ] &amp;&amp; OPC+=(--os-disk-size-gb &quot;$LEMEZ_GB&quot;)</span>
+<span class="jel o5">E</span><span class="o5"># [WEB] Webszerver: ez a szkript a gép első indulásakor fut le</span>
+<span class="jel o5">E</span><span class="o5">if [ -n &quot;$WEB&quot; ]; then</span>
+<span class="jel o5">E</span><span class="o5">    cat &gt; indulo.txt &lt;&lt;VEGE2</span>
+<span class="jel o5">E</span><span class="o5">#!/bin/bash</span>
+<span class="jel o5">E</span><span class="o5">export DEBIAN_FRONTEND=noninteractive</span>
+<span class="jel o5">E</span><span class="o5">apt-get update; apt-get -y install apache2</span>
+<span class="jel o5">E</span><span class="o5">echo &#x27;&lt;meta charset=&quot;utf-8&quot;&gt;$WEB&lt;p&gt;&#x27;&quot;\$(hostname)&lt;/p&gt;&quot; &gt; /var/www/html/index.html</span>
+<span class="jel o5">E</span><span class="o5">VEGE2</span>
+<span class="jel o5">E</span><span class="o5">fi</span>
+<span class="jel o6">F</span><span class="o6"># [INDULO_SZKRIPT] A saját szkript a webszerver után</span>
+<span class="jel o6">F</span><span class="o6">if [ -n &quot;$INDULO_SZKRIPT&quot; ]; then</span>
+<span class="jel o6">F</span><span class="o6">    [ -n &quot;$WEB&quot; ] &amp;&amp; sed 1d &quot;$INDULO_SZKRIPT&quot; &gt;&gt; indulo.txt || cp &quot;$INDULO_SZKRIPT&quot; indulo.txt</span>
+<span class="jel o6">F</span><span class="o6">fi</span>
+<span class="c fej"># [WEB INDULO_SZKRIPT] Linuxnál az induló szkript a géppel együtt megy fel</span>
+<span class="jel o5">E</span><span class="s">if [ -n &quot;<span class="tok o5">$WEB</span><span class="tok o6">$INDULO_SZKRIPT</span>&quot; ]; then case $RENDSZER in Win*) ;; *) OPC+=(--custom-data indulo.txt);; esac; fi</span>
+<span class="jel o8">H</span><span class="o8"># [SZEREPKOR] Saját azonosító a gépnek</span>
+<span class="jel o8">H</span><span class="o8">[ -n &quot;$SZEREPKOR&quot; ] &amp;&amp; OPC+=(--assign-identity --role Reader --scope &quot;$(az group show --name &quot;$CSOPORT&quot; --query id --output tsv)&quot;)</span>
+<span class="c fej"># [-] A gépek létrehozása; ami már van, azt elindítja</span>
+<span class="s">for n in $NEV; do</span>
+<span class="s">    if az vm show --resource-group &quot;$CSOPORT&quot; --name &quot;$n&quot; --output none 2&gt;/dev/null; then</span>
+<span class="s">        echo &quot;Már van $n, elindítom&quot;; az vm start --resource-group &quot;$CSOPORT&quot; --name &quot;$n&quot; --output none; continue</span>
+<span class="s">    fi</span>
+<span class="s">    IP=(--public-ip-address &quot;$n-ip&quot; --public-ip-sku Standard)</span>
+<span class="jel o3">C</span><span class="o3">    # [NINCS_KULSO_IP] Csak belső cím</span>
+<span class="jel o3">C</span><span class="o3">    [ -n &quot;$NINCS_KULSO_IP&quot; ] &amp;&amp; IP=(--public-ip-address &#x27;&#x27;)</span>
+<span class="jel o7">G</span><span class="o7">    # [NEVCIM] Név az interneten</span>
+<span class="jel o7">G</span><span class="o7">    [ -n &quot;$NEVCIM&quot; ] &amp;&amp; [ &quot;$n&quot; = &quot;${NEV%% *}&quot; ] &amp;&amp; IP+=(--public-ip-address-dns-name &quot;$NEVCIM&quot;)</span>
+<span class="s">    az vm create --resource-group &quot;$CSOPORT&quot; --name &quot;$n&quot; --location &quot;$REGIO&quot; --image &quot;$RENDSZER&quot; --size &quot;$MERET&quot; --admin-username &quot;$FELHASZNALO&quot; \</span>
+<span class="s">        --nsg &quot;$n-nsg&quot; --nsg-rule NONE &quot;${IP[@]}&quot; &quot;${OPC[@]}&quot; --output none || { echo &quot;NEM JÖTT LÉTRE: $n (a hiba fent)&quot;; continue; }</span>
+<span class="s">    [ -n &quot;$PORTOK&quot; ] &amp;&amp; az vm open-port --resource-group &quot;$CSOPORT&quot; --name &quot;$n&quot; --port &quot;$(echo $PORTOK | tr &#x27; &#x27; &#x27;,&#x27;)&quot; --priority 300 --output none</span>
+<span class="jel o5">E</span><span class="o5">    # [WEB] Windowson az IIS utólag kerül fel</span>
+<span class="jel o5">E</span><span class="o5">    if [ -n &quot;$WEB&quot; ]; then case $RENDSZER in Win*)</span>
+<span class="jel o5">E</span><span class="o5">        az vm run-command invoke --resource-group &quot;$CSOPORT&quot; --name &quot;$n&quot; --command-id RunPowerShellScript --scripts &quot;Install-WindowsFeature Web-Server; Set-Content C:\\inetpub\\wwwroot\\index.html &#x27;$WEB&#x27; -Encoding UTF8&quot; --output none;; esac; fi</span>
+<span class="jel o5">E</span><span class="o5">done</span>
+<span class="c fej"># [-] Ellenőrzés</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">az vm list --resource-group &quot;$CSOPORT&quot; --show-details --query &#x27;[].{Nev:name,Meret:hardwareProfile.vmSize,Allapot:powerState,Kulso:publicIps,Belso:privateIps,Cimnev:fqdns}&#x27; --output table</span>
+<span class="s">for n in $NEV; do</span>
+<span class="s">    A=$(az vm show --resource-group &quot;$CSOPORT&quot; --name &quot;$n&quot; --show-details --query publicIps --output tsv)</span>
+<span class="s">    [ -z &quot;$A&quot; ] &amp;&amp; { echo &quot;$n: nincs nyilvános címe, csak a hálózaton belülről érhető el&quot;; continue; }</span>
+<span class="s">    case $RENDSZER in</span>
+<span class="jel o1">A</span><span class="s">        Win*) echo &quot;Távoli asztal: $A  $FELHASZNALO  <span class="tok o1">$JELSZO</span>&quot;;;</span>
+<span class="s">        *) for k in $(seq 20); do ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o BatchMode=yes -o ConnectTimeout=5 &quot;$FELHASZNALO@$A&quot; &#x27;hostname; . /etc/os-release; echo &quot;$PRETTY_NAME&quot;; free -h | head -2&#x27; &amp;&amp; break; sleep 5; done</span>
+<span class="s">           echo &quot;Belépés: ssh $FELHASZNALO@$A&quot;;;</span>
+<span class="s">    esac</span>
+<span class="jel o5">E</span><span class="o5">    # [WEB] A weboldal: telepítés után 1-2 percig is tarthat</span>
+<span class="jel o5">E</span><span class="o5">    if [ -n &quot;$WEB&quot; ]; then</span>
+<span class="jel o5">E</span><span class="o5">        for k in $(seq 40); do curl -sf -m 5 &quot;http://$A&quot; &amp;&amp; break; sleep 5; done</span>
+<span class="jel o5">E</span><span class="o5">        echo &quot;Böngészőben: http://$A&quot;</span>
+<span class="jel o5">E</span><span class="o5">    fi</span>
+<span class="s">done</span>
+<span class="s burok">VEGE
+bash 04_gep.sh 2&gt;&amp;1 | tee 04_gep.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): VM running · a gép neve, rendszere, memóriája (már belülről) · a Belépés: sor · webnél a saját oldalad.</p>
+<h2 id="b5">5. LEMEZ, PILLANATKÉP<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha a géphez új lemez kell, vagy meglévő lemezt kell növelni, menteni, visszaállítani. Előbb a 4. blokk.</p>
+<div class="blk sab S"><div class="lab"><span>AZURE CLOUD SHELL – 05_lemez.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 05_lemez.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 05_lemez.sh - AZURE: lemez egy géphez: létrehozás, csatolás, növelés, pillanatkép, visszaállítás. Újra is futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">CSOPORT=&#x27;vizsga&#x27;</span><span class="c">                      # erőforráscsoport</span>
+<span class="s">GEP=&#x27;web1&#x27;</span><span class="c">                            # melyik géphez - a gép neve</span>
+<span class="s">LEMEZ=&#x27;adat&#x27;</span><span class="c">                          # a lemez neve; ha még nincs, létrehozza</span>
+<span class="s">MERET_GB=&#x27;16&#x27;</span><span class="c">                         # mérete GB-ban; ha a lemez már megvan és kisebb, ekkorára növeli</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#KEPBOL=&#x27;adat-20260315&#x27;<span class="c">               # ha az új lemez egy pillanatképből készüljön - a pillanatkép neve</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#MAPPA=&#x27;/adat&#x27;<span class="c">                        # ha a gépen belül is használatba kell venni (Linux): formázás, csatolás - mappa</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#PILLANATKEP=&#x27;igen&#x27;<span class="c">                   # ha pillanatkép (snapshot) is kell róla</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="s">MOST=$(az disk show --resource-group &quot;$CSOPORT&quot; --name &quot;$LEMEZ&quot; --query diskSizeGB --output tsv 2&gt;/dev/null)</span>
+<span class="s">if [ -z &quot;$MOST&quot; ]; then</span>
+<span class="s">    FORRAS=()</span>
+<span class="jel o1">A</span><span class="o1">    # [KEPBOL] Pillanatképből</span>
+<span class="jel o1">A</span><span class="o1">    [ -n &quot;$KEPBOL&quot; ] &amp;&amp; FORRAS=(--source &quot;$KEPBOL&quot;)</span>
+<span class="s">    az disk create --resource-group &quot;$CSOPORT&quot; --name &quot;$LEMEZ&quot; --size-gb &quot;$MERET_GB&quot; --sku StandardSSD_LRS &quot;${FORRAS[@]}&quot; --output none || exit 1</span>
+<span class="s">elif [ &quot;$MOST&quot; -lt &quot;$MERET_GB&quot; ]; then</span>
+<span class="s">    echo &quot;Növelés: $MOST GB -&gt; $MERET_GB GB&quot;</span>
+<span class="s">    if ! az disk update --resource-group &quot;$CSOPORT&quot; --name &quot;$LEMEZ&quot; --size-gb &quot;$MERET_GB&quot; --output none 2&gt;/dev/null; then</span>
+<span class="s">        echo &#x27;Futó gépen nem engedi: leállítom a gépet, növelem, és visszaindítom (2-3 perc)&#x27;</span>
+<span class="s">        az vm deallocate --resource-group &quot;$CSOPORT&quot; --name &quot;$GEP&quot; --output none</span>
+<span class="s">        az disk update --resource-group &quot;$CSOPORT&quot; --name &quot;$LEMEZ&quot; --size-gb &quot;$MERET_GB&quot; --output none</span>
+<span class="s">        az vm start --resource-group &quot;$CSOPORT&quot; --name &quot;$GEP&quot; --output none</span>
+<span class="s">    fi</span>
+<span class="s">fi</span>
+<span class="c fej"># [-] Csatolás a géphez, ha még nincs rajta</span>
+<span class="s">if [ -z &quot;$(az vm show --resource-group &quot;$CSOPORT&quot; --name &quot;$GEP&quot; --query &quot;storageProfile.dataDisks[?name==&#x27;$LEMEZ&#x27;].name|[0]&quot; --output tsv)&quot; ]; then</span>
+<span class="s">    az vm disk attach --resource-group &quot;$CSOPORT&quot; --vm-name &quot;$GEP&quot; --name &quot;$LEMEZ&quot; --output none</span>
+<span class="s">fi</span>
+<span class="s">LUN=$(az vm show --resource-group &quot;$CSOPORT&quot; --name &quot;$GEP&quot; --query &quot;storageProfile.dataDisks[?name==&#x27;$LEMEZ&#x27;].lun|[0]&quot; --output tsv)</span>
+<span class="jel o2">B</span><span class="o2"># [MAPPA] A gépen belül: formázás (csak ha üres), csatolás, a növelés érvényesítése</span>
+<span class="jel o2">B</span><span class="o2">if [ -n &quot;$MAPPA&quot; ]; then</span>
+<span class="jel o2">B</span><span class="o2">    cat &gt; lemez.sh &lt;&lt;VEGE2</span>
+<span class="jel o2">B</span><span class="o2">for d in /dev/disk/azure/data/by-lun/$LUN /dev/disk/azure/scsi1/lun$LUN; do [ -e &quot;\$d&quot; ] &amp;&amp; D=\$(readlink -f &quot;\$d&quot;) &amp;&amp; break; done</span>
+<span class="jel o2">B</span><span class="o2">[ -z &quot;\$D&quot; ] &amp;&amp; { echo &#x27;NEM TALÁLOM A LEMEZT&#x27;; exit 1; }</span>
+<span class="jel o2">B</span><span class="o2">blkid &quot;\$D&quot; &gt;/dev/null || mkfs.ext4 -q &quot;\$D&quot;</span>
+<span class="jel o2">B</span><span class="o2">mkdir -p &#x27;$MAPPA&#x27;</span>
+<span class="jel o2">B</span><span class="o2">grep -q &quot; $MAPPA &quot; /etc/fstab || echo &quot;UUID=\$(blkid -s UUID -o value &quot;\$D&quot;) $MAPPA ext4 defaults,nofail 0 2&quot; &gt;&gt; /etc/fstab</span>
+<span class="jel o2">B</span><span class="o2">mountpoint -q &#x27;$MAPPA&#x27; || mount &#x27;$MAPPA&#x27;</span>
+<span class="jel o2">B</span><span class="o2">resize2fs &quot;\$D&quot; 2&gt;/dev/null</span>
+<span class="jel o2">B</span><span class="o2">df -h &#x27;$MAPPA&#x27;</span>
+<span class="jel o2">B</span><span class="o2">VEGE2</span>
+<span class="jel o2">B</span><span class="o2">    az vm run-command invoke --resource-group &quot;$CSOPORT&quot; --name &quot;$GEP&quot; --command-id RunShellScript --scripts @lemez.sh --query &#x27;value[0].message&#x27; --output tsv</span>
+<span class="jel o2">B</span><span class="o2">fi</span>
+<span class="jel o3">C</span><span class="o3"># [PILLANATKEP] Pillanatkép, a nevében a dátummal</span>
+<span class="jel o3">C</span><span class="o3">if [ -n &quot;$PILLANATKEP&quot; ]; then</span>
+<span class="jel o3">C</span><span class="o3">    az snapshot create --resource-group &quot;$CSOPORT&quot; --name &quot;$LEMEZ-$(date +%Y%m%d-%H%M)&quot; --source &quot;$LEMEZ&quot; --incremental true --output none</span>
+<span class="jel o3">C</span><span class="o3">fi</span>
+<span class="c fej"># [-] Ellenőrzés</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">az disk show --resource-group &quot;$CSOPORT&quot; --name &quot;$LEMEZ&quot; --query &#x27;{Nev:name,GB:diskSizeGB,Tipus:sku.name,Allapot:diskState}&#x27; --output table</span>
+<span class="s">az vm show --resource-group &quot;$CSOPORT&quot; --name &quot;$GEP&quot; --query &#x27;storageProfile.dataDisks[].{Lemez:name,LUN:lun,GB:diskSizeGB}&#x27; --output table</span>
+<span class="jel o3">C</span><span class="o3"># [PILLANATKEP] A pillanatképek listája</span>
+<span class="jel o3">C</span><span class="o3">[ -n &quot;$PILLANATKEP&quot; ] &amp;&amp; az snapshot list --resource-group &quot;$CSOPORT&quot; --query &#x27;[].{Pillanatkep:name,GB:diskSizeGB,Allapot:provisioningState,Mikor:timeCreated}&#x27; --output table</span>
+<span class="jel o3">C</span><span class="o3">exit 0</span>
+<span class="s burok">VEGE
+bash 05_lemez.sh 2&gt;&amp;1 | tee 05_lemez.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): Attached a kért mérettel · a MAPPA bekapcsolásával a gépen belül a df sora · a pillanatkép Succeeded.</p>
+<h2 id="b6">6. TÁROLÓ (BLOB): FELTÖLTÉS, MENTÉS, WEBOLDAL<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha fájlokat kell a felhőbe menteni, tömöríteni, megosztani, vagy egyszerű weboldalt közzétenni.</p>
+<div class="blk sab S"><div class="lab"><span>AZURE CLOUD SHELL – 06_tarolo.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 06_tarolo.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 06_tarolo.sh - AZURE: tároló (Blob Storage): feltöltés, tömörített mentés, letöltés, weboldal, megosztás. Újra is futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">REGIO=&#x27;westeurope&#x27;</span><span class="c">                    # melyik régióban</span>
+<span class="s">CSOPORT=&#x27;vizsga&#x27;</span><span class="c">                      # erőforráscsoport</span>
+<span class="s">FIOK=&#x27;szkvizsga&#x27;</span><span class="c">                      # a tárfiók neve: csak kisbetű és szám. A végére magától odakerül 6 karakter (egyedinek kell lennie)</span>
+<span class="s">TAROLO=&#x27;mentes&#x27;</span><span class="c">                       # a tároló (container) neve a fiókban</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#FELTOLT=&quot;$HOME/adat&quot;<span class="c">                 # ha fájlt vagy mappát kell feltölteni - útvonal</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#TOMORIT=&#x27;igen&#x27;<span class="c">                       # ha a FELTOLT tömörítve, dátummal kerüljön fel (.tar.gz)</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#LETOLT=&quot;$HOME/vissza&quot;<span class="c">                # ha a tároló tartalmát le is kell tölteni - mappa</span></span>
+<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#VERZIOK=&#x27;igen&#x27;<span class="c">                       # ha a felülírt, törölt fájlok régi változata is maradjon meg</span></span>
+<button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">E</button><span class="o5 ki">#TORLES_NAP=&#x27;30&#x27;<span class="c">                      # ha a régi fájlok maguktól törlődjenek - hány nap után</span></span>
+<button type="button" class="kap o6" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">F</button><span class="o6 ki">#WEBOLDAL=&#x27;&lt;h1&gt;Szia!&lt;/h1&gt;&#x27;<span class="c">            # ha nyilvános weboldal kell a tárolóból, ezzel a kezdőlappal</span></span>
+<button type="button" class="kap o7" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">G</button><span class="o7 ki">#MEGOSZT=&#x27;feljegyzes.txt&#x27;<span class="c">             # ha egy feltöltött fájlt ideiglenes linkkel kell megosztani (24 óra) - fájl neve a tárolóban</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="s">F=&quot;$FIOK$(az account show --query id --output tsv | md5sum | cut -c1-6)&quot;</span>
+<span class="s">az group create --name &quot;$CSOPORT&quot; --location &quot;$REGIO&quot; --output none</span>
+<span class="s">az storage account show --resource-group &quot;$CSOPORT&quot; --name &quot;$F&quot; --output none 2&gt;/dev/null ||</span>
+<span class="s">    az storage account create --resource-group &quot;$CSOPORT&quot; --name &quot;$F&quot; --location &quot;$REGIO&quot; --sku Standard_LRS --kind StorageV2 --min-tls-version TLS1_2 --output none || exit 1</span>
+<span class="c"># A kulcs környezeti változóban: a többi parancs innen veszi</span>
+<span class="s">export AZURE_STORAGE_ACCOUNT=&quot;$F&quot; AZURE_STORAGE_KEY=&quot;$(az storage account keys list --resource-group &quot;$CSOPORT&quot; --account-name &quot;$F&quot; --query &#x27;[0].value&#x27; --output tsv)&quot;</span>
+<span class="s">az storage container create --name &quot;$TAROLO&quot; --output none</span>
+<span class="jel o4">D</span><span class="o4"># [VERZIOK] Régi változatok megőrzése</span>
+<span class="jel o4">D</span><span class="o4">[ -n &quot;$VERZIOK&quot; ] &amp;&amp; az storage account blob-service-properties update --resource-group &quot;$CSOPORT&quot; --account-name &quot;$F&quot; --enable-versioning true --enable-delete-retention true --delete-retention-days 7 --output none</span>
+<span class="jel o1">A</span><span class="o1"># [FELTOLT] Feltöltés</span>
+<span class="jel o1">A</span><span class="o1">if [ -n &quot;$FELTOLT&quot; ]; then</span>
+<span class="jel o1">A</span><span class="o1">    [ -e &quot;$FELTOLT&quot; ] || { echo &quot;NINCS ILYEN FÁJL VAGY MAPPA: $FELTOLT&quot;; exit 1; }</span>
+<span class="jel o2">B</span><span class="o2">    # [TOMORIT] Tömörítve, dátummal</span>
+<span class="jel o2">B</span><span class="o2">    if [ -n &quot;$TOMORIT&quot; ]; then</span>
+<span class="jel o2">B</span><span class="o2">        M=&quot;$(basename &quot;$FELTOLT&quot;)_$(date +%Y-%m-%d_%H%M).tar.gz&quot;; tar -czf &quot;/tmp/$M&quot; -C &quot;$(dirname &quot;$FELTOLT&quot;)&quot; &quot;$(basename &quot;$FELTOLT&quot;)&quot;; FELTOLT=&quot;/tmp/$M&quot;</span>
+<span class="jel o2">B</span><span class="o2">    fi</span>
+<span class="jel o1">A</span><span class="s">    if [ -d &quot;<span class="tok o1">$FELTOLT</span>&quot; ]; then az storage blob upload-batch --destination &quot;$TAROLO&quot; --source &quot;<span class="tok o1">$FELTOLT</span>&quot; --overwrite true --output none</span>
+<span class="jel o1">A</span><span class="s">    else az storage blob upload --container-name &quot;$TAROLO&quot; --file &quot;<span class="tok o1">$FELTOLT</span>&quot; --name &quot;$(basename &quot;<span class="tok o1">$FELTOLT</span>&quot;)&quot; --overwrite true --output none; fi</span>
+<span class="s">fi</span>
+<span class="jel o3">C</span><span class="o3"># [LETOLT] Letöltés</span>
+<span class="jel o3">C</span><span class="o3">if [ -n &quot;$LETOLT&quot; ]; then mkdir -p &quot;$LETOLT&quot;; az storage blob download-batch --destination &quot;$LETOLT&quot; --source &quot;$TAROLO&quot; --overwrite true --output none; ls -lR &quot;$LETOLT&quot;; fi</span>
+<span class="jel o5">E</span><span class="o5"># [TORLES_NAP] Automatikus törlés</span>
+<span class="jel o5">E</span><span class="o5">if [ -n &quot;$TORLES_NAP&quot; ]; then</span>
+<span class="jel o5">E</span><span class="o5">    echo &#x27;{&quot;rules&quot;:[{&quot;enabled&quot;:true,&quot;name&quot;:&quot;torles&quot;,&quot;type&quot;:&quot;Lifecycle&quot;,&quot;definition&quot;:{&quot;filters&quot;:{&quot;blobTypes&quot;:[&quot;blockBlob&quot;]},&quot;actions&quot;:{&quot;baseBlob&quot;:{&quot;delete&quot;:{&quot;daysAfterModificationGreaterThan&quot;:&#x27;&quot;$TORLES_NAP&quot;&#x27;}}}}}]}&#x27; &gt; szabaly.json</span>
+<span class="jel o5">E</span><span class="o5">    az storage account management-policy create --resource-group &quot;$CSOPORT&quot; --account-name &quot;$F&quot; --policy @szabaly.json --output none</span>
+<span class="jel o5">E</span><span class="o5">fi</span>
+<span class="jel o6">F</span><span class="o6"># [WEBOLDAL] Statikus weboldal</span>
+<span class="jel o6">F</span><span class="o6">if [ -n &quot;$WEBOLDAL&quot; ]; then</span>
+<span class="jel o6">F</span><span class="o6">    echo &quot;&lt;meta charset=\&quot;utf-8\&quot;&gt;$WEBOLDAL&quot; &gt; /tmp/index.html</span>
+<span class="jel o6">F</span><span class="o6">    az storage blob service-properties update --static-website true --index-document index.html --404-document index.html --output none</span>
+<span class="jel o6">F</span><span class="o6">    az storage blob upload --container-name &#x27;$web&#x27; --file /tmp/index.html --name index.html --content-type text/html --overwrite true --output none</span>
+<span class="jel o6">F</span><span class="o6">fi</span>
+<span class="c fej"># [-] Ellenőrzés</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">echo &quot;Tárfiók: $F, tároló: $TAROLO&quot;</span>
+<span class="s">az storage blob list --container-name &quot;$TAROLO&quot; --query &#x27;[].{Fajl:name,Bajt:properties.contentLength,Mikor:properties.lastModified}&#x27; --output table</span>
+<span class="jel o6">F</span><span class="o6"># [WEBOLDAL] A weboldal címe</span>
+<span class="jel o6">F</span><span class="o6">if [ -n &quot;$WEBOLDAL&quot; ]; then</span>
+<span class="jel o6">F</span><span class="o6">    C=$(az storage account show --resource-group &quot;$CSOPORT&quot; --name &quot;$F&quot; --query primaryEndpoints.web --output tsv)</span>
+<span class="jel o6">F</span><span class="o6">    for k in $(seq 12); do curl -sf -m 5 &quot;$C&quot; &amp;&amp; break; sleep 5; done; echo; echo &quot;Böngészőben: $C&quot;</span>
+<span class="jel o6">F</span><span class="o6">fi</span>
+<span class="jel o7">G</span><span class="o7"># [MEGOSZT] Ideiglenes link (SAS), 24 óráig él</span>
+<span class="jel o7">G</span><span class="o7">[ -n &quot;$MEGOSZT&quot; ] &amp;&amp; az storage blob generate-sas --container-name &quot;$TAROLO&quot; --name &quot;$MEGOSZT&quot; --permissions r --expiry &quot;$(date -u -d &#x27;+24 hours&#x27; +%Y-%m-%dT%H:%MZ)&quot; --https-only --full-uri --output tsv</span>
+<span class="jel o7">G</span><span class="o7">exit 0</span>
+<span class="s burok">VEGE
+bash 06_tarolo.sh 2&gt;&amp;1 | tee 06_tarolo.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a tárfiók neve · a feltöltött fájlok listája méretekkel · weboldalnál a cím és az oldal tartalma.</p>
+<h2 id="b7">7. KEZELT ADATBÁZIS (MYSQL, POSTGRESQL, AZURE SQL)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha adatbázis kell a felhőben úgy, hogy a szervert a Microsoft üzemelteti. A lekérdezések: <a href="../sql/osszefoglalo.html">SQL-jegyzet</a>.</p>
+<div class="blk sab S"><div class="lab"><span>AZURE CLOUD SHELL – 07_adatbazis.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 07_adatbazis.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 07_adatbazis.sh - AZURE: kezelt adatbázis: létrehozás, tűzfal, betöltés. Újra is futtatható. A létrehozás 5-10 perc.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">REGIO=&#x27;westeurope&#x27;</span><span class="c">                    # melyik régióban</span>
+<span class="s">CSOPORT=&#x27;vizsga&#x27;</span><span class="c">                      # erőforráscsoport</span>
+<span class="s">NEV=&#x27;szk-vizsga-db&#x27;</span><span class="c">                   # a szerver neve: kisbetű, szám, kötőjel; a világon egyedinek kell lennie</span>
+<span class="s">MOTOR=&#x27;mysql&#x27;</span><span class="c">                         # mysql · postgres · mssql</span>
+<span class="s">FELHASZNALO=&#x27;dbadmin&#x27;</span><span class="c">                 # a rendszergazda neve (admin, root, sa nem lehet)</span>
+<span class="s">JELSZO=&#x27;Vizsga-Jelszo2026&#x27;</span><span class="c">            # a jelszava: legalább 8 karakter, nagybetű, kisbetű, szám</span>
+<span class="s">ADATBAZIS=&#x27;bolt&#x27;</span><span class="c">                      # ezt az üres adatbázist létrehozza benne</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#SAJAT_IP=&#x27;igen&#x27;<span class="c">                      # ha innen, a Cloud Shellből is el kell érni</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#MINDENKI=&#x27;igen&#x27;<span class="c">                      # ha bárhonnan el kell érni</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#BETOLT=&#x27;bolt.sql&#x27;<span class="c">                    # ha egy .sql fájlt be kell tölteni (a SAJAT_IP vagy a MINDENKI is kell) - fájl</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="s">az group create --name &quot;$CSOPORT&quot; --location &quot;$REGIO&quot; --output none</span>
+<span class="c fej"># [MOTOR] MySQL</span>
+<span class="s">if [ &quot;$MOTOR&quot; = mysql ]; then</span>
+<span class="s">    az mysql flexible-server show --resource-group &quot;$CSOPORT&quot; --name &quot;$NEV&quot; --output none 2&gt;/dev/null ||</span>
+<span class="s">        az mysql flexible-server create --resource-group &quot;$CSOPORT&quot; --name &quot;$NEV&quot; --location &quot;$REGIO&quot; --admin-user &quot;$FELHASZNALO&quot; --admin-password &quot;$JELSZO&quot; --tier Burstable --sku-name Standard_B1ms --storage-size 32 --public-access None --yes --output none || exit 1</span>
+<span class="s">    az mysql flexible-server db create --resource-group &quot;$CSOPORT&quot; --server-name &quot;$NEV&quot; --database-name &quot;$ADATBAZIS&quot; --output none</span>
+<span class="s">    CIM=&quot;$NEV.mysql.database.azure.com&quot;; BE=&quot;mysql -h $CIM -u $FELHASZNALO -p&#x27;$JELSZO&#x27; --ssl-mode=REQUIRED $ADATBAZIS&quot;</span>
+<span class="s">fi</span>
+<span class="c fej"># [MOTOR] PostgreSQL</span>
+<span class="s">if [ &quot;$MOTOR&quot; = postgres ]; then</span>
+<span class="s">    az postgres flexible-server show --resource-group &quot;$CSOPORT&quot; --name &quot;$NEV&quot; --output none 2&gt;/dev/null ||</span>
+<span class="s">        az postgres flexible-server create --resource-group &quot;$CSOPORT&quot; --name &quot;$NEV&quot; --location &quot;$REGIO&quot; --admin-user &quot;$FELHASZNALO&quot; --admin-password &quot;$JELSZO&quot; --tier Burstable --sku-name Standard_B1ms --storage-size 32 --public-access None --yes --output none || exit 1</span>
+<span class="s">    az postgres flexible-server db create --resource-group &quot;$CSOPORT&quot; --server-name &quot;$NEV&quot; --name &quot;$ADATBAZIS&quot; --output none</span>
+<span class="s">    CIM=&quot;$NEV.postgres.database.azure.com&quot;; BE=&quot;psql &#x27;host=$CIM port=5432 dbname=$ADATBAZIS user=$FELHASZNALO password=$JELSZO sslmode=require&#x27;&quot;</span>
+<span class="s">fi</span>
+<span class="c fej"># [MOTOR] SQL Server (Azure SQL Database)</span>
+<span class="s">if [ &quot;$MOTOR&quot; = mssql ]; then</span>
+<span class="s">    az sql server show --resource-group &quot;$CSOPORT&quot; --name &quot;$NEV&quot; --output none 2&gt;/dev/null ||</span>
+<span class="s">        az sql server create --resource-group &quot;$CSOPORT&quot; --name &quot;$NEV&quot; --location &quot;$REGIO&quot; --admin-user &quot;$FELHASZNALO&quot; --admin-password &quot;$JELSZO&quot; --output none || exit 1</span>
+<span class="s">    az sql db show --resource-group &quot;$CSOPORT&quot; --server &quot;$NEV&quot; --name &quot;$ADATBAZIS&quot; --output none 2&gt;/dev/null ||</span>
+<span class="s">        az sql db create --resource-group &quot;$CSOPORT&quot; --server &quot;$NEV&quot; --name &quot;$ADATBAZIS&quot; --service-objective Basic --backup-storage-redundancy Local --output none</span>
+<span class="s">    CIM=&quot;$NEV.database.windows.net&quot;; BE=&quot;sqlcmd -S $CIM -d $ADATBAZIS -U $FELHASZNALO -P &#x27;$JELSZO&#x27; -C&quot;</span>
+<span class="s">fi</span>
+<span class="s">szabaly() {</span><span class="c">                           # szabaly név első-IP utolsó-IP</span>
+<span class="s">    case $MOTOR in</span>
+<span class="s">        mysql) az mysql flexible-server firewall-rule create --resource-group &quot;$CSOPORT&quot; --name &quot;$NEV&quot; --rule-name &quot;$1&quot; --start-ip-address &quot;$2&quot; --end-ip-address &quot;$3&quot; --output none;;</span>
+<span class="s">        postgres) az postgres flexible-server firewall-rule create --resource-group &quot;$CSOPORT&quot; --server-name &quot;$NEV&quot; --name &quot;$1&quot; --start-ip-address &quot;$2&quot; --end-ip-address &quot;$3&quot; --output none;;</span>
+<span class="s">        mssql) az sql server firewall-rule create --resource-group &quot;$CSOPORT&quot; --server &quot;$NEV&quot; --name &quot;$1&quot; --start-ip-address &quot;$2&quot; --end-ip-address &quot;$3&quot; --output none;;</span>
+<span class="s">    esac</span>
+<span class="s">}</span>
+<span class="jel o1">A</span><span class="o1"># [SAJAT_IP] Tűzfal: innen elérhető</span>
+<span class="jel o1">A</span><span class="o1">if [ -n &quot;$SAJAT_IP&quot; ]; then S=$(curl -s -m 10 https://api.ipify.org); szabaly cloudshell &quot;$S&quot; &quot;$S&quot;; fi</span>
+<span class="jel o2">B</span><span class="o2"># [MINDENKI] Tűzfal: bárhonnan elérhető</span>
+<span class="jel o2">B</span><span class="o2">[ -n &quot;$MINDENKI&quot; ] &amp;&amp; szabaly mindenki 0.0.0.0 255.255.255.255</span>
+<span class="jel o3">C</span><span class="o3"># [BETOLT] Az .sql fájl betöltése</span>
+<span class="jel o3">C</span><span class="o3">if [ -n &quot;$BETOLT&quot; ]; then</span>
+<span class="jel o3">C</span><span class="o3">    case $MOTOR in</span>
+<span class="jel o3">C</span><span class="o3">        mysql) mysql -h &quot;$CIM&quot; -u &quot;$FELHASZNALO&quot; -p&quot;$JELSZO&quot; --ssl-mode=REQUIRED &quot;$ADATBAZIS&quot; &lt; &quot;$BETOLT&quot; &amp;&amp; mysql -h &quot;$CIM&quot; -u &quot;$FELHASZNALO&quot; -p&quot;$JELSZO&quot; --ssl-mode=REQUIRED &quot;$ADATBAZIS&quot; -e &#x27;SHOW TABLES&#x27;;;</span>
+<span class="jel o3">C</span><span class="o3">        postgres) PGPASSWORD=&quot;$JELSZO&quot; psql &quot;host=$CIM dbname=$ADATBAZIS user=$FELHASZNALO sslmode=require&quot; -f &quot;$BETOLT&quot; -c &#x27;\dt&#x27;;;</span>
+<span class="jel o3">C</span><span class="o3">        mssql) sqlcmd -S &quot;$CIM&quot; -d &quot;$ADATBAZIS&quot; -U &quot;$FELHASZNALO&quot; -P &quot;$JELSZO&quot; -C -i &quot;$BETOLT&quot; &amp;&amp; sqlcmd -S &quot;$CIM&quot; -d &quot;$ADATBAZIS&quot; -U &quot;$FELHASZNALO&quot; -P &quot;$JELSZO&quot; -C -Q &#x27;SELECT name FROM sys.tables&#x27;;;</span>
+<span class="jel o3">C</span><span class="o3">    esac</span>
+<span class="jel o3">C</span><span class="o3">fi</span>
+<span class="c fej"># [-] Ellenőrzés</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">az resource list --resource-group &quot;$CSOPORT&quot; --query &quot;[?contains(type,&#x27;DBforMySQL&#x27;)||contains(type,&#x27;DBforPostgreSQL&#x27;)||contains(type,&#x27;Microsoft.Sql/&#x27;)].{Nev:name,Tipus:type,Regio:location}&quot; --output table</span>
+<span class="s">echo &quot;Cím: $CIM&quot;</span>
+<span class="s">echo &quot;Belépés: $BE&quot;</span>
+<span class="s burok">VEGE
+bash 07_adatbazis.sh 2&gt;&amp;1 | tee 07_adatbazis.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a szerver a listában · a cím és a kész belépő sor.</p>
+<h2 id="b8">8. TERHELÉSELOSZTÓ, AUTOMATIKUS SKÁLÁZÁS<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha a weboldalnak akkor is mennie kell, ha egy gép kiesik, vagy ha megnő a forgalom.</p>
+<div class="blk sab S"><div class="lab"><span>AZURE CLOUD SHELL – 08_terheles.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 08_terheles.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 08_terheles.sh - AZURE: terheléselosztó és automatikus skálázás (VM Scale Set): több webszerver egy cím mögött. Újra is futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">REGIO=&#x27;westeurope&#x27;</span><span class="c">                    # melyik régióban</span>
+<span class="s">CSOPORT=&#x27;vizsga&#x27;</span><span class="c">                      # erőforráscsoport</span>
+<span class="s">NEV=&#x27;bolt&#x27;</span><span class="c">                            # minden neve ezzel kezdődik: bolt-gepek, bolt-lb…</span>
+<span class="s">OLDAL=&#x27;&lt;h1&gt;Webbolt&lt;/h1&gt;&#x27;</span><span class="c">              # a kezdőlap; alá minden gép kiírja a saját nevét</span>
+<span class="s">RENDSZER=&#x27;Ubuntu2404&#x27;</span><span class="c">                 # a gépek rendszere</span>
+<span class="s">MERET=&#x27;Standard_B1s&#x27;</span><span class="c">                  # a gépek mérete</span>
+<span class="s">DB=&#x27;2&#x27;</span><span class="c">                                # ennyi gép induljon</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#CEL_CPU=&#x27;70&#x27;<span class="c">                         # ha a gépek száma a terhelést kövesse - e fölött újat indít (CPU %)</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#MAX=&#x27;4&#x27;<span class="c">                              # - és legfeljebb ennyi lehet (a DB a legkevesebb)</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="s">az group create --name &quot;$CSOPORT&quot; --location &quot;$REGIO&quot; --output none</span>
+<span class="c fej"># [OLDAL] A webszerver telepítése minden új gépen magától lefut</span>
+<span class="s">cat &gt; indulo.txt &lt;&lt;VEGE2</span>
+<span class="s">#!/bin/bash</span>
+<span class="s">export DEBIAN_FRONTEND=noninteractive</span>
+<span class="s">apt-get update; apt-get -y install apache2</span>
+<span class="s">echo &#x27;&lt;meta charset=&quot;utf-8&quot;&gt;$OLDAL&lt;p&gt;&#x27;&quot;\$(hostname)&lt;/p&gt;&quot; &gt; /var/www/html/index.html</span>
+<span class="s">VEGE2</span>
+<span class="c fej"># [-] Tűzfal: csak a 80-as port</span>
+<span class="s">az network nsg create --resource-group &quot;$CSOPORT&quot; --name &quot;$NEV-nsg&quot; --location &quot;$REGIO&quot; --output none</span>
+<span class="s">az network nsg rule create --resource-group &quot;$CSOPORT&quot; --nsg-name &quot;$NEV-nsg&quot; --name be-tcp-80 --priority 300 --destination-port-ranges 80 --protocol Tcp --access Allow --direction Inbound --output none</span>
+<span class="c fej"># [DB MERET RENDSZER] A gépek és a terheléselosztó egyben</span>
+<span class="s">if ! az vmss show --resource-group &quot;$CSOPORT&quot; --name &quot;$NEV-gepek&quot; --output none 2&gt;/dev/null; then</span>
+<span class="s">    az vmss create --resource-group &quot;$CSOPORT&quot; --name &quot;$NEV-gepek&quot; --location &quot;$REGIO&quot; --orchestration-mode Uniform --image &quot;$RENDSZER&quot; --vm-sku &quot;$MERET&quot; --instance-count &quot;$DB&quot; --admin-username azureuser --generate-ssh-keys \</span>
+<span class="s">        --upgrade-policy-mode Automatic --load-balancer &quot;$NEV-lb&quot; --lb-sku Standard --backend-pool-name &quot;$NEV-pool&quot; --public-ip-address &quot;$NEV-ip&quot; --nsg &quot;$NEV-nsg&quot; --custom-data indulo.txt --output none || exit 1</span>
+<span class="s">else az vmss scale --resource-group &quot;$CSOPORT&quot; --name &quot;$NEV-gepek&quot; --new-capacity &quot;$DB&quot; --output none; fi</span>
+<span class="c fej"># [-] Az elosztó: figyeli, melyik gép él, és szétosztja a 80-as portot</span>
+<span class="s">FE=$(az network lb show --resource-group &quot;$CSOPORT&quot; --name &quot;$NEV-lb&quot; --query &#x27;frontendIPConfigurations[0].name&#x27; --output tsv)</span>
+<span class="s">az network lb probe create --resource-group &quot;$CSOPORT&quot; --lb-name &quot;$NEV-lb&quot; --name el --protocol Http --port 80 --path / --output none</span>
+<span class="s">az network lb rule create --resource-group &quot;$CSOPORT&quot; --lb-name &quot;$NEV-lb&quot; --name web --protocol Tcp --frontend-port 80 --backend-port 80 --frontend-ip-name &quot;$FE&quot; --backend-pool-name &quot;$NEV-pool&quot; --probe-name el --output none</span>
+<span class="c fej"># [CEL_CPU MAX] Automatikus skálázás</span>
+<span class="jel o1">A</span><span class="o1">if [ -n &quot;$CEL_CPU&quot; ]; then</span>
+<span class="jel o1">A</span><span class="o1">    az monitor autoscale create --resource-group &quot;$CSOPORT&quot; --name &quot;$NEV-skala&quot; --resource &quot;$NEV-gepek&quot; --resource-type Microsoft.Compute/virtualMachineScaleSets --min-count &quot;$DB&quot; --max-count &quot;${MAX:-4}&quot; --count &quot;$DB&quot; --output none</span>
+<span class="jel o1">A</span><span class="o1">    az monitor autoscale rule create --resource-group &quot;$CSOPORT&quot; --autoscale-name &quot;$NEV-skala&quot; --condition &quot;Percentage CPU &gt; $CEL_CPU avg 5m&quot; --scale out 1 --output none</span>
+<span class="jel o1">A</span><span class="o1">    az monitor autoscale rule create --resource-group &quot;$CSOPORT&quot; --autoscale-name &quot;$NEV-skala&quot; --condition &quot;Percentage CPU &lt; $(( CEL_CPU / 2 )) avg 5m&quot; --scale in 1 --output none</span>
+<span class="jel o1">A</span><span class="o1">fi</span>
+<span class="c fej"># [-] Ellenőrzés</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">az vmss list-instances --resource-group &quot;$CSOPORT&quot; --name &quot;$NEV-gepek&quot; --query &#x27;[].{Gep:name,Allapot:provisioningState,Friss:latestModelApplied}&#x27; --output table</span>
+<span class="s">C=$(az network public-ip show --resource-group &quot;$CSOPORT&quot; --name &quot;$NEV-ip&quot; --query ipAddress --output tsv)</span>
+<span class="s">echo &quot;A gépek telepítésére várok (2-4 perc)…&quot;</span>
+<span class="s">for k in $(seq 48); do curl -sf -m 5 &quot;http://$C&quot; &gt;/dev/null &amp;&amp; break; sleep 5; done</span>
+<span class="s">for k in 1 2 3 4 5 6; do curl -s -m 5 &quot;http://$C&quot; | grep -o &#x27;&lt;p&gt;[^&lt;]*&#x27;; done</span>
+<span class="s">echo &quot;Böngészőben: http://$C&quot;</span>
+<span class="s burok">VEGE
+bash 08_terheles.sh 2&gt;&amp;1 | tee 08_terheles.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): legalább DB gép Succeeded · a cím többször meghívva más-más gépnevet mutat.</p>
+<h2 id="b9">9. FIGYELÉS, RIASZTÁS (AZURE MONITOR)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha riasztani kell magas terhelésnél vagy kiesésnél, vagy a gépet minden este le kell állítani.</p>
+<div class="blk sab S"><div class="lab"><span>AZURE CLOUD SHELL – 09_figyeles.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 09_figyeles.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 09_figyeles.sh - AZURE: figyelés, riasztás (Azure Monitor). Újra is futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">CSOPORT=&#x27;vizsga&#x27;</span><span class="c">                      # erőforráscsoport</span>
+<span class="s">GEP=&#x27;web1&#x27;</span><span class="c">                            # melyik gépet figyelje - a neve</span>
+<span class="s">CPU=&#x27;70&#x27;</span><span class="c">                              # riasszon, ha a processzor 5 perc átlagában ennyi % fölött van</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#EMAIL=&#x27;valaki@pelda.hu&#x27;<span class="c">              # ha e-mailt is küldjön</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#KIESES=&#x27;igen&#x27;<span class="c">                        # ha azt is jelezze, ha a gép nem elérhető</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#LEALLIT=&#x27;1900&#x27;<span class="c">                       # ha minden nap magától álljon le a gép - óra és perc (UTC, nálunk +1 vagy +2 óra)</span></span>
+<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#NAPLO=&#x27;igen&#x27;<span class="c">                         # ha a gép processzorának utolsó 3 órája is kell, 5 percenként</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="s">ID=$(az vm show --resource-group &quot;$CSOPORT&quot; --name &quot;$GEP&quot; --query id --output tsv)</span>
+<span class="s">[ -z &quot;$ID&quot; ] &amp;&amp; { echo &quot;NINCS ILYEN GÉP: $GEP&quot;; exit 1; }</span>
+<span class="s">KIT=()</span>
+<span class="jel o1">A</span><span class="o1"># [EMAIL] Kinek szóljon</span>
+<span class="jel o1">A</span><span class="o1">if [ -n &quot;$EMAIL&quot; ]; then</span>
+<span class="jel o1">A</span><span class="o1">    az monitor action-group create --resource-group &quot;$CSOPORT&quot; --name ertesites --short-name ertesites --action email felelos &quot;$EMAIL&quot; --output none</span>
+<span class="jel o1">A</span><span class="o1">    KIT=(--action ertesites)</span>
+<span class="jel o1">A</span><span class="o1">fi</span>
+<span class="c fej"># [CPU] Riasztás magas processzorterhelésnél</span>
+<span class="s">az monitor metrics alert create --resource-group &quot;$CSOPORT&quot; --name &quot;$GEP-cpu&quot; --scopes &quot;$ID&quot; --condition &quot;avg Percentage CPU &gt; $CPU&quot; --window-size 5m --evaluation-frequency 1m --severity 2 --description &quot;$GEP: a processzor $CPU % fölött&quot; &quot;${KIT[@]}&quot; --output none</span>
+<span class="jel o2">B</span><span class="o2"># [KIESES] Riasztás, ha a gép nem elérhető</span>
+<span class="jel o2">B</span><span class="o2">[ -n &quot;$KIESES&quot; ] &amp;&amp; az monitor metrics alert create --resource-group &quot;$CSOPORT&quot; --name &quot;$GEP-kieses&quot; --scopes &quot;$ID&quot; --condition &#x27;avg VmAvailabilityMetric &lt; 1&#x27; --window-size 5m --evaluation-frequency 1m --severity 1 --description &quot;$GEP nem elérhető&quot; &quot;${KIT[@]}&quot; --output none</span>
+<span class="jel o3">C</span><span class="o3"># [LEALLIT] Leállítás minden nap ugyanakkor</span>
+<span class="jel o3">C</span><span class="o3">[ -n &quot;$LEALLIT&quot; ] &amp;&amp; az vm auto-shutdown --resource-group &quot;$CSOPORT&quot; --name &quot;$GEP&quot; --time &quot;$LEALLIT&quot; --output none</span>
+<span class="c fej"># [-] Ellenőrzés</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">az monitor metrics alert list --resource-group &quot;$CSOPORT&quot; --query &#x27;[].{Riasztas:name,Bekapcsolva:enabled,Sulyossag:severity,Leiras:description}&#x27; --output table</span>
+<span class="jel o4">D</span><span class="o4"># [NAPLO] Az utolsó 3 óra</span>
+<span class="jel o4">D</span><span class="o4">[ -n &quot;$NAPLO&quot; ] &amp;&amp; az monitor metrics list --resource &quot;$ID&quot; --metric &#x27;Percentage CPU&#x27; --interval PT5M --offset 3h --aggregation Average --query &#x27;value[0].timeseries[0].data[].{Mikor:timeStamp,CPU:average}&#x27; --output table</span>
+<span class="jel o4">D</span><span class="o4">exit 0</span>
+<span class="s burok">VEGE
+bash 09_figyeles.sh 2&gt;&amp;1 | tee 09_figyeles.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a riasztások listája, Bekapcsolva: True.</p>
+<h2 id="b10">10. KONTÉNER GÉP NÉLKÜL (CONTAINER INSTANCES)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha egy kész képből (image) kell konténert futtatni, virtuális gép nélkül.</p>
+<div class="blk sab S"><div class="lab"><span>AZURE CLOUD SHELL – 10_kontener.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 10_kontener.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 10_kontener.sh - AZURE: konténer futtatása gép nélkül (Container Instances). Újra is futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">REGIO=&#x27;westeurope&#x27;</span><span class="c">                    # melyik régióban</span>
+<span class="s">CSOPORT=&#x27;vizsga&#x27;</span><span class="c">                      # erőforráscsoport</span>
+<span class="s">NEV=&#x27;web-kontener&#x27;</span><span class="c">                    # a konténer neve</span>
+<span class="s">KEP=&#x27;mcr.microsoft.com/azuredocs/aci-helloworld&#x27;</span><span class="c">   # melyik képből (image)</span>
+<span class="s">PORT=&#x27;80&#x27;</span><span class="c">                             # melyik porton érhető el</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#NEVCIM=&#x27;szk-kontener&#x27;<span class="c">                # ha neve is legyen az interneten (egyedinek kell lennie)</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#VALTOZOK=&#x27;NEV=Anna MOD=teszt&#x27;<span class="c">        # ha környezeti változókat kell átadni - NÉV=érték szóközzel</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#PARANCS=&#x27;uname -a&#x27;<span class="c">                   # ha futás közben egy parancsot is le kell benne futtatni</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="s">az group create --name &quot;$CSOPORT&quot; --location &quot;$REGIO&quot; --output none</span>
+<span class="s">OPC=()</span>
+<span class="jel o1">A</span><span class="o1"># [NEVCIM] Név az interneten</span>
+<span class="jel o1">A</span><span class="o1">[ -n &quot;$NEVCIM&quot; ] &amp;&amp; OPC+=(--dns-name-label &quot;$NEVCIM&quot;)</span>
+<span class="jel o2">B</span><span class="o2"># [VALTOZOK] Környezeti változók</span>
+<span class="jel o2">B</span><span class="o2">[ -n &quot;$VALTOZOK&quot; ] &amp;&amp; OPC+=(--environment-variables $VALTOZOK)</span>
+<span class="jel o2">B</span><span class="o2">az container create --resource-group &quot;$CSOPORT&quot; --name &quot;$NEV&quot; --location &quot;$REGIO&quot; --image &quot;$KEP&quot; --os-type Linux --cpu 1 --memory 1 --ports &quot;$PORT&quot; --ip-address Public --restart-policy OnFailure &quot;${OPC[@]}&quot; --output none || exit 1</span>
+<span class="jel o3">C</span><span class="o3"># [PARANCS] Parancs a futó konténerben</span>
+<span class="jel o3">C</span><span class="o3">[ -n &quot;$PARANCS&quot; ] &amp;&amp; az container exec --resource-group &quot;$CSOPORT&quot; --name &quot;$NEV&quot; --exec-command &quot;$PARANCS&quot;</span>
+<span class="c fej"># [-] Ellenőrzés</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">az container show --resource-group &quot;$CSOPORT&quot; --name &quot;$NEV&quot; --query &#x27;{Nev:name,Allapot:instanceView.state,IP:ipAddress.ip,Cimnev:ipAddress.fqdn,Kep:containers[0].image}&#x27; --output table</span>
+<span class="s">C=$(az container show --resource-group &quot;$CSOPORT&quot; --name &quot;$NEV&quot; --query ipAddress.ip --output tsv)</span>
+<span class="s">for k in $(seq 12); do curl -sf -m 5 &quot;http://$C:$PORT&quot; | head -c 300 | grep . &amp;&amp; break; sleep 5; done</span>
+<span class="s">echo; echo &quot;Böngészőben: http://$C:$PORT&quot;</span>
+<span class="s">az container logs --resource-group &quot;$CSOPORT&quot; --name &quot;$NEV&quot;</span>
+<span class="s burok">VEGE
+bash 10_kontener.sh 2&gt;&amp;1 | tee 10_kontener.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): Running · az oldal eleje · a konténer naplója.</p>
+<h2 id="b11">11. FELHASZNÁLÓK, JOGOK (ENTRA ID, RBAC)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha felhasználót, csoportot vagy jogot kell létrehozni. <b>Iskolai fiókban általában tiltott</b>, saját fiókban megy.</p>
+<div class="blk sab S"><div class="lab"><span>AZURE CLOUD SHELL – 11_jogok.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 11_jogok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 11_jogok.sh - AZURE: felhasználók, csoport (Microsoft Entra ID) és jogok (RBAC). Újra is futtatható. Saját fiókban megy, iskolai fiókban általában tiltott.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">CSOPORT=&#x27;vizsga&#x27;</span><span class="c">                      # erőforráscsoport: a jog csak erre szól</span>
+<span class="s">TAGOK_CSOPORTJA=&#x27;fejlesztok&#x27;</span><span class="c">          # a felhasználók csoportja; a jogot a csoport kapja, nem a felhasználó</span>
+<span class="s">FELHASZNALOK=&#x27;kiss.anna nagy.bela&#x27;</span><span class="c">    # a csoport tagjai, szóközzel</span>
+<span class="s">JELSZO=&#x27;Titok2026!&#x27;</span><span class="c">                   # az induló jelszavuk; első belépéskor cserélniük kell</span>
+<span class="s">SZEREP=&#x27;Reader&#x27;</span><span class="c">                       # Reader: csak néz · Contributor: mindent kezel, jogot nem oszt · Owner: minden · &#x27;Virtual Machine Contributor&#x27;: csak a gépeket kezeli</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#ELOFIZETES=&#x27;igen&#x27;<span class="c">                    # ha a jog az egész előfizetésre szóljon, ne csak a csoportra</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#ELVESZ=&#x27;Contributor&#x27;<span class="c">                 # ha egy korábban adott jogot vissza kell venni - a szerep neve</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="s">DOMAIN=$(az ad signed-in-user show --query userPrincipalName --output tsv | sed &#x27;s/.*@//&#x27;)</span>
+<span class="c fej"># [TAGOK_CSOPORTJA] A csoport</span>
+<span class="s">CSID=$(az ad group list --display-name &quot;$TAGOK_CSOPORTJA&quot; --query &#x27;[0].id&#x27; --output tsv)</span>
+<span class="s">[ -z &quot;$CSID&quot; ] &amp;&amp; CSID=$(az ad group create --display-name &quot;$TAGOK_CSOPORTJA&quot; --mail-nickname &quot;$TAGOK_CSOPORTJA&quot; --query id --output tsv)</span>
+<span class="c fej"># [FELHASZNALOK JELSZO] A felhasználók, és a tagságuk</span>
+<span class="s">for f in $FELHASZNALOK; do</span>
+<span class="s">    U=$(az ad user list --upn &quot;$f@$DOMAIN&quot; --query &#x27;[0].id&#x27; --output tsv)</span>
+<span class="s">    [ -z &quot;$U&quot; ] &amp;&amp; U=$(az ad user create --display-name &quot;$f&quot; --user-principal-name &quot;$f@$DOMAIN&quot; --password &quot;$JELSZO&quot; --force-change-password-next-sign-in true --query id --output tsv)</span>
+<span class="s">    [ &quot;$(az ad group member check --group &quot;$CSID&quot; --member-id &quot;$U&quot; --query value --output tsv)&quot; = true ] || az ad group member add --group &quot;$CSID&quot; --member-id &quot;$U&quot;</span>
+<span class="s">done</span>
+<span class="c fej"># [SZEREP] Mire szól a jog</span>
+<span class="s">MIRE=$(az group show --name &quot;$CSOPORT&quot; --query id --output tsv)</span>
+<span class="jel o1">A</span><span class="o1"># [ELOFIZETES] Az egész előfizetésre</span>
+<span class="jel o1">A</span><span class="o1">[ -n &quot;$ELOFIZETES&quot; ] &amp;&amp; MIRE=&quot;/subscriptions/$(az account show --query id --output tsv)&quot;</span>
+<span class="jel o1">A</span><span class="o1">az role assignment create --assignee-object-id &quot;$CSID&quot; --assignee-principal-type Group --role &quot;$SZEREP&quot; --scope &quot;$MIRE&quot; --output none</span>
+<span class="jel o2">B</span><span class="o2"># [ELVESZ] Jog visszavonása</span>
+<span class="jel o2">B</span><span class="o2">[ -n &quot;$ELVESZ&quot; ] &amp;&amp; az role assignment delete --assignee &quot;$CSID&quot; --role &quot;$ELVESZ&quot; --scope &quot;$MIRE&quot;</span>
+<span class="c fej"># [-] Ellenőrzés</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">az ad group member list --group &quot;$CSID&quot; --query &#x27;[].{Nev:displayName,Belepes:userPrincipalName}&#x27; --output table</span>
+<span class="s">az role assignment list --scope &quot;$MIRE&quot; --query &#x27;[].{Kinek:principalName,Szerep:roleDefinitionName,Mire:scope}&#x27; --output table</span>
+<span class="s burok">VEGE
+bash 11_jogok.sh 2&gt;&amp;1 | tee 11_jogok.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a csoport tagjai · ki milyen szerepet kapott, és mire.</p>
+<h2 id="b12">12. PARANCS, SZKRIPT FUTTATÁSA A FELHŐS GÉPEKEN<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha a felhőben lévő gép belső adatait kell lekérdezni, vagy szkriptet kell rajta futtatni. A <a href="../bash/osszefoglalo.html">Bash-jegyzet</a> bármelyik szkriptje futtatható vele. Nem kell hozzá nyitott port.</p>
+<div class="blk sab S"><div class="lab"><span>AZURE CLOUD SHELL – 12_tavoli.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 12_tavoli.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 12_tavoli.sh - AZURE: parancs vagy saját szkript futtatása a felhőben lévő gépeken, az eredmény fájlba. Újra is futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">CSOPORT=&#x27;vizsga&#x27;</span><span class="c">                      # erőforráscsoport</span>
+<span class="s">GEPEK=&#x27;web1&#x27;</span><span class="c">                          # melyik gépeken - nevek szóközzel</span>
+<span class="s">PARANCS=&#x27;hostname; uptime; free -h; df -h /; ip -br a&#x27;</span><span class="c">   # mit futtasson rajtuk (rootként; Windowson PowerShell-parancs)</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#SZKRIPT=&#x27;23_rendszerinfo.sh&#x27;<span class="c">         # ha egy egész szkript fusson - fájl (a Bash-jegyzet bármelyik blokkja jó)</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#WINDOWS=&#x27;igen&#x27;<span class="c">                       # ha a gépek windowsosak</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#TOMORIT=&#x27;igen&#x27;<span class="c">                       # ha az eredmény tömörítve is kell (.tar.gz)</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="s">KI=&quot;eredmeny_$(date +%Y-%m-%d_%H%M)&quot;; mkdir -p &quot;$KI&quot;</span>
+<span class="s">printf &#x27;%s\n&#x27; &quot;$PARANCS&quot; &gt; &quot;$KI/futtat.txt&quot;</span>
+<span class="jel o1">A</span><span class="o1"># [SZKRIPT] Egész szkript</span>
+<span class="jel o1">A</span><span class="o1">[ -n &quot;$SZKRIPT&quot; ] &amp;&amp; cp &quot;$SZKRIPT&quot; &quot;$KI/futtat.txt&quot;</span>
+<span class="jel o1">A</span><span class="o1">MOD=RunShellScript</span>
+<span class="jel o2">B</span><span class="o2"># [WINDOWS] Windowson PowerShell fut</span>
+<span class="jel o2">B</span><span class="o2">[ -n &quot;$WINDOWS&quot; ] &amp;&amp; MOD=RunPowerShellScript</span>
+<span class="c fej"># [GEPEK PARANCS] Gépenként: SSH és nyitott port nélkül, az Azure ügynökén át (gépenként kb. fél perc)</span>
+<span class="s">for g in $GEPEK; do</span>
+<span class="s">    echo &quot;=== $g&quot;</span>
+<span class="s">    az vm run-command invoke --resource-group &quot;$CSOPORT&quot; --name &quot;$g&quot; --command-id &quot;$MOD&quot; --scripts &quot;@$KI/futtat.txt&quot; --query &#x27;value[].message&#x27; --output tsv | tee &quot;$KI/$g.txt&quot;</span>
+<span class="s">done</span>
+<span class="jel o3">C</span><span class="o3"># [TOMORIT] Tömörítve</span>
+<span class="jel o3">C</span><span class="o3">[ -n &quot;$TOMORIT&quot; ] &amp;&amp; tar -czf &quot;$KI.tar.gz&quot; &quot;$KI&quot; &amp;&amp; ls -lh &quot;$KI.tar.gz&quot;</span>
+<span class="c fej"># [-] Ellenőrzés</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">ls -lh &quot;$KI&quot;</span>
+<span class="s burok">VEGE
+bash 12_tavoli.sh 2&gt;&amp;1 | tee 12_tavoli.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): gépenként a [stdout] alatt a parancsok kimenete · a mentett fájlok listája.</p>
+<h2 id="b13">13. LEÁLLÍTÁS, INDÍTÁS, TÖRLÉS<a class="fel" href="#kereso">↑ kereső</a></h2><p><b>A végén mindig futtasd le</b>: kikapcsolt sorokkal csak megmutatja, mi van még. Törölni csak azt törli, amit bekapcsolsz. A legegyszerűbb takarítás: MINDENT_TOROL.</p>
+<div class="blk sab S"><div class="lab"><span>AZURE CLOUD SHELL – 13_torles.sh</span><button type="button">Másolás</button></div><pre><span class="s burok">cat &gt; 13_torles.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 13_torles.sh - AZURE: leállítás, indítás, törlés. Alapból csak megmutatja, mi fut; csak azt törli, amit bekapcsolsz.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">CSOPORT=&#x27;vizsga&#x27;</span><span class="c">                      # erőforráscsoport</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#LEALLIT=&#x27;web1&#x27;<span class="c">                       # ha gépet kell leállítani úgy, hogy ne kerüljön pénzbe (a lemeze megmarad) - nevek szóközzel</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#INDIT=&#x27;web1&#x27;<span class="c">                         # ha leállított gépet kell elindítani - nevek szóközzel</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#GEP_TORLES=&#x27;web1 web2&#x27;<span class="c">               # ha gépet kell véglegesen törölni, a lemezével, címével, tűzfalával - nevek szóközzel</span></span>
+<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#LEMEZ_TORLES=&#x27;adat&#x27;<span class="c">                  # ha adatlemezt kell törölni - nevek szóközzel</span></span>
+<button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">E</button><span class="o5 ki">#MINDENT_TOROL=&#x27;igen&#x27;<span class="c">                 # ha az egész erőforráscsoport törölhető, mindennel, ami benne van (10 perc is lehet)</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="jel o1">A</span><span class="o1"># [LEALLIT] Leállítás: a deallocate után nem fizetsz a gépért (a sima stop után igen!)</span>
+<span class="jel o1">A</span><span class="o1">for g in $LEALLIT; do az vm deallocate --resource-group &quot;$CSOPORT&quot; --name &quot;$g&quot; --output none; done</span>
+<span class="jel o2">B</span><span class="o2"># [INDIT] Indítás</span>
+<span class="jel o2">B</span><span class="o2">for g in $INDIT; do az vm start --resource-group &quot;$CSOPORT&quot; --name &quot;$g&quot; --output none; done</span>
+<span class="jel o3">C</span><span class="o3"># [GEP_TORLES] A gép és ami hozzá tartozott</span>
+<span class="jel o3">C</span><span class="o3">for g in $GEP_TORLES; do</span>
+<span class="jel o3">C</span><span class="o3">    D=$(az vm show --resource-group &quot;$CSOPORT&quot; --name &quot;$g&quot; --query storageProfile.osDisk.managedDisk.id --output tsv)</span>
+<span class="jel o3">C</span><span class="o3">    K=$(az vm show --resource-group &quot;$CSOPORT&quot; --name &quot;$g&quot; --query &#x27;networkProfile.networkInterfaces[0].id&#x27; --output tsv)</span>
+<span class="jel o3">C</span><span class="o3">    [ -z &quot;$K&quot; ] &amp;&amp; { echo &quot;NINCS ILYEN GÉP: $g&quot;; continue; }</span>
+<span class="jel o3">C</span><span class="o3">    az vm delete --resource-group &quot;$CSOPORT&quot; --name &quot;$g&quot; --yes --output none</span>
+<span class="jel o3">C</span><span class="o3">    az network nic delete --ids &quot;$K&quot;</span>
+<span class="jel o3">C</span><span class="o3">    az network public-ip delete --resource-group &quot;$CSOPORT&quot; --name &quot;$g-ip&quot; 2&gt;/dev/null</span>
+<span class="jel o3">C</span><span class="o3">    az network nsg delete --resource-group &quot;$CSOPORT&quot; --name &quot;$g-nsg&quot; 2&gt;/dev/null</span>
+<span class="jel o3">C</span><span class="o3">    [ -n &quot;$D&quot; ] &amp;&amp; az disk delete --ids &quot;$D&quot; --yes --output none</span>
+<span class="jel o3">C</span><span class="o3">done</span>
+<span class="jel o4">D</span><span class="o4"># [LEMEZ_TORLES] Adatlemez (előbb le kell venni a gépről, vagy a gépet törölni)</span>
+<span class="jel o4">D</span><span class="o4">for l in $LEMEZ_TORLES; do</span>
+<span class="jel o4">D</span><span class="o4">    G=$(az disk show --resource-group &quot;$CSOPORT&quot; --name &quot;$l&quot; --query managedBy --output tsv)</span>
+<span class="jel o4">D</span><span class="o4">    [ -n &quot;$G&quot; ] &amp;&amp; az vm disk detach --resource-group &quot;$CSOPORT&quot; --vm-name &quot;${G##*/}&quot; --name &quot;$l&quot; --output none</span>
+<span class="jel o4">D</span><span class="o4">    az disk delete --resource-group &quot;$CSOPORT&quot; --name &quot;$l&quot; --yes --output none</span>
+<span class="jel o4">D</span><span class="o4">done</span>
+<span class="jel o5">E</span><span class="o5"># [MINDENT_TOROL] Az egész csoport</span>
+<span class="jel o5">E</span><span class="o5">[ -n &quot;$MINDENT_TOROL&quot; ] &amp;&amp; az group delete --name &quot;$CSOPORT&quot; --yes</span>
+<span class="c fej"># [-] Ellenőrzés: mi maradt</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">az group list --query &#x27;[].{Csoport:name,Regio:location,Allapot:properties.provisioningState}&#x27; --output table</span>
+<span class="s">az vm list --show-details --query &#x27;[].{Gep:name,Csoport:resourceGroup,Allapot:powerState}&#x27; --output table</span>
+<span class="s">az resource list --query &#x27;[].{Nev:name,Tipus:type,Csoport:resourceGroup}&#x27; --output table</span>
+<span class="s burok">VEGE
+bash 13_torles.sh 2&gt;&amp;1 | tee 13_torles.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a listákban csak az marad, amire még szükséged van.</p>
+<h2 id="hibak">14. GYAKORI HIBÁK<a class="fel" href="#kereso">↑ kereső</a></h2>
+<div style="overflow-x:auto"><table class="t" style="width:100%"><tr><th>Hibaüzenet</th><th>Miért?</th><th>Megoldás</th></tr><tr><td><b>RequestDisallowedByAzure, RequestDisallowedByPolicy</b></td><td>az előfizetés ezt a régiót nem engedi (diák- és próbafióknál gyakori)</td><td>más REGIO; az engedélyezettek listája: 0. pont, utolsó sor</td></tr><tr><td><b>SkuNotAvailable</b></td><td>ebben a régióban most nincs ilyen méretű gép</td><td>MERET='Standard_B2s' vagy más REGIO</td></tr><tr><td><b>QuotaExceeded</b></td><td>elfogyott a keret (processzormagok, címek)</td><td>kisebb MERET, vagy a 13. blokkal törölj felesleges gépet</td></tr><tr><td><b>MissingSubscriptionRegistration</b></td><td>a szolgáltatás még nincs bekapcsolva az előfizetésben</td><td><code>az provider register --wait --namespace Microsoft.Compute</code> (a hibaüzenetben lévő névvel)</td></tr><tr><td><b>InvalidResourceGroupLocation</b></td><td>ilyen nevű csoport már van, másik régióban</td><td>ugyanaz a REGIO, vagy más CSOPORT</td></tr><tr><td><b>StorageAccountAlreadyTaken, DnsRecordInUse</b></td><td>ezt a nevet a világon már más használja</td><td>más FIOK, NEVCIM</td></tr><tr><td><b>ResourceNotFound, ResourceGroupNotFound</b></td><td>nincs ilyen nevű, vagy másik csoportban van</td><td>CSOPORT, NEV ellenőrzése az 1. blokkal</td></tr><tr><td><b>AuthorizationFailed</b></td><td>nincs jogod hozzá ebben az előfizetésben</td><td>jó előfizetés van kiválasztva? <code>az account list --output table</code></td></tr><tr><td><b>Please run &#x27;az login&#x27;</b></td><td>lejárt a belépés</td><td>Cloud Shell: zárd be, és nyisd meg újra</td></tr><tr><td><b>ssh: Connection timed out</b></td><td>a 22-es port nincs nyitva, vagy a gépnek nincs nyilvános címe</td><td>3. blokk: PORTOK, GEP · vagy SSH nélkül a 12. blokk</td></tr><tr><td><b>ssh: Permission denied (publickey)</b></td><td>nem ott vagy, ahol a kulcs készült, vagy rossz a név</td><td>ugyanaz a Cloud Shell, <b>azureuser</b> · vagy a 12. blokk</td></tr><tr><td><b>password must be between 12-72 characters</b></td><td>gyenge a jelszó</td><td>legalább 12 karakter, nagybetű, kisbetű, szám</td></tr></table></div>
+<h2 id="b15">15. MI MINEK FELEL MEG?<a class="fel" href="#kereso">↑ kereső</a></h2><p>AWS – Azure – saját gép egymás mellett: <a href="../aws/osszefoglalo.html#b15">AWS-jegyzet, 15. pont</a>. Elmélet röviden: <a href="../aws/osszefoglalo.html#b16">16. pont</a>.</p>
+<script>
+(function(){
+ function sor(l){var m=l.match(/^(.*?\S)(\s{2,}# .*)$/);function e(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}return m?e(m[1])+'<span class="c">'+e(m[2])+'</span>':e(l)}
+ document.querySelectorAll('.kap').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();
+  var v=b.nextElementSibling,t=v.textContent.replace(/\u00a0/g,' ').split('\n'),be=t[0].charAt(0)!=='#';
+  t=t.map(function(l){return be?'#'+l:l.replace(/^#/,'')});
+  v.innerHTML=t.map(sor).join('\n');b.classList.toggle('be',!be);v.classList.toggle('ki',be);
+  b.title=be?'Kikapcsolva - kattints, ha a feladat kéri':'Bekapcsolva - kattints, ha mégsem kell';
+ })});
+ document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+  var p=b.closest('.blk').querySelector('pre').cloneNode(true);
+  p.querySelectorAll('.kap,.jel').forEach(function(x){x.remove()});p.querySelectorAll('br').forEach(function(x){x.replaceWith('\n')});
+  var t=p.textContent.replace(/\u00a0/g,' ');
+  function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+  function fb(){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()}
+  try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}
+ })});
+})();
+</script><script src="../szukito.js"></script><script src="../megoldas.js"></script><script>(function(){var i=document.getElementById('ker');if(!i)return;var N=function(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')};
+var r=[].slice.call(document.querySelectorAll('.ker tbody tr')).map(function(t){return[t,N(t.getAttribute('data-k'))]});
+i.addEventListener('input',function(){var w=N(i.value).split(/\s+/).filter(Boolean);r.forEach(function(x){x[0].style.display=w.every(function(q){return x[1].indexOf(q)>=0})?'':'none'})})})();</script></body></html>

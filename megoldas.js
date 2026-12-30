@@ -39,7 +39,7 @@
     var L = sorok(blk.querySelector('pre')), t = L.filter(function (x) { return !x.b; }).map(function (x) { return x.s; }).join('\n').replace(/^\n+|\s+$/g, '');
     var burok = L.filter(function (x) { return x.b; }).map(function (x) { return x.s; }).join('\n'), ps = /^#?\$[A-Z][A-Z0-9_]*=/m.test(t), m = /([\w-]+\.(?:sh|ps1))/.exec(burok);
     try { t = window.szukit(t, ps ? 'ps' : 'bash'); } catch (e) { if (window.console) console.warn('Teljes szkript kerül be:', e.message); }
-    if (m) t = t.replace(/^((?:#!.*\n)?# .*)$/m, '$1\n# Futtatás: ' + (ps ? 'rendszergazdai PowerShell: Set-ExecutionPolicy Bypass -Scope Process -Force; .\\' : /sudo/.test(burok) ? 'sudo bash ' : 'AWS CloudShell: bash ') + m[1]);
+    if (m) t = t.replace(/^((?:#!.*\n)?# .*)$/m, '$1\n# Futtatás: ' + (ps ? 'rendszergazdai PowerShell: Set-ExecutionPolicy Bypass -Scope Process -Force; .\\' : /sudo/.test(burok) ? 'sudo bash ' : /AZURE/.test((blk.querySelector('.lab span') || blk).textContent) ? 'Azure Cloud Shell: bash ' : 'AWS CloudShell: bash ') + m[1]);
     return t;
   }
 
