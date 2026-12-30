@@ -195,6 +195,19 @@ ol.lep li{margin:4px 0} @media print{#ker,.fel{display:none}.kt{max-height:none}
 <tr data-k="több mappa mentése forras vesszővel egymás után"><td class="be">több mappa mentése</td><td><a href="#b16" style="text-decoration:none"><span class="p alap">16. blokk: FORRAS</span></a> <span class="hogy">vesszővel egymás után</span></td></tr>
 <tr data-k="ha minden nap magától is fusson - óra:perc (több időpont vesszővel) idozites időzítés naponta"><td class="be">ha minden nap magától is fusson</td><td><a href="#b16" style="text-decoration:none"><span class="p o1">16. blokk, A: IDOZITES</span></a></td></tr>
 <tr data-k="ha a rendszerállapotot (system state, benne az ad) is menteni kell rendszer "><td class="be">ha a rendszerállapotot</td><td><a href="#b16" style="text-decoration:none"><span class="p o2">16. blokk, B: RENDSZER</span></a></td></tr>
+<tr class="fo" data-k="tömörítés (zip) tömörítés tömörít tömörített zip csomag archívum archiválás kicsomagolás kibontás compress-archive expand-archive dátum log"><td><a href="#b16b">16/B. TÖMÖRÍTÉS (ZIP)</a></td><td class="vS">MIT, HOVA</td></tr>
+<tr data-k="ha több mappát vagy fájlt kell egy zipbe tenni mit vesszővel egymás után"><td class="be">ha több mappát vagy fájlt kell egy zipbe tenni</td><td><a href="#b16b" style="text-decoration:none"><span class="p alap">16/B. blokk: MIT</span></a> <span class="hogy">vesszővel egymás után</span></td></tr>
+<tr data-k="ha a feladat megadja a zip nevét - név (a dátum magától mögé kerül) nev "><td class="be">ha a feladat megadja a zip nevét</td><td><a href="#b16b" style="text-decoration:none"><span class="p o1">16/B. blokk, A: NEV</span></a></td></tr>
+<tr data-k="ha a zip nevében ne legyen dátum datum_nelkul dátum"><td class="be">ha a zip nevében NE legyen dátum</td><td><a href="#b16b" style="text-decoration:none"><span class="p o2">16/B. blokk, B: DATUM_NELKUL</span></a></td></tr>
+<tr data-k="ha csak bizonyos fájltípusok kellenek bele - kiterjesztések szóközzel csak_ezek kiterjesztés log txt"><td class="be">ha csak bizonyos fájltípusok kellenek bele</td><td><a href="#b16b" style="text-decoration:none"><span class="p o3">16/B. blokk, C: CSAK_EZEK</span></a></td></tr>
+<tr data-k="ha egy link mindig a legfrissebb zipre mutasson - a link neve link szimbolikus link"><td class="be">ha egy link mindig a legfrissebb zipre mutasson</td><td><a href="#b16b" style="text-decoration:none"><span class="p o4">16/B. blokk, D: LINK</span></a></td></tr>
+<tr data-k="ha a régi zipeket törölni kell - ennyi napnál régebbieket megtart_nap régi mentések törlése"><td class="be">ha a régi zipeket törölni kell</td><td><a href="#b16b" style="text-decoration:none"><span class="p o5">16/B. blokk, E: MEGTART_NAP</span></a></td></tr>
+<tr data-k="ha ki is kell csomagolni - mappa kicsomagol kibontás expand-archive"><td class="be">ha ki is kell csomagolni</td><td><a href="#b16b" style="text-decoration:none"><span class="p o6">16/B. blokk, F: KICSOMAGOL</span></a></td></tr>
+<tr data-k="ha minden nap magától is fusson - óra:perc idozites időzítés naponta"><td class="be">ha minden nap magától is fusson</td><td><a href="#b16b" style="text-decoration:none"><span class="p o7">16/B. blokk, G: IDOZITES</span></a></td></tr>
+<tr class="fo" data-k="hard link, szimbolikus link, parancsikon link linkek hard link kemény szimbolikus soft symlink symbolic mklink parancsikon ikon asztal lnk"><td><a href="#b16c">16/C. HARD LINK, SZIMBOLIKUS LINK, PARANCSIKON</a></td><td class="vS">nincs mit kitölteni</td></tr>
+<tr data-k="ha hard link kell - csak fájlra, és csak ugyanazon a meghajtón hardlink kemény hard link"><td class="be">ha hard link kell</td><td><a href="#b16c" style="text-decoration:none"><span class="p o1">16/C. blokk, A: HARDLINK</span></a></td></tr>
+<tr data-k="ha szimbolikus link kell - fájlra, mappára, másik meghajtóra is symlink szimbolikus soft link symlink"><td class="be">ha szimbolikus link kell</td><td><a href="#b16c" style="text-decoration:none"><span class="p o2">16/C. blokk, B: SYMLINK</span></a></td></tr>
+<tr data-k="ha parancsikon kell (itt: mindenki asztalára) - a vége .lnk parancsikon ikon asztal shortcut"><td class="be">ha parancsikon kell</td><td><a href="#b16c" style="text-decoration:none"><span class="p o3">16/C. blokk, C: PARANCSIKON</span></a></td></tr>
 <tr class="fo" data-k="riport, ütemezett feladat riport jelentés ütemezett feladat task scheduler csv szolgáltatás"><td><a href="#b17">17. RIPORT, ÜTEMEZETT FELADAT</a></td><td class="vS">NEV, KIMENET, PARANCSOK, IDO</td></tr>
 <tr data-k="ha csak bizonyos napokon fusson - monday tuesday wednesday thursday friday saturday sunday (vesszővel több is) napok "><td class="be">ha csak bizonyos napokon fusson</td><td><a href="#b17" style="text-decoration:none"><span class="p o1">17. blokk, A: NAPOK</span></a></td></tr>
 <tr data-k="ha (is) a gép indulásakor fusson indulaskor "><td class="be">ha</td><td><a href="#b17" style="text-decoration:none"><span class="p o2">17. blokk, B: INDULASKOR</span></a></td></tr>
@@ -244,7 +257,7 @@ ol.lep li{margin:4px 0} @media print{#ker,.fel{display:none}.kt{max-height:none}
 <tr data-k="ha csv-fájl kell (nev;ertek soronként) - fájl csv "><td class="be">ha CSV-fájl kell</td><td><a href="#b23" style="text-decoration:none"><span class="p o5">23. blokk, M: CSV</span></a></td></tr>
 <tr data-k="ha weboldalként is kell - fájl html "><td class="be">ha weboldalként is kell</td><td><a href="#b23" style="text-decoration:none"><span class="p o6">23. blokk, N: HTML</span></a></td></tr></tbody></table></div>
 <h2>SORREND VIZSGÁN (30 PERC)</h2>
-<p><b>Szerver:</b> 0. munkamappa → <a href="#b1">1. alap</a> (újraindul) → <a href="#b1b">1/B tartomány</a> (újraindul) → <a href="#b2">2. felhasználók</a> → <a href="#b3">3. szabályok</a> → <a href="#b4">4–6. lemez</a> → <a href="#b7">7. mappák</a> → <a href="#b8">8. DNS</a> → <a href="#b9">9. DHCP</a> → <a href="#b10">10. NAT</a> → <a href="#b11">11–14. web, FTP, idő, távelérés</a> → <a href="#b15">15. tűzfal</a> → <a href="#b16">16–18. mentés, riport</a> → <a href="#b22">22. ellenőrzés</a><br><b>Kliens:</b> 0. munkamappa → <a href="#b1">1. alap</a> (újraindul) → <a href="#b1c">1/C tartományba</a> (újraindul) → belépés a felhasználóval → <a href="#b19">19. meghajtók</a> → <a href="#b20">20. távoli</a> → <a href="#b21">21. minden próba</a></p>
+<p><b>Szerver:</b> 0. munkamappa → <a href="#b1">1. alap</a> (újraindul) → <a href="#b1b">1/B tartomány</a> (újraindul) → <a href="#b2">2. felhasználók</a> → <a href="#b3">3. szabályok</a> → <a href="#b4">4–6. lemez</a> → <a href="#b7">7. mappák</a> → <a href="#b8">8. DNS</a> → <a href="#b9">9. DHCP</a> → <a href="#b10">10. NAT</a> → <a href="#b11">11–14. web, FTP, idő, távelérés</a> → <a href="#b16">16–18. mentés, tömörítés, riport</a> → <b><a href="#b15">15. tűzfal utoljára</a></b> → <a href="#b22">22. ellenőrzés</a><br><b>Kliens:</b> 0. munkamappa → <a href="#b1">1. alap</a> (újraindul) → <a href="#b1c">1/C tartományba</a> (újraindul) → belépés a felhasználóval → <a href="#b19">19. meghajtók</a> → <a href="#b20">20. távoli</a> → <a href="#b21">21. minden próba</a></p>
 <h2>0. A LEGELEJE: MUNKAMAPPA</h2><p>Start gombon jobb klikk → <b>Terminal (Admin)</b>. A szerveren és a kliensen is ez az első. Minden blokk első sora magától ebbe a mappába lép, újraindítás után is.</p>
 <div class="blk S"><div class="lab"><span>SZERVER / KLIENS – munkamappa, egyszer</span><button type="button">Másolás</button></div><pre><span class="s">Set-TimeZone -Id &#x27;Central Europe Standard Time&#x27;     </span><span class="c"># előbb, hogy a dátum (a mappa neve) jó legyen</span>
 <span class="s">$mappa = &quot;C:\SZK-$(Get-Date -Format &#x27;yyyyMMdd&#x27;)&quot;     </span><span class="c"># SZK = monogram</span>
@@ -1120,7 +1133,8 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\09_dhcp.ps1 *&gt;&amp;1 | Te
 <span class="jel o2">B</span><span class="o2"># [RRAS] NAT az Útválasztás és távelérés szolgáltatással</span>
 <span class="jel o2">B</span><span class="o2">if ($RRAS) {</span>
 <span class="jel o2">B</span><span class="o2">    Install-RemoteAccess -VpnType RoutingOnly</span>
-<span class="jel o2">B</span><span class="o2">    netsh routing ip nat install</span>
+<span class="jel o2">B</span><span class="o2">    netsh routing ip nat install | Out-Null</span>
+<span class="jel o2">B</span><span class="o2">    foreach ($k in $KULSO, $BELSO) { netsh routing ip nat delete interface name=&quot;$k&quot; | Out-Null }<span class="c">      # a korábbi beállítás és porttovábbítás törlése</span></span>
 <span class="jel o2">B</span><span class="o2">    netsh routing ip nat add interface name=&quot;$KULSO&quot; mode=full | Out-Null</span>
 <span class="jel o2">B</span><span class="o2">    netsh routing ip nat add interface name=&quot;$BELSO&quot; mode=private | Out-Null</span>
 <span class="jel o2">B</span><span class="o2">    Restart-Service RemoteAccess</span>
@@ -1337,7 +1351,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\13_ido.ps1 *&gt;&amp;1 | Tee
 Set-ExecutionPolicy Bypass -Scope Process -Force; .\14_tavoli_eleres.ps1 *&gt;&amp;1 | Tee-Object 14_tavoli_eleres.log</span></pre></div>
 <p><b>Elvárt a végén</b> (az ELLENORZES után): a figyelő portok (3389, 5985, 22) · a szolgáltatások Running.</p>
 <p class="jo">✔ Gyakorló feladatban is szerepelt: RDP: Gyak6, WinRM: Gyak8.</p>
-<h2 id="b15">15. TŰZFAL<a class="fel" href="#kereso">↑ kereső</a></h2><p>Szabályok a szerveren vagy a kliensen. A szerepkörök (AD, DNS, DHCP, megosztás, web) a saját szabályaikat maguk engedélyezik: azokat ide nem kell felvenni.</p>
+<h2 id="b15">15. TŰZFAL<a class="fel" href="#kereso">↑ kereső</a></h2><p><b>A szerveren mindig utoljára.</b> Egy új megosztás vagy szerepkör visszakapcsol gyári szabályokat, például a pinget. A szerepkörök (AD, DNS, DHCP, megosztás, web) a saját szabályaikat maguk engedélyezik: azokat ide nem kell felvenni.</p>
 <div class="blk sab S"><div class="lab"><span>SZERVER / KLIENS – 15_tuzfal.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
 <span class="s burok">@&#x27;</span>
 <span class="c"># 15_tuzfal.ps1 - SZERVER vagy KLIENS: tűzfalszabályok. Újra is futtatható.</span>
@@ -1418,6 +1432,105 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\16_mentes.ps1 *&gt;&amp;1 | 
 <p><b>Elvárt a végén</b> (az ELLENORZES után): LastBackupResultHR 0 · JobState · a WindowsImageBackup mappa.</p>
 <p class="jo">✔ Gyakorló feladatban is szerepelt: Gyak7.</p>
 <p class="pr">⚠ Ez a lehetőség még nem futott: RENDSZER (a rendszerállapot mentése sok helyet és időt kér).</p>
+<h2 id="b16b">16/B. TÖMÖRÍTÉS (ZIP)<a class="fel" href="#kereso">↑ kereső</a></h2><p><b>Vizsgán szinte minden feladatban van tömörítés.</b> Egy mappa vagy fájl egy zipbe, dátummal a nevében. (2 GB-nál nagyobb fájlt a Compress-Archive nem tud.)</p>
+<div class="blk sab S"><div class="lab"><span>SZERVER / KLIENS – 16b_tomorites.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
+<span class="c"># 16b_tomorites.ps1 - SZERVER vagy KLIENS: tömörítés (zip) dátummal, kicsomagolás, időzítés. Újra is futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">$MIT=&#x27;C:\Ceg&#x27;</span><span class="c">                         # mit tömörítsen - mappa vagy fájl (több is vesszővel)</span>
+<span class="s">$HOVA=&#x27;C:\Mentes&#x27;</span><span class="c">                     # ebbe a mappába kerül a zip, a neve: Ceg_2027-03-13.zip</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#$NEV=&#x27;ceg_mentes&#x27;<span class="c">                    # ha a feladat megadja a zip nevét - név (a dátum magától mögé kerül)</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#$DATUM_NELKUL=&#x27;igen&#x27;<span class="c">                 # ha a zip nevében NE legyen dátum</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#$CSAK_EZEK=&#x27;txt log csv&#x27;<span class="c">             # ha csak bizonyos fájltípusok kellenek bele - kiterjesztések szóközzel</span></span>
+<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#$LINK=&#x27;legutobbi.zip&#x27;<span class="c">                # ha egy link mindig a legfrissebb zipre mutasson - a link neve</span></span>
+<button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">E</button><span class="o5 ki">#$MEGTART_NAP=14<span class="c">                      # ha a régi zipeket törölni kell - ennyi napnál régebbieket</span></span>
+<button type="button" class="kap o6" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">F</button><span class="o6 ki">#$KICSOMAGOL=&#x27;C:\Vissza&#x27;<span class="c">              # ha ki is kell csomagolni - mappa</span></span>
+<button type="button" class="kap o7" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">G</button><span class="o7 ki">#$IDOZITES=&#x27;18:00&#x27;<span class="c">                    # ha minden nap magától is fusson - óra:perc</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="c fej"># [MIT] Mit tömörítünk</span>
+<span class="s">$MIBOL = $MIT -split &#x27;\s*,\s*&#x27;</span>
+<span class="jel o3">C</span><span class="o3"># [CSAK_EZEK] Csak a megadott fájltípusok, az almappákból is: válogatott másolat készül róluk</span>
+<span class="jel o3">C</span><span class="o3">if ($CSAK_EZEK) {</span>
+<span class="jel o3">C</span><span class="o3">    $T = &quot;$env:TEMP\valogatott&quot;; Remove-Item $T -Recurse -Force -ErrorAction SilentlyContinue</span>
+<span class="jel o3">C</span><span class="o3">    $MIBOL = @(foreach ($m in $MIBOL) { $c = &quot;$T\$(Split-Path $m -Leaf)&quot;; robocopy $m $c ($CSAK_EZEK -split &#x27;\s+&#x27; | ForEach-Object { &quot;*.$_&quot; }) /S /NJH /NJS /NFL /NDL /NP | Out-Null; $c })</span>
+<span class="jel o3">C</span><span class="o3">}</span>
+<span class="c fej"># [NEV DATUM_NELKUL] A zip neve: a mappa neve (vagy a megadott név) és a mai dátum</span>
+<span class="s">$ZNEV = (Split-Path $MIBOL[0] -Leaf) -replace &#x27;\.\w+$&#x27;</span>
+<span class="jel o1">A</span><span class="s">if (<span class="tok o1">$NEV</span>) { $ZNEV = <span class="tok o1">$NEV</span> }</span>
+<span class="s">$F = &quot;$HOVA\${ZNEV}_$(Get-Date -Format &#x27;yyyy-MM-dd&#x27;).zip&quot;</span>
+<span class="jel o2">B</span><span class="s">if (<span class="tok o2">$DATUM_NELKUL</span>) { $F = &quot;$HOVA\$ZNEV.zip&quot; }</span>
+<span class="c fej"># [HOVA] Tömörítés; az azonos nevűt felülírja</span>
+<span class="s">New-Item -ItemType Directory -Path $HOVA -Force | Out-Null</span>
+<span class="s">Compress-Archive -Path $MIBOL -DestinationPath $F -Force</span>
+<span class="jel o4">D</span><span class="o4"># [LINK] A link mindig a legfrissebb zipre mutat</span>
+<span class="jel o4">D</span><span class="o4">if ($LINK) { Remove-Item &quot;$HOVA\$LINK&quot; -Force -ErrorAction SilentlyContinue; New-Item -ItemType SymbolicLink -Path &quot;$HOVA\$LINK&quot; -Target $F | Out-Null }</span>
+<span class="jel o5">E</span><span class="o5"># [MEGTART_NAP] A régi zipek törlése</span>
+<span class="jel o5">E</span><span class="o5">if ($MEGTART_NAP) { Get-ChildItem $HOVA -Filter *.zip | Where-Object LastWriteTime -lt (Get-Date).AddDays(-$MEGTART_NAP) | Remove-Item -Force }</span>
+<span class="jel o6">F</span><span class="o6"># [KICSOMAGOL] Kicsomagolás</span>
+<span class="jel o6">F</span><span class="o6">if ($KICSOMAGOL) { Expand-Archive -Path $F -DestinationPath $KICSOMAGOL -Force }</span>
+<span class="jel o7">G</span><span class="o7"># [IDOZITES] Minden nap magától is: az ütemező ennek a szkriptnek a másolatát futtatja, a SYSTEM nevében</span>
+<span class="jel o7">G</span><span class="o7">if ($IDOZITES -and $PSCommandPath -notlike &#x27;C:\Szkriptek\*&#x27;) {</span>
+<span class="jel o7">G</span><span class="o7">    $SZKRIPT = &#x27;C:\Szkriptek\tomorites.ps1&#x27;</span>
+<span class="jel o7">G</span><span class="o7">    New-Item -ItemType Directory -Path C:\Szkriptek -Force | Out-Null</span>
+<span class="jel o7">G</span><span class="o7">    Copy-Item $PSCommandPath $SZKRIPT -Force</span>
+<span class="jel o7">G</span><span class="o7">    $FUTTAT = New-ScheduledTaskAction -Execute &#x27;PowerShell.exe&#x27; -Argument &quot;-NoProfile -ExecutionPolicy Bypass -File $SZKRIPT&quot;</span>
+<span class="jel o7">G</span><span class="o7">    $KI = New-ScheduledTaskPrincipal -UserId &#x27;SYSTEM&#x27; -LogonType ServiceAccount -RunLevel Highest</span>
+<span class="jel o7">G</span><span class="o7">    Register-ScheduledTask -TaskName &#x27;Tomorites&#x27; -Action $FUTTAT -Trigger (New-ScheduledTaskTrigger -Daily -At $IDOZITES) -Principal $KI -Force | Out-Null</span>
+<span class="jel o7">G</span><span class="o7">}</span>
+<span class="c fej"># [-] Ellenőrzés: a zipek, és a tartalom kicsomagolás nélkül</span>
+<span class="s">&#x27;== ELLENORZES ==&#x27;</span>
+<span class="s">Get-ChildItem $HOVA -Filter *.zip | Format-Table Name, Length, LastWriteTime -AutoSize</span>
+<span class="s">Add-Type -AssemblyName System.IO.Compression.FileSystem</span>
+<span class="s">$Z = [IO.Compression.ZipFile]::OpenRead($F); $Z.Entries | Select-Object -First 15 FullName, Length | Format-Table -AutoSize; &quot;A zipben: $($Z.Entries.Count) elem&quot;; $Z.Dispose()</span>
+<span class="jel o6">F</span><span class="s">if (<span class="tok o6">$KICSOMAGOL</span>) { &quot;Kicsomagolva: $(@(Get-ChildItem <span class="tok o6">$KICSOMAGOL</span> -Recurse -File).Count) fajl&quot; }</span>
+<span class="jel o7">G</span><span class="s">if (<span class="tok o7">$IDOZITES</span>) { Get-ScheduledTaskInfo -TaskName &#x27;Tomorites&#x27; | Format-List TaskName, NextRunTime }</span>
+<span class="s burok">&#x27;@ | Out-File 16b_tomorites.ps1 -Encoding UTF8
+Set-ExecutionPolicy Bypass -Scope Process -Force; .\16b_tomorites.ps1 *&gt;&amp;1 | Tee-Object 16b_tomorites.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENORZES után): a zip neve a mai dátummal · a benne lévő fájlok listája · A zipben: … elem.</p>
+<p class="pr">⚠ Új blokk, a gépeken még nem futott.</p>
+<h2 id="b16c">16/C. HARD LINK, SZIMBOLIKUS LINK, PARANCSIKON<a class="fel" href="#kereso">↑ kereső</a></h2><p><b>Hard link:</b> ugyanaz a fájl másik néven is, az eredeti törlése után is megmarad. <b>Szimbolikus (soft) link:</b> csak mutató, az eredeti törlése után nem működik. Legalább az egyiket kapcsold be.</p>
+<div class="blk sab S"><div class="lab"><span>SZERVER / KLIENS – 16c_linkek.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
+<span class="s burok">@&#x27;</span>
+<span class="c"># 16c_linkek.ps1 - SZERVER vagy KLIENS: hard link, szimbolikus link, parancsikon. Újra is futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="c"># soronként egy link:  meglévő fájl vagy mappa -&gt; a link helye és neve</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#$HARDLINK=&#x27;C:\Ceg\szabaly.txt -&gt; C:\Ceg\Kozos\szabaly.txt&#x27;<span class="c">  # ha hard link kell - csak fájlra, és csak ugyanazon a meghajtón</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#$SYMLINK=&#x27;C:\Ceg\Kozos -&gt; C:\Kozos&#x27;<span class="c">  # ha szimbolikus link kell - fájlra, mappára, másik meghajtóra is</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#$PARANCSIKON=&#x27;C:\Ceg\Kozos -&gt; C:\Users\Public\Desktop\Kozos.lnk&#x27;<span class="c">  # ha parancsikon kell (itt: mindenki asztalára) - a vége .lnk</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="c fej"># [-] Segédek: soronként egy pár; a hely előkészítése (a régi linket lecseréli, teli mappát nem töröl)</span>
+<span class="s">function sorok($s) { $s -split &#x27;\r?\n&#x27; | ForEach-Object { $_.Trim() } | Where-Object { $_ } }</span>
+<span class="s">function hely($Uj) {</span>
+<span class="s">    if (-not (Test-Path (Split-Path $Uj))) { New-Item -ItemType Directory -Path (Split-Path $Uj) -Force | Out-Null }</span>
+<span class="s">    if (Test-Path $Uj) { (Get-Item $Uj -Force).Delete() }</span>
+<span class="s">}</span>
+<span class="jel o1">A</span><span class="o1"># [HARDLINK] Hard link: ugyanaz a fájl másik néven is. Ha az eredeti fájl nincs meg, létrehozza</span>
+<span class="jel o1">A</span><span class="o1">foreach ($s in sorok $HARDLINK) {</span>
+<span class="jel o1">A</span><span class="o1">    $r, $u = $s -split &#x27;\s*-&gt;\s*&#x27;</span>
+<span class="jel o1">A</span><span class="o1">    if (-not (Test-Path $r)) { New-Item -ItemType File -Path $r -Force | Out-Null }</span>
+<span class="jel o1">A</span><span class="o1">    hely $u</span>
+<span class="jel o1">A</span><span class="o1">    New-Item -ItemType HardLink -Path $u -Target $r | Out-Null</span>
+<span class="jel o1">A</span><span class="o1">}</span>
+<span class="jel o2">B</span><span class="o2"># [SYMLINK] Szimbolikus link: csak mutató az eredetire</span>
+<span class="jel o2">B</span><span class="o2">foreach ($s in sorok $SYMLINK) {</span>
+<span class="jel o2">B</span><span class="o2">    $r, $u = $s -split &#x27;\s*-&gt;\s*&#x27;</span>
+<span class="jel o2">B</span><span class="o2">    hely $u</span>
+<span class="jel o2">B</span><span class="o2">    New-Item -ItemType SymbolicLink -Path $u -Target $r | Out-Null</span>
+<span class="jel o2">B</span><span class="o2">}</span>
+<span class="jel o3">C</span><span class="o3"># [PARANCSIKON] Parancsikon (.lnk)</span>
+<span class="jel o3">C</span><span class="o3">foreach ($s in sorok $PARANCSIKON) {</span>
+<span class="jel o3">C</span><span class="o3">    $r, $u = $s -split &#x27;\s*-&gt;\s*&#x27;</span>
+<span class="jel o3">C</span><span class="o3">    $ikon = (New-Object -ComObject WScript.Shell).CreateShortcut($u); $ikon.TargetPath = $r; $ikon.Save()</span>
+<span class="jel o3">C</span><span class="o3">}</span>
+<span class="c fej"># [-] Ellenőrzés: a hard linknél minden név, a szimbolikusnál a cél</span>
+<span class="s">&#x27;== ELLENORZES ==&#x27;</span>
+<span class="jel o1">A</span><span class="s">foreach ($s in sorok <span class="tok o1">$HARDLINK</span>) { &#x27;Ugyanaz a fajl ezeken a neveken:&#x27;; fsutil hardlink list ($s -split &#x27;\s*-&gt;\s*&#x27;)[0] }</span>
+<span class="jel o2">B</span><span class="s">foreach ($s in sorok <span class="tok o2">$SYMLINK</span>) { Get-Item ($s -split &#x27;\s*-&gt;\s*&#x27;)[1] | Format-Table FullName, LinkType, Target -AutoSize }</span>
+<span class="jel o3">C</span><span class="s">foreach ($s in sorok <span class="tok o3">$PARANCSIKON</span>) { Get-Item ($s -split &#x27;\s*-&gt;\s*&#x27;)[1] | Format-Table FullName, Length -AutoSize }</span>
+<span class="s burok">&#x27;@ | Out-File 16c_linkek.ps1 -Encoding UTF8
+Set-ExecutionPolicy Bypass -Scope Process -Force; .\16c_linkek.ps1 *&gt;&amp;1 | Tee-Object 16c_linkek.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENORZES után): hard link: minden név felsorolva · szimbolikus: LinkType SymbolicLink, Target = az eredeti.</p>
+<p class="pr">⚠ Új blokk, a gépeken még nem futott.</p>
 <h2 id="b17">17. RIPORT, ÜTEMEZETT FELADAT<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha egy szkriptnek rendszeresen kell futnia, vagy riportot kell készíteni.</p>
 <div class="blk sab S"><div class="lab"><span>SZERVER – 17_utemezes.ps1</span><button type="button">Másolás</button></div><pre><span class="s burok">cd (Get-ChildItem C:\SZK-* -Directory | Select-Object -Last 1).FullName</span><span class="c burok">          # a munkamappa</span>
 <span class="s burok">@&#x27;</span>

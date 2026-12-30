@@ -10,7 +10,7 @@ param([string[]]$Csak, [switch]$Javitas, [string]$Innen, [string]$KliensNev = 'v
 $SRV = 'VIZSGA-SRV'; $KL = 'VIZSGA-KLIENS'; $SW = 'Vizsga'
 $ROOT = 'C:\HyperV'; $LEMEZEK = "$ROOT\proba-lemezek"; $FAJL = "$ROOT\proba-eredmeny.txt"; $JSZ = 'Password123'
 $ProgressPreference = 'SilentlyContinue'
-if ($Javitas) { $Csak = 's03_szabalyok,s07_mappak,s08_dns,s10_rras,95_rras_szerver,95_rras_kliens,s10_nat,92_szerver' }
+if ($Javitas) { $Csak = 's10_rras,s10_rras,95_rras_szerver,95_rras_kliens,s10_nat,97_elo,s16b_tomorites,s16b_alap,s16b_alap,s16b_nelkul,s16c_linkek,s16c_linkek,97_tomorites,s15_tuzfal,92_szerver' }
 
 $SZKRIPT = [ordered]@{}
 $SZKRIPT['s01_alap'] = @'
@@ -1547,7 +1547,8 @@ if (-not $RRAS) {
 # [RRAS] NAT az Útválasztás és távelérés szolgáltatással
 if ($RRAS) {
     Install-RemoteAccess -VpnType RoutingOnly
-    netsh routing ip nat install
+    netsh routing ip nat install | Out-Null
+    foreach ($k in $KULSO, $BELSO) { netsh routing ip nat delete interface name="$k" | Out-Null }      # a korábbi beállítás és porttovábbítás törlése
     netsh routing ip nat add interface name="$KULSO" mode=full | Out-Null
     netsh routing ip nat add interface name="$BELSO" mode=private | Out-Null
     Restart-Service RemoteAccess
@@ -1594,7 +1595,8 @@ if (-not $RRAS) {
 # [RRAS] NAT az Útválasztás és távelérés szolgáltatással
 if ($RRAS) {
     Install-RemoteAccess -VpnType RoutingOnly
-    netsh routing ip nat install
+    netsh routing ip nat install | Out-Null
+    foreach ($k in $KULSO, $BELSO) { netsh routing ip nat delete interface name="$k" | Out-Null }      # a korábbi beállítás és porttovábbítás törlése
     netsh routing ip nat add interface name="$KULSO" mode=full | Out-Null
     netsh routing ip nat add interface name="$BELSO" mode=private | Out-Null
     Restart-Service RemoteAccess
@@ -1859,6 +1861,198 @@ if ($IDOZITES) { Set-WBSchedule -Policy $TERV -Schedule ($IDOZITES -split ',' | 
 Get-WBSummary | Format-List LastSuccessfulBackupTime, LastBackupResultHR, NextBackupTime, NumberOfVersions
 Get-WBJob -Previous 1 | Format-List JobState, StartTime, EndTime, HResult, ErrorDescription
 Get-ChildItem "${CEL}:\WindowsImageBackup" -ErrorAction SilentlyContinue | Format-Table Name, LastWriteTime -AutoSize
+'@
+$SZKRIPT['s16b_tomorites'] = @'
+# 16b_tomorites.ps1 - SZERVER vagy KLIENS: tömörítés (zip) dátummal, kicsomagolás, időzítés. Újra is futtatható.
+# ===== VÁLTOZÓK =====
+$MIT='F:\Ceg\Kozos, F:\Ceg\HR'                         # mit tömörítsen - mappa vagy fájl (több is vesszővel)
+$HOVA='G:\Zip'                     # ebbe a mappába kerül a zip, a neve: Ceg_2027-03-13.zip
+$NEV='ceg'                    # ha a feladat megadja a zip nevét - név (a dátum magától mögé kerül)
+#$DATUM_NELKUL='igen'                 # ha a zip nevében NE legyen dátum
+$CSAK_EZEK='txt'             # ha csak bizonyos fájltípusok kellenek bele - kiterjesztések szóközzel
+$LINK='legutobbi.zip'                # ha egy link mindig a legfrissebb zipre mutasson - a link neve
+$MEGTART_NAP=14                      # ha a régi zipeket törölni kell - ennyi napnál régebbieket
+$KICSOMAGOL='C:\Vissza'              # ha ki is kell csomagolni - mappa
+$IDOZITES='18:00'                    # ha minden nap magától is fusson - óra:perc
+# ===== PARANCSOK - nem kell átírni =====
+# [MIT] Mit tömörítünk
+$MIBOL = $MIT -split '\s*,\s*'
+# [CSAK_EZEK] Csak a megadott fájltípusok, az almappákból is: válogatott másolat készül róluk
+if ($CSAK_EZEK) {
+    $T = "$env:TEMP\valogatott"; Remove-Item $T -Recurse -Force -ErrorAction SilentlyContinue
+    $MIBOL = @(foreach ($m in $MIBOL) { $c = "$T\$(Split-Path $m -Leaf)"; robocopy $m $c ($CSAK_EZEK -split '\s+' | ForEach-Object { "*.$_" }) /S /NJH /NJS /NFL /NDL /NP | Out-Null; $c })
+}
+# [NEV DATUM_NELKUL] A zip neve: a mappa neve (vagy a megadott név) és a mai dátum
+$ZNEV = (Split-Path $MIBOL[0] -Leaf) -replace '\.\w+$'
+if ($NEV) { $ZNEV = $NEV }
+$F = "$HOVA\${ZNEV}_$(Get-Date -Format 'yyyy-MM-dd').zip"
+if ($DATUM_NELKUL) { $F = "$HOVA\$ZNEV.zip" }
+# [HOVA] Tömörítés; az azonos nevűt felülírja
+New-Item -ItemType Directory -Path $HOVA -Force | Out-Null
+Compress-Archive -Path $MIBOL -DestinationPath $F -Force
+# [LINK] A link mindig a legfrissebb zipre mutat
+if ($LINK) { Remove-Item "$HOVA\$LINK" -Force -ErrorAction SilentlyContinue; New-Item -ItemType SymbolicLink -Path "$HOVA\$LINK" -Target $F | Out-Null }
+# [MEGTART_NAP] A régi zipek törlése
+if ($MEGTART_NAP) { Get-ChildItem $HOVA -Filter *.zip | Where-Object LastWriteTime -lt (Get-Date).AddDays(-$MEGTART_NAP) | Remove-Item -Force }
+# [KICSOMAGOL] Kicsomagolás
+if ($KICSOMAGOL) { Expand-Archive -Path $F -DestinationPath $KICSOMAGOL -Force }
+# [IDOZITES] Minden nap magától is: az ütemező ennek a szkriptnek a másolatát futtatja, a SYSTEM nevében
+if ($IDOZITES -and $PSCommandPath -notlike 'C:\Szkriptek\*') {
+    $SZKRIPT = 'C:\Szkriptek\tomorites.ps1'
+    New-Item -ItemType Directory -Path C:\Szkriptek -Force | Out-Null
+    Copy-Item $PSCommandPath $SZKRIPT -Force
+    $FUTTAT = New-ScheduledTaskAction -Execute 'PowerShell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -File $SZKRIPT"
+    $KI = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+    Register-ScheduledTask -TaskName 'Tomorites' -Action $FUTTAT -Trigger (New-ScheduledTaskTrigger -Daily -At $IDOZITES) -Principal $KI -Force | Out-Null
+}
+# [-] Ellenőrzés: a zipek, és a tartalom kicsomagolás nélkül
+'== ELLENORZES =='
+Get-ChildItem $HOVA -Filter *.zip | Format-Table Name, Length, LastWriteTime -AutoSize
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$Z = [IO.Compression.ZipFile]::OpenRead($F); $Z.Entries | Select-Object -First 15 FullName, Length | Format-Table -AutoSize; "A zipben: $($Z.Entries.Count) elem"; $Z.Dispose()
+if ($KICSOMAGOL) { "Kicsomagolva: $(@(Get-ChildItem $KICSOMAGOL -Recurse -File).Count) fajl" }
+if ($IDOZITES) { Get-ScheduledTaskInfo -TaskName 'Tomorites' | Format-List TaskName, NextRunTime }
+'@
+$SZKRIPT['s16b_alap'] = @'
+# 16b_tomorites.ps1 - SZERVER vagy KLIENS: tömörítés (zip) dátummal, kicsomagolás, időzítés. Újra is futtatható.
+# ===== VÁLTOZÓK =====
+$MIT='F:\Ceg\Kozos'                         # mit tömörítsen - mappa vagy fájl (több is vesszővel)
+$HOVA='G:\Zip'                     # ebbe a mappába kerül a zip, a neve: Ceg_2027-03-13.zip
+#$NEV='ceg_mentes'                    # ha a feladat megadja a zip nevét - név (a dátum magától mögé kerül)
+#$DATUM_NELKUL='igen'                 # ha a zip nevében NE legyen dátum
+#$CSAK_EZEK='txt log csv'             # ha csak bizonyos fájltípusok kellenek bele - kiterjesztések szóközzel
+#$LINK='legutobbi.zip'                # ha egy link mindig a legfrissebb zipre mutasson - a link neve
+#$MEGTART_NAP=14                      # ha a régi zipeket törölni kell - ennyi napnál régebbieket
+#$KICSOMAGOL='C:\Vissza'              # ha ki is kell csomagolni - mappa
+#$IDOZITES='18:00'                    # ha minden nap magától is fusson - óra:perc
+# ===== PARANCSOK - nem kell átírni =====
+# [MIT] Mit tömörítünk
+$MIBOL = $MIT -split '\s*,\s*'
+# [CSAK_EZEK] Csak a megadott fájltípusok, az almappákból is: válogatott másolat készül róluk
+if ($CSAK_EZEK) {
+    $T = "$env:TEMP\valogatott"; Remove-Item $T -Recurse -Force -ErrorAction SilentlyContinue
+    $MIBOL = @(foreach ($m in $MIBOL) { $c = "$T\$(Split-Path $m -Leaf)"; robocopy $m $c ($CSAK_EZEK -split '\s+' | ForEach-Object { "*.$_" }) /S /NJH /NJS /NFL /NDL /NP | Out-Null; $c })
+}
+# [NEV DATUM_NELKUL] A zip neve: a mappa neve (vagy a megadott név) és a mai dátum
+$ZNEV = (Split-Path $MIBOL[0] -Leaf) -replace '\.\w+$'
+if ($NEV) { $ZNEV = $NEV }
+$F = "$HOVA\${ZNEV}_$(Get-Date -Format 'yyyy-MM-dd').zip"
+if ($DATUM_NELKUL) { $F = "$HOVA\$ZNEV.zip" }
+# [HOVA] Tömörítés; az azonos nevűt felülírja
+New-Item -ItemType Directory -Path $HOVA -Force | Out-Null
+Compress-Archive -Path $MIBOL -DestinationPath $F -Force
+# [LINK] A link mindig a legfrissebb zipre mutat
+if ($LINK) { Remove-Item "$HOVA\$LINK" -Force -ErrorAction SilentlyContinue; New-Item -ItemType SymbolicLink -Path "$HOVA\$LINK" -Target $F | Out-Null }
+# [MEGTART_NAP] A régi zipek törlése
+if ($MEGTART_NAP) { Get-ChildItem $HOVA -Filter *.zip | Where-Object LastWriteTime -lt (Get-Date).AddDays(-$MEGTART_NAP) | Remove-Item -Force }
+# [KICSOMAGOL] Kicsomagolás
+if ($KICSOMAGOL) { Expand-Archive -Path $F -DestinationPath $KICSOMAGOL -Force }
+# [IDOZITES] Minden nap magától is: az ütemező ennek a szkriptnek a másolatát futtatja, a SYSTEM nevében
+if ($IDOZITES -and $PSCommandPath -notlike 'C:\Szkriptek\*') {
+    $SZKRIPT = 'C:\Szkriptek\tomorites.ps1'
+    New-Item -ItemType Directory -Path C:\Szkriptek -Force | Out-Null
+    Copy-Item $PSCommandPath $SZKRIPT -Force
+    $FUTTAT = New-ScheduledTaskAction -Execute 'PowerShell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -File $SZKRIPT"
+    $KI = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+    Register-ScheduledTask -TaskName 'Tomorites' -Action $FUTTAT -Trigger (New-ScheduledTaskTrigger -Daily -At $IDOZITES) -Principal $KI -Force | Out-Null
+}
+# [-] Ellenőrzés: a zipek, és a tartalom kicsomagolás nélkül
+'== ELLENORZES =='
+Get-ChildItem $HOVA -Filter *.zip | Format-Table Name, Length, LastWriteTime -AutoSize
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$Z = [IO.Compression.ZipFile]::OpenRead($F); $Z.Entries | Select-Object -First 15 FullName, Length | Format-Table -AutoSize; "A zipben: $($Z.Entries.Count) elem"; $Z.Dispose()
+if ($KICSOMAGOL) { "Kicsomagolva: $(@(Get-ChildItem $KICSOMAGOL -Recurse -File).Count) fajl" }
+if ($IDOZITES) { Get-ScheduledTaskInfo -TaskName 'Tomorites' | Format-List TaskName, NextRunTime }
+'@
+$SZKRIPT['s16b_nelkul'] = @'
+# 16b_tomorites.ps1 - SZERVER vagy KLIENS: tömörítés (zip) dátummal, kicsomagolás, időzítés. Újra is futtatható.
+# ===== VÁLTOZÓK =====
+$MIT='F:\Ceg\HR'                         # mit tömörítsen - mappa vagy fájl (több is vesszővel)
+$HOVA='G:\Zip'                     # ebbe a mappába kerül a zip, a neve: Ceg_2027-03-13.zip
+#$NEV='ceg_mentes'                    # ha a feladat megadja a zip nevét - név (a dátum magától mögé kerül)
+$DATUM_NELKUL='igen'                 # ha a zip nevében NE legyen dátum
+#$CSAK_EZEK='txt log csv'             # ha csak bizonyos fájltípusok kellenek bele - kiterjesztések szóközzel
+#$LINK='legutobbi.zip'                # ha egy link mindig a legfrissebb zipre mutasson - a link neve
+#$MEGTART_NAP=14                      # ha a régi zipeket törölni kell - ennyi napnál régebbieket
+#$KICSOMAGOL='C:\Vissza'              # ha ki is kell csomagolni - mappa
+#$IDOZITES='18:00'                    # ha minden nap magától is fusson - óra:perc
+# ===== PARANCSOK - nem kell átírni =====
+# [MIT] Mit tömörítünk
+$MIBOL = $MIT -split '\s*,\s*'
+# [CSAK_EZEK] Csak a megadott fájltípusok, az almappákból is: válogatott másolat készül róluk
+if ($CSAK_EZEK) {
+    $T = "$env:TEMP\valogatott"; Remove-Item $T -Recurse -Force -ErrorAction SilentlyContinue
+    $MIBOL = @(foreach ($m in $MIBOL) { $c = "$T\$(Split-Path $m -Leaf)"; robocopy $m $c ($CSAK_EZEK -split '\s+' | ForEach-Object { "*.$_" }) /S /NJH /NJS /NFL /NDL /NP | Out-Null; $c })
+}
+# [NEV DATUM_NELKUL] A zip neve: a mappa neve (vagy a megadott név) és a mai dátum
+$ZNEV = (Split-Path $MIBOL[0] -Leaf) -replace '\.\w+$'
+if ($NEV) { $ZNEV = $NEV }
+$F = "$HOVA\${ZNEV}_$(Get-Date -Format 'yyyy-MM-dd').zip"
+if ($DATUM_NELKUL) { $F = "$HOVA\$ZNEV.zip" }
+# [HOVA] Tömörítés; az azonos nevűt felülírja
+New-Item -ItemType Directory -Path $HOVA -Force | Out-Null
+Compress-Archive -Path $MIBOL -DestinationPath $F -Force
+# [LINK] A link mindig a legfrissebb zipre mutat
+if ($LINK) { Remove-Item "$HOVA\$LINK" -Force -ErrorAction SilentlyContinue; New-Item -ItemType SymbolicLink -Path "$HOVA\$LINK" -Target $F | Out-Null }
+# [MEGTART_NAP] A régi zipek törlése
+if ($MEGTART_NAP) { Get-ChildItem $HOVA -Filter *.zip | Where-Object LastWriteTime -lt (Get-Date).AddDays(-$MEGTART_NAP) | Remove-Item -Force }
+# [KICSOMAGOL] Kicsomagolás
+if ($KICSOMAGOL) { Expand-Archive -Path $F -DestinationPath $KICSOMAGOL -Force }
+# [IDOZITES] Minden nap magától is: az ütemező ennek a szkriptnek a másolatát futtatja, a SYSTEM nevében
+if ($IDOZITES -and $PSCommandPath -notlike 'C:\Szkriptek\*') {
+    $SZKRIPT = 'C:\Szkriptek\tomorites.ps1'
+    New-Item -ItemType Directory -Path C:\Szkriptek -Force | Out-Null
+    Copy-Item $PSCommandPath $SZKRIPT -Force
+    $FUTTAT = New-ScheduledTaskAction -Execute 'PowerShell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -File $SZKRIPT"
+    $KI = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+    Register-ScheduledTask -TaskName 'Tomorites' -Action $FUTTAT -Trigger (New-ScheduledTaskTrigger -Daily -At $IDOZITES) -Principal $KI -Force | Out-Null
+}
+# [-] Ellenőrzés: a zipek, és a tartalom kicsomagolás nélkül
+'== ELLENORZES =='
+Get-ChildItem $HOVA -Filter *.zip | Format-Table Name, Length, LastWriteTime -AutoSize
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$Z = [IO.Compression.ZipFile]::OpenRead($F); $Z.Entries | Select-Object -First 15 FullName, Length | Format-Table -AutoSize; "A zipben: $($Z.Entries.Count) elem"; $Z.Dispose()
+if ($KICSOMAGOL) { "Kicsomagolva: $(@(Get-ChildItem $KICSOMAGOL -Recurse -File).Count) fajl" }
+if ($IDOZITES) { Get-ScheduledTaskInfo -TaskName 'Tomorites' | Format-List TaskName, NextRunTime }
+'@
+$SZKRIPT['s16c_linkek'] = @'
+# 16c_linkek.ps1 - SZERVER vagy KLIENS: hard link, szimbolikus link, parancsikon. Újra is futtatható.
+# ===== VÁLTOZÓK =====
+# soronként egy link:  meglévő fájl vagy mappa -> a link helye és neve
+$HARDLINK='F:\Ceg\Kozos\szabaly.txt -> F:\Ceg\HR\szabaly.txt'  # ha hard link kell - csak fájlra, és csak ugyanazon a meghajtón
+$SYMLINK='F:\Ceg\Kozos -> C:\Kozos
+F:\Ceg\Kozos\szabaly.txt -> C:\Linkek\szabaly.txt'  # ha szimbolikus link kell - fájlra, mappára, másik meghajtóra is
+$PARANCSIKON='F:\Ceg\Kozos -> C:\Users\Public\Desktop\Kozos.lnk'  # ha parancsikon kell (itt: mindenki asztalára) - a vége .lnk
+# ===== PARANCSOK - nem kell átírni =====
+# [-] Segédek: soronként egy pár; a hely előkészítése (a régi linket lecseréli, teli mappát nem töröl)
+function sorok($s) { $s -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ } }
+function hely($Uj) {
+    if (-not (Test-Path (Split-Path $Uj))) { New-Item -ItemType Directory -Path (Split-Path $Uj) -Force | Out-Null }
+    if (Test-Path $Uj) { (Get-Item $Uj -Force).Delete() }
+}
+# [HARDLINK] Hard link: ugyanaz a fájl másik néven is. Ha az eredeti fájl nincs meg, létrehozza
+foreach ($s in sorok $HARDLINK) {
+    $r, $u = $s -split '\s*->\s*'
+    if (-not (Test-Path $r)) { New-Item -ItemType File -Path $r -Force | Out-Null }
+    hely $u
+    New-Item -ItemType HardLink -Path $u -Target $r | Out-Null
+}
+# [SYMLINK] Szimbolikus link: csak mutató az eredetire
+foreach ($s in sorok $SYMLINK) {
+    $r, $u = $s -split '\s*->\s*'
+    hely $u
+    New-Item -ItemType SymbolicLink -Path $u -Target $r | Out-Null
+}
+# [PARANCSIKON] Parancsikon (.lnk)
+foreach ($s in sorok $PARANCSIKON) {
+    $r, $u = $s -split '\s*->\s*'
+    $ikon = (New-Object -ComObject WScript.Shell).CreateShortcut($u); $ikon.TargetPath = $r; $ikon.Save()
+}
+# [-] Ellenőrzés: a hard linknél minden név, a szimbolikusnál a cél
+'== ELLENORZES =='
+foreach ($s in sorok $HARDLINK) { 'Ugyanaz a fajl ezeken a neveken:'; fsutil hardlink list ($s -split '\s*->\s*')[0] }
+foreach ($s in sorok $SYMLINK) { Get-Item ($s -split '\s*->\s*')[1] | Format-Table FullName, LinkType, Target -AutoSize }
+foreach ($s in sorok $PARANCSIKON) { Get-Item ($s -split '\s*->\s*')[1] | Format-Table FullName, Length -AutoSize }
 '@
 $SZKRIPT['s17_utemezes'] = @'
 # 17_utemezes.ps1 - SZERVER: riport-szkript és ütemezett feladat. Újra is futtatható.
@@ -2805,6 +2999,7 @@ function p($Mit, [scriptblock]$B) { try { $r = & $B; if ($r) { "OK    $Mit" } el
 p '10 (RRAS): a szolgáltatás fut' { "$((Get-Service RemoteAccess).Status)" -eq 'Running' }
 p '10 (RRAS): NAT mindkét kártyán' { $k = netsh routing ip nat show interface | Out-String; $k -match 'KULSO' -and $k -match 'BELSO' }
 p '10 (RRAS): port befelé: 8081' { (netsh routing dump | Out-String) -match '8081' }
+p '10 (RRAS): másodszorra sem duplázza a porttovábbítást' { @(netsh routing dump | Select-String 'add portmapping').Count -eq 1 }
 '@
 $SZKRIPT['96_smb'] = @'
 # melyik néven lehet a szerverről a saját megosztását más felhasználóként megnyitni (a 7. blokk jogpróbájához)
@@ -2819,6 +3014,33 @@ foreach ($c in @('localhost', $env:COMPUTERNAME, "$env:COMPUTERNAME.$env:USERDNS
         net use "\\$c\Kozos" /delete /y 2>&1 | Out-Null; net use "\\$c\IPC$" /delete /y 2>&1 | Out-Null
     }
 }
+'@
+$SZKRIPT['97_elo'] = @'
+New-Item -ItemType Directory G:\Zip -Force | Out-Null
+Set-Content G:\Zip\regi.zip 'x'; (Get-Item G:\Zip\regi.zip).LastWriteTime = (Get-Date).AddDays(-20)
+Remove-Item C:\Vissza -Recurse -Force -ErrorAction SilentlyContinue
+'@
+$SZKRIPT['97_tomorites'] = @'
+function p($Mit, [scriptblock]$B) { try { $r = & $B; if ($r) { "OK    $Mit" } else { "HIBA  $Mit" } } catch { "HIBA  $Mit  -> $($_.Exception.Message)" } }
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+function zip($F) { $z = [IO.Compression.ZipFile]::OpenRead($F); @($z.Entries | ForEach-Object { $_.FullName -replace '\\', '/' }); $z.Dispose() }
+$D = Get-Date -Format 'yyyy-MM-dd'; $DB = @(Get-ChildItem F:\Ceg\Kozos -Filter *.txt).Count
+p '16/B: zip a mappa nevével és a dátummal' { @(zip "G:\Zip\Kozos_$D.zip" | Where-Object { $_ -like 'Kozos/*.txt' }).Count -ge 3 }
+p '16/B: dátum nélkül' { @(zip 'G:\Zip\HR.zip').Count -ge 1 }
+p '16/B: megadott név, két mappa, csak txt' { $l = @(zip "G:\Zip\ceg_$D.zip"); ($l -like 'Kozos/*.txt') -and ($l -like 'HR/*.txt') -and -not ($l | Where-Object { $_ -notlike '*.txt' -and $_ -notlike '*/' }) }
+p '16/B: link a legfrissebb zipre' { (Get-Item G:\Zip\legutobbi.zip).LinkType -eq 'SymbolicLink' -and "$((Get-Item G:\Zip\legutobbi.zip).Target)" -like "*ceg_$D.zip" }
+p '16/B: a 14 napnál régebbi zip törölve' { -not (Test-Path G:\Zip\regi.zip) }
+p '16/B: kicsomagolva' { @(Get-ChildItem C:\Vissza\Kozos -Filter *.txt).Count -ge 3 }
+p '16/B: az ütemezett futás is sikeres' {
+    Remove-Item "G:\Zip\ceg_$D.zip"; Start-ScheduledTask -TaskName Tomorites; Start-Sleep 3
+    for ($i = 0; $i -lt 30 -and (Get-ScheduledTask -TaskName Tomorites).State -eq 'Running'; $i++) { Start-Sleep 2 }
+    (Get-ScheduledTaskInfo -TaskName Tomorites).LastTaskResult -eq 0 -and (Test-Path "G:\Zip\ceg_$D.zip") }
+p '16/B: minden nap 18:00' { "$((Get-ScheduledTask -TaskName Tomorites).Triggers[0].StartBoundary)" -like '*T18:00*' }
+p '16/C: hard link: egy fájl, két név' { Set-Content F:\Ceg\Kozos\szabaly.txt "proba $D"; (Get-Content F:\Ceg\HR\szabaly.txt) -eq "proba $D" -and @(fsutil hardlink list F:\Ceg\Kozos\szabaly.txt).Count -eq 2 }
+p '16/C: szimbolikus link mappára' { $l = Get-Item C:\Kozos; $l.LinkType -eq 'SymbolicLink' -and "$($l.Target)" -eq 'F:\Ceg\Kozos' -and (Test-Path C:\Kozos\szabaly.txt) }
+p '16/C: szimbolikus link fájlra' { (Get-Content C:\Linkek\szabaly.txt) -eq "proba $D" }
+p '16/C: parancsikon' { (New-Object -ComObject WScript.Shell).CreateShortcut('C:\Users\Public\Desktop\Kozos.lnk').TargetPath -eq 'F:\Ceg\Kozos' }
+p '16/C: másodszorra sem törölt semmit' { $DB -ge 3 -and (Test-Path F:\Ceg\HR) }
 '@
 
 # ---------- segédek
@@ -2946,7 +3168,7 @@ function osszegzes {                               # a végeredmény a képerny�
     Write-Host "   Ezt a fajlt huzd be a chatbe:  $FAJL" -ForegroundColor Yellow
     explorer.exe "/select,$FAJL"
 }
-$GEPINFO = ''; $VERZIO = '2026-12-30 / 7'
+$GEPINFO = ''; $VERZIO = '2026-12-30 / 8'
 
 # ---------- előfeltételek
 if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { ki 'Rendszergazdai PowerShell kell (Start gomb, jobb klikk, Terminal (Admin)).' Red; return }
@@ -3031,6 +3253,11 @@ futtat $SRV 's12_ftp' 20
 futtat $SRV 's13_ido'
 futtat $SRV 's14_tavoli'
 futtat $SRV 's16_mentes' 25
+futtat $SRV '97_elo'
+futtat $SRV 's16b_tomorites'
+futtat $SRV 's16b_alap'
+futtat $SRV 's16b_nelkul'
+futtat $SRV 's16c_linkek'
 futtat $SRV 's17_utemezes'
 futtat $SRV 's18_allapot'
 futtat $SRV 's15_tuzfal'
@@ -3056,10 +3283,11 @@ if (-not $Innen) { try {
 $BELEPO[$KL] = $REGI
 
 # ---------- 4. minden, ami újra futtatható, másodszor is
-foreach ($n in 's02_felhasznalok', 's03_szabalyok', 's04_lemez_a', 's07_mappak', 's07_mappak_acl', 's08_dns', 's09_dhcp', 's10_nat', 's11_web', 's12_ftp', 's13_ido', 's14_tavoli', 's15_tuzfal', 's17_utemezes', 's18_allapot') {
+foreach ($n in 's02_felhasznalok', 's03_szabalyok', 's04_lemez_a', 's07_mappak', 's07_mappak_acl', 's08_dns', 's09_dhcp', 's10_nat', 's11_web', 's12_ftp', 's13_ido', 's14_tavoli', 's16b_alap', 's16c_linkek', 's17_utemezes', 's18_allapot', 's15_tuzfal') {
     $SZKRIPT["$n-2"] = $SZKRIPT[$n]; futtat $SRV "$n-2" 25
 }
 futtat $SRV '96_smb'
+futtat $SRV '97_tomorites'
 futtat $SRV '92_szerver' 10
 futtat $KL '93_kliens' 10
 futtat $KL 'k23_rendszerinfo'
@@ -3070,6 +3298,7 @@ futtat $KL '94_kliens_vege'
 
 # ---------- 5. a végén az RRAS-os NAT (ez lecseréli az előzőt)
 futtat $SRV 's10_rras' 20
+$SZKRIPT['s10_rras-2'] = $SZKRIPT['s10_rras']; futtat $SRV 's10_rras-2' 20
 futtat $SRV '95_rras_szerver'
 futtat $KL '95_rras_kliens'
 
