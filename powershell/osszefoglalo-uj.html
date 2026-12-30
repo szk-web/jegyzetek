@@ -911,7 +911,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\06_kotet.ps1 *&gt;&amp;1 | T
 <span class="jel o3">K</span><span class="o3">    foreach ($l in kik &#x27;mindenki&#x27;) { Set-ADUser -Identity $l -ProfilePath &quot;\\$env:COMPUTERNAME\Profilok\$l&quot; }</span>
 <span class="jel o3">K</span><span class="o3">}</span>
 <span class="jel o4">L</span><span class="o4"># [ARNYEK] Árnyékmásolat: hely (a meghajtó 10%-a) és egy másolat most</span>
-<span class="jel o4">L</span><span class="o4">if ($ARNYEK) { vssadmin add shadowstorage &quot;/for=${ARNYEK}:&quot; &quot;/on=${ARNYEK}:&quot; /maxsize=10%; vssadmin create shadow &quot;/for=${ARNYEK}:&quot; }</span>
+<span class="jel o4">L</span><span class="o4">if ($ARNYEK) { vssadmin add shadowstorage &quot;/for=${ARNYEK}:&quot; &quot;/on=${ARNYEK}:&quot; /maxsize=10% | Out-Null; vssadmin create shadow &quot;/for=${ARNYEK}:&quot; }</span>
 <span class="jel o5">M</span><span class="o5"># [JOGPROBA] A megosztásokat az ő nevükben nyitja meg: olvas és ír (eredmény: C:\jogteszt.csv)</span>
 <span class="jel o5">M</span><span class="o5">if ($JOGPROBA) {</span>
 <span class="jel o5">M</span><span class="o5">    $ER = @(); $dom = if ($TARTOMANYI) { $env:USERDOMAIN } else { $env:COMPUTERNAME }</span>
@@ -1014,7 +1014,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\07_mappak.ps1 *&gt;&amp;1 | 
 <span class="jel o6">F</span><span class="o6"># [CSAK_EZEN] Csak ezen a címen figyel, és a szerver neve is csak erre mutat (két hálókártyánál a külső cím ne kerüljön a DNS-be)</span>
 <span class="jel o6">F</span><span class="o6">if ($CSAK_EZEN) {</span>
 <span class="jel o6">F</span><span class="o6">    Set-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Services\DNS\Parameters -Name PublishAddresses -Value $CSAK_EZEN</span>
-<span class="jel o6">F</span><span class="o6">    $d = Get-DnsServerSetting -All; $d.ListeningIPAddress = @($CSAK_EZEN); Set-DnsServerSetting -InputObject $d</span>
+<span class="jel o6">F</span><span class="o6">    $d = Get-DnsServerSetting -All; $d.ListeningIPAddress = @($CSAK_EZEN); Set-DnsServerSetting -InputObject $d -WarningAction SilentlyContinue</span>
 <span class="jel o6">F</span><span class="o6">    Restart-Service DNS; Start-Sleep 3</span>
 <span class="jel o6">F</span><span class="o6">    Get-DnsServerResourceRecord -ZoneName $TARTOMANY -Name $env:COMPUTERNAME -RRType A -ErrorAction SilentlyContinue | Where-Object { &quot;$($_.RecordData.IPv4Address)&quot; -ne $CSAK_EZEN } | Remove-DnsServerResourceRecord -ZoneName $TARTOMANY -Force</span>
 <span class="jel o6">F</span><span class="o6">}</span>
@@ -1022,7 +1022,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\07_mappak.ps1 *&gt;&amp;1 | 
 <span class="s">&#x27;== ELLENORZES ==&#x27;</span>
 <span class="jel o6">F</span><span class="s">$SZ = if (<span class="tok o6">$CSAK_EZEN</span>) { <span class="tok o6">$CSAK_EZEN</span> } else { &#x27;127.0.0.1&#x27; }</span>
 <span class="s">Get-DnsServerZone | Where-Object { -not $_.IsAutoCreated } | Format-Table ZoneName, ZoneType, IsReverseLookupZone -AutoSize</span>
-<span class="s">foreach ($s in sorok $GEPEK) { $n, $c = $s -split &#x27;:&#x27;; &quot;$n.$TARTOMANY -&gt; &quot; + (Resolve-DnsName &quot;$n.$TARTOMANY&quot; -Type A -Server $SZ -ErrorAction SilentlyContinue).IPAddress; &quot;$c -&gt; &quot; + (Resolve-DnsName $c -Server $SZ -ErrorAction SilentlyContinue).NameHost }</span>
+<span class="s">foreach ($s in sorok $GEPEK) { $n, $c = $s -split &#x27;:&#x27;; &quot;$n.$TARTOMANY -&gt; &quot; + (Resolve-DnsName &quot;$n.$TARTOMANY&quot; -Type A -Server $SZ -DnsOnly -ErrorAction SilentlyContinue).IPAddress; &quot;$c -&gt; &quot; + (Resolve-DnsName $c -Server $SZ -ErrorAction SilentlyContinue).NameHost }</span>
 <span class="jel o1">A</span><span class="s">foreach ($s in sorok <span class="tok o1">$CNAMEK</span>) { $a = ($s -split &#x27;:&#x27;)[0]; &quot;$a.$TARTOMANY -&gt; &quot; + @(Resolve-DnsName &quot;$a.$TARTOMANY&quot; -Server $SZ -ErrorAction SilentlyContinue)[0].NameHost }</span>
 <span class="jel o4">D</span><span class="s">foreach ($s in sorok <span class="tok o4">$MASIK_GEPEK</span>) { $n = ($s -split &#x27;:&#x27;)[0]; &quot;$n.<span class="tok o4">$MASIK_ZONA</span> -&gt; &quot; + (Resolve-DnsName &quot;$n.<span class="tok o4">$MASIK_ZONA</span>&quot; -Type A -Server $SZ -ErrorAction SilentlyContinue).IPAddress }</span>
 <span class="s">&quot;kulso nev: bme.hu -&gt; &quot; + (Resolve-DnsName bme.hu -Type A -Server $SZ -ErrorAction SilentlyContinue | Select-Object -First 1).IPAddress</span>
@@ -1114,19 +1114,16 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\09_dhcp.ps1 *&gt;&amp;1 | Te
 <span class="s">&quot;Kulso kartya: $KULSO - belso kartya: $BELSO&quot;</span>
 <span class="s">if (-not $KULSO -or -not $BELSO) { &#x27;HIBA: ket kartya kell, a belson a belso halo egy cimevel (1. blokk, BELSO_IP)&#x27;; exit }</span>
 <span class="s">Install-WindowsFeature -Name Routing -IncludeManagementTools | Format-Table Success, ExitCode -AutoSize</span><span class="c">      # 5-15 perc is lehet, 24%-nál sokáig áll</span>
-<span class="c fej"># [BELSO_HALO] NAT és csomagtovábbítás a két kártya között</span>
+<span class="c fej"># [-] Ha volt már ilyen beállítás, előbb törli: porttovábbítás, NAT, RRAS (ezért futtatható újra)</span>
+<span class="s">Get-NetNatStaticMapping -ErrorAction SilentlyContinue | Remove-NetNatStaticMapping -Confirm:$false</span>
 <span class="s">Get-NetNat -ErrorAction SilentlyContinue | Remove-NetNat -Confirm:$false</span>
+<span class="s">if ((Get-Service RemoteAccess -ErrorAction SilentlyContinue).Status -eq &#x27;Running&#x27;) { Uninstall-RemoteAccess -Force }</span>
+<span class="c fej"># [BELSO_HALO] NAT és csomagtovábbítás a két kártya között</span>
 <span class="jel o2">B</span><span class="s">if (-not <span class="tok o2">$RRAS</span>) {</span>
 <span class="s">    New-NetNat -Name &#x27;BelsoNAT&#x27; -InternalIPInterfaceAddressPrefix $BELSO_HALO | Out-Null</span>
 <span class="s">    Set-NetIPInterface -InterfaceAlias $BELSO -Forwarding Enabled</span>
 <span class="s">    Set-NetIPInterface -InterfaceAlias $KULSO -Forwarding Enabled</span>
 <span class="s">}</span>
-<span class="jel o1">A</span><span class="o1"># [PORT_BEFELE] Port továbbítása egy belső gépre</span>
-<span class="jel o1">A</span><span class="o1">function szavak($s) { &quot;$s&quot; -split &#x27;\s+&#x27; | Where-Object { $_ } }</span>
-<span class="jel o1">A</span><span class="o1">foreach ($s in szavak $PORT_BEFELE) {</span>
-<span class="jel o1">A</span><span class="o1">    $kp, $bi, $bp = $s -split &#x27;:&#x27;</span>
-<span class="jel o1">A</span><span class="o1">    Add-NetNatStaticMapping -NatName &#x27;BelsoNAT&#x27; -Protocol TCP -ExternalIPAddress &#x27;0.0.0.0/0&#x27; -ExternalPort $kp -InternalIPAddress $bi -InternalPort $bp | Out-Null</span>
-<span class="jel o1">A</span><span class="o1">}</span>
 <span class="jel o2">B</span><span class="o2"># [RRAS] NAT az Útválasztás és távelérés szolgáltatással</span>
 <span class="jel o2">B</span><span class="o2">if ($RRAS) {</span>
 <span class="jel o2">B</span><span class="o2">    Install-RemoteAccess -VpnType RoutingOnly</span>
@@ -1135,10 +1132,18 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\09_dhcp.ps1 *&gt;&amp;1 | Te
 <span class="jel o2">B</span><span class="o2">    netsh routing ip nat add interface name=&quot;$BELSO&quot; mode=private</span>
 <span class="jel o2">B</span><span class="o2">    Restart-Service RemoteAccess</span>
 <span class="jel o2">B</span><span class="o2">}</span>
+<span class="jel o1">A</span><span class="o1"># [PORT_BEFELE] Port továbbítása egy belső gépre</span>
+<span class="jel o1">A</span><span class="o1">function szavak($s) { &quot;$s&quot; -split &#x27;\s+&#x27; | Where-Object { $_ } }</span>
+<span class="jel o1">A</span><span class="o1">foreach ($s in szavak $PORT_BEFELE) {</span>
+<span class="jel o1">A</span><span class="o1">    $kp, $bi, $bp = $s -split &#x27;:&#x27;</span>
+<span class="jel o1">A</span><span class="o1">    if ($RRAS) { netsh routing ip nat add portmapping name=&quot;$KULSO&quot; proto=tcp publicip=0.0.0.0 publicport=$kp privateip=$bi privateport=$bp }</span>
+<span class="jel o1">A</span><span class="o1">    else { Add-NetNatStaticMapping -NatName &#x27;BelsoNAT&#x27; -Protocol TCP -ExternalIPAddress &#x27;0.0.0.0/0&#x27; -ExternalPort $kp -InternalIPAddress $bi -InternalPort $bp | Out-Null }</span>
+<span class="jel o1">A</span><span class="o1">}</span>
 <span class="c fej"># [-] Ellenőrzés</span>
 <span class="s">&#x27;== ELLENORZES ==&#x27;</span>
 <span class="s">Get-NetNat -ErrorAction SilentlyContinue | Format-Table Name, InternalIPInterfaceAddressPrefix, Active -AutoSize</span>
 <span class="s">Get-NetNatStaticMapping -ErrorAction SilentlyContinue | Format-Table ExternalPort, InternalIPAddress, InternalPort -AutoSize</span>
+<span class="jel o2">B</span><span class="s">if (<span class="tok o2">$RRAS</span>) { netsh routing ip nat show interface; netsh routing dump | Select-String &#x27;portmapping&#x27; }</span>
 <span class="s">Get-NetIPInterface -AddressFamily IPv4 | Where-Object InterfaceAlias -in $KULSO, $BELSO | Format-Table InterfaceAlias, Forwarding, Dhcp -AutoSize</span>
 <span class="s">&#x27;Proba a kliensrol: Test-NetConnection 8.8.8.8 -&gt; PingSucceeded True&#x27;</span>
 <span class="s burok">&#x27;@ | Out-File 10_nat.ps1 -Encoding UTF8
@@ -1558,8 +1563,8 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\19_kliens_meghajtok.ps1 *&gt
 <button type="button" class="kap o6" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">F</button><span class="o6 ki">#$TAVOLI_ASZTAL=&#x27;CEG\Domain Users&#x27;<span class="c">    # ha a tartományi felhasználók távoli asztalon is beléphessenek erre a gépre - csoport</span></span></span>
 <span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
 <span class="w">$REG = &#x27;HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings&#x27;</span>
-<span class="jel o1">A</span><span class="o1"># [SZKRIPT_HAZIREND] Szkriptfuttatási házirend</span>
-<span class="jel o1">A</span><span class="o1">if ($SZKRIPT_HAZIREND) { Set-ExecutionPolicy -ExecutionPolicy $SZKRIPT_HAZIREND -Scope LocalMachine -Force -ErrorAction SilentlyContinue }</span>
+<span class="jel o1">A</span><span class="o1"># [SZKRIPT_HAZIREND] Szkriptfuttatási házirend (ha ebben az ablakban átmenetileg más van érvényben, a parancs hibát dob, pedig beállítja: ezt nyeli el a catch)</span>
+<span class="jel o1">A</span><span class="o1">if ($SZKRIPT_HAZIREND) { try { Set-ExecutionPolicy -ExecutionPolicy $SZKRIPT_HAZIREND -Scope LocalMachine -Force } catch { } }</span>
 <span class="jel o2">B</span><span class="o2"># [PROXY PROXY_KIVETEL] Proxy: a bejelentkezett felhasználónak és a rendszernek</span>
 <span class="jel o2">B</span><span class="o2">if ($PROXY) {</span>
 <span class="jel o2">B</span><span class="o2">    Set-ItemProperty -Path $REG -Name ProxyEnable -Value 1</span>

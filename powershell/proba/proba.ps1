@@ -3,12 +3,14 @@
 # Mit csinál: leállítja a futó virtuális gépeket, a VIZSGA-SRV és a VIZSGA-KLIENS gépet visszaállítja a 'szuz' ellenőrzőpontra,
 # a szervernek ideiglenes lemezeket és egy második kártyát ad, sorban lefuttat bennük minden sablont, és a végén OK / HIBA listát ír.
 # Javítás után nem kell az egész: C:\HyperV\proba.ps1 -Csak s07_mappak, 92_szerver  (a gépek mostani állapotában, visszaállítás nélkül)
+# Csak a legutóbb kijavított blokkok (pár perc): C:\HyperV\proba.ps1 -Javitas
 # Ha megszakadt, onnan folytatja, visszaállítás nélkül: C:\HyperV\proba.ps1 -Innen k01c_tartomanyba
 # Ha a kliensen más a felhasználó neve: C:\HyperV\proba.ps1 -KliensNev NEV
-param([string[]]$Csak, [string]$Innen, [string]$KliensNev = 'vizsga', [string]$KliensJelszo = 'Password123')
+param([string[]]$Csak, [switch]$Javitas, [string]$Innen, [string]$KliensNev = 'vizsga', [string]$KliensJelszo = 'Password123')
 $SRV = 'VIZSGA-SRV'; $KL = 'VIZSGA-KLIENS'; $SW = 'Vizsga'
 $ROOT = 'C:\HyperV'; $LEMEZEK = "$ROOT\proba-lemezek"; $FAJL = "$ROOT\proba-eredmeny.txt"; $JSZ = 'Password123'
 $ProgressPreference = 'SilentlyContinue'
+if ($Javitas) { $Csak = 's08_dns,s10_rras,95_rras_szerver,95_rras_kliens,s10_nat,s10_nat,92_szerver,k19b_beallitasok,93_kliens,k19b_proxy_ki,94_kliens_vege,k21_ellenorzes' }
 
 $SZKRIPT = [ordered]@{}
 $SZKRIPT['s01_alap'] = @'
@@ -621,7 +623,7 @@ if ($VANDORPROFIL) {
     foreach ($l in kik 'mindenki') { Set-ADUser -Identity $l -ProfilePath "\\$env:COMPUTERNAME\Profilok\$l" }
 }
 # [ARNYEK] Árnyékmásolat: hely (a meghajtó 10%-a) és egy másolat most
-if ($ARNYEK) { vssadmin add shadowstorage "/for=${ARNYEK}:" "/on=${ARNYEK}:" /maxsize=10%; vssadmin create shadow "/for=${ARNYEK}:" }
+if ($ARNYEK) { vssadmin add shadowstorage "/for=${ARNYEK}:" "/on=${ARNYEK}:" /maxsize=10% | Out-Null; vssadmin create shadow "/for=${ARNYEK}:" }
 # [JOGPROBA] A megosztásokat az ő nevükben nyitja meg: olvas és ír (eredmény: C:\jogteszt.csv)
 if ($JOGPROBA) {
     $ER = @(); $dom = if ($TARTOMANYI) { $env:USERDOMAIN } else { $env:COMPUTERNAME }
@@ -1122,7 +1124,7 @@ if ($VANDORPROFIL) {
     foreach ($l in kik 'mindenki') { Set-ADUser -Identity $l -ProfilePath "\\$env:COMPUTERNAME\Profilok\$l" }
 }
 # [ARNYEK] Árnyékmásolat: hely (a meghajtó 10%-a) és egy másolat most
-if ($ARNYEK) { vssadmin add shadowstorage "/for=${ARNYEK}:" "/on=${ARNYEK}:" /maxsize=10%; vssadmin create shadow "/for=${ARNYEK}:" }
+if ($ARNYEK) { vssadmin add shadowstorage "/for=${ARNYEK}:" "/on=${ARNYEK}:" /maxsize=10% | Out-Null; vssadmin create shadow "/for=${ARNYEK}:" }
 # [JOGPROBA] A megosztásokat az ő nevükben nyitja meg: olvas és ír (eredmény: C:\jogteszt.csv)
 if ($JOGPROBA) {
     $ER = @(); $dom = if ($TARTOMANYI) { $env:USERDOMAIN } else { $env:COMPUTERNAME }
@@ -1287,7 +1289,7 @@ if ($VANDORPROFIL) {
     foreach ($l in kik 'mindenki') { Set-ADUser -Identity $l -ProfilePath "\\$env:COMPUTERNAME\Profilok\$l" }
 }
 # [ARNYEK] Árnyékmásolat: hely (a meghajtó 10%-a) és egy másolat most
-if ($ARNYEK) { vssadmin add shadowstorage "/for=${ARNYEK}:" "/on=${ARNYEK}:" /maxsize=10%; vssadmin create shadow "/for=${ARNYEK}:" }
+if ($ARNYEK) { vssadmin add shadowstorage "/for=${ARNYEK}:" "/on=${ARNYEK}:" /maxsize=10% | Out-Null; vssadmin create shadow "/for=${ARNYEK}:" }
 # [JOGPROBA] A megosztásokat az ő nevükben nyitja meg: olvas és ír (eredmény: C:\jogteszt.csv)
 if ($JOGPROBA) {
     $ER = @(); $dom = if ($TARTOMANYI) { $env:USERDOMAIN } else { $env:COMPUTERNAME }
@@ -1385,7 +1387,7 @@ foreach ($s in sorok $FELTETELES) {
 # [CSAK_EZEN] Csak ezen a címen figyel, és a szerver neve is csak erre mutat (két hálókártyánál a külső cím ne kerüljön a DNS-be)
 if ($CSAK_EZEN) {
     Set-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Services\DNS\Parameters -Name PublishAddresses -Value $CSAK_EZEN
-    $d = Get-DnsServerSetting -All; $d.ListeningIPAddress = @($CSAK_EZEN); Set-DnsServerSetting -InputObject $d
+    $d = Get-DnsServerSetting -All; $d.ListeningIPAddress = @($CSAK_EZEN); Set-DnsServerSetting -InputObject $d -WarningAction SilentlyContinue
     Restart-Service DNS; Start-Sleep 3
     Get-DnsServerResourceRecord -ZoneName $TARTOMANY -Name $env:COMPUTERNAME -RRType A -ErrorAction SilentlyContinue | Where-Object { "$($_.RecordData.IPv4Address)" -ne $CSAK_EZEN } | Remove-DnsServerResourceRecord -ZoneName $TARTOMANY -Force
 }
@@ -1393,7 +1395,7 @@ if ($CSAK_EZEN) {
 '== ELLENORZES =='
 $SZ = if ($CSAK_EZEN) { $CSAK_EZEN } else { '127.0.0.1' }
 Get-DnsServerZone | Where-Object { -not $_.IsAutoCreated } | Format-Table ZoneName, ZoneType, IsReverseLookupZone -AutoSize
-foreach ($s in sorok $GEPEK) { $n, $c = $s -split ':'; "$n.$TARTOMANY -> " + (Resolve-DnsName "$n.$TARTOMANY" -Type A -Server $SZ -ErrorAction SilentlyContinue).IPAddress; "$c -> " + (Resolve-DnsName $c -Server $SZ -ErrorAction SilentlyContinue).NameHost }
+foreach ($s in sorok $GEPEK) { $n, $c = $s -split ':'; "$n.$TARTOMANY -> " + (Resolve-DnsName "$n.$TARTOMANY" -Type A -Server $SZ -DnsOnly -ErrorAction SilentlyContinue).IPAddress; "$c -> " + (Resolve-DnsName $c -Server $SZ -ErrorAction SilentlyContinue).NameHost }
 foreach ($s in sorok $CNAMEK) { $a = ($s -split ':')[0]; "$a.$TARTOMANY -> " + @(Resolve-DnsName "$a.$TARTOMANY" -Server $SZ -ErrorAction SilentlyContinue)[0].NameHost }
 foreach ($s in sorok $MASIK_GEPEK) { $n = ($s -split ':')[0]; "$n.$MASIK_ZONA -> " + (Resolve-DnsName "$n.$MASIK_ZONA" -Type A -Server $SZ -ErrorAction SilentlyContinue).IPAddress }
 "kulso nev: bme.hu -> " + (Resolve-DnsName bme.hu -Type A -Server $SZ -ErrorAction SilentlyContinue | Select-Object -First 1).IPAddress
@@ -1532,18 +1534,15 @@ $BELSO = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object IPAddress -like "$
 "Kulso kartya: $KULSO - belso kartya: $BELSO"
 if (-not $KULSO -or -not $BELSO) { 'HIBA: ket kartya kell, a belson a belso halo egy cimevel (1. blokk, BELSO_IP)'; exit }
 Install-WindowsFeature -Name Routing -IncludeManagementTools | Format-Table Success, ExitCode -AutoSize      # 5-15 perc is lehet, 24%-nál sokáig áll
-# [BELSO_HALO] NAT és csomagtovábbítás a két kártya között
+# [-] Ha volt már ilyen beállítás, előbb törli: porttovábbítás, NAT, RRAS (ezért futtatható újra)
+Get-NetNatStaticMapping -ErrorAction SilentlyContinue | Remove-NetNatStaticMapping -Confirm:$false
 Get-NetNat -ErrorAction SilentlyContinue | Remove-NetNat -Confirm:$false
+if ((Get-Service RemoteAccess -ErrorAction SilentlyContinue).Status -eq 'Running') { Uninstall-RemoteAccess -Force }
+# [BELSO_HALO] NAT és csomagtovábbítás a két kártya között
 if (-not $RRAS) {
     New-NetNat -Name 'BelsoNAT' -InternalIPInterfaceAddressPrefix $BELSO_HALO | Out-Null
     Set-NetIPInterface -InterfaceAlias $BELSO -Forwarding Enabled
     Set-NetIPInterface -InterfaceAlias $KULSO -Forwarding Enabled
-}
-# [PORT_BEFELE] Port továbbítása egy belső gépre
-function szavak($s) { "$s" -split '\s+' | Where-Object { $_ } }
-foreach ($s in szavak $PORT_BEFELE) {
-    $kp, $bi, $bp = $s -split ':'
-    Add-NetNatStaticMapping -NatName 'BelsoNAT' -Protocol TCP -ExternalIPAddress '0.0.0.0/0' -ExternalPort $kp -InternalIPAddress $bi -InternalPort $bp | Out-Null
 }
 # [RRAS] NAT az Útválasztás és távelérés szolgáltatással
 if ($RRAS) {
@@ -1553,10 +1552,18 @@ if ($RRAS) {
     netsh routing ip nat add interface name="$BELSO" mode=private
     Restart-Service RemoteAccess
 }
+# [PORT_BEFELE] Port továbbítása egy belső gépre
+function szavak($s) { "$s" -split '\s+' | Where-Object { $_ } }
+foreach ($s in szavak $PORT_BEFELE) {
+    $kp, $bi, $bp = $s -split ':'
+    if ($RRAS) { netsh routing ip nat add portmapping name="$KULSO" proto=tcp publicip=0.0.0.0 publicport=$kp privateip=$bi privateport=$bp }
+    else { Add-NetNatStaticMapping -NatName 'BelsoNAT' -Protocol TCP -ExternalIPAddress '0.0.0.0/0' -ExternalPort $kp -InternalIPAddress $bi -InternalPort $bp | Out-Null }
+}
 # [-] Ellenőrzés
 '== ELLENORZES =='
 Get-NetNat -ErrorAction SilentlyContinue | Format-Table Name, InternalIPInterfaceAddressPrefix, Active -AutoSize
 Get-NetNatStaticMapping -ErrorAction SilentlyContinue | Format-Table ExternalPort, InternalIPAddress, InternalPort -AutoSize
+if ($RRAS) { netsh routing ip nat show interface; netsh routing dump | Select-String 'portmapping' }
 Get-NetIPInterface -AddressFamily IPv4 | Where-Object InterfaceAlias -in $KULSO, $BELSO | Format-Table InterfaceAlias, Forwarding, Dhcp -AutoSize
 'Proba a kliensrol: Test-NetConnection 8.8.8.8 -> PingSucceeded True'
 '@
@@ -1564,7 +1571,7 @@ $SZKRIPT['s10_rras'] = @'
 # 10_nat.ps1 - SZERVER: útválasztó NAT-tal (két kártya kell: 1. blokk, BELSO_IP). Újra is futtatható.
 # ===== VÁLTOZÓK =====
 $BELSO_HALO='192.168.50.0/24'          # innen mehet ki forgalom az internetre
-#$PORT_BEFELE='8080:172.16.10.50:80'  # ha kívülről el kell érni egy belső gépet - külső port:belső IP:belső port
+$PORT_BEFELE='8081:192.168.50.10:80'  # ha kívülről el kell érni egy belső gépet - külső port:belső IP:belső port
 $RRAS='igen'                         # ha a feladat kifejezetten az "Útválasztás és távelérés" (RRAS) NAT-ját kéri
 # ===== PARANCSOK - nem kell átírni =====
 # [-] A két kártya: a külsőn van az alapértelmezett átjáró, a belsőnek a belső hálóban van címe
@@ -1574,18 +1581,15 @@ $BELSO = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object IPAddress -like "$
 "Kulso kartya: $KULSO - belso kartya: $BELSO"
 if (-not $KULSO -or -not $BELSO) { 'HIBA: ket kartya kell, a belson a belso halo egy cimevel (1. blokk, BELSO_IP)'; exit }
 Install-WindowsFeature -Name Routing -IncludeManagementTools | Format-Table Success, ExitCode -AutoSize      # 5-15 perc is lehet, 24%-nál sokáig áll
-# [BELSO_HALO] NAT és csomagtovábbítás a két kártya között
+# [-] Ha volt már ilyen beállítás, előbb törli: porttovábbítás, NAT, RRAS (ezért futtatható újra)
+Get-NetNatStaticMapping -ErrorAction SilentlyContinue | Remove-NetNatStaticMapping -Confirm:$false
 Get-NetNat -ErrorAction SilentlyContinue | Remove-NetNat -Confirm:$false
+if ((Get-Service RemoteAccess -ErrorAction SilentlyContinue).Status -eq 'Running') { Uninstall-RemoteAccess -Force }
+# [BELSO_HALO] NAT és csomagtovábbítás a két kártya között
 if (-not $RRAS) {
     New-NetNat -Name 'BelsoNAT' -InternalIPInterfaceAddressPrefix $BELSO_HALO | Out-Null
     Set-NetIPInterface -InterfaceAlias $BELSO -Forwarding Enabled
     Set-NetIPInterface -InterfaceAlias $KULSO -Forwarding Enabled
-}
-# [PORT_BEFELE] Port továbbítása egy belső gépre
-function szavak($s) { "$s" -split '\s+' | Where-Object { $_ } }
-foreach ($s in szavak $PORT_BEFELE) {
-    $kp, $bi, $bp = $s -split ':'
-    Add-NetNatStaticMapping -NatName 'BelsoNAT' -Protocol TCP -ExternalIPAddress '0.0.0.0/0' -ExternalPort $kp -InternalIPAddress $bi -InternalPort $bp | Out-Null
 }
 # [RRAS] NAT az Útválasztás és távelérés szolgáltatással
 if ($RRAS) {
@@ -1595,10 +1599,18 @@ if ($RRAS) {
     netsh routing ip nat add interface name="$BELSO" mode=private
     Restart-Service RemoteAccess
 }
+# [PORT_BEFELE] Port továbbítása egy belső gépre
+function szavak($s) { "$s" -split '\s+' | Where-Object { $_ } }
+foreach ($s in szavak $PORT_BEFELE) {
+    $kp, $bi, $bp = $s -split ':'
+    if ($RRAS) { netsh routing ip nat add portmapping name="$KULSO" proto=tcp publicip=0.0.0.0 publicport=$kp privateip=$bi privateport=$bp }
+    else { Add-NetNatStaticMapping -NatName 'BelsoNAT' -Protocol TCP -ExternalIPAddress '0.0.0.0/0' -ExternalPort $kp -InternalIPAddress $bi -InternalPort $bp | Out-Null }
+}
 # [-] Ellenőrzés
 '== ELLENORZES =='
 Get-NetNat -ErrorAction SilentlyContinue | Format-Table Name, InternalIPInterfaceAddressPrefix, Active -AutoSize
 Get-NetNatStaticMapping -ErrorAction SilentlyContinue | Format-Table ExternalPort, InternalIPAddress, InternalPort -AutoSize
+if ($RRAS) { netsh routing ip nat show interface; netsh routing dump | Select-String 'portmapping' }
 Get-NetIPInterface -AddressFamily IPv4 | Where-Object InterfaceAlias -in $KULSO, $BELSO | Format-Table InterfaceAlias, Forwarding, Dhcp -AutoSize
 'Proba a kliensrol: Test-NetConnection 8.8.8.8 -> PingSucceeded True'
 '@
@@ -2193,8 +2205,8 @@ $FOLYAMATLISTA='\\ceg-srv\Kozos\kliens_folyamatok.txt'  # ha a futó folyamatok 
 $TAVOLI_ASZTAL='CEG\Domain Users'    # ha a tartományi felhasználók távoli asztalon is beléphessenek erre a gépre - csoport
 # ===== PARANCSOK - nem kell átírni =====
 $REG = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
-# [SZKRIPT_HAZIREND] Szkriptfuttatási házirend
-if ($SZKRIPT_HAZIREND) { Set-ExecutionPolicy -ExecutionPolicy $SZKRIPT_HAZIREND -Scope LocalMachine -Force -ErrorAction SilentlyContinue }
+# [SZKRIPT_HAZIREND] Szkriptfuttatási házirend (ha ebben az ablakban átmenetileg más van érvényben, a parancs hibát dob, pedig beállítja: ezt nyeli el a catch)
+if ($SZKRIPT_HAZIREND) { try { Set-ExecutionPolicy -ExecutionPolicy $SZKRIPT_HAZIREND -Scope LocalMachine -Force } catch { } }
 # [PROXY PROXY_KIVETEL] Proxy: a bejelentkezett felhasználónak és a rendszernek
 if ($PROXY) {
     Set-ItemProperty -Path $REG -Name ProxyEnable -Value 1
@@ -2230,8 +2242,8 @@ $PROXY_KI='igen'                     # ha a proxyt vissza kell vonni
 #$TAVOLI_ASZTAL='CEG\Domain Users'    # ha a tartományi felhasználók távoli asztalon is beléphessenek erre a gépre - csoport
 # ===== PARANCSOK - nem kell átírni =====
 $REG = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
-# [SZKRIPT_HAZIREND] Szkriptfuttatási házirend
-if ($SZKRIPT_HAZIREND) { Set-ExecutionPolicy -ExecutionPolicy $SZKRIPT_HAZIREND -Scope LocalMachine -Force -ErrorAction SilentlyContinue }
+# [SZKRIPT_HAZIREND] Szkriptfuttatási házirend (ha ebben az ablakban átmenetileg más van érvényben, a parancs hibát dob, pedig beállítja: ezt nyeli el a catch)
+if ($SZKRIPT_HAZIREND) { try { Set-ExecutionPolicy -ExecutionPolicy $SZKRIPT_HAZIREND -Scope LocalMachine -Force } catch { } }
 # [PROXY PROXY_KIVETEL] Proxy: a bejelentkezett felhasználónak és a rendszernek
 if ($PROXY) {
     Set-ItemProperty -Path $REG -Name ProxyEnable -Value 1
@@ -2792,6 +2804,7 @@ $SZKRIPT['95_rras_szerver'] = @'
 function p($Mit, [scriptblock]$B) { try { $r = & $B; if ($r) { "OK    $Mit" } else { "HIBA  $Mit" } } catch { "HIBA  $Mit  -> $($_.Exception.Message)" } }
 p '10 (RRAS): a szolgáltatás fut' { "$((Get-Service RemoteAccess).Status)" -eq 'Running' }
 p '10 (RRAS): NAT mindkét kártyán' { $k = netsh routing ip nat show interface | Out-String; $k -match 'KULSO' -and $k -match 'BELSO' }
+p '10 (RRAS): port befelé: 8081' { (netsh routing dump | Out-String) -match '8081' }
 '@
 $SZKRIPT['96_smb'] = @'
 # melyik néven lehet a szerverről a saját megosztását más felhasználóként megnyitni (a 7. blokk jogpróbájához)
@@ -2933,7 +2946,7 @@ function osszegzes {                               # a végeredmény a képerny�
     Write-Host "   Ezt a fajlt huzd be a chatbe:  $FAJL" -ForegroundColor Yellow
     explorer.exe "/select,$FAJL"
 }
-$GEPINFO = ''; $VERZIO = '2026-12-30 / 5'
+$GEPINFO = ''; $VERZIO = '2026-12-30 / 6'
 
 # ---------- előfeltételek
 if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { ki 'Rendszergazdai PowerShell kell (Start gomb, jobb klikk, Terminal (Admin)).' Red; return }

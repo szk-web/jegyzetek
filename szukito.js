@@ -683,7 +683,7 @@
       var a = m[3].indexOf("'"), be = !m[1];
       if (a === 0 && db(m[3]) % 2) { nyit = { v: m[2], ki: !be, e: m[3].slice(1) }; if (be) ki.push(l); return; }
       var v = a === 0 ? m[3].slice(1, m[3].indexOf("'", 1)) : /^\S*/.exec(m[3])[0];
-      ert[m[2]] = be ? v : ''; if (be && v !== '') ki.push(l.replace(/(\s{2,}# )ha /, '$1'));
+      ert[m[2]] = be ? v : ''; if (be && v !== '') ki.push(l.replace(/(' +# )ha /, '$1'));
     });
     ki = ki.map(function (l) { var m = /^(.*?\S)\s{2,}(# .*)$/.exec(l); return m && !(db(m[1]) % 2) ? m[1] + new Array(Math.max(2, 39 - m[1].length)).join(' ') + m[2] : l; }); // a magyarázatok egy oszlopba
     var t = (nyelv === 'ps' ? ps : bash)(torzs, ert);
