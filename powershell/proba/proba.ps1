@@ -3,7 +3,8 @@
 # Mit csinál: leállítja a futó virtuális gépeket, a VIZSGA-SRV és a VIZSGA-KLIENS gépet visszaállítja a 'szuz' ellenőrzőpontra,
 # a szervernek ideiglenes lemezeket és egy második kártyát ad, sorban lefuttat bennük minden sablont, és a végén OK / HIBA listát ír.
 # Javítás után nem kell az egész: C:\HyperV\proba.ps1 -Csak s07_mappak, 92_szerver  (a gépek mostani állapotában, visszaállítás nélkül)
-param([string[]]$Csak)
+# Ha a kliensen más a felhasználó neve: C:\HyperV\proba.ps1 -KliensNev NEV
+param([string[]]$Csak, [string]$KliensNev = 'vizsga', [string]$KliensJelszo = 'Password123')
 $SRV = 'VIZSGA-SRV'; $KL = 'VIZSGA-KLIENS'; $SW = 'Vizsga'
 $ROOT = 'C:\HyperV'; $LEMEZEK = "$ROOT\proba-lemezek"; $FAJL = "$ROOT\proba-eredmeny.txt"; $JSZ = 'Password123'
 $ProgressPreference = 'SilentlyContinue'
@@ -2765,21 +2766,31 @@ p '10 (RRAS): NAT mindkét kártyán' { $k = netsh routing ip nat show interface
 
 # ---------- segédek
 $EREDMENY = New-Object System.Collections.ArrayList; $PROBAK = New-Object System.Collections.ArrayList; $KEZDET = Get-Date
-function belepo($Nev) { New-Object System.Management.Automation.PSCredential($Nev, (ConvertTo-SecureString $JSZ -AsPlainText -Force)) }
-$BELEPO = @{ $SRV = (belepo 'Administrator'); $KL = (belepo 'vizsga') }
+function belepo($Nev, $Jelszo = $JSZ) { New-Object System.Management.Automation.PSCredential($Nev, (ConvertTo-SecureString $Jelszo -AsPlainText -Force)) }
+$BELEPO = @{ $SRV = (belepo 'Administrator'); $KL = (belepo $KliensNev $KliensJelszo) }
 function ki($Szoveg, $Szin = 'Gray') { Write-Host "[$(Get-Date -Format 'HH:mm:ss')] $Szoveg" -ForegroundColor $Szin }
 function bent($Gep, [scriptblock]$Kod, $Ertekek = @(), [int]$Mp = 120) {      # rövid parancs a virtuális gépben; ha nem válaszol, hibát dob
     $j = Invoke-Command -VMName $Gep -Credential $BELEPO[$Gep] -ScriptBlock $Kod -ArgumentList $Ertekek -AsJob -ErrorAction Stop
     $vege = (Get-Date).AddSeconds($Mp)
     while ("$($j.State)" -in 'NotStarted', 'Running' -and (Get-Date) -lt $vege) { Start-Sleep -Milliseconds 300 }
-    if ("$($j.State)" -ne 'Completed') { throw "nem valaszolt: $($j.State) $($j.ChildJobs[0].JobStateInfo.Reason.Message)" }
+    if ("$($j.State)" -ne 'Completed') { throw "nem valaszolt: $($j.State) $($j.ChildJobs[0].JobStateInfo.Reason.Message) $($j.ChildJobs[0].Error | Select-Object -First 1)" }
     Receive-Job $j -ErrorAction Stop
     Remove-Job $j -Force -ErrorAction SilentlyContinue
 }
 function bootido($Gep) { try { (Get-Date).AddSeconds(-1 * [double](bent $Gep { [Environment]::TickCount / 1000 })) } catch { $null } }
-function varj($Gep, [int]$Perc = 15) {             # megvárja, hogy a gép válaszoljon
-    $vege = (Get-Date).AddMinutes($Perc)
-    while ((Get-Date) -lt $vege) { if (bootido $Gep) { return $true }; Start-Sleep 5 }
+function varj($Gep, [int]$Perc = 15) {             # megvárja, hogy a gép válaszoljon; ha a belépés rossz, nem vár tovább (és nem zároltatja ki a fiókot)
+    $vege = (Get-Date).AddMinutes($Perc); $rossz = 0
+    while ((Get-Date) -lt $vege) {
+        try { if (bent $Gep { 1 } @() 60) { return $true } }
+        catch {
+            if ("$_" -match 'credential is invalid|hitelesít') {
+                $rossz++
+                if ($rossz -ge 5) { ki "A(z) $Gep elindult, de ezt a belepest nem fogadja el: $($BELEPO[$Gep].UserName) / $(if ($Gep -eq $KL) { $KliensJelszo } else { $JSZ })" Red; return $false }
+                Start-Sleep 20
+            }
+        }
+        Start-Sleep 5
+    }
     $false
 }
 function ujra($Gep, $Elozo, [int]$Perc = 20) {     # megvárja, hogy a gép újrainduljon
@@ -2868,7 +2879,7 @@ function osszegzes {                               # a végeredmény a képerny�
     Write-Host "   Ezt a fajlt huzd be a chatbe:  $FAJL" -ForegroundColor Yellow
     explorer.exe "/select,$FAJL"
 }
-$GEPINFO = ''; $VERZIO = '2026-12-25 / 3'
+$GEPINFO = ''; $VERZIO = '2026-12-30 / 4'
 
 # ---------- előfeltételek
 if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { ki 'Rendszergazdai PowerShell kell (Start gomb, jobb klikk, Terminal (Admin)).' Red; return }
@@ -2907,7 +2918,7 @@ foreach ($d in 'A:20', 'B:30', 'C:12', 'R1:10', 'R2:10', 'R3:10', 'R4:10', 'S1:1
 Add-VMNetworkAdapter -VMName $SRV -SwitchName 'Default Switch'
 Start-VM -Name $SRV, $KL
 ki 'Varom, hogy elinduljanak...'
-foreach ($g in $SRV, $KL) { if (-not (varj $g 15)) { ki "A(z) $g nem valaszol. Lepj be ra egyszer kezzel (Password123), aztan futtasd ujra ezt a szkriptet." Red; return } }
+foreach ($g in $SRV, $KL) { if (-not (varj $g 15)) { ki "A(z) $g nem enged be. Lepj be ra kezzel, es allitsd be a jelszot a szuz ellenorzopontban erre: Password123 (net user NEV Password123)" Red; return } }
 $GEPINFO = @(foreach ($g in $SRV, $KL) { "${g}: " + (bent $g { $w = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent(); "$((Get-CimInstance Win32_OperatingSystem).Caption) $([Environment]::OSVersion.Version), PS $($PSVersionTable.PSVersion), $(whoami), rendszergazda: $($w.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)), $((Get-Culture).Name)" }) }) -join "`r`n"
 ki $GEPINFO
 Start-Sleep 20
