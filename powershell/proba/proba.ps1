@@ -3027,7 +3027,10 @@ futtat $SRV 's23_rendszerinfo'
 # ---------- 3. kliens a tartományban
 futtat $KL 'k01_dhcp' 10 -Ujraindul
 futtat $SRV 's09_dhcp_auto'
-if ($Innen -eq 'k01c_tartomanyba' -and (bent $KL { (Get-CimInstance Win32_ComputerSystem).PartOfDomain })) { ki 'KLIENS  mar a tartomanyban van' Green; $Innen = '' }
+if ($Innen -eq 'k01c_tartomanyba' -and (bent $KL { (Get-CimInstance Win32_ComputerSystem).PartOfDomain })) {
+    ki 'KLIENS  mar a tartomanyban van' Green; $Innen = ''; $BELEPO[$KL] = belepo 'CEG\Administrator'
+    if (-not (varj $KL 10)) { ki 'A kliensre tartomanyi rendszergazdakent nem lehet belepni.' Red; return }
+}
 else { futtat $KL 'k01c_tartomanyba' 10 -Ujraindul -Utana (belepo 'CEG\Administrator'); if (-not $Innen) { Start-Sleep 30 } }
 futtat $KL 'k19b_beallitasok'
 futtat $KL 'k20_tavoli'
