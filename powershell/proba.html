@@ -36,7 +36,10 @@ code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4
 <span class="h">C:\HyperV\proba.ps1</span></pre></div>
 <p><b>Elvárt:</b> soronként egy blokk, pl. <b>[14:05:12] SZERVER s01_alap OK</b>. Piros sor lehet: épp ezeket keressük, a szkript ilyenkor is megy tovább. <b>Az első 10 percet nézd</b>: ha az s01_alap és a k01_alap sora megjött, nyugodtan otthagyhatod. A végén: <b>KESZ … Blokkok: … Probak: … OK, … HIBA</b>, és kinyílik a mappa az eredménnyel.</p>
 <h2>2. AZ EREDMÉNY</h2><p>Húzd be a chatbe ezt a fájlt: <b>C:\HyperV\proba-eredmeny.txt</b>. Minden kimenet és hibaüzenet benne van, képernyőkép nem kell.</p>
-<p>Ha közben megszakad (Ctrl+C, alvó mód, újraindulás): a fájlban addig is ott van minden, azt is elküldheted. Újraindítani a fenti blokkal lehet, mindig az elejéről kezdi.</p>
+<p>Ha közben megszakad (Ctrl+C, alvó mód, újraindulás): a fájlban addig is ott van minden, azt is elküldheted. Onnan folytatni, ahol abbahagyta, így lehet (a végére annak a blokknak a neve, amelyik az utolsó kiírt után jönne):</p>
+<div class="blk H"><div class="lab"><span>GAZDAGÉP – folytatás, visszaállítás nélkül</span><button type="button">Másolás</button></div><pre><span class="h">Invoke-WebRequest -UseBasicParsing https://szk-web.github.io/jegyzetek/powershell/proba/proba.ps1 -OutFile C:\HyperV\proba.ps1</span>
+<span class="h">Set-ExecutionPolicy Bypass -Scope Process -Force</span>
+<span class="h">C:\HyperV\proba.ps1 -Innen k01c_tartomanyba</span></pre></div>
 <h2>3. KÉZI PRÓBA A KLIENSEN (KB. 15 PERC)</h2><p>Amit egy szkript nem lát: a belépett felhasználó asztala. A próbakör után, a VIZSGA-KLIENS ablakában, <b>Other user</b>:</p>
 <table class="t"><tr><th>Ki lép be?</th><th>Mit nézz meg?</th></tr><tr><td><b>CEG\kiss.anna</b><br>Titok2026!</td><td>Fájlkezelő: <b>H:</b> (a saját mappája) és <b>K:</b> (Közös) ott van</td></tr><tr><td><b>CEG\varga.peter</b><br>Ceg2026!</td><td>Ő HR-es, <b>csak hétköznap 8 és 16 óra között</b> léphet be (máskor az elutasítás a jó eredmény). Vezérlőpult: tiltva · Win+R: tiltva · cmd: tiltva · Edge, facebook.com: letiltva</td></tr></table>
 <p>Mindkettőről egy-egy képernyőkép elég.</p>

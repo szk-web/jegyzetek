@@ -3,8 +3,9 @@
 # Mit csinál: leállítja a futó virtuális gépeket, a VIZSGA-SRV és a VIZSGA-KLIENS gépet visszaállítja a 'szuz' ellenőrzőpontra,
 # a szervernek ideiglenes lemezeket és egy második kártyát ad, sorban lefuttat bennük minden sablont, és a végén OK / HIBA listát ír.
 # Javítás után nem kell az egész: C:\HyperV\proba.ps1 -Csak s07_mappak, 92_szerver  (a gépek mostani állapotában, visszaállítás nélkül)
+# Ha megszakadt, onnan folytatja, visszaállítás nélkül: C:\HyperV\proba.ps1 -Innen k01c_tartomanyba
 # Ha a kliensen más a felhasználó neve: C:\HyperV\proba.ps1 -KliensNev NEV
-param([string[]]$Csak, [string]$KliensNev = 'vizsga', [string]$KliensJelszo = 'Password123')
+param([string[]]$Csak, [string]$Innen, [string]$KliensNev = 'vizsga', [string]$KliensJelszo = 'Password123')
 $SRV = 'VIZSGA-SRV'; $KL = 'VIZSGA-KLIENS'; $SW = 'Vizsga'
 $ROOT = 'C:\HyperV'; $LEMEZEK = "$ROOT\proba-lemezek"; $FAJL = "$ROOT\proba-eredmeny.txt"; $JSZ = 'Password123'
 $ProgressPreference = 'SilentlyContinue'
@@ -623,18 +624,26 @@ if ($VANDORPROFIL) {
 if ($ARNYEK) { vssadmin add shadowstorage "/for=${ARNYEK}:" "/on=${ARNYEK}:" /maxsize=10%; vssadmin create shadow "/for=${ARNYEK}:" }
 # [JOGPROBA] A megosztásokat az ő nevükben nyitja meg: olvas és ír (eredmény: C:\jogteszt.csv)
 if ($JOGPROBA) {
-    $sz = 1; $ER = @(); $dom = if ($TARTOMANYI) { $env:USERDOMAIN } else { $env:COMPUTERNAME }      # mindenkihez más 127.0.0.x cím: egy géphez egyszerre csak egy néven lehet kapcsolódni
+    $ER = @(); $dom = if ($TARTOMANYI) { $env:USERDOMAIN } else { $env:COMPUTERNAME }
+    $CIMEK = @('localhost', $env:COMPUTERNAME, '127.0.0.1') + @((Get-NetIPAddress -AddressFamily IPv4 | Where-Object IPAddress -ne '127.0.0.1').IPAddress)      # a szerver nevei: egy néven egyszerre csak egy felhasználó kapcsolódhat
     foreach ($fj in szavak $JOGPROBA) {
-        $f, $j = $fj -split ':', 2; $sz++; $g = "127.0.0.$sz"
-        net use "\\$g\IPC$" "/user:$dom\$f" $j | Out-Null
+        $f, $j = $fj -split ':', 2; $g = ''
+        foreach ($c in $CIMEK) {
+            $uz = net use "\\$c\IPC$" "/user:$dom\$f" $j 2>&1 | Out-String
+            if (-not $LASTEXITCODE) { $g = $c; break }
+            if ($uz -notmatch '\b(53|64|67|1219)\b') { break }      # rossz jelszónál nem próbálja tovább, nehogy kizárja a fiókot
+        }
+        if (-not $g) { "HIBA: $f neveben nem sikerult kapcsolodni: $(($uz -split '\r?\n')[0])"; continue }
+        $CIMEK = @($CIMEK | Where-Object { $_ -ne $g }) + $g            # a következő ember másik néven
         foreach ($s in sorok $MAPPAK) {
             $n = ($s -split '\|')[2].Trim(); if (-not $n -or $n -eq '-') { continue }
             $olv = $ir = 'nem'
             try { Get-ChildItem "\\$g\$n" -ErrorAction Stop | Out-Null; $olv = 'igen' } catch { }
             try { 'x' | Out-File "\\$g\$n\jogproba.tmp" -ErrorAction Stop; Remove-Item "\\$g\$n\jogproba.tmp" -Force; $ir = 'igen' } catch { }
             $ER += [pscustomobject]@{ Nev = $f; Megosztas = $n; Olvas = $olv; Ir = $ir }
+            net use "\\$g\$n" /delete /y 2>&1 | Out-Null
         }
-        net use "\\$g\IPC$" /delete /y | Out-Null
+        net use "\\$g\IPC$" /delete /y 2>&1 | Out-Null
     }
     $ER | Export-Csv C:\jogteszt.csv -Delimiter ';' -NoTypeInformation -Encoding UTF8
 }
@@ -1116,18 +1125,26 @@ if ($VANDORPROFIL) {
 if ($ARNYEK) { vssadmin add shadowstorage "/for=${ARNYEK}:" "/on=${ARNYEK}:" /maxsize=10%; vssadmin create shadow "/for=${ARNYEK}:" }
 # [JOGPROBA] A megosztásokat az ő nevükben nyitja meg: olvas és ír (eredmény: C:\jogteszt.csv)
 if ($JOGPROBA) {
-    $sz = 1; $ER = @(); $dom = if ($TARTOMANYI) { $env:USERDOMAIN } else { $env:COMPUTERNAME }      # mindenkihez más 127.0.0.x cím: egy géphez egyszerre csak egy néven lehet kapcsolódni
+    $ER = @(); $dom = if ($TARTOMANYI) { $env:USERDOMAIN } else { $env:COMPUTERNAME }
+    $CIMEK = @('localhost', $env:COMPUTERNAME, '127.0.0.1') + @((Get-NetIPAddress -AddressFamily IPv4 | Where-Object IPAddress -ne '127.0.0.1').IPAddress)      # a szerver nevei: egy néven egyszerre csak egy felhasználó kapcsolódhat
     foreach ($fj in szavak $JOGPROBA) {
-        $f, $j = $fj -split ':', 2; $sz++; $g = "127.0.0.$sz"
-        net use "\\$g\IPC$" "/user:$dom\$f" $j | Out-Null
+        $f, $j = $fj -split ':', 2; $g = ''
+        foreach ($c in $CIMEK) {
+            $uz = net use "\\$c\IPC$" "/user:$dom\$f" $j 2>&1 | Out-String
+            if (-not $LASTEXITCODE) { $g = $c; break }
+            if ($uz -notmatch '\b(53|64|67|1219)\b') { break }      # rossz jelszónál nem próbálja tovább, nehogy kizárja a fiókot
+        }
+        if (-not $g) { "HIBA: $f neveben nem sikerult kapcsolodni: $(($uz -split '\r?\n')[0])"; continue }
+        $CIMEK = @($CIMEK | Where-Object { $_ -ne $g }) + $g            # a következő ember másik néven
         foreach ($s in sorok $MAPPAK) {
             $n = ($s -split '\|')[2].Trim(); if (-not $n -or $n -eq '-') { continue }
             $olv = $ir = 'nem'
             try { Get-ChildItem "\\$g\$n" -ErrorAction Stop | Out-Null; $olv = 'igen' } catch { }
             try { 'x' | Out-File "\\$g\$n\jogproba.tmp" -ErrorAction Stop; Remove-Item "\\$g\$n\jogproba.tmp" -Force; $ir = 'igen' } catch { }
             $ER += [pscustomobject]@{ Nev = $f; Megosztas = $n; Olvas = $olv; Ir = $ir }
+            net use "\\$g\$n" /delete /y 2>&1 | Out-Null
         }
-        net use "\\$g\IPC$" /delete /y | Out-Null
+        net use "\\$g\IPC$" /delete /y 2>&1 | Out-Null
     }
     $ER | Export-Csv C:\jogteszt.csv -Delimiter ';' -NoTypeInformation -Encoding UTF8
 }
@@ -1273,18 +1290,26 @@ if ($VANDORPROFIL) {
 if ($ARNYEK) { vssadmin add shadowstorage "/for=${ARNYEK}:" "/on=${ARNYEK}:" /maxsize=10%; vssadmin create shadow "/for=${ARNYEK}:" }
 # [JOGPROBA] A megosztásokat az ő nevükben nyitja meg: olvas és ír (eredmény: C:\jogteszt.csv)
 if ($JOGPROBA) {
-    $sz = 1; $ER = @(); $dom = if ($TARTOMANYI) { $env:USERDOMAIN } else { $env:COMPUTERNAME }      # mindenkihez más 127.0.0.x cím: egy géphez egyszerre csak egy néven lehet kapcsolódni
+    $ER = @(); $dom = if ($TARTOMANYI) { $env:USERDOMAIN } else { $env:COMPUTERNAME }
+    $CIMEK = @('localhost', $env:COMPUTERNAME, '127.0.0.1') + @((Get-NetIPAddress -AddressFamily IPv4 | Where-Object IPAddress -ne '127.0.0.1').IPAddress)      # a szerver nevei: egy néven egyszerre csak egy felhasználó kapcsolódhat
     foreach ($fj in szavak $JOGPROBA) {
-        $f, $j = $fj -split ':', 2; $sz++; $g = "127.0.0.$sz"
-        net use "\\$g\IPC$" "/user:$dom\$f" $j | Out-Null
+        $f, $j = $fj -split ':', 2; $g = ''
+        foreach ($c in $CIMEK) {
+            $uz = net use "\\$c\IPC$" "/user:$dom\$f" $j 2>&1 | Out-String
+            if (-not $LASTEXITCODE) { $g = $c; break }
+            if ($uz -notmatch '\b(53|64|67|1219)\b') { break }      # rossz jelszónál nem próbálja tovább, nehogy kizárja a fiókot
+        }
+        if (-not $g) { "HIBA: $f neveben nem sikerult kapcsolodni: $(($uz -split '\r?\n')[0])"; continue }
+        $CIMEK = @($CIMEK | Where-Object { $_ -ne $g }) + $g            # a következő ember másik néven
         foreach ($s in sorok $MAPPAK) {
             $n = ($s -split '\|')[2].Trim(); if (-not $n -or $n -eq '-') { continue }
             $olv = $ir = 'nem'
             try { Get-ChildItem "\\$g\$n" -ErrorAction Stop | Out-Null; $olv = 'igen' } catch { }
             try { 'x' | Out-File "\\$g\$n\jogproba.tmp" -ErrorAction Stop; Remove-Item "\\$g\$n\jogproba.tmp" -Force; $ir = 'igen' } catch { }
             $ER += [pscustomobject]@{ Nev = $f; Megosztas = $n; Olvas = $olv; Ir = $ir }
+            net use "\\$g\$n" /delete /y 2>&1 | Out-Null
         }
-        net use "\\$g\IPC$" /delete /y | Out-Null
+        net use "\\$g\IPC$" /delete /y 2>&1 | Out-Null
     }
     $ER | Export-Csv C:\jogteszt.csv -Delimiter ';' -NoTypeInformation -Encoding UTF8
 }
@@ -1357,8 +1382,13 @@ foreach ($s in sorok $FELTETELES) {
     $z, $c = $s -split ':'
     if (-not (Get-DnsServerZone -Name $z -ErrorAction SilentlyContinue)) { Add-DnsServerConditionalForwarderZone -Name $z -MasterServers $c }
 }
-# [CSAK_EZEN] Csak ezen a címen figyel
-if ($CSAK_EZEN) { $d = Get-DnsServerSetting -All; $d.ListeningIPAddress = @($CSAK_EZEN); Set-DnsServerSetting -InputObject $d; Restart-Service DNS }
+# [CSAK_EZEN] Csak ezen a címen figyel, és a szerver neve is csak erre mutat (két hálókártyánál a külső cím ne kerüljön a DNS-be)
+if ($CSAK_EZEN) {
+    Set-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Services\DNS\Parameters -Name PublishAddresses -Value $CSAK_EZEN
+    $d = Get-DnsServerSetting -All; $d.ListeningIPAddress = @($CSAK_EZEN); Set-DnsServerSetting -InputObject $d
+    Restart-Service DNS; Start-Sleep 3
+    Get-DnsServerResourceRecord -ZoneName $TARTOMANY -Name $env:COMPUTERNAME -RRType A -ErrorAction SilentlyContinue | Where-Object { "$($_.RecordData.IPv4Address)" -ne $CSAK_EZEN } | Remove-DnsServerResourceRecord -ZoneName $TARTOMANY -Force
+}
 # [-] Ellenőrzés
 '== ELLENORZES =='
 $SZ = if ($CSAK_EZEN) { $CSAK_EZEN } else { '127.0.0.1' }
@@ -2763,19 +2793,42 @@ function p($Mit, [scriptblock]$B) { try { $r = & $B; if ($r) { "OK    $Mit" } el
 p '10 (RRAS): a szolgáltatás fut' { "$((Get-Service RemoteAccess).Status)" -eq 'Running' }
 p '10 (RRAS): NAT mindkét kártyán' { $k = netsh routing ip nat show interface | Out-String; $k -match 'KULSO' -and $k -match 'BELSO' }
 '@
+$SZKRIPT['96_smb'] = @'
+# melyik néven lehet a szerverről a saját megosztását más felhasználóként megnyitni (a 7. blokk jogpróbájához)
+$ipk = @((Get-NetIPAddress -AddressFamily IPv4 | Where-Object IPAddress -ne '127.0.0.1').IPAddress)
+foreach ($c in @('localhost', $env:COMPUTERNAME, "$env:COMPUTERNAME.$env:USERDNSDOMAIN", '127.0.0.1', '127.0.0.2') + $ipk) {
+    foreach ($fj in 'toth.adam:Ceg2026!', 'kiss.anna:Titok2026!') {
+        $f, $j = $fj -split ':'
+        $ki = net use "\\$c\IPC$" "/user:CEG\$f" $j 2>&1 | Out-String
+        $r = if (-not $LASTEXITCODE) { 'sikerult' } else { @(($ki -split '\r?\n') | Where-Object { $_.Trim() })[0] }
+        $l = if ($r -eq 'sikerult') { try { "$(@(Get-ChildItem "\\$c\Kozos" -ErrorAction Stop).Count) fajl" } catch { "$_" } } else { '-' }
+        "SMB $c | $f | $r | Kozos: $l"
+        net use "\\$c\Kozos" /delete /y 2>&1 | Out-Null; net use "\\$c\IPC$" /delete /y 2>&1 | Out-Null
+    }
+}
+'@
 
 # ---------- segédek
 $EREDMENY = New-Object System.Collections.ArrayList; $PROBAK = New-Object System.Collections.ArrayList; $KEZDET = Get-Date
 function belepo($Nev, $Jelszo = $JSZ) { New-Object System.Management.Automation.PSCredential($Nev, (ConvertTo-SecureString $Jelszo -AsPlainText -Force)) }
 $BELEPO = @{ $SRV = (belepo 'Administrator'); $KL = (belepo $KliensNev $KliensJelszo) }
 function ki($Szoveg, $Szin = 'Gray') { Write-Host "[$(Get-Date -Format 'HH:mm:ss')] $Szoveg" -ForegroundColor $Szin }
-function bent($Gep, [scriptblock]$Kod, $Ertekek = @(), [int]$Mp = 120) {      # rövid parancs a virtuális gépben; ha nem válaszol, hibát dob
-    $j = Invoke-Command -VMName $Gep -Credential $BELEPO[$Gep] -ScriptBlock $Kod -ArgumentList $Ertekek -AsJob -ErrorAction Stop
-    $vege = (Get-Date).AddSeconds($Mp)
-    while ("$($j.State)" -in 'NotStarted', 'Running' -and (Get-Date) -lt $vege) { Start-Sleep -Milliseconds 300 }
-    if ("$($j.State)" -ne 'Completed') { throw "nem valaszolt: $($j.State) $($j.ChildJobs[0].JobStateInfo.Reason.Message) $($j.ChildJobs[0].Error | Select-Object -First 1)" }
-    Receive-Job $j -ErrorAction Stop
-    Remove-Job $j -Force -ErrorAction SilentlyContinue
+function indit($Gep, [string]$Kod, $Ertekek) {      # külön szálon indul: ha a virtuális gép lefagy, a próba akkor sem áll meg
+    $p = [PowerShell]::Create()
+    [void]$p.AddScript('param($G, $B, $K, $E) $ProgressPreference = "SilentlyContinue"; Invoke-Command -VMName $G -Credential $B -ScriptBlock ([scriptblock]::Create($K)) -ArgumentList $E -ErrorAction Stop')
+    [void]$p.AddArgument($Gep).AddArgument($BELEPO[$Gep]).AddArgument($Kod).AddArgument($Ertekek)
+    [pscustomobject]@{ P = $p; A = $p.BeginInvoke() }
+}
+function eredmeny_($F) { try { $F.P.EndInvoke($F.A) } catch { $x = $_.Exception; while ($x.InnerException) { $x = $x.InnerException }; throw $x.Message } finally { $F.P.Dispose() } }
+function bent($Gep, [scriptblock]$Kod, $Ertekek = @(), [int]$Mp = 120) {      # rövid parancs a virtuális gépben; ha nem válaszol, hibát dob, és a beragadt szálat otthagyja
+    $f = indit $Gep "$Kod" @($Ertekek)
+    if (-not $f.A.AsyncWaitHandle.WaitOne($Mp * 1000)) { throw "nem valaszolt $Mp masodpercen belul" }
+    eredmeny_ $f
+}
+function ujraindit($Gep) {                         # lefagyott virtuális gép: ki, majd be (ez sem várhat örökké)
+    ki "A(z) $Gep nem valaszol, ujrainditom..." Yellow
+    $f = [PowerShell]::Create(); [void]$f.AddScript('param($G) Stop-VM -Name $G -TurnOff -Force; Start-Sleep 5; Start-VM -Name $G').AddArgument($Gep); $a = $f.BeginInvoke()
+    [void]$a.AsyncWaitHandle.WaitOne(90000); Start-Sleep 30
 }
 function bootido($Gep) { try { (Get-Date).AddSeconds(-1 * [double](bent $Gep { [Environment]::TickCount / 1000 })) } catch { $null } }
 function varj($Gep, [int]$Perc = 15) {             # megvárja, hogy a gép válaszoljon; ha a belépés rossz, nem vár tovább (és nem zároltatja ki a fiókot)
@@ -2795,7 +2848,11 @@ function varj($Gep, [int]$Perc = 15) {             # megvárja, hogy a gép vál
 }
 function ujra($Gep, $Elozo, [int]$Perc = 20) {     # megvárja, hogy a gép újrainduljon
     $vege = (Get-Date).AddMinutes($Perc)
-    while ((Get-Date) -lt $vege) { Start-Sleep 5; $b = bootido $Gep; if ($b -and (-not $Elozo -or $b -gt $Elozo.AddSeconds(20))) { return $true } }
+    $fagy = (Get-Date).AddMinutes(8); $volt = $false
+    while ((Get-Date) -lt $vege) {
+        Start-Sleep 5; $b = bootido $Gep; if ($b -and (-not $Elozo -or $b -gt $Elozo.AddSeconds(20))) { return $true }
+        if (-not $volt -and (Get-Date) -gt $fagy) { $volt = $true; ujraindit $Gep }
+    }
     $false
 }
 function tartomanyra_var([int]$Perc = 20) {        # megvárja, hogy a tartományvezérlő minden szolgáltatása fusson
@@ -2806,44 +2863,41 @@ function tartomanyra_var([int]$Perc = 20) {        # megvárja, hogy a tartomán
     }
     $false
 }
-$BENT_FUT = {                                      # ez fut a virtuális gépben: fájlba írja a szkriptet, lefuttatja, soronként naplózza
-    param($Nevek, $Szovegek)
+$BENT_FUT = {                                      # ez fut a virtuális gépben: fájlba írja a szkriptet, lefuttatja, soronként naplózza (a nevek __-sal: ne ütközzenek a sablonok változóival)
+    param($__nk, $__sz)
     $ProgressPreference = 'SilentlyContinue'
-    $D = 'C:\SZK-proba'; New-Item -ItemType Directory -Path $D -Force | Out-Null; Set-Location $D
+    $__d = 'C:\SZK-proba'; New-Item -ItemType Directory -Path $__d -Force | Out-Null; Set-Location $__d
     Set-ExecutionPolicy Bypass -Scope Process -Force
-    for ($i = 0; $i -lt @($Nevek).Count; $i++) {
-        $N = @($Nevek)[$i]; Remove-Item "$D\$N.*" -Force -ErrorAction SilentlyContinue
-        @($Szovegek)[$i] | Out-File "$D\$N.ps1" -Encoding UTF8
-        $t = Get-Date
+    for ($__i = 0; $__i -lt @($__nk).Count; $__i++) {
+        $__n = @($__nk)[$__i]; Remove-Item "$__d\$__n.*" -Force -ErrorAction SilentlyContinue
+        @($__sz)[$__i] | Out-File "$__d\$__n.ps1" -Encoding UTF8
+        $__t = Get-Date
         try {
-            & "$D\$N.ps1" *>&1 | ForEach-Object {
-                if ($_ -is [System.Management.Automation.ErrorRecord]) { [IO.File]::AppendAllText("$D\$N.err", "$($_.InvocationInfo.ScriptLineNumber). sor: $_ | $("$($_.InvocationInfo.Line)".Trim())`r`n") }
+            & "$__d\$__n.ps1" *>&1 | ForEach-Object {
+                if ($_ -is [System.Management.Automation.ErrorRecord]) { [IO.File]::AppendAllText("$__d\$__n.err", "$($_.InvocationInfo.ScriptLineNumber). sor: $_ | $("$($_.InvocationInfo.Line)".Trim())`r`n") }
                 $_
-            } | Out-String -Stream -Width 200 | ForEach-Object { [IO.File]::AppendAllText("$D\$N.log", "$_`r`n") }
-        } catch { [IO.File]::AppendAllText("$D\$N.log", "HIBA: megallt a $($_.InvocationInfo.ScriptLineNumber). sornal: $_`r`n") }
-        [IO.File]::AppendAllText("$D\$N.kesz", "$([int]((Get-Date) - $t).TotalSeconds)")
+            } | Out-String -Stream -Width 200 | ForEach-Object { [IO.File]::AppendAllText("$__d\$__n.log", "$_`r`n") }
+        } catch { [IO.File]::AppendAllText("$__d\$__n.log", "HIBA: megallt a $($_.InvocationInfo.ScriptLineNumber). sornal: $_`r`n") }
+        [IO.File]::AppendAllText("$__d\$__n.kesz", "$([int]((Get-Date) - $__t).TotalSeconds)")
     }
 }
 $BENT_OLVAS = { param($N) foreach ($v in 'log', 'err', 'kesz') { if (Test-Path "C:\SZK-proba\$N.$v") { [IO.File]::ReadAllText("C:\SZK-proba\$N.$v") } else { '' } } }
 function futtat($Gep, $Nevek, [int]$Perc = 15, [switch]$Ujraindul, $Utana = $null) {
     # egy vagy több szkript egy munkamenetben; $Utana: az újraindulás utáni belépő (a tartományba lépés miatt)
-    $kez = Get-Date; $megj = ''; $all = ''; $boot = if ($Ujraindul) { bootido $Gep } else { $null }
+    if ($script:Innen) { if (@($Nevek) -contains $script:Innen) { $script:Innen = '' } else { return } }
+    $kez = Get-Date; $megj = ''; $kesz = $false; $boot = if ($Ujraindul) { bootido $Gep } else { $null }
     $ki_ = if ($Gep -eq $SRV) { 'SZERVER' } else { 'KLIENS ' }
-    try {
-        $j = Invoke-Command -VMName $Gep -Credential $BELEPO[$Gep] -ScriptBlock $BENT_FUT -ArgumentList @($Nevek), @(@($Nevek) | ForEach-Object { $SZKRIPT[$_] }) -AsJob -ErrorAction Stop
-        $vege = $kez.AddMinutes($Perc)
-        $k = 0
-        while ("$($j.State)" -in 'NotStarted', 'Running' -and (Get-Date) -lt $vege) {
-            Start-Sleep -Milliseconds 700; $k++                                        # újraindulós szkriptnél a megszakadt kapcsolat is a vége
-            if ($Ujraindul -and $k -gt 60 -and $k % 15 -eq 0) { $b = bootido $Gep; if ($b -and $boot -and $b -gt $boot.AddSeconds(20)) { break } }
-        }
-        $all = "$($j.State)"
-        if ($all -eq 'Blocked') { $megj = 'KERDEZETT VALAMIT'; Stop-Job $j -ErrorAction SilentlyContinue }
-        elseif ($all -in 'NotStarted', 'Running' -and (Get-Date) -ge $vege) { $megj = "IDOTULLEPES ($Perc perc)" }
-        elseif ($all -eq 'Failed' -and -not $Ujraindul) { $megj = "MEGSZAKADT: $($j.ChildJobs[0].JobStateInfo.Reason.Message)" }
-    } catch { $megj = "NEM INDULT EL: $($_.Exception.Message)" }
+    $f = indit $Gep "$BENT_FUT" @(@($Nevek), @(@($Nevek) | ForEach-Object { $SZKRIPT[$_] }))
+    $vege = $kez.AddMinutes($Perc); $k = 0
+    while ((Get-Date) -lt $vege) {
+        if ($f.A.AsyncWaitHandle.WaitOne(700)) { $kesz = $true; break }
+        $k++                                       # újraindulós szkriptnél a megszakadt kapcsolat is a vége
+        if ($Ujraindul -and $k -gt 60 -and $k % 15 -eq 0) { $b = bootido $Gep; if ($b -and $boot -and $b -gt $boot.AddSeconds(20)) { break } }
+    }
+    if ($kesz) { try { $null = eredmeny_ $f } catch { if (-not $Ujraindul) { $megj = "MEGSZAKADT: $_" } } }
+    elseif ((Get-Date) -ge $vege) { $megj = "IDOTULLEPES ($Perc perc)" }
     if ($Ujraindul) {                              # ha a szkript hibával megállt, nem lesz újraindulás: ne várjunk rá
-        $elakadt = $false; if ($all -eq 'Completed') { try { $elakadt = "$(@(bent $Gep $BENT_OLVAS @($Nevek)[0])[0])" -match '(?m)^HIBA:' } catch { } }
+        $elakadt = $false; if ($kesz) { try { $elakadt = "$(@(bent $Gep $BENT_OLVAS @(@($Nevek)[0]) 40)[0])" -match '(?m)^HIBA:' } catch { } }
         if (-not $elakadt) { if ($Utana) { $BELEPO[$Gep] = $Utana }; if (-not (ujra $Gep $boot)) { $megj += ' NEM INDULT UJRA' } }
     }
     foreach ($n in @($Nevek)) {
@@ -2879,7 +2933,7 @@ function osszegzes {                               # a végeredmény a képerny�
     Write-Host "   Ezt a fajlt huzd be a chatbe:  $FAJL" -ForegroundColor Yellow
     explorer.exe "/select,$FAJL"
 }
-$GEPINFO = ''; $VERZIO = '2026-12-30 / 4'
+$GEPINFO = ''; $VERZIO = '2026-12-30 / 5'
 
 # ---------- előfeltételek
 if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { ki 'Rendszergazdai PowerShell kell (Start gomb, jobb klikk, Terminal (Admin)).' Red; return }
@@ -2888,40 +2942,47 @@ foreach ($s in $SW, 'Default Switch') { if (-not (Get-VMSwitch -Name $s -ErrorAc
 $SZABAD = [math]::Round((Get-PSDrive ($ROOT.Substring(0, 1))).Free / 1GB)
 if ($SZABAD -lt 20) { ki "Csak $SZABAD GB szabad hely van a lemezen, legalabb 20 kell." Red; return }
 
-# ---------- javítás utáni kör: csak a megadott blokkok, visszaállítás nélkül
-if ($Csak) {
-    $FAJL = "$ROOT\proba-eredmeny-javitas.txt"
-    foreach ($g in $SRV, $KL) { if ("$((Get-VM -Name $g).State)" -ne 'Running') { Start-VM -Name $g } }
+# ---------- folytatás vagy javítás utáni kör: a gépek mostani állapotában, visszaállítás nélkül
+if ($Csak -or $Innen) {
+    if ($Innen -and -not $SZKRIPT.Contains($Innen)) { ki "Nincs ilyen blokk: $Innen" Red; return }
+    $FAJL = "$ROOT\proba-eredmeny-$(if ($Innen) { 'folytatas' } else { 'javitas' }).txt"
+    ki 'Megnezem, hogy valaszolnak-e a gepek (1-5 perc)...'
+    foreach ($g in $SRV, $KL) { if ("$((Get-VM -Name $g).State)" -ne 'Running') { Start-VM -Name $g; Start-Sleep 40 } }
     foreach ($g in $SRV, $KL) {
-        $helyi = $BELEPO[$g]; $jo = $false; $vege = (Get-Date).AddMinutes(15)
-        while (-not $jo -and (Get-Date) -lt $vege) {
-            foreach ($b in (belepo 'CEG\Administrator'), $helyi) { $BELEPO[$g] = $b; if (bootido $g) { $jo = $true; break } }
-            if (-not $jo) { Start-Sleep 5 }
+        $helyi = $BELEPO[$g]; $jo = $false; $ujra_ = $false; $kezd = Get-Date
+        while (-not $jo -and (Get-Date) -lt $kezd.AddMinutes(20)) {
+            foreach ($b in (belepo 'CEG\Administrator'), $helyi) { $BELEPO[$g] = $b; try { if (bent $g { 1 } @() 60) { $jo = $true; break } } catch { } }
+            if (-not $jo) { if (-not $ujra_ -and (Get-Date) -gt $kezd.AddMinutes(2)) { $ujra_ = $true; ujraindit $g } else { Start-Sleep 5 } }
         }
         if (-not $jo) { ki "A(z) $g nem valaszol." Red; return }
+        ki "${g}: rendben, belepve: $($BELEPO[$g].UserName)"
     }
-    foreach ($n in $Csak) { if ($SZKRIPT.Contains($n)) { futtat $(if ($n -match '^k|kliens') { $KL } else { $SRV }) $n 40 } else { ki "Nincs ilyen blokk: $n" Red } }
+}
+if ($Csak) {
+    foreach ($n in @($Csak -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })) { if ($SZKRIPT.Contains($n)) { futtat $(if ($n -match '^k|kliens') { $KL } else { $SRV }) $n 40 } else { ki "Nincs ilyen blokk: $n" Red } }
     osszegzes; return
 }
 
 # ---------- 0. gépek
-ki 'Futo gepek leallitasa, a ket vizsgagep vissza a szuz allapotba...'
-Get-VM | Where-Object State -eq 'Running' | Stop-VM -Force
-Get-VMSnapshot -VMName $SRV, $KL -Name 'szuz' | Restore-VMSnapshot -Confirm:$false
-Get-NetNat | Remove-NetNat -Confirm:$false
-Get-NetIPAddress -InterfaceAlias "vEthernet ($SW)" -AddressFamily IPv4 -ErrorAction SilentlyContinue | Remove-NetIPAddress -Confirm:$false
-if (Test-Path $LEMEZEK) { Remove-Item "$LEMEZEK\*.vhdx" -Force }
-New-Item -ItemType Directory -Path $LEMEZEK -Force | Out-Null
-foreach ($d in 'A:20', 'B:30', 'C:12', 'R1:10', 'R2:10', 'R3:10', 'R4:10', 'S1:1', 'S2:1', 'T1:2', 'T2:2') {
-    $n, $gb = $d -split ':'; New-VHD -Path "$LEMEZEK\$n.vhdx" -SizeBytes ([int]$gb * 1GB) -Dynamic | Out-Null; Add-VMHardDiskDrive -VMName $SRV -Path "$LEMEZEK\$n.vhdx"
+if (-not $Innen) {
+    ki 'Futo gepek leallitasa, a ket vizsgagep vissza a szuz allapotba...'
+    Get-VM | Where-Object State -eq 'Running' | Stop-VM -Force
+    Get-VMSnapshot -VMName $SRV, $KL -Name 'szuz' | Restore-VMSnapshot -Confirm:$false
+    Get-NetNat | Remove-NetNat -Confirm:$false
+    Get-NetIPAddress -InterfaceAlias "vEthernet ($SW)" -AddressFamily IPv4 -ErrorAction SilentlyContinue | Remove-NetIPAddress -Confirm:$false
+    if (Test-Path $LEMEZEK) { Remove-Item "$LEMEZEK\*.vhdx" -Force }
+    New-Item -ItemType Directory -Path $LEMEZEK -Force | Out-Null
+    foreach ($d in 'A:20', 'B:30', 'C:12', 'R1:10', 'R2:10', 'R3:10', 'R4:10', 'S1:1', 'S2:1', 'T1:2', 'T2:2') {
+        $n, $gb = $d -split ':'; New-VHD -Path "$LEMEZEK\$n.vhdx" -SizeBytes ([int]$gb * 1GB) -Dynamic | Out-Null; Add-VMHardDiskDrive -VMName $SRV -Path "$LEMEZEK\$n.vhdx"
+    }
+    Add-VMNetworkAdapter -VMName $SRV -SwitchName 'Default Switch'
+    Start-VM -Name $SRV, $KL
+    ki 'Varom, hogy elinduljanak...'
+    foreach ($g in $SRV, $KL) { if (-not (varj $g 15)) { ki "A(z) $g nem enged be. Lepj be ra kezzel, es allitsd be a jelszot a szuz ellenorzopontban erre: Password123 (net user NEV Password123)" Red; return } }
+    $GEPINFO = @(foreach ($g in $SRV, $KL) { "${g}: " + (bent $g { $w = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent(); "$((Get-CimInstance Win32_OperatingSystem).Caption) $([Environment]::OSVersion.Version), PS $($PSVersionTable.PSVersion), $(whoami), rendszergazda: $($w.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)), $((Get-Culture).Name)" }) }) -join "`r`n"
+    ki $GEPINFO
+    Start-Sleep 20
 }
-Add-VMNetworkAdapter -VMName $SRV -SwitchName 'Default Switch'
-Start-VM -Name $SRV, $KL
-ki 'Varom, hogy elinduljanak...'
-foreach ($g in $SRV, $KL) { if (-not (varj $g 15)) { ki "A(z) $g nem enged be. Lepj be ra kezzel, es allitsd be a jelszot a szuz ellenorzopontban erre: Password123 (net user NEV Password123)" Red; return } }
-$GEPINFO = @(foreach ($g in $SRV, $KL) { "${g}: " + (bent $g { $w = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent(); "$((Get-CimInstance Win32_OperatingSystem).Caption) $([Environment]::OSVersion.Version), PS $($PSVersionTable.PSVersion), $(whoami), rendszergazda: $($w.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)), $((Get-Culture).Name)" }) }) -join "`r`n"
-ki $GEPINFO
-Start-Sleep 20
 
 # ---------- 1. munkacsoport (még nincs tartomány)
 futtat $SRV 's01_alap' 10 -Ujraindul
@@ -2944,7 +3005,7 @@ futtat $SRV '91_mcs_takarit'
 
 # ---------- 2. tartomány
 futtat $SRV 's01b_tartomany' 25 -Ujraindul -Utana (belepo 'CEG\Administrator')
-if (-not (tartomanyra_var)) { ki 'A tartomany nem allt fel idoben, itt megallok.' Red; ment; ki "Kuldd el ezt a fajlt: $FAJL" Yellow; return }
+if (-not $Innen -and -not (tartomanyra_var)) { ki 'A tartomany nem allt fel idoben, itt megallok.' Red; ment; ki "Kuldd el ezt a fajlt: $FAJL" Yellow; return }
 futtat $SRV 's02_felhasznalok'
 futtat $SRV 's03_szabalyok'
 futtat $SRV 's07_mappak' 25
@@ -2966,22 +3027,23 @@ futtat $SRV 's23_rendszerinfo'
 # ---------- 3. kliens a tartományban
 futtat $KL 'k01_dhcp' 10 -Ujraindul
 futtat $SRV 's09_dhcp_auto'
-futtat $KL 'k01c_tartomanyba' 10 -Ujraindul -Utana (belepo 'CEG\Administrator')
-Start-Sleep 30
+if ($Innen -eq 'k01c_tartomanyba' -and (bent $KL { (Get-CimInstance Win32_ComputerSystem).PartOfDomain })) { ki 'KLIENS  mar a tartomanyban van' Green; $Innen = '' }
+else { futtat $KL 'k01c_tartomanyba' 10 -Ujraindul -Utana (belepo 'CEG\Administrator'); if (-not $Innen) { Start-Sleep 30 } }
 futtat $KL 'k19b_beallitasok'
 futtat $KL 'k20_tavoli'
 futtat $KL 'k21_ellenorzes'
-$ANNA = $BELEPO[$KL]                               # kiss.anna nevében is, ha engedi
-try {
+$REGI = $BELEPO[$KL]                               # kiss.anna nevében is, ha engedi
+if (-not $Innen) { try {
     $BELEPO[$KL] = New-Object System.Management.Automation.PSCredential('CEG\kiss.anna', (ConvertTo-SecureString 'Titok2026!' -AsPlainText -Force))
     if (bent $KL { whoami }) { bent $KL { $null = New-Item -ItemType Directory C:\SZK-proba -Force -ErrorAction SilentlyContinue }; futtat $KL 'k19_anna', 'k21_anna' }
-} catch { ki 'KLIENS  kiss.anna neveben innen nem lehet belepni (ezt kezzel nezzuk meg)' DarkGray }
-$BELEPO[$KL] = $ANNA
+} catch { ki 'KLIENS  kiss.anna neveben innen nem lehet belepni (ezt kezzel nezzuk meg)' DarkGray } }
+$BELEPO[$KL] = $REGI
 
 # ---------- 4. minden, ami újra futtatható, másodszor is
 foreach ($n in 's02_felhasznalok', 's03_szabalyok', 's04_lemez_a', 's07_mappak', 's07_mappak_acl', 's08_dns', 's09_dhcp', 's10_nat', 's11_web', 's12_ftp', 's13_ido', 's14_tavoli', 's15_tuzfal', 's17_utemezes', 's18_allapot') {
     $SZKRIPT["$n-2"] = $SZKRIPT[$n]; futtat $SRV "$n-2" 25
 }
+futtat $SRV '96_smb'
 futtat $SRV '92_szerver' 10
 futtat $KL '93_kliens' 10
 futtat $KL 'k23_rendszerinfo'

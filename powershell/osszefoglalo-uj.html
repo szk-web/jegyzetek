@@ -914,18 +914,26 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\06_kotet.ps1 *&gt;&amp;1 | T
 <span class="jel o4">L</span><span class="o4">if ($ARNYEK) { vssadmin add shadowstorage &quot;/for=${ARNYEK}:&quot; &quot;/on=${ARNYEK}:&quot; /maxsize=10%; vssadmin create shadow &quot;/for=${ARNYEK}:&quot; }</span>
 <span class="jel o5">M</span><span class="o5"># [JOGPROBA] A megosztásokat az ő nevükben nyitja meg: olvas és ír (eredmény: C:\jogteszt.csv)</span>
 <span class="jel o5">M</span><span class="o5">if ($JOGPROBA) {</span>
-<span class="jel o5">M</span><span class="o5">    $sz = 1; $ER = @(); $dom = if ($TARTOMANYI) { $env:USERDOMAIN } else { $env:COMPUTERNAME }<span class="c">      # mindenkihez más 127.0.0.x cím: egy géphez egyszerre csak egy néven lehet kapcsolódni</span></span>
+<span class="jel o5">M</span><span class="o5">    $ER = @(); $dom = if ($TARTOMANYI) { $env:USERDOMAIN } else { $env:COMPUTERNAME }</span>
+<span class="jel o5">M</span><span class="o5">    $CIMEK = @(&#x27;localhost&#x27;, $env:COMPUTERNAME, &#x27;127.0.0.1&#x27;) + @((Get-NetIPAddress -AddressFamily IPv4 | Where-Object IPAddress -ne &#x27;127.0.0.1&#x27;).IPAddress)<span class="c">      # a szerver nevei: egy néven egyszerre csak egy felhasználó kapcsolódhat</span></span>
 <span class="jel o5">M</span><span class="o5">    foreach ($fj in szavak $JOGPROBA) {</span>
-<span class="jel o5">M</span><span class="o5">        $f, $j = $fj -split &#x27;:&#x27;, 2; $sz++; $g = &quot;127.0.0.$sz&quot;</span>
-<span class="jel o5">M</span><span class="o5">        net use &quot;\\$g\IPC$&quot; &quot;/user:$dom\$f&quot; $j | Out-Null</span>
+<span class="jel o5">M</span><span class="o5">        $f, $j = $fj -split &#x27;:&#x27;, 2; $g = &#x27;&#x27;</span>
+<span class="jel o5">M</span><span class="o5">        foreach ($c in $CIMEK) {</span>
+<span class="jel o5">M</span><span class="o5">            $uz = net use &quot;\\$c\IPC$&quot; &quot;/user:$dom\$f&quot; $j 2&gt;&amp;1 | Out-String</span>
+<span class="jel o5">M</span><span class="o5">            if (-not $LASTEXITCODE) { $g = $c; break }</span>
+<span class="jel o5">M</span><span class="o5">            if ($uz -notmatch &#x27;\b(53|64|67|1219)\b&#x27;) { break }<span class="c">      # rossz jelszónál nem próbálja tovább, nehogy kizárja a fiókot</span></span>
+<span class="jel o5">M</span><span class="o5">        }</span>
+<span class="jel o5">M</span><span class="o5">        if (-not $g) { &quot;HIBA: $f neveben nem sikerult kapcsolodni: $(($uz -split &#x27;\r?\n&#x27;)[0])&quot;; continue }</span>
+<span class="jel o5">M</span><span class="o5">        $CIMEK = @($CIMEK | Where-Object { $_ -ne $g }) + $g<span class="c">            # a következő ember másik néven</span></span>
 <span class="jel o5">M</span><span class="o5">        foreach ($s in sorok $MAPPAK) {</span>
 <span class="jel o5">M</span><span class="o5">            $n = ($s -split &#x27;\|&#x27;)[2].Trim(); if (-not $n -or $n -eq &#x27;-&#x27;) { continue }</span>
 <span class="jel o5">M</span><span class="o5">            $olv = $ir = &#x27;nem&#x27;</span>
 <span class="jel o5">M</span><span class="o5">            try { Get-ChildItem &quot;\\$g\$n&quot; -ErrorAction Stop | Out-Null; $olv = &#x27;igen&#x27; } catch { }</span>
 <span class="jel o5">M</span><span class="o5">            try { &#x27;x&#x27; | Out-File &quot;\\$g\$n\jogproba.tmp&quot; -ErrorAction Stop; Remove-Item &quot;\\$g\$n\jogproba.tmp&quot; -Force; $ir = &#x27;igen&#x27; } catch { }</span>
 <span class="jel o5">M</span><span class="o5">            $ER += [pscustomobject]@{ Nev = $f; Megosztas = $n; Olvas = $olv; Ir = $ir }</span>
+<span class="jel o5">M</span><span class="o5">            net use &quot;\\$g\$n&quot; /delete /y 2&gt;&amp;1 | Out-Null</span>
 <span class="jel o5">M</span><span class="o5">        }</span>
-<span class="jel o5">M</span><span class="o5">        net use &quot;\\$g\IPC$&quot; /delete /y | Out-Null</span>
+<span class="jel o5">M</span><span class="o5">        net use &quot;\\$g\IPC$&quot; /delete /y 2&gt;&amp;1 | Out-Null</span>
 <span class="jel o5">M</span><span class="o5">    }</span>
 <span class="jel o5">M</span><span class="o5">    $ER | Export-Csv C:\jogteszt.csv -Delimiter &#x27;;&#x27; -NoTypeInformation -Encoding UTF8</span>
 <span class="jel o5">M</span><span class="o5">}</span>
@@ -1003,8 +1011,13 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; .\07_mappak.ps1 *&gt;&amp;1 | 
 <span class="jel o5">E</span><span class="o5">    $z, $c = $s -split &#x27;:&#x27;</span>
 <span class="jel o5">E</span><span class="o5">    if (-not (Get-DnsServerZone -Name $z -ErrorAction SilentlyContinue)) { Add-DnsServerConditionalForwarderZone -Name $z -MasterServers $c }</span>
 <span class="jel o5">E</span><span class="o5">}</span>
-<span class="jel o6">F</span><span class="o6"># [CSAK_EZEN] Csak ezen a címen figyel</span>
-<span class="jel o6">F</span><span class="o6">if ($CSAK_EZEN) { $d = Get-DnsServerSetting -All; $d.ListeningIPAddress = @($CSAK_EZEN); Set-DnsServerSetting -InputObject $d; Restart-Service DNS }</span>
+<span class="jel o6">F</span><span class="o6"># [CSAK_EZEN] Csak ezen a címen figyel, és a szerver neve is csak erre mutat (két hálókártyánál a külső cím ne kerüljön a DNS-be)</span>
+<span class="jel o6">F</span><span class="o6">if ($CSAK_EZEN) {</span>
+<span class="jel o6">F</span><span class="o6">    Set-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Services\DNS\Parameters -Name PublishAddresses -Value $CSAK_EZEN</span>
+<span class="jel o6">F</span><span class="o6">    $d = Get-DnsServerSetting -All; $d.ListeningIPAddress = @($CSAK_EZEN); Set-DnsServerSetting -InputObject $d</span>
+<span class="jel o6">F</span><span class="o6">    Restart-Service DNS; Start-Sleep 3</span>
+<span class="jel o6">F</span><span class="o6">    Get-DnsServerResourceRecord -ZoneName $TARTOMANY -Name $env:COMPUTERNAME -RRType A -ErrorAction SilentlyContinue | Where-Object { &quot;$($_.RecordData.IPv4Address)&quot; -ne $CSAK_EZEN } | Remove-DnsServerResourceRecord -ZoneName $TARTOMANY -Force</span>
+<span class="jel o6">F</span><span class="o6">}</span>
 <span class="c fej"># [-] Ellenőrzés</span>
 <span class="s">&#x27;== ELLENORZES ==&#x27;</span>
 <span class="jel o6">F</span><span class="s">$SZ = if (<span class="tok o6">$CSAK_EZEN</span>) { <span class="tok o6">$CSAK_EZEN</span> } else { &#x27;127.0.0.1&#x27; }</span>
