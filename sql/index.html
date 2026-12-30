@@ -29,7 +29,7 @@ code{font:600 13.5px Consolas,monospace;color:#8a3300}
 
 <h2>Jegyzet</h2>
 <ul class="k">
-<li><a href="osszefoglalo.html">Témakörös összefoglaló</a><span class="jel">új</span><span>Kereső („Mit kér a feladat?”), 15 kitölthető sablon színes lehetőségekkel, 128 kész példa, függvények, gyakori hibák, MySQL-eltérések</span></li>
+<li><a href="osszefoglalo.html">Témakörös összefoglaló</a><span class="jel">új</span><span>Kereső („Mit kér a feladat?”), 15 kitölthető sablon színes lehetőségekkel, 129 kész példa, függvények, gyakori hibák, MySQL-eltérések</span></li>
 <li><a href="https://claude.ai/artifact/ULRgkByPv3z5eF98KwdwnV">SQL puska</a><span>A saját órai jegyzeted, magyarázatokkal (bejelentkezés után, csak neked nyílik meg)</span></li>
 </ul>
 
@@ -49,6 +49,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force
 <div class="t"><table><tr><th>Tábla</th><th>Oszlopok</th><th>Kapcsolat (ebből lesz a JOIN)</th></tr><tr><td><b>Categories</b><br><small>kategóriák, 6 sor</small></td><td>CategoryID, CategoryName, Description</td><td></td></tr><tr><td><b>Suppliers</b><br><small>szállítók, 5 sor</small></td><td>SupplierID, SupplierName, ContactName, Address, City, PostalCode, Country, Phone</td><td></td></tr><tr><td><b>Products</b><br><small>termékek, 13 sor</small></td><td>ProductID, ProductName, SupplierID, CategoryID, Unit, Price</td><td>SupplierID → Suppliers, CategoryID → Categories</td></tr><tr><td><b>Customers</b><br><small>vevők, 12 sor</small></td><td>CustomerID, CustomerName, ContactName, Address, City, PostalCode, Country</td><td></td></tr><tr><td><b>Employees</b><br><small>dolgozók, 4 sor</small></td><td>EmployeeID, LastName, FirstName, BirthDate, Notes</td><td></td></tr><tr><td><b>Shippers</b><br><small>fuvarozók, 3 sor</small></td><td>ShipperID, ShipperName, Phone</td><td></td></tr><tr><td><b>Orders</b><br><small>rendelések, 19 sor</small></td><td>OrderID, CustomerID, EmployeeID, OrderDate, ShipperID</td><td>CustomerID → Customers, EmployeeID → Employees, ShipperID → Shippers</td></tr><tr><td><b>OrderDetails</b><br><small>a rendelések tételei, 35 sor</small></td><td>OrderDetailID, OrderID, ProductID, Quantity</td><td>OrderID → Orders, ProductID → Products</td></tr></table></div>
 
 <h2 id="proba">A sablonok próbája a saját SQL Servereden</h2>
+<p><b>Lefutott 2026. december 30-án, SQL Server 2025 Expressen: minden sablon és példa működik.</b> Csak akkor kell újra, ha a jegyzet változik.</p>
 <p>Az összefoglaló minden sablonját és példáját lefuttatja, és összeveti a várt eredménnyel. Külön adatbázist hoz létre (<code>Proba_Gyakorlo</code>), a végén törli, a többihez nem nyúl. Pár perc, nem kérdez semmit. Hol? <b>Terminal (Admin)</b>, a saját gépeden.</p>
 <div class="blk"><div class="lab"><span>GAZDAGÉP – SQL-próba</span><button type="button">Másolás</button></div><pre>Invoke-WebRequest -UseBasicParsing https://szk-web.github.io/jegyzetek/sql/sql-proba.ps1 -OutFile &quot;$env:TEMP\sql-proba.ps1&quot;
 Set-ExecutionPolicy Bypass -Scope Process -Force

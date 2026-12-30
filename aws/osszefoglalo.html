@@ -1,0 +1,1109 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AWS – témakörös összefoglaló</title><style>
+:root{--h:#111;--s:#1747c7;--w:#11803a;--c:#7a7f87}
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222;background:#fff;line-height:1.5}
+h1{font-size:1.5rem;border-bottom:3px solid #222;padding-bottom:6px}
+h2{font-size:1.15rem;margin-top:2.2em;background:#f1f3f6;padding:6px 10px;border-radius:6px}
+h3{font-size:1rem;margin-top:1.4em}
+p{margin:.35em 0}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid var(--h);border-radius:6px;overflow:hidden}
+.blk.S{border-left-color:var(--s)} .blk.W{border-left-color:var(--w)}
+.lab{display:flex;justify-content:space-between;align-items:center;font:600 12px Segoe UI,sans-serif;padding:4px 10px;background:#f6f7f9;color:var(--h)}
+.blk.S .lab{color:var(--s);background:#eef3ff} .blk.W .lab{color:var(--w);background:#edf8f1}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer}
+pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre;overflow-x:auto;background:#fff}
+.h{color:var(--h)} .s{color:var(--s);font-weight:600} .w{color:var(--w);font-weight:600} .c{color:var(--c);font-style:italic}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
+.legend span{font:600 13px Consolas,monospace}
+@media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
+
+.g1 .s,.g1 .w,.g1 .h,p .g1{color:#b58900} .g2 .s,.g2 .w,.g2 .h,p .g2{color:#8b4513}
+.g3 .s,.g3 .w,.g3 .h,p .g3{color:#c2255c} .g4 .s,.g4 .w,.g4 .h,p .g4{color:#7048e8}
+p .g1,p .g2,p .g3,p .g4{font-weight:700}
+.c b{color:#b42318;font-style:normal}
+table.t{border-collapse:collapse;margin:8px 0;font-size:14px}
+table.t td,table.t th{border:1px solid #d7dbe0;padding:4px 10px;text-align:left;vertical-align:top}
+table.t th{background:#f1f3f6}
+code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4px;border-radius:3px}
+.o1{background:#ffd3e4;color:#9c1049!important;font-weight:600} .o1 *{color:#9c1049!important}
+.o2{background:#fff08a;color:#5f4a00!important;font-weight:600} .o2 *{color:#5f4a00!important}
+.o3{background:#dfd2ff;color:#4a1fb0!important;font-weight:600} .o3 *{color:#4a1fb0!important}
+.o4{background:#ffcf9e;color:#8a3300!important;font-weight:600} .o4 *{color:#8a3300!important}
+.o5{background:#aef0ea;color:#07544e!important;font-weight:600} .o5 *{color:#07544e!important}
+.o6{background:#e3cdb8;color:#553010!important;font-weight:600} .o6 *{color:#553010!important}
+.o7{background:#dcf28f;color:#405800!important;font-weight:600} .o7 *{color:#405800!important}
+.o8{background:#564a73;color:#ffffff!important;font-weight:600} .o8 *{color:#ffffff!important}
+.sab pre{padding-left:44px;position:relative}
+.kap,.jel{position:absolute;left:6px;width:30px;box-sizing:border-box;text-align:center;font:700 11px/16px Segoe UI,sans-serif;border-radius:4px;user-select:none;-webkit-user-select:none;height:17px;padding:0}
+.kap{border:1.5px solid currentColor;cursor:pointer}
+.kap.be{box-shadow:inset 0 0 0 2px #111;border-color:#111}
+.tok{border-radius:3px;padding:0 1px}
+.kap:focus-visible{outline:3px solid #1747c7}
+.valt{display:block;background:#f8faff;margin:0 -12px 0 -44px;padding:4px 12px 4px 44px;border-top:1px dashed #b9c4dc;border-bottom:1px dashed #b9c4dc;outline:none}
+.blk.W .valt{background:#f6fbf7}
+.ki{opacity:.78}
+.fej{font-weight:700;font-style:normal}
+.jelm{display:flex;gap:6px 14px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px;font:600 13px Segoe UI,sans-serif}
+.jelm .p{padding:1px 7px;border-radius:4px}
+@media print{.kap{border:none}}
+
+.pr{border-left:4px solid #d97706;background:#fff7e6;padding:7px 12px;border-radius:4px}
+#ker{width:100%;box-sizing:border-box;font:16px Segoe UI,sans-serif;padding:9px 12px;border:2px solid #1747c7;border-radius:6px;margin:6px 0}
+.kt{max-height:520px;overflow:auto;border:1px solid #d7dbe0;border-radius:6px}
+.ker{width:100%;margin:0} .ker .p{padding:1px 8px;border-radius:4px;white-space:nowrap;font:600 13px Consolas,monospace} .ker .be{padding-left:26px}
+.ker .alap{background:#dce6ff;color:#1747c7} .ker .hogy{font:13px Consolas,monospace;color:#444}
+.ker .fo td{background:#eef1f6;font-weight:700} .ker .fo a{color:#1747c7} .ker .vS{color:#1747c7;font:600 13px Consolas,monospace;background:#eef1f6} .ker .vW{color:#11803a;font:600 13px Consolas,monospace}
+.ker thead th{position:sticky;top:0} h2 .fel{float:right;font:600 13px Segoe UI,sans-serif;color:#1747c7;text-decoration:none}
+ol.lep li{margin:4px 0} @media print{#ker,.fel{display:none}.kt{max-height:none}}
+code{font:600 13.5px Consolas,monospace;color:#8a3300}.t td code{white-space:pre-wrap}:target{outline:3px solid #ffd84d;outline-offset:2px}</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">AWS tartalomjegyzék</a></div>
+<h1>TÉMAKÖRÖS ÖSSZEFOGLALÓ – AWS (BASH, AWS CLI)</h1>
+<div class="jelm"><span style="color:#1747c7">■ kék = alap váz: mindig lefut</span><span class="p o1">A</span><span class="p o2">B</span><span class="p o3">C</span><span class="p o4">D</span><span class="p o5">E</span><span class="p o6">F</span><span class="p o7">G</span><span class="p o8">H</span><span>színes = lehetőség: a változó és a hozzá tartozó parancs ugyanaz a szín és betű</span><span style="color:#7a7f87">■ szürke = magyarázat</span></div>
+<ol class="lep"><li><b>Keresd meg</b> a feladat szavát a keresőben, és kattints a blokkra.</li><li><b>Töltsd ki</b> a halványkék sávot, itt az oldalon. A betűre kattintva kapcsolod be, amit a feladat kér (eltűnik a # az elejéről).</li><li><b>Másolás</b> → beillesztés a CloudShellbe → ha rákérdez: <b>Paste</b>. A blokk létrehozza és lefuttatja a szkriptet, naplózza, és semmit nem kérdez. Újra is futtatható: ami már megvan, azt nem hozza létre még egyszer.</li></ol>
+<h2 id="kereso">KERESŐ: MIT KÉR A FELADAT?</h2>
+<input id="ker" type="search" placeholder="Írd be a feladat egy szavát: gép, lemez, tömörítés, nyitott port, riasztás…" autocomplete="off"><div class="kt"><table class="t ker"><thead><tr><th>Mit kér a feladat?</th><th>Hol van (blokk, betű: változó)</th></tr></thead><tbody><tr class="fo" data-k="mi van a felhőben? fő adatok egy szkripttel rendszerinformáció információ lista kiír megjelenít riport gépek lemezek hálózat portok s3 rds iam csv txt"><td><a href="#b1">1. MI VAN A FELHŐBEN? FŐ ADATOK EGY SZKRIPTTEL</a></td><td class="vS">csak a régió</td></tr>
+<tr data-k="ha a virtuális gépek kellenek: név, típus, állapot, címek gepek rendszerinformáció"><td class="be">ha a virtuális gépek kellenek</td><td><a href="#b1" style="text-decoration:none"><span class="p o1">1. blokk, A: GEPEK</span></a></td></tr>
+<tr data-k="ha a gépek processzorterhelése is kell (az elmúlt óra átlaga) terheles rendszerinformáció"><td class="be">ha a gépek processzorterhelése is kell</td><td><a href="#b1" style="text-decoration:none"><span class="p o2">1. blokk, B: TERHELES</span></a></td></tr>
+<tr data-k="ha a lemezek kellenek: méret, melyik géphez tartozik lemezek rendszerinformáció"><td class="be">ha a lemezek kellenek</td><td><a href="#b1" style="text-decoration:none"><span class="p o3">1. blokk, C: LEMEZEK</span></a></td></tr>
+<tr data-k="ha a hálózat kell: vpc-k és alhálózatok halozat rendszerinformáció"><td class="be">ha a hálózat kell</td><td><a href="#b1" style="text-decoration:none"><span class="p o4">1. blokk, D: HALOZAT</span></a></td></tr>
+<tr data-k="ha a nyitott portok kellenek (security groupok) tuzfal rendszerinformáció"><td class="be">ha a nyitott portok kellenek</td><td><a href="#b1" style="text-decoration:none"><span class="p o5">1. blokk, E: TUZFAL</span></a></td></tr>
+<tr data-k="ha az s3-tárolók kellenek: fájlok száma, méret tarolok rendszerinformáció"><td class="be">ha az S3-tárolók kellenek</td><td><a href="#b1" style="text-decoration:none"><span class="p o6">1. blokk, F: TAROLOK</span></a></td></tr>
+<tr data-k="ha az rds-adatbázisok kellenek adatbazisok rendszerinformáció"><td class="be">ha az RDS-adatbázisok kellenek</td><td><a href="#b1" style="text-decoration:none"><span class="p o7">1. blokk, G: ADATBAZISOK</span></a></td></tr>
+<tr data-k="ha az iam-felhasználók kellenek felhasznalok rendszerinformáció"><td class="be">ha az IAM-felhasználók kellenek</td><td><a href="#b1" style="text-decoration:none"><span class="p o8">1. blokk, H: FELHASZNALOK</span></a></td></tr>
+<tr data-k="ha a gépek listája csv-fájlba is kell - fájlnév csv rendszerinformáció"><td class="be">ha a gépek listája CSV-fájlba is kell</td><td><a href="#b1" style="text-decoration:none"><span class="p o1">1. blokk, I: CSV</span></a></td></tr>
+<tr data-k="ha az eredmény tömörítve is kell - fájlnév tomorit rendszerinformáció"><td class="be">ha az eredmény tömörítve is kell</td><td><a href="#b1" style="text-decoration:none"><span class="p o2">1. blokk, J: TOMORIT</span></a></td></tr>
+<tr class="fo" data-k="saját hálózat (vpc) vpc hálózat alhálózat subnet internet gateway route útvonal nat zóna virtual network vnet"><td><a href="#b2">2. SAJÁT HÁLÓZAT (VPC)</a></td><td class="vS">PROJEKT, HALO, NYILVANOS1</td></tr>
+<tr data-k="ha második nyilvános is kell, másik zónában (terheléselosztóhoz kötelező) nyilvanos2 vpc"><td class="be">ha második nyilvános is kell, másik zónában</td><td><a href="#b2" style="text-decoration:none"><span class="p o1">2. blokk, A: NYILVANOS2</span></a></td></tr>
+<tr data-k="ha belső alhálózat is kell: kívülről nem érhető el belso1 vpc"><td class="be">ha belső alhálózat is kell</td><td><a href="#b2" style="text-decoration:none"><span class="p o2">2. blokk, B: BELSO1</span></a></td></tr>
+<tr data-k="ha második belső is kell, másik zónában (rds-hez kötelező) belso2 vpc"><td class="be">ha második belső is kell, másik zónában</td><td><a href="#b2" style="text-decoration:none"><span class="p o3">2. blokk, C: BELSO2</span></a></td></tr>
+<tr data-k="ha a belső gépek kiléphessenek az internetre (nat gateway, óránként pénzbe kerül!) nat vpc"><td class="be">ha a belső gépek kiléphessenek az internetre</td><td><a href="#b2" style="text-decoration:none"><span class="p o4">2. blokk, D: NAT</span></a></td></tr>
+<tr class="fo" data-k="tűzfal (security group) tűzfal port security group nsg engedélyezés tiltás ping csak innen"><td><a href="#b3">3. TŰZFAL (SECURITY GROUP)</a></td><td class="vS">NEV, PORTOK</td></tr>
+<tr data-k="ha a 2. blokk saját hálózatába kell (nélküle az alap hálózatba) projekt tűzfal"><td class="be">ha a 2. blokk saját hálózatába kell</td><td><a href="#b3" style="text-decoration:none"><span class="p o1">3. blokk, A: PROJEKT</span></a></td></tr>
+<tr data-k="ha egy port csak egy hálózatból - port|honnan, szóközzel több is csak_innen tűzfal"><td class="be">ha egy port csak egy hálózatból</td><td><a href="#b3" style="text-decoration:none"><span class="p o2">3. blokk, B: CSAK_INNEN</span></a></td></tr>
+<tr data-k="ha egy port csak egy másik csoport gépeiről - port|csoport csoportbol tűzfal"><td class="be">ha egy port csak egy másik csoport gépeiről</td><td><a href="#b3" style="text-decoration:none"><span class="p o3">3. blokk, C: CSOPORTBOL</span></a></td></tr>
+<tr data-k="ha udp-port is kell - portok szóközzel udp tűzfal"><td class="be">ha UDP-port is kell</td><td><a href="#b3" style="text-decoration:none"><span class="p o4">3. blokk, D: UDP</span></a></td></tr>
+<tr data-k="ha a gép pingelhető legyen ping tűzfal"><td class="be">ha a gép pingelhető legyen</td><td><a href="#b3" style="text-decoration:none"><span class="p o5">3. blokk, E: PING</span></a></td></tr>
+<tr data-k="ha egy bárhonnan nyitott portot be kell zárni - port lezar tűzfal"><td class="be">ha egy bárhonnan nyitott portot be kell zárni</td><td><a href="#b3" style="text-decoration:none"><span class="p o6">3. blokk, F: LEZAR</span></a></td></tr>
+<tr data-k="ha egy már futó gépre is rá kell tenni - a gép neve gep tűzfal"><td class="be">ha egy már futó gépre is rá kell tenni</td><td><a href="#b3" style="text-decoration:none"><span class="p o7">3. blokk, G: GEP</span></a></td></tr>
+<tr class="fo" data-k="virtuális gép (ec2) ec2 virtuális gép vm szerver linux windows ubuntu webszerver kulcs key pair user data elastic ip fix cím"><td><a href="#b4">4. VIRTUÁLIS GÉP (EC2)</a></td><td class="vS">NEV, RENDSZER, TIPUS, PORTOK</td></tr>
+<tr data-k="ha több egyforma gép kell nev &#x27;web1 web2 web3&#x27; ec2"><td class="be">ha több egyforma gép kell</td><td><a href="#b4" style="text-decoration:none"><span class="p alap">4. blokk: NEV</span></a> <span class="hogy">&#x27;web1 web2 web3&#x27;</span></td></tr>
+<tr data-k="ha windows-gép kell rendszer &#x27;windows&#x27;, tipus=&#x27;t3.medium&#x27;, portok=&#x27;3389&#x27; ec2"><td class="be">ha Windows-gép kell</td><td><a href="#b4" style="text-decoration:none"><span class="p alap">4. blokk: RENDSZER</span></a> <span class="hogy">&#x27;windows&#x27;, TIPUS=&#x27;t3.medium&#x27;, PORTOK=&#x27;3389&#x27;</span></td></tr>
+<tr data-k="ha ubuntu kell rendszer &#x27;ubuntu&#x27; ec2"><td class="be">ha Ubuntu kell</td><td><a href="#b4" style="text-decoration:none"><span class="p alap">4. blokk: RENDSZER</span></a> <span class="hogy">&#x27;ubuntu&#x27;</span></td></tr>
+<tr data-k="ha erősebb gép kell tipus &#x27;t3.small&#x27; (2 gb) · &#x27;t3.medium&#x27; (4 gb) ec2"><td class="be">ha erősebb gép kell</td><td><a href="#b4" style="text-decoration:none"><span class="p alap">4. blokk: TIPUS</span></a> <span class="hogy">&#x27;t3.small&#x27; (2 GB) · &#x27;t3.medium&#x27; (4 GB)</span></td></tr>
+<tr data-k="ha a 2. blokk saját hálózatába kell (nélküle az alap hálózatba) projekt ec2"><td class="be">ha a 2. blokk saját hálózatába kell</td><td><a href="#b4" style="text-decoration:none"><span class="p o1">4. blokk, A: PROJEKT</span></a></td></tr>
+<tr data-k="ha nem a nyilvanos1 alhálózatba - nyilvanos2 · belso1 · belso2 (a projekt-tel együtt) alhalozat ec2"><td class="be">ha nem a nyilvanos1 alhálózatba</td><td><a href="#b4" style="text-decoration:none"><span class="p o2">4. blokk, B: ALHALOZAT</span></a></td></tr>
+<tr data-k="ha nagyobb rendszerlemez kell - gb lemez_gb ec2"><td class="be">ha nagyobb rendszerlemez kell</td><td><a href="#b4" style="text-decoration:none"><span class="p o3">4. blokk, C: LEMEZ_GB</span></a></td></tr>
+<tr data-k="ha webszerver is kell rá, ezzel a kezdőlappal web ec2"><td class="be">ha webszerver is kell rá, ezzel a kezdőlappal</td><td><a href="#b4" style="text-decoration:none"><span class="p o4">4. blokk, D: WEB</span></a></td></tr>
+<tr data-k="ha az első induláskor a saját szkripted fusson le rajta - fájl indulo_szkript ec2"><td class="be">ha az első induláskor a saját szkripted fusson le rajta</td><td><a href="#b4" style="text-decoration:none"><span class="p o5">4. blokk, E: INDULO_SZKRIPT</span></a></td></tr>
+<tr data-k="ha a nyilvános cím leállítás után se változzon (elastic ip) fix_ip ec2"><td class="be">ha a nyilvános cím leállítás után se változzon</td><td><a href="#b4" style="text-decoration:none"><span class="p o6">4. blokk, F: FIX_IP</span></a></td></tr>
+<tr data-k="ha a gép más aws-szolgáltatást is elér (s3), vagy ssh nélkül kell kezelni - iam-szerepkör szerepkor ec2"><td class="be">ha a gép más AWS-szolgáltatást is elér</td><td><a href="#b4" style="text-decoration:none"><span class="p o7">4. blokk, G: SZEREPKOR</span></a></td></tr>
+<tr class="fo" data-k="lemez, pillanatkép (ebs) ebs lemez volume kötet csatolás növelés bővítés snapshot pillanatkép mentés visszaállítás"><td><a href="#b5">5. LEMEZ, PILLANATKÉP (EBS)</a></td><td class="vS">GEP, LEMEZ, MERET_GB</td></tr>
+<tr data-k="ha meglévő lemezt kell növelni meret_gb az új, nagyobb méret ebs"><td class="be">ha meglévő lemezt kell növelni</td><td><a href="#b5" style="text-decoration:none"><span class="p alap">5. blokk: MERET_GB</span></a> <span class="hogy">az új, nagyobb méret</span></td></tr>
+<tr data-k="ha az új lemez egy másik lemez legutóbbi pillanatképéből készüljön - annak a lemeznek a neve kepbol ebs"><td class="be">ha az új lemez egy másik lemez legutóbbi pillanatképéből készüljön</td><td><a href="#b5" style="text-decoration:none"><span class="p o1">5. blokk, A: KEPBOL</span></a></td></tr>
+<tr data-k="ha a gépen belül is használatba kell venni: formázás, csatolás - mappa mappa ebs"><td class="be">ha a gépen belül is használatba kell venni</td><td><a href="#b5" style="text-decoration:none"><span class="p o2">5. blokk, B: MAPPA</span></a></td></tr>
+<tr data-k="ha pillanatkép (snapshot) is kell róla pillanatkep ebs"><td class="be">ha pillanatkép</td><td><a href="#b5" style="text-decoration:none"><span class="p o3">5. blokk, C: PILLANATKEP</span></a></td></tr>
+<tr class="fo" data-k="tároló (s3): feltöltés, mentés, weboldal s3 tároló bucket feltöltés letöltés mentés tömörítés tar gz verzió weboldal statikus megosztás link blob storage"><td><a href="#b6">6. TÁROLÓ (S3): FELTÖLTÉS, MENTÉS, WEBOLDAL</a></td><td class="vS">TAROLO</td></tr>
+<tr data-k="ha fájlt vagy mappát kell feltölteni - útvonal feltolt s3"><td class="be">ha fájlt vagy mappát kell feltölteni</td><td><a href="#b6" style="text-decoration:none"><span class="p o1">6. blokk, A: FELTOLT</span></a></td></tr>
+<tr data-k="ha a feltolt tömörítve, dátummal kerüljön fel (.tar.gz) tomorit s3"><td class="be">ha a FELTOLT tömörítve, dátummal kerüljön fel</td><td><a href="#b6" style="text-decoration:none"><span class="p o2">6. blokk, B: TOMORIT</span></a></td></tr>
+<tr data-k="ha a tároló tartalmát le is kell tölteni - mappa letolt s3"><td class="be">ha a tároló tartalmát le is kell tölteni</td><td><a href="#b6" style="text-decoration:none"><span class="p o3">6. blokk, C: LETOLT</span></a></td></tr>
+<tr data-k="ha a felülírt, törölt fájlok régi változata is maradjon meg verziok s3"><td class="be">ha a felülírt, törölt fájlok régi változata is maradjon meg</td><td><a href="#b6" style="text-decoration:none"><span class="p o4">6. blokk, D: VERZIOK</span></a></td></tr>
+<tr data-k="ha a régi fájlok maguktól törlődjenek - hány nap után torles_nap s3"><td class="be">ha a régi fájlok maguktól törlődjenek</td><td><a href="#b6" style="text-decoration:none"><span class="p o5">6. blokk, E: TORLES_NAP</span></a></td></tr>
+<tr data-k="ha nyilvános weboldal kell a tárolóból, ezzel a kezdőlappal weboldal s3"><td class="be">ha nyilvános weboldal kell a tárolóból, ezzel a kezdőlappal</td><td><a href="#b6" style="text-decoration:none"><span class="p o6">6. blokk, F: WEBOLDAL</span></a></td></tr>
+<tr data-k="ha egy feltöltött fájlt ideiglenes linkkel kell megosztani (24 óra) - fájl neve a tárolóban megoszt s3"><td class="be">ha egy feltöltött fájlt ideiglenes linkkel kell megosztani</td><td><a href="#b6" style="text-decoration:none"><span class="p o7">6. blokk, G: MEGOSZT</span></a></td></tr>
+<tr class="fo" data-k="kezelt adatbázis (rds) rds adatbázis mysql postgres mariadb kezelt azure sql betöltés"><td><a href="#b7">7. KEZELT ADATBÁZIS (RDS)</a></td><td class="vS">NEV, MOTOR, FELHASZNALO, JELSZO, ADATBAZIS</td></tr>
+<tr data-k="ha postgresql vagy mariadb kell motor &#x27;postgres&#x27; · &#x27;mariadb&#x27; rds"><td class="be">ha PostgreSQL vagy MariaDB kell</td><td><a href="#b7" style="text-decoration:none"><span class="p alap">7. blokk: MOTOR</span></a> <span class="hogy">&#x27;postgres&#x27; · &#x27;mariadb&#x27;</span></td></tr>
+<tr data-k="ha a db.t3.micro kevés meret rds"><td class="be">ha a db.t3.micro kevés</td><td><a href="#b7" style="text-decoration:none"><span class="p o1">7. blokk, A: MERET</span></a></td></tr>
+<tr data-k="ha a 2. blokk hálózatának két belső alhálózatába kell (ott a belso1 és a belso2 is legyen bekapcsolva) projekt rds"><td class="be">ha a 2. blokk hálózatának két belső alhálózatába kell</td><td><a href="#b7" style="text-decoration:none"><span class="p o2">7. blokk, B: PROJEKT</span></a></td></tr>
+<tr data-k="ha csak egy gépcsoport érheti el - a security group neve csak_innen rds"><td class="be">ha csak egy gépcsoport érheti el</td><td><a href="#b7" style="text-decoration:none"><span class="p o3">7. blokk, C: CSAK_INNEN</span></a></td></tr>
+<tr data-k="ha az internetről, a cloudshellből is el kell érni nyilvanos rds"><td class="be">ha az internetről, a CloudShellből is el kell érni</td><td><a href="#b7" style="text-decoration:none"><span class="p o4">7. blokk, D: NYILVANOS</span></a></td></tr>
+<tr data-k="ha egy .sql fájlt be kell tölteni (mysql, mariadb; a nyilvanos is kell) - fájl betolt rds"><td class="be">ha egy .sql fájlt be kell tölteni</td><td><a href="#b7" style="text-decoration:none"><span class="p o5">7. blokk, E: BETOLT</span></a></td></tr>
+<tr data-k="ha pillanatkép (mentés) is kell pillanatkep rds"><td class="be">ha pillanatkép</td><td><a href="#b7" style="text-decoration:none"><span class="p o6">7. blokk, F: PILLANATKEP</span></a></td></tr>
+<tr class="fo" data-k="terheléselosztó, automatikus skálázás load balancer alb terheléselosztó auto scaling skálázás rendelkezésre állás magas több gép scale set"><td><a href="#b8">8. TERHELÉSELOSZTÓ, AUTOMATIKUS SKÁLÁZÁS</a></td><td class="vS">NEV, OLDAL, TIPUS, MIN, MAX</td></tr>
+<tr data-k="ha a 2. blokk saját hálózatába kell (ott a nyilvanos2 is legyen bekapcsolva) projekt load"><td class="be">ha a 2. blokk saját hálózatába kell</td><td><a href="#b8" style="text-decoration:none"><span class="p o1">8. blokk, A: PROJEKT</span></a></td></tr>
+<tr data-k="ha a gépek száma a terhelést kövesse - cél cpu % cel_cpu load"><td class="be">ha a gépek száma a terhelést kövesse</td><td><a href="#b8" style="text-decoration:none"><span class="p o2">8. blokk, B: CEL_CPU</span></a></td></tr>
+<tr data-k="ha a gépeknek iam-szerepkör is kell szerepkor load"><td class="be">ha a gépeknek IAM-szerepkör is kell</td><td><a href="#b8" style="text-decoration:none"><span class="p o3">8. blokk, C: SZEREPKOR</span></a></td></tr>
+<tr class="fo" data-k="figyelés, riasztás (cloudwatch) cloudwatch riasztás figyelés monitorozás cpu email értesítés sns leállítás"><td><a href="#b9">9. FIGYELÉS, RIASZTÁS (CLOUDWATCH)</a></td><td class="vS">GEP, CPU</td></tr>
+<tr data-k="ha e-mailt is küldjön (a levélben egyszer rá kell kattintani a megerősítésre) email cloudwatch"><td class="be">ha e-mailt is küldjön</td><td><a href="#b9" style="text-decoration:none"><span class="p o1">9. blokk, A: EMAIL</span></a></td></tr>
+<tr data-k="ha azt is jelezze, ha a gép nem válaszol kieses cloudwatch"><td class="be">ha azt is jelezze, ha a gép nem válaszol</td><td><a href="#b9" style="text-decoration:none"><span class="p o2">9. blokk, B: KIESES</span></a></td></tr>
+<tr data-k="ha a tétlen gépet állítsa le: 1 órán át 2 % alatt (pénzt takarít meg) leallit cloudwatch"><td class="be">ha a tétlen gépet állítsa le</td><td><a href="#b9" style="text-decoration:none"><span class="p o3">9. blokk, C: LEALLIT</span></a></td></tr>
+<tr data-k="ha a gép processzorának utolsó 3 órája is kell, 5 percenként naplo cloudwatch"><td class="be">ha a gép processzorának utolsó 3 órája is kell, 5 percenként</td><td><a href="#b9" style="text-decoration:none"><span class="p o4">9. blokk, D: NAPLO</span></a></td></tr>
+<tr class="fo" data-k="szerver nélküli függvény (lambda) lambda függvény serverless szerver nélküli python időzítés webcím azure functions"><td><a href="#b10">10. SZERVER NÉLKÜLI FÜGGVÉNY (LAMBDA)</a></td><td class="vS">NEV, SZEREPKOR, UZENET</td></tr>
+<tr data-k="ha saját python-kód kell - fájl, benne: def handler(event, context): kod lambda"><td class="be">ha saját Python-kód kell</td><td><a href="#b10" style="text-decoration:none"><span class="p o1">10. blokk, A: KOD</span></a></td></tr>
+<tr data-k="ha böngészőből is meghívható legyen webcim lambda"><td class="be">ha böngészőből is meghívható legyen</td><td><a href="#b10" style="text-decoration:none"><span class="p o2">10. blokk, B: WEBCIM</span></a></td></tr>
+<tr data-k="ha magától is fusson - rate(5 minutes) · cron(0 2 * * ? *) idozites lambda"><td class="be">ha magától is fusson</td><td><a href="#b10" style="text-decoration:none"><span class="p o3">10. blokk, C: IDOZITES</span></a></td></tr>
+<tr class="fo" data-k="felhasználók, jogok (iam) iam felhasználó csoport jog szerepkör role policy házirend kulcs access key jelszó entra rbac"><td><a href="#b11">11. FELHASZNÁLÓK, JOGOK (IAM)</a></td><td class="vS">CSOPORT, FELHASZNALOK, JOG</td></tr>
+<tr data-k="ha be is lépnek a webes felületre - első belépéskor cserélniük kell jelszo iam"><td class="be">ha be is lépnek a webes felületre</td><td><a href="#b11" style="text-decoration:none"><span class="p o1">11. blokk, A: JELSZO</span></a></td></tr>
+<tr data-k="ha parancssorból is dolgoznak (access key) - egy fájlba kerül kulcs iam"><td class="be">ha parancssorból is dolgoznak</td><td><a href="#b11" style="text-decoration:none"><span class="p o2">11. blokk, B: KULCS</span></a></td></tr>
+<tr data-k="ha csak pontosan megadott dolgokhoz kell jog - műveletek|mire sajat_jog iam"><td class="be">ha csak pontosan megadott dolgokhoz kell jog</td><td><a href="#b11" style="text-decoration:none"><span class="p o3">11. blokk, C: SAJAT_JOG</span></a></td></tr>
+<tr data-k="ha egy virtuális gépnek kell jog (kulcs nélkül éri el az aws-t) - a szerepkör neve szerepkor iam"><td class="be">ha egy virtuális gépnek kell jog</td><td><a href="#b11" style="text-decoration:none"><span class="p o4">11. blokk, D: SZEREPKOR</span></a></td></tr>
+<tr class="fo" data-k="parancs, szkript futtatása a felhős gépeken távoli ssh ssm run command szkript futtatás rendszerinformáció több gép"><td><a href="#b12">12. PARANCS, SZKRIPT FUTTATÁSA A FELHŐS GÉPEKEN</a></td><td class="vS">GEPEK, PARANCS</td></tr>
+<tr data-k="ha egy egész szkript fusson - fájl (a bash-jegyzet bármelyik blokkja jó) szkript távoli"><td class="be">ha egy egész szkript fusson</td><td><a href="#b12" style="text-decoration:none"><span class="p o1">12. blokk, A: SZKRIPT</span></a></td></tr>
+<tr data-k="ha nincs nyitva a 22-es port: ssh helyett systems manager (a gépnek labinstanceprofile kell) ssm távoli"><td class="be">ha nincs nyitva a 22-es port</td><td><a href="#b12" style="text-decoration:none"><span class="p o2">12. blokk, B: SSM</span></a></td></tr>
+<tr data-k="ha az eredmény tömörítve s3-ba is kerüljön - a 6. blokk tárolójának neve taroloba távoli"><td class="be">ha az eredmény tömörítve S3-ba is kerüljön</td><td><a href="#b12" style="text-decoration:none"><span class="p o3">12. blokk, C: TAROLOBA</span></a></td></tr>
+<tr class="fo" data-k="leállítás, indítás, törlés törlés leállítás indítás takarítás költség terminate stop"><td><a href="#b13">13. LEÁLLÍTÁS, INDÍTÁS, TÖRLÉS</a></td><td class="vS">csak a régió</td></tr>
+<tr data-k="ha gépet kell leállítani (a lemeze megmarad) - nevek szóközzel leallit törlés"><td class="be">ha gépet kell leállítani</td><td><a href="#b13" style="text-decoration:none"><span class="p o1">13. blokk, A: LEALLIT</span></a></td></tr>
+<tr data-k="ha leállított gépet kell elindítani - nevek szóközzel indit törlés"><td class="be">ha leállított gépet kell elindítani</td><td><a href="#b13" style="text-decoration:none"><span class="p o2">13. blokk, B: INDIT</span></a></td></tr>
+<tr data-k="ha gépet kell véglegesen törölni, a fix címével együtt - nevek szóközzel gep_torles törlés"><td class="be">ha gépet kell véglegesen törölni, a fix címével együtt</td><td><a href="#b13" style="text-decoration:none"><span class="p o3">13. blokk, C: GEP_TORLES</span></a></td></tr>
+<tr data-k="ha lemezt és a pillanatképeit kell törölni - nevek szóközzel lemez_torles törlés"><td class="be">ha lemezt és a pillanatképeit kell törölni</td><td><a href="#b13" style="text-decoration:none"><span class="p o4">13. blokk, D: LEMEZ_TORLES</span></a></td></tr>
+<tr data-k="ha a 8. blokk elosztóját és gépeit kell törölni - a neve terheles_torles törlés"><td class="be">ha a 8. blokk elosztóját és gépeit kell törölni</td><td><a href="#b13" style="text-decoration:none"><span class="p o5">13. blokk, E: TERHELES_TORLES</span></a></td></tr>
+<tr data-k="ha rds-adatbázist kell törölni - a neve adatbazis_torles törlés"><td class="be">ha RDS-adatbázist kell törölni</td><td><a href="#b13" style="text-decoration:none"><span class="p o6">13. blokk, F: ADATBAZIS_TORLES</span></a></td></tr>
+<tr data-k="ha s3-tárolót kell törölni, minden fájljával - a neve (fiókszám nélkül) tarolo_torles törlés"><td class="be">ha S3-tárolót kell törölni, minden fájljával</td><td><a href="#b13" style="text-decoration:none"><span class="p o7">13. blokk, G: TAROLO_TORLES</span></a></td></tr>
+<tr data-k="ha lambda-függvényt kell törölni - a neve fuggveny_torles törlés"><td class="be">ha Lambda-függvényt kell törölni</td><td><a href="#b13" style="text-decoration:none"><span class="p o8">13. blokk, H: FUGGVENY_TORLES</span></a></td></tr>
+<tr data-k="ha a 2. blokk hálózatát kell törölni (előbb a benne lévő gépeket!) - a projekt neve halozat_torles törlés"><td class="be">ha a 2. blokk hálózatát kell törölni</td><td><a href="#b13" style="text-decoration:none"><span class="p o1">13. blokk, I: HALOZAT_TORLES</span></a></td></tr>
+<tr data-k="hiba unauthorizedoperation, accessdenied nincs jogod hozzá; a learner lab tiltja (például iam-felhasználó, más régió)"><td class="be">UnauthorizedOperation, AccessDenied</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
+<tr data-k="hiba expiredtoken, requestexpired lejárt a labor vagy a belépés"><td class="be">ExpiredToken, RequestExpired</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
+<tr data-k="hiba you must specify a region nincs megadva régió"><td class="be">You must specify a region</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
+<tr data-k="hiba a kimenet megáll, alul „:” vagy „(end)” lapozó nyílt meg"><td class="be">a kimenet megáll, alul „:” vagy „(END)”</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
+<tr data-k="hiba ssh: connection timed out a 22-es port nincs nyitva, vagy a gépnek nincs nyilvános címe"><td class="be">ssh: Connection timed out</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
+<tr data-k="hiba ssh: permission denied (publickey) rossz felhasználónév vagy kulcs"><td class="be">ssh: Permission denied (publickey)</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
+<tr data-k="hiba unprotected private key file a kulcsot más is olvashatja"><td class="be">UNPROTECTED PRIVATE KEY FILE</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
+<tr data-k="hiba bucketalreadyexists ezt a nevet a világon már más használja"><td class="be">BucketAlreadyExists</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
+<tr data-k="hiba dependencyviolation törlésnél: valami még használja"><td class="be">DependencyViolation</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
+<tr data-k="hiba vcpulimitexceeded, instancelimitexceeded túl sok gép fut (learner lab: egyszerre legfeljebb 9)"><td class="be">VcpuLimitExceeded, InstanceLimitExceeded</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
+<tr data-k="hiba invalidkeypair.notfound a kulcs másik régióban készült, vagy törölték"><td class="be">InvalidKeyPair.NotFound</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
+<tr data-k="hiba 502 bad gateway, 503 az elosztó címén a gépek még nem healthy állapotúak"><td class="be">502 Bad Gateway, 503 az elosztó címén</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr>
+<tr data-k="hiba malformedpolicydocument hibás json: hiányzó idézőjel, vessző, zárójel"><td class="be">MalformedPolicyDocument</td><td><a href="#hibak" style="text-decoration:none"><span class="p alap">14. gyakori hibák</span></a></td></tr></tbody></table></div>
+<h2>SORREND VIZSGÁN</h2><p><a href="#b1">1. mi van már ott</a> → (<a href="#b2">2. hálózat</a>, ha kéri) → <a href="#b4">4. gép</a> → <a href="#b5">5. lemez</a> → <a href="#b6">6. tároló</a> → (<a href="#b7">7. adatbázis</a>, <a href="#b8">8. elosztó</a>, ha kéri) → <a href="#b9">9. figyelés</a> → <a href="#b12">12. adatok a gépről</a> → <a href="#b1">1. fő adatok fájlba</a> → <b><a href="#b13">13. a végén takarítás</a></b></p>
+<h2 id="b0">0. A LEGELEJE: BELÉPÉS, CLOUDSHELL</h2><ol class="lep"><li>Tanfolyam oldala → <b>Modules → Learner Lab → Start Lab</b> → várd meg, míg az <b>AWS</b> felirat mellett <b>zöld</b> a pont → kattints az AWS feliratra. (Saját fióknál: console.aws.amazon.com.)</li><li>Jobb felül a régió legyen <b>N. Virginia (us-east-1)</b>. A Learner Lab csak ezt és az us-west-2-t engedi.</li><li>A felső sávban a <b>CloudShell</b> ikon <b>[&gt;_]</b> → pár másodperc, és kész a parancssor. Az <code>aws</code> parancs már be van jelentkezve.</li><li>Fájl feltöltése a gépedről: CloudShell → <b>Actions → Upload file</b>. Letöltés: Actions → Download file.</li></ol>
+<div class="blk S"><div class="lab"><span>CLOUDSHELL – jó helyen vagyok-e</span><button type="button">Másolás</button></div><pre>aws sts get-caller-identity --output table<span class="c">      # ki vagyok, melyik fiókban</span>
+aws configure list<span class="c">                               # melyik régió, honnan jönnek a kulcsok</span></pre></div>
+<p>Ha 20–30 percig nem nyomsz billentyűt, a CloudShell bezárul (a fájljaid megmaradnak). Hosszabb várakozásnál néha nyomj egy Entert.</p>
+<h3>Egy AWS-parancs részei</h3>
+<div style="overflow-x:auto"><table class="t" style="width:100%"><tr><th>Rész</th><th>Mit jelent?</th></tr><tr><td><code>aws</code></td><td>a program</td></tr><tr><td><code>ec2</code></td><td>melyik szolgáltatás: ec2, s3, rds, iam, lambda…</td></tr><tr><td><code>describe-instances</code></td><td>mit csináljon: describe/list = kiír, create/run = létrehoz, modify/put = módosít, delete/terminate = töröl</td></tr><tr><td><code>--filters &#x27;Name=tag:Name,Values=web1&#x27;</code></td><td>szűrés a szerveren: csak ezek</td></tr><tr><td><code>--query &#x27;Reservations[].Instances[].InstanceId&#x27;</code></td><td>a válaszból csak ez kell</td></tr><tr><td><code>--output table</code></td><td>table = táblázat, text = szkripthez, json = teljes</td></tr></table></div>
+<h2 id="b1">1. MI VAN A FELHŐBEN? FŐ ADATOK EGY SZKRIPTTEL<a class="fel" href="#kereso">↑ kereső</a></h2><p><b>Ezzel kezdd.</b> Semmit nem változtat, csak kiírja, mi fut, milyen címmel, milyen nyitott portokkal. Ha a feladat a felhős rendszer fő adatait kéri, ez a megoldás.</p>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 01_adatok.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 01_adatok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 01_adatok.sh - AWS: a felhőben lévő dolgok fő adatai. Semmit nem változtat, bármikor futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">REGIO=&#x27;us-east-1&#x27;</span><span class="c">                     # melyik régióban</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#GEPEK=&#x27;igen&#x27;<span class="c">                         # ha a virtuális gépek kellenek: név, típus, állapot, címek</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#TERHELES=&#x27;igen&#x27;<span class="c">                      # ha a gépek processzorterhelése is kell (az elmúlt óra átlaga)</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#LEMEZEK=&#x27;igen&#x27;<span class="c">                       # ha a lemezek kellenek: méret, melyik géphez tartozik</span></span>
+<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#HALOZAT=&#x27;igen&#x27;<span class="c">                       # ha a hálózat kell: VPC-k és alhálózatok</span></span>
+<button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">E</button><span class="o5 ki">#TUZFAL=&#x27;igen&#x27;<span class="c">                        # ha a nyitott portok kellenek (security groupok)</span></span>
+<button type="button" class="kap o6" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">F</button><span class="o6 ki">#TAROLOK=&#x27;igen&#x27;<span class="c">                       # ha az S3-tárolók kellenek: fájlok száma, méret</span></span>
+<button type="button" class="kap o7" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">G</button><span class="o7 ki">#ADATBAZISOK=&#x27;igen&#x27;<span class="c">                   # ha az RDS-adatbázisok kellenek</span></span>
+<button type="button" class="kap o8" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">H</button><span class="o8 ki">#FELHASZNALOK=&#x27;igen&#x27;<span class="c">                  # ha az IAM-felhasználók kellenek</span></span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">I</button><span class="o1 ki">#CSV=&#x27;gepek.csv&#x27;<span class="c">                      # ha a gépek listája CSV-fájlba is kell - fájlnév</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">J</button><span class="o2 ki">#TOMORIT=&#x27;adatok.tar.gz&#x27;<span class="c">              # ha az eredmény tömörítve is kell - fájlnév</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="c fej"># [-] A kimenet ne álljon meg lapozni</span>
+<span class="s">export AWS_PAGER=&#x27;&#x27; AWS_REGION=&quot;$REGIO&quot; AWS_DEFAULT_REGION=&quot;$REGIO&quot;</span>
+<span class="s">gyujt(){</span>
+<span class="s">echo &quot;== FIÓK, RÉGIÓ ($(date &#x27;+%Y-%m-%d %H:%M&#x27;)) ==&quot;</span>
+<span class="s">aws sts get-caller-identity --query &#x27;{Fiok:Account,Ki:Arn}&#x27; --output table</span>
+<span class="s">echo &quot;Régió: $REGIO&quot;</span>
+<span class="jel o1">A</span><span class="o1"># [GEPEK] Virtuális gépek (EC2)</span>
+<span class="jel o1">A</span><span class="o1">if [ -n &quot;$GEPEK&quot; ]; then</span>
+<span class="jel o1">A</span><span class="o1">    echo &#x27;== VIRTUÁLIS GÉPEK ==&#x27;</span>
+<span class="jel o1">A</span><span class="o1">    aws ec2 describe-instances --query &quot;Reservations[].Instances[].{Nev:Tags[?Key==&#x27;Name&#x27;]|[0].Value,Azonosito:InstanceId,Tipus:InstanceType,Allapot:State.Name,Kulso:PublicIpAddress,Belso:PrivateIpAddress,Zona:Placement.AvailabilityZone}&quot; --output table</span>
+<span class="jel o1">A</span><span class="o1">fi</span>
+<span class="jel o2">B</span><span class="o2"># [TERHELES] Processzor az elmúlt órában</span>
+<span class="jel o2">B</span><span class="o2">if [ -n &quot;$TERHELES&quot; ]; then</span>
+<span class="jel o2">B</span><span class="o2">    echo &#x27;== PROCESSZOR, AZ ELMÚLT ÓRA ÁTLAGA ==&#x27;</span>
+<span class="jel o2">B</span><span class="o2">    for i in $(aws ec2 describe-instances --filters Name=instance-state-name,Values=running --query &#x27;Reservations[].Instances[].InstanceId&#x27; --output text); do</span>
+<span class="jel o2">B</span><span class="o2">        c=$(aws cloudwatch get-metric-statistics --namespace AWS/EC2 --metric-name CPUUtilization --dimensions &quot;Name=InstanceId,Value=$i&quot; --start-time &quot;$(date -u -d &#x27;1 hour ago&#x27; +%Y-%m-%dT%H:%M:%SZ)&quot; --end-time &quot;$(date -u +%Y-%m-%dT%H:%M:%SZ)&quot; --period 3600 --statistics Average --query &#x27;Datapoints[0].Average&#x27; --output text)</span>
+<span class="jel o2">B</span><span class="o2">        echo &quot;$i  $c %&quot;</span>
+<span class="jel o2">B</span><span class="o2">    done</span>
+<span class="jel o2">B</span><span class="o2">fi</span>
+<span class="jel o3">C</span><span class="o3"># [LEMEZEK] Lemezek (EBS)</span>
+<span class="jel o3">C</span><span class="o3">if [ -n &quot;$LEMEZEK&quot; ]; then</span>
+<span class="jel o3">C</span><span class="o3">    echo &#x27;== LEMEZEK ==&#x27;</span>
+<span class="jel o3">C</span><span class="o3">    aws ec2 describe-volumes --query &quot;Volumes[].{Nev:Tags[?Key==&#x27;Name&#x27;]|[0].Value,Azonosito:VolumeId,GB:Size,Tipus:VolumeType,Allapot:State,Gep:Attachments[0].InstanceId}&quot; --output table</span>
+<span class="jel o3">C</span><span class="o3">fi</span>
+<span class="jel o4">D</span><span class="o4"># [HALOZAT] Hálózatok (VPC) és alhálózatok</span>
+<span class="jel o4">D</span><span class="o4">if [ -n &quot;$HALOZAT&quot; ]; then</span>
+<span class="jel o4">D</span><span class="o4">    echo &#x27;== HÁLÓZATOK ==&#x27;</span>
+<span class="jel o4">D</span><span class="o4">    aws ec2 describe-vpcs --query &quot;Vpcs[].{Nev:Tags[?Key==&#x27;Name&#x27;]|[0].Value,VPC:VpcId,Cim:CidrBlock,Alap:IsDefault}&quot; --output table</span>
+<span class="jel o4">D</span><span class="o4">    aws ec2 describe-subnets --query &quot;Subnets[].{Nev:Tags[?Key==&#x27;Name&#x27;]|[0].Value,Alhalozat:SubnetId,VPC:VpcId,Cim:CidrBlock,Zona:AvailabilityZone,Nyilvanos:MapPublicIpOnLaunch}&quot; --output table</span>
+<span class="jel o4">D</span><span class="o4">fi</span>
+<span class="jel o5">E</span><span class="o5"># [TUZFAL] Nyitott portok csoportonként</span>
+<span class="jel o5">E</span><span class="o5">if [ -n &quot;$TUZFAL&quot; ]; then</span>
+<span class="jel o5">E</span><span class="o5">    echo &#x27;== NYITOTT PORTOK ==&#x27;</span>
+<span class="jel o5">E</span><span class="o5">    aws ec2 describe-security-groups --query &#x27;SecurityGroups[].[GroupId,GroupName]&#x27; --output text | while read -r i n; do</span>
+<span class="jel o5">E</span><span class="o5">        echo &quot;-- $n ($i)&quot;</span>
+<span class="jel o5">E</span><span class="o5">        aws ec2 describe-security-groups --group-ids &quot;$i&quot; --query &quot;SecurityGroups[0].IpPermissions[].{Protokoll:IpProtocol,Tol:FromPort,Ig:ToPort,Honnan:join(&#x27;, &#x27;, [IpRanges[].CidrIp, UserIdGroupPairs[].GroupId][])}&quot; --output table</span>
+<span class="jel o5">E</span><span class="o5">    done</span>
+<span class="jel o5">E</span><span class="o5">fi</span>
+<span class="jel o6">F</span><span class="o6"># [TAROLOK] Tárolók (S3)</span>
+<span class="jel o6">F</span><span class="o6">if [ -n &quot;$TAROLOK&quot; ]; then</span>
+<span class="jel o6">F</span><span class="o6">    echo &#x27;== S3-TÁROLÓK ==&#x27;</span>
+<span class="jel o6">F</span><span class="o6">    for b in $(aws s3api list-buckets --query &#x27;Buckets[].Name&#x27; --output text); do</span>
+<span class="jel o6">F</span><span class="o6">        [ &quot;$b&quot; = None ] &amp;&amp; continue</span>
+<span class="jel o6">F</span><span class="o6">        echo &quot;$b $(aws s3 ls &quot;s3://$b&quot; --recursive --summarize --human-readable | tail -2 | tr -s &#x27; \n&#x27; &#x27; &#x27;)&quot;</span>
+<span class="jel o6">F</span><span class="o6">    done</span>
+<span class="jel o6">F</span><span class="o6">fi</span>
+<span class="jel o7">G</span><span class="o7"># [ADATBAZISOK] Adatbázisok (RDS)</span>
+<span class="jel o7">G</span><span class="o7">if [ -n &quot;$ADATBAZISOK&quot; ]; then</span>
+<span class="jel o7">G</span><span class="o7">    echo &#x27;== ADATBÁZISOK ==&#x27;</span>
+<span class="jel o7">G</span><span class="o7">    aws rds describe-db-instances --query &#x27;DBInstances[].{Nev:DBInstanceIdentifier,Motor:Engine,Meret:DBInstanceClass,GB:AllocatedStorage,Allapot:DBInstanceStatus,Cim:Endpoint.Address}&#x27; --output table</span>
+<span class="jel o7">G</span><span class="o7">fi</span>
+<span class="jel o8">H</span><span class="o8"># [FELHASZNALOK] Felhasználók (IAM)</span>
+<span class="jel o8">H</span><span class="o8">if [ -n &quot;$FELHASZNALOK&quot; ]; then</span>
+<span class="jel o8">H</span><span class="o8">    echo &#x27;== FELHASZNÁLÓK ==&#x27;</span>
+<span class="jel o8">H</span><span class="o8">    aws iam list-users --query &#x27;Users[].{Nev:UserName,Letrehozva:CreateDate}&#x27; --output table</span>
+<span class="jel o8">H</span><span class="o8">fi</span>
+<span class="jel o8">H</span><span class="o8">}</span>
+<span class="jel o8">H</span><span class="o8">gyujt 2&gt;&amp;1 | tee adatok.txt</span>
+<span class="jel o1">I</span><span class="o1"># [CSV] A gépek listája CSV-be</span>
+<span class="jel o1">I</span><span class="o1">if [ -n &quot;$CSV&quot; ]; then</span>
+<span class="jel o1">I</span><span class="o1">    echo &#x27;Nev;Azonosito;Tipus;Allapot;KulsoIP;BelsoIP&#x27; &gt; &quot;$CSV&quot;</span>
+<span class="jel o1">I</span><span class="o1">    aws ec2 describe-instances --query &quot;Reservations[].Instances[].[Tags[?Key==&#x27;Name&#x27;]|[0].Value,InstanceId,InstanceType,State.Name,PublicIpAddress,PrivateIpAddress]&quot; --output text | tr &#x27;\t&#x27; &#x27;;&#x27; &gt;&gt; &quot;$CSV&quot;</span>
+<span class="jel o1">I</span><span class="o1">    cat &quot;$CSV&quot;</span>
+<span class="jel o1">I</span><span class="o1">fi</span>
+<span class="jel o2">J</span><span class="o2"># [TOMORIT] Az eredmény tömörítve</span>
+<span class="jel o2">J</span><span class="o2">[ -n &quot;$TOMORIT&quot; ] &amp;&amp; tar -czf &quot;$TOMORIT&quot; adatok.txt $CSV &amp;&amp; tar -tzf &quot;$TOMORIT&quot;</span>
+<span class="jel o2">J</span><span class="o2">ls -lh adatok.txt $CSV $TOMORIT</span>
+<span class="s">VEGE
+bash 01_adatok.sh 2&gt;&amp;1 | tee 01_adatok.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a kért listák egymás alatt · a végén a fájlok neve és mérete.</p>
+<h2 id="b2">2. SAJÁT HÁLÓZAT (VPC)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha a feladat saját hálózatot, nyilvános vagy belső alhálózatot kér. Ha nem kér, hagyd ki: a fiókban van egy kész alap hálózat, a többi blokk azt használja.</p>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 02_halozat.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 02_halozat.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 02_halozat.sh - AWS: saját hálózat (VPC): alhálózatok, internetkijárat, útvonalak. Újra is futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">REGIO=&#x27;us-east-1&#x27;</span><span class="c">                     # melyik régióban</span>
+<span class="s">PROJEKT=&#x27;vizsga&#x27;</span><span class="c">                      # minden neve ezzel kezdődik: vizsga-vpc, vizsga-nyilvanos1…</span>
+<span class="s">HALO=&#x27;10.0.0.0/16&#x27;</span><span class="c">                    # a teljes hálózat címtartománya</span>
+<span class="s">NYILVANOS1=&#x27;10.0.1.0/24&#x27;</span><span class="c">              # nyilvános alhálózat: innen és ide van internet</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#NYILVANOS2=&#x27;10.0.2.0/24&#x27;<span class="c">             # ha második nyilvános is kell, másik zónában (terheléselosztóhoz kötelező)</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#BELSO1=&#x27;10.0.11.0/24&#x27;<span class="c">                # ha belső alhálózat is kell: kívülről nem érhető el</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#BELSO2=&#x27;10.0.12.0/24&#x27;<span class="c">                # ha második belső is kell, másik zónában (RDS-hez kötelező)</span></span>
+<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#NAT=&#x27;igen&#x27;<span class="c">                           # ha a belső gépek kiléphessenek az internetre (NAT gateway, óránként pénzbe kerül!)</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="c fej"># [-] A kimenet ne álljon meg lapozni; címkék: ezekről ismeri fel később, mi a miénk</span>
+<span class="s">export AWS_PAGER=&#x27;&#x27; AWS_REGION=&quot;$REGIO&quot; AWS_DEFAULT_REGION=&quot;$REGIO&quot;</span>
+<span class="s">cimke(){ echo &quot;ResourceType=$1,Tags=[{Key=Name,Value=$PROJEKT-$2},{Key=Projekt,Value=$PROJEKT}]&quot;; }</span>
+<span class="c fej"># [-] A hálózat (VPC); ha már van ilyen nevű, azt használja</span>
+<span class="s">VPC=$(aws ec2 describe-vpcs --filters &quot;Name=tag:Name,Values=$PROJEKT-vpc&quot; --query &#x27;Vpcs[0].VpcId&#x27; --output text)</span>
+<span class="s">if [ &quot;$VPC&quot; = None ]; then</span>
+<span class="s">    VPC=$(aws ec2 create-vpc --cidr-block &quot;$HALO&quot; --tag-specifications &quot;$(cimke vpc vpc)&quot; --query Vpc.VpcId --output text)</span>
+<span class="s">    aws ec2 wait vpc-available --vpc-ids &quot;$VPC&quot;</span>
+<span class="s">fi</span>
+<span class="s">aws ec2 modify-vpc-attribute --vpc-id &quot;$VPC&quot; --enable-dns-hostnames</span>
+<span class="c fej"># [-] Internetkijárat (internet gateway)</span>
+<span class="s">IGW=$(aws ec2 describe-internet-gateways --filters &quot;Name=attachment.vpc-id,Values=$VPC&quot; --query &#x27;InternetGateways[0].InternetGatewayId&#x27; --output text)</span>
+<span class="s">if [ &quot;$IGW&quot; = None ]; then</span>
+<span class="s">    IGW=$(aws ec2 create-internet-gateway --tag-specifications &quot;$(cimke internet-gateway igw)&quot; --query InternetGateway.InternetGatewayId --output text)</span>
+<span class="s">    aws ec2 attach-internet-gateway --internet-gateway-id &quot;$IGW&quot; --vpc-id &quot;$VPC&quot;</span>
+<span class="s">fi</span>
+<span class="c fej"># [-] Útvonaltáblák: a nyilvános az internetkijáratra mutat</span>
+<span class="s">utvonal(){</span>
+<span class="s">    local R; R=$(aws ec2 describe-route-tables --filters &quot;Name=vpc-id,Values=$VPC&quot; &quot;Name=tag:Name,Values=$PROJEKT-$1&quot; --query &#x27;RouteTables[0].RouteTableId&#x27; --output text)</span>
+<span class="s">    [ &quot;$R&quot; = None ] &amp;&amp; R=$(aws ec2 create-route-table --vpc-id &quot;$VPC&quot; --tag-specifications &quot;$(cimke route-table &quot;$1&quot;)&quot; --query RouteTable.RouteTableId --output text)</span>
+<span class="s">    echo &quot;$R&quot;</span>
+<span class="s">}</span>
+<span class="s">UT_NY=$(utvonal ut-nyilvanos)</span>
+<span class="s">aws ec2 create-route --route-table-id &quot;$UT_NY&quot; --destination-cidr-block 0.0.0.0/0 --gateway-id &quot;$IGW&quot; &gt;/dev/null 2&gt;&amp;1</span>
+<span class="c fej"># [-] Alhálózatok: név, cím, hányadik zóna, útvonaltábla</span>
+<span class="s">ZONA=($(aws ec2 describe-availability-zones --filters Name=state,Values=available --query &#x27;sort(AvailabilityZones[].ZoneName)&#x27; --output text))</span>
+<span class="s">alhalo(){</span>
+<span class="s">    local S; S=$(aws ec2 describe-subnets --filters &quot;Name=vpc-id,Values=$VPC&quot; &quot;Name=tag:Name,Values=$PROJEKT-$1&quot; --query &#x27;Subnets[0].SubnetId&#x27; --output text)</span>
+<span class="s">    [ &quot;$S&quot; = None ] &amp;&amp; S=$(aws ec2 create-subnet --vpc-id &quot;$VPC&quot; --cidr-block &quot;$2&quot; --availability-zone &quot;${ZONA[$3]}&quot; --tag-specifications &quot;$(cimke subnet &quot;$1&quot;)&quot; --query Subnet.SubnetId --output text)</span>
+<span class="s">    aws ec2 associate-route-table --route-table-id &quot;$4&quot; --subnet-id &quot;$S&quot; &gt;/dev/null 2&gt;&amp;1</span>
+<span class="s">    echo &quot;$S&quot;</span>
+<span class="s">}</span>
+<span class="s">NY1=$(alhalo nyilvanos1 &quot;$NYILVANOS1&quot; 0 &quot;$UT_NY&quot;)</span>
+<span class="s">aws ec2 modify-subnet-attribute --subnet-id &quot;$NY1&quot; --map-public-ip-on-launch</span>
+<span class="jel o1">A</span><span class="o1"># [NYILVANOS2] Második nyilvános alhálózat, másik zónában</span>
+<span class="jel o1">A</span><span class="o1">[ -n &quot;$NYILVANOS2&quot; ] &amp;&amp; NY2=$(alhalo nyilvanos2 &quot;$NYILVANOS2&quot; 1 &quot;$UT_NY&quot;) &amp;&amp; aws ec2 modify-subnet-attribute --subnet-id &quot;$NY2&quot; --map-public-ip-on-launch</span>
+<span class="jel o1">A</span><span class="o1">[ -n &quot;$BELSO1$BELSO2&quot; ] &amp;&amp; UT_B=$(utvonal ut-belso)</span>
+<span class="jel o2">B</span><span class="o2"># [BELSO1] Belső alhálózat</span>
+<span class="jel o2">B</span><span class="o2">[ -n &quot;$BELSO1&quot; ] &amp;&amp; alhalo belso1 &quot;$BELSO1&quot; 0 &quot;$UT_B&quot; &gt;/dev/null</span>
+<span class="jel o3">C</span><span class="o3"># [BELSO2] Második belső alhálózat, másik zónában</span>
+<span class="jel o3">C</span><span class="o3">[ -n &quot;$BELSO2&quot; ] &amp;&amp; alhalo belso2 &quot;$BELSO2&quot; 1 &quot;$UT_B&quot; &gt;/dev/null</span>
+<span class="jel o4">D</span><span class="o4"># [NAT] NAT gateway a nyilvános alhálózatban, a belső útvonaltábla erre mutat</span>
+<span class="jel o4">D</span><span class="o4">if [ -n &quot;$NAT&quot; ]; then</span>
+<span class="jel o4">D</span><span class="o4">    N=$(aws ec2 describe-nat-gateways --filter &quot;Name=vpc-id,Values=$VPC&quot; Name=state,Values=available,pending --query &#x27;NatGateways[0].NatGatewayId&#x27; --output text)</span>
+<span class="jel o4">D</span><span class="o4">    if [ &quot;$N&quot; = None ]; then</span>
+<span class="jel o4">D</span><span class="o4">        IP=$(aws ec2 allocate-address --domain vpc --tag-specifications &quot;$(cimke elastic-ip nat-ip)&quot; --query AllocationId --output text)</span>
+<span class="jel o4">D</span><span class="o4">        N=$(aws ec2 create-nat-gateway --subnet-id &quot;$NY1&quot; --allocation-id &quot;$IP&quot; --tag-specifications &quot;$(cimke natgateway nat)&quot; --query NatGateway.NatGatewayId --output text)</span>
+<span class="jel o4">D</span><span class="o4">    fi</span>
+<span class="jel o4">D</span><span class="o4">    aws ec2 wait nat-gateway-available --nat-gateway-ids &quot;$N&quot;</span>
+<span class="jel o4">D</span><span class="o4">    aws ec2 create-route --route-table-id &quot;$(utvonal ut-belso)&quot; --destination-cidr-block 0.0.0.0/0 --nat-gateway-id &quot;$N&quot; &gt;/dev/null 2&gt;&amp;1</span>
+<span class="jel o4">D</span><span class="o4">fi</span>
+<span class="c fej"># [-] Ellenőrzés</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">aws ec2 describe-vpcs --vpc-ids &quot;$VPC&quot; --query &quot;Vpcs[].{Nev:Tags[?Key==&#x27;Name&#x27;]|[0].Value,VPC:VpcId,Cim:CidrBlock,Allapot:State}&quot; --output table</span>
+<span class="s">aws ec2 describe-subnets --filters &quot;Name=vpc-id,Values=$VPC&quot; --query &quot;sort_by(Subnets,&amp;CidrBlock)[].{Nev:Tags[?Key==&#x27;Name&#x27;]|[0].Value,Alhalozat:SubnetId,Cim:CidrBlock,Zona:AvailabilityZone,Nyilvanos:MapPublicIpOnLaunch}&quot; --output table</span>
+<span class="s">aws ec2 describe-route-tables --filters &quot;Name=vpc-id,Values=$VPC&quot; &quot;Name=tag:Projekt,Values=$PROJEKT&quot; --query &quot;RouteTables[].Routes[].{Hova:DestinationCidrBlock,Internet:GatewayId,NAT:NatGatewayId}&quot; --output table</span>
+<span class="s">VEGE
+bash 02_halozat.sh 2&gt;&amp;1 | tee 02_halozat.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a VPC available · alhálózatonként a cím, a zóna, Nyilvanos: True vagy False · a 0.0.0.0/0 sor az igw-re (belsőnél a nat-ra) mutat.</p>
+<h2 id="b3">3. TŰZFAL (SECURITY GROUP)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha külön tűzfalszabályok kellenek. Egyszerű esetben nem kell: a 4. blokk a PORTOK alapján magától létrehozza.</p>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 03_tuzfal.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 03_tuzfal.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 03_tuzfal.sh - AWS: tűzfal (security group): melyik port honnan érhető el. Újra is futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">REGIO=&#x27;us-east-1&#x27;</span><span class="c">                     # melyik régióban</span>
+<span class="s">NEV=&#x27;web-sg&#x27;</span><span class="c">                          # a csoport neve; ha nincs, létrehozza</span>
+<span class="s">PORTOK=&#x27;22 80 443&#x27;</span><span class="c">                    # bárhonnan elérhető portok (ha nincs ilyen: &#x27;&#x27;)</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#PROJEKT=&#x27;vizsga&#x27;<span class="c">                     # ha a 2. blokk saját hálózatába kell (nélküle az alap hálózatba)</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#CSAK_INNEN=&#x27;3306|10.0.0.0/16&#x27;<span class="c">        # ha egy port csak egy hálózatból - port|honnan, szóközzel több is</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#CSOPORTBOL=&#x27;5432|web-sg&#x27;<span class="c">             # ha egy port csak egy másik csoport gépeiről - port|csoport</span></span>
+<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#UDP=&#x27;53&#x27;<span class="c">                             # ha UDP-port is kell - portok szóközzel</span></span>
+<button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">E</button><span class="o5 ki">#PING=&#x27;igen&#x27;<span class="c">                          # ha a gép pingelhető legyen</span></span>
+<button type="button" class="kap o6" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">F</button><span class="o6 ki">#LEZAR=&#x27;22&#x27;<span class="c">                           # ha egy bárhonnan nyitott portot be kell zárni - port</span></span>
+<button type="button" class="kap o7" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">G</button><span class="o7 ki">#GEP=&#x27;web1&#x27;<span class="c">                           # ha egy már futó gépre is rá kell tenni - a gép neve</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="c fej"># [-] A kimenet ne álljon meg lapozni</span>
+<span class="s">export AWS_PAGER=&#x27;&#x27; AWS_REGION=&quot;$REGIO&quot; AWS_DEFAULT_REGION=&quot;$REGIO&quot;</span>
+<span class="s">SZURO=&#x27;Name=isDefault,Values=true&#x27;</span>
+<span class="jel o1">A</span><span class="o1"># [PROJEKT] A saját hálózat</span>
+<span class="jel o1">A</span><span class="o1">[ -n &quot;$PROJEKT&quot; ] &amp;&amp; SZURO=&quot;Name=tag:Name,Values=$PROJEKT-vpc&quot;</span>
+<span class="jel o1">A</span><span class="o1">VPC=$(aws ec2 describe-vpcs --filters &quot;$SZURO&quot; --query &#x27;Vpcs[0].VpcId&#x27; --output text)</span>
+<span class="jel o1">A</span><span class="o1">[ &quot;$VPC&quot; = None ] &amp;&amp; { echo &quot;NINCS ILYEN HÁLÓZAT ($SZURO)&quot;; exit 1; }</span>
+<span class="c fej"># [-] A csoport létrehozása, ha még nincs</span>
+<span class="s">csoport(){ aws ec2 describe-security-groups --filters &quot;Name=vpc-id,Values=$VPC&quot; &quot;Name=group-name,Values=$1&quot; --query &#x27;SecurityGroups[0].GroupId&#x27; --output text; }</span>
+<span class="s">SG=$(csoport &quot;$NEV&quot;)</span>
+<span class="s">[ &quot;$SG&quot; = None ] &amp;&amp; SG=$(aws ec2 create-security-group --group-name &quot;$NEV&quot; --description &quot;$NEV&quot; --vpc-id &quot;$VPC&quot; --query GroupId --output text)</span>
+<span class="c fej"># [-] Szabály hozzáadása; ha már van ilyen, marad</span>
+<span class="s">nyit(){ aws ec2 authorize-security-group-ingress --group-id &quot;$SG&quot; &quot;$@&quot; &gt;/dev/null 2&gt;/tmp/sg.hiba || grep -q Duplicate /tmp/sg.hiba || cat /tmp/sg.hiba; }</span>
+<span class="s">for p in $PORTOK; do nyit --protocol tcp --port &quot;$p&quot; --cidr 0.0.0.0/0; done</span>
+<span class="jel o2">B</span><span class="o2"># [CSAK_INNEN] Csak egy hálózatból</span>
+<span class="jel o2">B</span><span class="o2">for x in $CSAK_INNEN; do nyit --protocol tcp --port &quot;${x%%|*}&quot; --cidr &quot;${x#*|}&quot;; done</span>
+<span class="jel o3">C</span><span class="o3"># [CSOPORTBOL] Csak egy másik csoport gépeiről</span>
+<span class="jel o3">C</span><span class="o3">for x in $CSOPORTBOL; do nyit --protocol tcp --port &quot;${x%%|*}&quot; --source-group &quot;$(csoport &quot;${x#*|}&quot;)&quot;; done</span>
+<span class="jel o4">D</span><span class="o4"># [UDP] UDP-portok</span>
+<span class="jel o4">D</span><span class="o4">for p in $UDP; do nyit --protocol udp --port &quot;$p&quot; --cidr 0.0.0.0/0; done</span>
+<span class="jel o5">E</span><span class="o5"># [PING] Ping</span>
+<span class="jel o5">E</span><span class="o5">[ -n &quot;$PING&quot; ] &amp;&amp; nyit --protocol icmp --port -1 --cidr 0.0.0.0/0</span>
+<span class="jel o6">F</span><span class="o6"># [LEZAR] Port bezárása</span>
+<span class="jel o6">F</span><span class="o6">for p in $LEZAR; do aws ec2 revoke-security-group-ingress --group-id &quot;$SG&quot; --protocol tcp --port &quot;$p&quot; --cidr 0.0.0.0/0 &gt;/dev/null &amp;&amp; echo &quot;Bezárva: $p&quot;; done</span>
+<span class="jel o7">G</span><span class="o7"># [GEP] A csoport rátétele egy futó gépre (a meglévők mellé)</span>
+<span class="jel o7">G</span><span class="o7">if [ -n &quot;$GEP&quot; ]; then</span>
+<span class="jel o7">G</span><span class="o7">    I=$(aws ec2 describe-instances --filters &quot;Name=tag:Name,Values=$GEP&quot; Name=instance-state-name,Values=running,stopped --query &#x27;Reservations[0].Instances[0].InstanceId&#x27; --output text)</span>
+<span class="jel o7">G</span><span class="o7">    MEG=$(aws ec2 describe-instances --instance-ids &quot;$I&quot; --query &#x27;Reservations[0].Instances[0].SecurityGroups[].GroupId&#x27; --output text)</span>
+<span class="jel o7">G</span><span class="o7">    aws ec2 modify-instance-attribute --instance-id &quot;$I&quot; --groups $(printf &#x27;%s\n&#x27; $MEG &quot;$SG&quot; | sort -u)</span>
+<span class="jel o7">G</span><span class="o7">fi</span>
+<span class="c fej"># [-] Ellenőrzés</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">echo &quot;$NEV = $SG (hálózat: $VPC)&quot;</span>
+<span class="s">aws ec2 describe-security-groups --group-ids &quot;$SG&quot; --query &quot;SecurityGroups[0].IpPermissions[].{Protokoll:IpProtocol,Tol:FromPort,Ig:ToPort,Honnan:join(&#x27;, &#x27;, [IpRanges[].CidrIp, UserIdGroupPairs[].GroupId][])}&quot; --output table</span>
+<span class="s">VEGE
+bash 03_tuzfal.sh 2&gt;&amp;1 | tee 03_tuzfal.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): soronként egy szabály: port és honnan (0.0.0.0/0 = bárhonnan).</p>
+<h2 id="b4">4. VIRTUÁLIS GÉP (EC2)<a class="fel" href="#kereso">↑ kereső</a></h2><p><b>A leggyakoribb felhős feladat.</b> Létrehozza a kulcsot, a tűzfalat és a gépet, megvárja, belép rá, és kiírja a belépő sort.</p>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 04_gep.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 04_gep.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 04_gep.sh - AWS: virtuális gép (EC2): kulcs, tűzfal, gép, webszerver, fix cím. Újra is futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">REGIO=&#x27;us-east-1&#x27;</span><span class="c">                     # melyik régióban</span>
+<span class="s">NEV=&#x27;web1&#x27;</span><span class="c">                            # a gép neve; több egyforma gép szóközzel: &#x27;web1 web2&#x27;</span>
+<span class="s">RENDSZER=&#x27;amazon&#x27;</span><span class="c">                     # amazon · ubuntu · windows</span>
+<span class="s">TIPUS=&#x27;t3.micro&#x27;</span><span class="c">                      # a gép mérete (Windowshoz: t3.medium)</span>
+<span class="s">PORTOK=&#x27;22 80&#x27;</span><span class="c">                        # bárhonnan elérhető portok (Windowshoz: 3389)</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#PROJEKT=&#x27;vizsga&#x27;<span class="c">                     # ha a 2. blokk saját hálózatába kell (nélküle az alap hálózatba)</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#ALHALOZAT=&#x27;nyilvanos2&#x27;<span class="c">               # ha nem a nyilvanos1 alhálózatba - nyilvanos2 · belso1 · belso2 (a PROJEKT-tel együtt)</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#LEMEZ_GB=&#x27;20&#x27;<span class="c">                        # ha nagyobb rendszerlemez kell - GB</span></span>
+<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#WEB=&#x27;&lt;h1&gt;Szia!&lt;/h1&gt;&#x27;<span class="c">                 # ha webszerver is kell rá, ezzel a kezdőlappal</span></span>
+<button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">E</button><span class="o5 ki">#INDULO_SZKRIPT=&#x27;telepit.sh&#x27;<span class="c">          # ha az első induláskor a saját szkripted fusson le rajta - fájl</span></span>
+<button type="button" class="kap o6" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">F</button><span class="o6 ki">#FIX_IP=&#x27;igen&#x27;<span class="c">                        # ha a nyilvános cím leállítás után se változzon (Elastic IP)</span></span>
+<button type="button" class="kap o7" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">G</button><span class="o7 ki">#SZEREPKOR=&#x27;LabInstanceProfile&#x27;<span class="c">       # ha a gép más AWS-szolgáltatást is elér (S3), vagy SSH nélkül kell kezelni - IAM-szerepkör</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="c fej"># [-] A kimenet ne álljon meg lapozni</span>
+<span class="s">export AWS_PAGER=&#x27;&#x27; AWS_REGION=&quot;$REGIO&quot; AWS_DEFAULT_REGION=&quot;$REGIO&quot;</span>
+<span class="c fej"># [-] Kulcs a belépéshez: ~/vizsga-kulcs.pem</span>
+<span class="s">if [ ! -s ~/vizsga-kulcs.pem ]; then</span>
+<span class="s">    aws ec2 delete-key-pair --key-name vizsga-kulcs &gt;/dev/null 2&gt;&amp;1</span>
+<span class="s">    (umask 077; aws ec2 create-key-pair --key-name vizsga-kulcs --query KeyMaterial --output text &gt; ~/vizsga-kulcs.pem)</span>
+<span class="s">fi</span>
+<span class="c fej"># [-] A rendszer legfrissebb képe (AMI) és a belépő felhasználó neve</span>
+<span class="s">case $RENDSZER in</span>
+<span class="s">    amazon)  U=&#x27;/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64&#x27;; FH=ec2-user; KI=amazon; MINTA=&#x27;al2023-ami-2023.*-x86_64&#x27;;;</span>
+<span class="s">    ubuntu)  U=&#x27;/aws/service/canonical/ubuntu/server/26.04/stable/current/amd64/hvm/ebs-gp3/ami-id /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id&#x27;; FH=ubuntu; KI=099720109477; MINTA=&#x27;ubuntu/images/hvm-ssd-gp3/ubuntu-*-26.04-amd64-server-*&#x27;;;</span>
+<span class="s">    windows) U=&#x27;/aws/service/ami-windows-latest/Windows_Server-2025-English-Full-Base /aws/service/ami-windows-latest/Windows_Server-2022-English-Full-Base&#x27;; FH=Administrator; KI=amazon; MINTA=&#x27;Windows_Server-2025-English-Full-Base-*&#x27;;;</span>
+<span class="s">esac</span>
+<span class="s">for u in $U; do</span>
+<span class="s">    AMI=$(aws ssm get-parameters --names &quot;$u&quot; --query &#x27;Parameters[0].Value&#x27; --output text 2&gt;/dev/null)</span>
+<span class="s">    [ &quot;${AMI:-None}&quot; != None ] &amp;&amp; break</span>
+<span class="s">done</span>
+<span class="s">[ &quot;${AMI:-None}&quot; = None ] &amp;&amp; AMI=$(aws ec2 describe-images --owners &quot;$KI&quot; --filters &quot;Name=name,Values=$MINTA&quot; Name=state,Values=available --query &#x27;sort_by(Images,&amp;CreationDate)[-1].ImageId&#x27; --output text)</span>
+<span class="s">echo &quot;Rendszerkép: $AMI&quot;</span>
+<span class="c fej"># [-] Hálózat: az alap, vagy a saját</span>
+<span class="s">VSZ=&#x27;Name=isDefault,Values=true&#x27;; ASZ=&#x27;Name=default-for-az,Values=true&#x27;; NYILV=true</span>
+<span class="jel o1">A</span><span class="o1"># [PROJEKT] A saját hálózat nyilvános alhálózata</span>
+<span class="jel o1">A</span><span class="o1">[ -n &quot;$PROJEKT&quot; ] &amp;&amp; VSZ=&quot;Name=tag:Name,Values=$PROJEKT-vpc&quot; &amp;&amp; ASZ=&quot;Name=tag:Name,Values=$PROJEKT-${ALHALOZAT:-nyilvanos1}&quot;</span>
+<span class="jel o2">B</span><span class="o2"># [ALHALOZAT] Belső alhálózatban nincs nyilvános cím</span>
+<span class="jel o2">B</span><span class="o2">case $ALHALOZAT in belso*) NYILV=false;; esac</span>
+<span class="jel o2">B</span><span class="o2">VPC=$(aws ec2 describe-vpcs --filters &quot;$VSZ&quot; --query &#x27;Vpcs[0].VpcId&#x27; --output text)</span>
+<span class="jel o2">B</span><span class="o2">ALH=$(aws ec2 describe-subnets --filters &quot;Name=vpc-id,Values=$VPC&quot; &quot;$ASZ&quot; --query &#x27;sort_by(Subnets,&amp;AvailabilityZone)[0].SubnetId&#x27; --output text)</span>
+<span class="jel o2">B</span><span class="o2">[ &quot;$ALH&quot; = None ] &amp;&amp; { echo &quot;NINCS ILYEN HÁLÓZAT VAGY ALHÁLÓZAT ($VSZ, $ASZ)&quot;; exit 1; }</span>
+<span class="c fej"># [-] Tűzfal (security group) a megadott portokkal</span>
+<span class="s">SGN=&quot;${NEV%% *}-sg&quot;</span>
+<span class="s">SG=$(aws ec2 describe-security-groups --filters &quot;Name=vpc-id,Values=$VPC&quot; &quot;Name=group-name,Values=$SGN&quot; --query &#x27;SecurityGroups[0].GroupId&#x27; --output text)</span>
+<span class="s">[ &quot;$SG&quot; = None ] &amp;&amp; SG=$(aws ec2 create-security-group --group-name &quot;$SGN&quot; --description &quot;$SGN&quot; --vpc-id &quot;$VPC&quot; --query GroupId --output text)</span>
+<span class="s">for p in $PORTOK; do aws ec2 authorize-security-group-ingress --group-id &quot;$SG&quot; --protocol tcp --port &quot;$p&quot; --cidr 0.0.0.0/0 &gt;/dev/null 2&gt;&amp;1; done</span>
+<span class="s">OPC=()</span>
+<span class="jel o3">C</span><span class="o3"># [LEMEZ_GB] Nagyobb rendszerlemez</span>
+<span class="jel o3">C</span><span class="o3">if [ -n &quot;$LEMEZ_GB&quot; ]; then</span>
+<span class="jel o3">C</span><span class="o3">    RD=$(aws ec2 describe-images --image-ids &quot;$AMI&quot; --query &#x27;Images[0].RootDeviceName&#x27; --output text)</span>
+<span class="jel o3">C</span><span class="o3">    OPC+=(--block-device-mappings &quot;DeviceName=$RD,Ebs={VolumeSize=$LEMEZ_GB,VolumeType=gp3,DeleteOnTermination=true}&quot;)</span>
+<span class="jel o3">C</span><span class="o3">fi</span>
+<span class="jel o4">D</span><span class="o4"># [WEB] Webszerver: ez a szkript a gép első indulásakor fut le (user data)</span>
+<span class="jel o4">D</span><span class="o4">if [ -n &quot;$WEB&quot; ] &amp;&amp; [ &quot;$RENDSZER&quot; = windows ]; then</span>
+<span class="jel o4">D</span><span class="o4">    printf &#x27;&lt;powershell&gt;\nInstall-WindowsFeature Web-Server\nSet-Content C:\\inetpub\\wwwroot\\index.html &quot;%s&quot; -Encoding UTF8\n&lt;/powershell&gt;\n&#x27; &quot;$WEB&quot; &gt; indulo.txt</span>
+<span class="jel o4">D</span><span class="o4">elif [ -n &quot;$WEB&quot; ]; then</span>
+<span class="jel o4">D</span><span class="o4">    cat &gt; indulo.txt &lt;&lt;VEGE2</span>
+<span class="jel o4">D</span><span class="o4">#!/bin/bash</span>
+<span class="jel o4">D</span><span class="o4">if command -v dnf; then dnf -y install httpd; systemctl enable --now httpd</span>
+<span class="jel o4">D</span><span class="o4">else export DEBIAN_FRONTEND=noninteractive; apt-get update; apt-get -y install apache2; fi</span>
+<span class="jel o4">D</span><span class="o4">echo &#x27;&lt;meta charset=&quot;utf-8&quot;&gt;$WEB&lt;p&gt;&#x27;&quot;\$(hostname)&lt;/p&gt;&quot; &gt; /var/www/html/index.html</span>
+<span class="jel o4">D</span><span class="o4">VEGE2</span>
+<span class="jel o4">D</span><span class="o4">fi</span>
+<span class="jel o5">E</span><span class="o5"># [INDULO_SZKRIPT] A saját szkript a webszerver után</span>
+<span class="jel o5">E</span><span class="o5">if [ -n &quot;$INDULO_SZKRIPT&quot; ]; then</span>
+<span class="jel o5">E</span><span class="o5">    [ -n &quot;$WEB&quot; ] &amp;&amp; sed 1d &quot;$INDULO_SZKRIPT&quot; &gt;&gt; indulo.txt || cp &quot;$INDULO_SZKRIPT&quot; indulo.txt</span>
+<span class="jel o5">E</span><span class="o5">fi</span>
+<span class="jel o5">E</span><span class="o5">[ -n &quot;$WEB$INDULO_SZKRIPT&quot; ] &amp;&amp; OPC+=(--user-data file://indulo.txt)</span>
+<span class="jel o7">G</span><span class="o7"># [SZEREPKOR] IAM-szerepkör a gépnek</span>
+<span class="jel o7">G</span><span class="o7">[ -n &quot;$SZEREPKOR&quot; ] &amp;&amp; OPC+=(--iam-instance-profile &quot;Name=$SZEREPKOR&quot;)</span>
+<span class="c fej"># [-] A gépek létrehozása; ami már van, azt elindítja</span>
+<span class="s">GEPEK=&#x27;&#x27;</span>
+<span class="s">for n in $NEV; do</span>
+<span class="s">    I=$(aws ec2 describe-instances --filters &quot;Name=tag:Name,Values=$n&quot; Name=instance-state-name,Values=pending,running,stopping,stopped --query &#x27;Reservations[0].Instances[0].InstanceId&#x27; --output text)</span>
+<span class="s">    if [ &quot;$I&quot; != None ]; then</span>
+<span class="s">        echo &quot;Már van $n ($I), elindítom&quot;</span>
+<span class="s">        [ &quot;$(aws ec2 describe-instances --instance-ids &quot;$I&quot; --query &#x27;Reservations[0].Instances[0].State.Name&#x27; --output text)&quot; = stopping ] &amp;&amp; aws ec2 wait instance-stopped --instance-ids &quot;$I&quot;</span>
+<span class="s">        aws ec2 start-instances --instance-ids &quot;$I&quot; &gt;/dev/null</span>
+<span class="s">    else</span>
+<span class="s">        I=$(aws ec2 run-instances --image-id &quot;$AMI&quot; --instance-type &quot;$TIPUS&quot; --key-name vizsga-kulcs &quot;${OPC[@]}&quot; \</span>
+<span class="s">            --network-interfaces &quot;DeviceIndex=0,SubnetId=$ALH,Groups=$SG,AssociatePublicIpAddress=$NYILV&quot; \</span>
+<span class="s">            --tag-specifications &quot;ResourceType=instance,Tags=[{Key=Name,Value=$n},{Key=Belepes,Value=$FH}]&quot; --query &#x27;Instances[0].InstanceId&#x27; --output text)</span>
+<span class="s">    fi</span>
+<span class="s">    [ -z &quot;$I&quot; ] &amp;&amp; { echo &quot;NEM JÖTT LÉTRE: $n (a hiba fent)&quot;; continue; }</span>
+<span class="s">    aws ec2 wait instance-running --instance-ids &quot;$I&quot;; GEPEK=&quot;$GEPEK $I&quot;</span>
+<span class="jel o6">F</span><span class="o6">    # [FIX_IP] Fix nyilvános cím</span>
+<span class="jel o6">F</span><span class="o6">    if [ -n &quot;$FIX_IP&quot; ]; then</span>
+<span class="jel o6">F</span><span class="o6">        A=$(aws ec2 describe-addresses --filters &quot;Name=tag:Name,Values=$n-ip&quot; --query &#x27;Addresses[0].AllocationId&#x27; --output text)</span>
+<span class="jel o6">F</span><span class="o6">        [ &quot;$A&quot; = None ] &amp;&amp; A=$(aws ec2 allocate-address --domain vpc --tag-specifications &quot;ResourceType=elastic-ip,Tags=[{Key=Name,Value=$n-ip}]&quot; --query AllocationId --output text)</span>
+<span class="jel o6">F</span><span class="o6">        aws ec2 associate-address --instance-id &quot;$I&quot; --allocation-id &quot;$A&quot; &gt;/dev/null</span>
+<span class="jel o6">F</span><span class="o6">    fi</span>
+<span class="s">done</span>
+<span class="c fej"># [-] Ellenőrzés</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">[ -z &quot;$GEPEK&quot; ] &amp;&amp; exit 1</span>
+<span class="s">aws ec2 describe-instances --instance-ids $GEPEK --query &quot;Reservations[].Instances[].{Nev:Tags[?Key==&#x27;Name&#x27;]|[0].Value,Azonosito:InstanceId,Tipus:InstanceType,Allapot:State.Name,Kulso:PublicIpAddress,Belso:PrivateIpAddress}&quot; --output table</span>
+<span class="s">for i in $GEPEK; do</span>
+<span class="s">    IP=$(aws ec2 describe-instances --instance-ids &quot;$i&quot; --query &#x27;Reservations[0].Instances[0].PublicIpAddress&#x27; --output text)</span>
+<span class="s">    [ &quot;$IP&quot; = None ] &amp;&amp; { echo &quot;$i: nincs nyilvános címe, csak a hálózaton belülről érhető el&quot;; continue; }</span>
+<span class="s">    if [ &quot;$RENDSZER&quot; = windows ]; then</span>
+<span class="s">        echo &quot;A jelszóra várok (kb. 5 perc)…&quot;; aws ec2 wait password-data-available --instance-id &quot;$i&quot;</span>
+<span class="s">        echo &quot;Távoli asztal: $IP  Administrator  $(aws ec2 get-password-data --instance-id &quot;$i&quot; --priv-launch-key ~/vizsga-kulcs.pem --query PasswordData --output text)&quot;</span>
+<span class="s">    elif [[ &quot; $PORTOK &quot; == *&#x27; 22 &#x27;* ]]; then</span>
+<span class="s">        for k in $(seq 24); do ssh -i ~/vizsga-kulcs.pem -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5 &quot;$FH@$IP&quot; &#x27;hostname; . /etc/os-release; echo &quot;$PRETTY_NAME&quot;; free -h | head -2; df -h /&#x27; &amp;&amp; break; sleep 5; done</span>
+<span class="s">        echo &quot;Belépés: ssh -i ~/vizsga-kulcs.pem $FH@$IP&quot;</span>
+<span class="s">    fi</span>
+<span class="jel o4">D</span><span class="o4">    # [WEB] A weboldal: telepítés után 1-2 percig is tarthat</span>
+<span class="jel o4">D</span><span class="o4">    if [ -n &quot;$WEB&quot; ]; then</span>
+<span class="jel o4">D</span><span class="o4">        for k in $(seq 40); do curl -sf -m 5 &quot;http://$IP&quot; &amp;&amp; break; sleep 5; done</span>
+<span class="jel o4">D</span><span class="o4">        echo &quot;Böngészőben: http://$IP&quot;</span>
+<span class="jel o4">D</span><span class="o4">    fi</span>
+<span class="s">done</span>
+<span class="s">VEGE
+bash 04_gep.sh 2&gt;&amp;1 | tee 04_gep.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): Allapot: running · a gép neve, rendszere, memóriája (már belülről) · a Belépés: sor · webnél a saját oldalad.</p>
+<h2 id="b5">5. LEMEZ, PILLANATKÉP (EBS)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha a géphez új lemez kell, vagy meglévő lemezt kell növelni, menteni, visszaállítani. Előbb a 4. blokk.</p>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 05_lemez.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 05_lemez.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 05_lemez.sh - AWS: lemez (EBS) egy géphez: létrehozás, csatolás, növelés, pillanatkép, visszaállítás. Újra is futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">REGIO=&#x27;us-east-1&#x27;</span><span class="c">                     # melyik régióban</span>
+<span class="s">GEP=&#x27;web1&#x27;</span><span class="c">                            # melyik géphez - a gép neve</span>
+<span class="s">LEMEZ=&#x27;adat&#x27;</span><span class="c">                          # a lemez neve; ha még nincs, létrehozza</span>
+<span class="s">MERET_GB=&#x27;10&#x27;</span><span class="c">                         # mérete GB-ban; ha a lemez már megvan és kisebb, ekkorára növeli</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#KEPBOL=&#x27;adat&#x27;<span class="c">                        # ha az új lemez egy másik lemez legutóbbi pillanatképéből készüljön - annak a lemeznek a neve</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#MAPPA=&#x27;/adat&#x27;<span class="c">                        # ha a gépen belül is használatba kell venni: formázás, csatolás - mappa</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#PILLANATKEP=&#x27;igen&#x27;<span class="c">                   # ha pillanatkép (snapshot) is kell róla</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="c fej"># [-] A kimenet ne álljon meg lapozni</span>
+<span class="s">export AWS_PAGER=&#x27;&#x27; AWS_REGION=&quot;$REGIO&quot; AWS_DEFAULT_REGION=&quot;$REGIO&quot;</span>
+<span class="c fej"># [-] A gép és a zónája (a lemeznek ugyanabban a zónában kell lennie)</span>
+<span class="s">read -r I ZONA IP FH &lt;&lt;&lt; &quot;$(aws ec2 describe-instances --filters &quot;Name=tag:Name,Values=$GEP&quot; Name=instance-state-name,Values=running --query &quot;Reservations[0].Instances[0].[InstanceId,Placement.AvailabilityZone,PublicIpAddress,Tags[?Key==&#x27;Belepes&#x27;]|[0].Value]&quot; --output text)&quot;</span>
+<span class="s">[ &quot;${I:-None}&quot; = None ] &amp;&amp; { echo &quot;NEM FUT ILYEN GÉP: $GEP&quot;; exit 1; }</span>
+<span class="c fej"># [-] A lemez: ha már van, azt használja</span>
+<span class="s">V=$(aws ec2 describe-volumes --filters &quot;Name=tag:Name,Values=$LEMEZ&quot; &quot;Name=availability-zone,Values=$ZONA&quot; --query &#x27;Volumes[0].VolumeId&#x27; --output text)</span>
+<span class="s">if [ &quot;$V&quot; = None ]; then</span>
+<span class="s">    OPC=(--size &quot;$MERET_GB&quot;)</span>
+<span class="jel o1">A</span><span class="o1">    # [KEPBOL] A legutóbbi pillanatképből</span>
+<span class="jel o1">A</span><span class="o1">    if [ -n &quot;$KEPBOL&quot; ]; then</span>
+<span class="jel o1">A</span><span class="o1">        S=$(aws ec2 describe-snapshots --owner-ids self --filters &quot;Name=tag:Lemez,Values=$KEPBOL&quot; Name=status,Values=completed --query &#x27;sort_by(Snapshots,&amp;StartTime)[-1].SnapshotId&#x27; --output text)</span>
+<span class="jel o1">A</span><span class="o1">        [ &quot;$S&quot; = None ] &amp;&amp; { echo &quot;NINCS PILLANATKÉP: $KEPBOL&quot;; exit 1; }</span>
+<span class="jel o1">A</span><span class="o1">        OPC+=(--snapshot-id &quot;$S&quot;); echo &quot;Pillanatképből: $S&quot;</span>
+<span class="jel o1">A</span><span class="o1">    fi</span>
+<span class="s">    V=$(aws ec2 create-volume &quot;${OPC[@]}&quot; --availability-zone &quot;$ZONA&quot; --volume-type gp3 --tag-specifications &quot;ResourceType=volume,Tags=[{Key=Name,Value=$LEMEZ}]&quot; --query VolumeId --output text)</span>
+<span class="s">    aws ec2 wait volume-available --volume-ids &quot;$V&quot;</span>
+<span class="s">fi</span>
+<span class="c fej"># [-] Növelés, ha a kért méret nagyobb</span>
+<span class="s">MOST=$(aws ec2 describe-volumes --volume-ids &quot;$V&quot; --query &#x27;Volumes[0].Size&#x27; --output text)</span>
+<span class="s">if [ &quot;$MERET_GB&quot; -gt &quot;$MOST&quot; ]; then</span>
+<span class="s">    aws ec2 modify-volume --volume-id &quot;$V&quot; --size &quot;$MERET_GB&quot; &gt;/dev/null &amp;&amp; echo &quot;Növelés: $MOST GB -&gt; $MERET_GB GB&quot;</span>
+<span class="s">    for k in $(seq 60); do</span>
+<span class="s">        a=$(aws ec2 describe-volumes-modifications --volume-ids &quot;$V&quot; --query &#x27;VolumesModifications[0].ModificationState&#x27; --output text)</span>
+<span class="s">        case $a in optimizing|completed) break;; esac; sleep 5</span>
+<span class="s">    done</span>
+<span class="s">fi</span>
+<span class="c fej"># [-] Csatolás az első szabad eszköznévre</span>
+<span class="s">if [ &quot;$(aws ec2 describe-volumes --volume-ids &quot;$V&quot; --query &#x27;Volumes[0].State&#x27; --output text)&quot; = available ]; then</span>
+<span class="s">    FOGLALT=$(aws ec2 describe-instances --instance-ids &quot;$I&quot; --query &#x27;Reservations[0].Instances[0].BlockDeviceMappings[].DeviceName&#x27; --output text)</span>
+<span class="s">    for b in f g h i j k l m n o p; do [[ $FOGLALT == */dev/sd$b* ]] || break; done</span>
+<span class="s">    aws ec2 attach-volume --volume-id &quot;$V&quot; --instance-id &quot;$I&quot; --device &quot;/dev/sd$b&quot; &gt;/dev/null</span>
+<span class="s">    aws ec2 wait volume-in-use --volume-ids &quot;$V&quot;</span>
+<span class="s">fi</span>
+<span class="jel o2">B</span><span class="o2"># [MAPPA] A gépen belül: formázás (csak ha üres), csatolás, fstab, a fájlrendszer megnövelése</span>
+<span class="jel o2">B</span><span class="o2">if [ -n &quot;$MAPPA&quot; ]; then</span>
+<span class="jel o2">B</span><span class="o2">    ssh -i ~/vizsga-kulcs.pem -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR &quot;${FH/None/ec2-user}@$IP&quot; &#x27;sudo bash -s&#x27; &lt;&lt;VEGE2</span>
+<span class="jel o2">B</span><span class="o2">D=/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${V/-/}</span>
+<span class="jel o2">B</span><span class="o2">for i in \$(seq 30); do [ -e \$D ] &amp;&amp; break; sleep 2; done</span>
+<span class="jel o2">B</span><span class="o2">blkid \$D &gt;/dev/null || mkfs.ext4 -q -L &quot;$LEMEZ&quot; \$D</span>
+<span class="jel o2">B</span><span class="o2">mkdir -p &quot;$MAPPA&quot;</span>
+<span class="jel o2">B</span><span class="o2">U=\$(blkid -s UUID -o value \$D)</span>
+<span class="jel o2">B</span><span class="o2">grep -q &quot;\$U&quot; /etc/fstab || echo &quot;UUID=\$U $MAPPA ext4 defaults,nofail 0 2&quot; &gt;&gt; /etc/fstab</span>
+<span class="jel o2">B</span><span class="o2">systemctl daemon-reload; mount -a; resize2fs \$D 2&gt;/dev/null</span>
+<span class="jel o2">B</span><span class="o2">df -h &quot;$MAPPA&quot;; ls -la &quot;$MAPPA&quot;</span>
+<span class="jel o2">B</span><span class="o2">VEGE2</span>
+<span class="jel o2">B</span><span class="o2">fi</span>
+<span class="jel o3">C</span><span class="o3"># [PILLANATKEP] Pillanatkép dátummal</span>
+<span class="jel o3">C</span><span class="o3">if [ -n &quot;$PILLANATKEP&quot; ]; then</span>
+<span class="jel o3">C</span><span class="o3">    S=$(aws ec2 create-snapshot --volume-id &quot;$V&quot; --description &quot;$LEMEZ $(date +%Y-%m-%d_%H%M)&quot; --tag-specifications &quot;ResourceType=snapshot,Tags=[{Key=Name,Value=$LEMEZ-$(date +%Y%m%d-%H%M)},{Key=Lemez,Value=$LEMEZ}]&quot; --query SnapshotId --output text)</span>
+<span class="jel o3">C</span><span class="o3">    echo &quot;Pillanatkép: $S (várok, míg elkészül)&quot;; aws ec2 wait snapshot-completed --snapshot-ids &quot;$S&quot;</span>
+<span class="jel o3">C</span><span class="o3">fi</span>
+<span class="c fej"># [-] Ellenőrzés</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">aws ec2 describe-volumes --filters &quot;Name=attachment.instance-id,Values=$I&quot; --query &quot;Volumes[].{Nev:Tags[?Key==&#x27;Name&#x27;]|[0].Value,Azonosito:VolumeId,GB:Size,Allapot:State,Eszkoz:Attachments[0].Device}&quot; --output table</span>
+<span class="s">aws ec2 describe-snapshots --owner-ids self --query &quot;sort_by(Snapshots,&amp;StartTime)[].{Azonosito:SnapshotId,Lemez:Tags[?Key==&#x27;Lemez&#x27;]|[0].Value,GB:VolumeSize,Mikor:StartTime,Allapot:State}&quot; --output table</span>
+<span class="s">VEGE
+bash 05_lemez.sh 2&gt;&amp;1 | tee 05_lemez.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): Allapot: in-use a kért mérettel · a MAPPA bekapcsolásával a gépen belül a df sora · a pillanatkép completed.</p>
+<h2 id="b6">6. TÁROLÓ (S3): FELTÖLTÉS, MENTÉS, WEBOLDAL<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha fájlokat kell a felhőbe menteni, tömöríteni, megosztani, vagy egyszerű weboldalt közzétenni.</p>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 06_tarolo.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 06_tarolo.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 06_tarolo.sh - AWS: tároló (S3): feltöltés, tömörített mentés, letöltés, weboldal, megosztás. Újra is futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">REGIO=&#x27;us-east-1&#x27;</span><span class="c">                     # melyik régióban</span>
+<span class="s">TAROLO=&#x27;szk-vizsga&#x27;</span><span class="c">                   # a tároló neve: kisbetű, szám, kötőjel. A végére magától odakerül a fiókszám (egyedinek kell lennie)</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#FELTOLT=&#x27;/home/cloudshell-user/adat&#x27; # ha fájlt vagy mappát kell feltölteni - útvonal</span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#TOMORIT=&#x27;igen&#x27;<span class="c">                       # ha a FELTOLT tömörítve, dátummal kerüljön fel (.tar.gz)</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#LETOLT=&#x27;/home/cloudshell-user/vissza&#x27; # ha a tároló tartalmát le is kell tölteni - mappa</span>
+<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#VERZIOK=&#x27;igen&#x27;<span class="c">                       # ha a felülírt, törölt fájlok régi változata is maradjon meg</span></span>
+<button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">E</button><span class="o5 ki">#TORLES_NAP=&#x27;30&#x27;<span class="c">                      # ha a régi fájlok maguktól törlődjenek - hány nap után</span></span>
+<button type="button" class="kap o6" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">F</button><span class="o6 ki">#WEBOLDAL=&#x27;&lt;h1&gt;Szia!&lt;/h1&gt;&#x27;<span class="c">            # ha nyilvános weboldal kell a tárolóból, ezzel a kezdőlappal</span></span>
+<button type="button" class="kap o7" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">G</button><span class="o7 ki">#MEGOSZT=&#x27;feljegyzes.txt&#x27;<span class="c">             # ha egy feltöltött fájlt ideiglenes linkkel kell megosztani (24 óra) - fájl neve a tárolóban</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="c fej"># [-] A kimenet ne álljon meg lapozni</span>
+<span class="s">export AWS_PAGER=&#x27;&#x27; AWS_REGION=&quot;$REGIO&quot; AWS_DEFAULT_REGION=&quot;$REGIO&quot;</span>
+<span class="c fej"># [-] A tároló; ha már van, azt használja</span>
+<span class="s">T=&quot;$TAROLO-$(aws sts get-caller-identity --query Account --output text)&quot;</span>
+<span class="s">aws s3api head-bucket --bucket &quot;$T&quot; &gt;/dev/null 2&gt;&amp;1 || aws s3 mb &quot;s3://$T&quot;</span>
+<span class="jel o4">D</span><span class="o4"># [VERZIOK] Verziókövetés</span>
+<span class="jel o4">D</span><span class="o4">[ -n &quot;$VERZIOK&quot; ] &amp;&amp; aws s3api put-bucket-versioning --bucket &quot;$T&quot; --versioning-configuration Status=Enabled</span>
+<span class="jel o1">A</span><span class="o1"># [FELTOLT] Feltöltés: fájl, mappa, vagy tömörítve</span>
+<span class="jel o1">A</span><span class="o1">if [ -n &quot;$FELTOLT&quot; ]; then</span>
+<span class="jel o1">A</span><span class="o1">    B=$(basename &quot;$FELTOLT&quot;)</span>
+<span class="jel o1">A</span><span class="o1">    if [ ! -e &quot;$FELTOLT&quot; ]; then echo &quot;NINCS ILYEN: $FELTOLT&quot;</span>
+<span class="jel o1">A</span><span class="o1">    elif [ -n &quot;$TOMORIT&quot; ]; then</span>
+<span class="jel o1">A</span><span class="o1">        F=&quot;${B}_$(date +%Y-%m-%d_%H%M%S).tar.gz&quot;</span>
+<span class="jel o1">A</span><span class="o1">        tar -C &quot;$(dirname &quot;$FELTOLT&quot;)&quot; -czf &quot;/tmp/$F&quot; &quot;$B&quot; &amp;&amp; tar -tzf &quot;/tmp/$F&quot; | head &amp;&amp; aws s3 cp &quot;/tmp/$F&quot; &quot;s3://$T/mentes/$F&quot; --no-progress</span>
+<span class="jel o1">A</span><span class="o1">    elif [ -d &quot;$FELTOLT&quot; ]; then aws s3 sync &quot;$FELTOLT&quot; &quot;s3://$T/$B/&quot; --no-progress</span>
+<span class="jel o1">A</span><span class="o1">    else aws s3 cp &quot;$FELTOLT&quot; &quot;s3://$T/$B&quot; --no-progress</span>
+<span class="jel o1">A</span><span class="o1">    fi</span>
+<span class="jel o1">A</span><span class="o1">fi</span>
+<span class="jel o5">E</span><span class="o5"># [TORLES_NAP] Régi fájlok törlése</span>
+<span class="jel o5">E</span><span class="o5">[ -n &quot;$TORLES_NAP&quot; ] &amp;&amp; aws s3api put-bucket-lifecycle-configuration --bucket &quot;$T&quot; --lifecycle-configuration &quot;{\&quot;Rules\&quot;:[{\&quot;ID\&quot;:\&quot;regiek\&quot;,\&quot;Status\&quot;:\&quot;Enabled\&quot;,\&quot;Filter\&quot;:{\&quot;Prefix\&quot;:\&quot;\&quot;},\&quot;Expiration\&quot;:{\&quot;Days\&quot;:$TORLES_NAP}}]}&quot;</span>
+<span class="jel o6">F</span><span class="o6"># [WEBOLDAL] Nyilvános weboldal: a tiltás kikapcsolása, olvasási jog mindenkinek</span>
+<span class="jel o6">F</span><span class="o6">if [ -n &quot;$WEBOLDAL&quot; ]; then</span>
+<span class="jel o6">F</span><span class="o6">    echo &quot;&lt;meta charset=\&quot;utf-8\&quot;&gt;$WEBOLDAL&quot; &gt; /tmp/index.html; aws s3 cp /tmp/index.html &quot;s3://$T/index.html&quot; --content-type text/html --no-progress</span>
+<span class="jel o6">F</span><span class="o6">    aws s3api put-public-access-block --bucket &quot;$T&quot; --public-access-block-configuration BlockPublicAcls=false,IgnorePublicAcls=false,BlockPublicPolicy=false,RestrictPublicBuckets=false</span>
+<span class="jel o6">F</span><span class="o6">    sleep 3</span>
+<span class="jel o6">F</span><span class="o6">    aws s3api put-bucket-policy --bucket &quot;$T&quot; --policy &quot;{\&quot;Version\&quot;:\&quot;2012-10-17\&quot;,\&quot;Statement\&quot;:[{\&quot;Effect\&quot;:\&quot;Allow\&quot;,\&quot;Principal\&quot;:\&quot;*\&quot;,\&quot;Action\&quot;:\&quot;s3:GetObject\&quot;,\&quot;Resource\&quot;:\&quot;arn:aws:s3:::$T/*\&quot;}]}&quot;</span>
+<span class="jel o6">F</span><span class="o6">    aws s3 website &quot;s3://$T&quot; --index-document index.html</span>
+<span class="jel o6">F</span><span class="o6">    case $REGIO in us-east-1|us-west-?|eu-west-1|ap-southeast-[12]|ap-northeast-1|sa-east-1) CIM=&quot;http://$T.s3-website-$REGIO.amazonaws.com&quot;;; *) CIM=&quot;http://$T.s3-website.$REGIO.amazonaws.com&quot;;; esac</span>
+<span class="jel o6">F</span><span class="o6">fi</span>
+<span class="jel o3">C</span><span class="o3"># [LETOLT] Letöltés</span>
+<span class="jel o3">C</span><span class="o3">[ -n &quot;$LETOLT&quot; ] &amp;&amp; mkdir -p &quot;$LETOLT&quot; &amp;&amp; aws s3 sync &quot;s3://$T&quot; &quot;$LETOLT&quot; --no-progress</span>
+<span class="c fej"># [-] Ellenőrzés</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">echo &quot;Tároló: $T&quot;</span>
+<span class="s">aws s3 ls &quot;s3://$T&quot; --recursive --summarize --human-readable</span>
+<span class="jel o4">D</span><span class="o4"># [VERZIOK] A verziókövetés állapota</span>
+<span class="jel o4">D</span><span class="o4">[ -n &quot;$VERZIOK&quot; ] &amp;&amp; aws s3api get-bucket-versioning --bucket &quot;$T&quot; --output text</span>
+<span class="jel o6">F</span><span class="o6"># [WEBOLDAL] A weboldal</span>
+<span class="jel o6">F</span><span class="o6">[ -n &quot;$WEBOLDAL&quot; ] &amp;&amp; echo &quot;Weboldal: $CIM&quot; &amp;&amp; curl -s -m 10 &quot;$CIM&quot;</span>
+<span class="jel o7">G</span><span class="o7"># [MEGOSZT] Ideiglenes link, 24 óráig (Learner Labban a labor végéig) jó</span>
+<span class="jel o7">G</span><span class="o7">[ -n &quot;$MEGOSZT&quot; ] &amp;&amp; aws s3 presign &quot;s3://$T/$MEGOSZT&quot; --expires-in 86400</span>
+<span class="jel o3">C</span><span class="o3"># [LETOLT] A letöltött fájlok</span>
+<span class="jel o3">C</span><span class="o3">[ -n &quot;$LETOLT&quot; ] &amp;&amp; find &quot;$LETOLT&quot; -type f | head -20</span>
+<span class="s">VEGE
+bash 06_tarolo.sh 2&gt;&amp;1 | tee 06_tarolo.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a tároló neve · a feltöltött fájlok listája méretekkel · weboldalnál a cím és az oldal tartalma.</p>
+<h2 id="b7">7. KEZELT ADATBÁZIS (RDS)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha adatbázis kell a felhőben úgy, hogy a szervert az AWS üzemelteti. A lekérdezések: <a href="../sql/osszefoglalo.html">SQL-jegyzet</a>.</p>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 07_adatbazis.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 07_adatbazis.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 07_adatbazis.sh - AWS: kezelt adatbázis (RDS): létrehozás, elérés, betöltés, pillanatkép. Újra is futtatható. A létrehozás 5-10 perc.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">REGIO=&#x27;us-east-1&#x27;</span><span class="c">                     # melyik régióban</span>
+<span class="s">NEV=&#x27;vizsga-db&#x27;</span><span class="c">                       # az adatbázis-szerver neve</span>
+<span class="s">MOTOR=&#x27;mysql&#x27;</span><span class="c">                         # mysql · mariadb · postgres</span>
+<span class="s">FELHASZNALO=&#x27;dbadmin&#x27;</span><span class="c">                 # a rendszergazda neve</span>
+<span class="s">JELSZO=&#x27;Password123&#x27;</span><span class="c">                  # a jelszava (legalább 8 karakter)</span>
+<span class="s">ADATBAZIS=&#x27;bolt&#x27;</span><span class="c">                      # ezt az üres adatbázist létrehozza benne</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#MERET=&#x27;db.t3.small&#x27;<span class="c">                  # ha a db.t3.micro kevés</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#PROJEKT=&#x27;vizsga&#x27;<span class="c">                     # ha a 2. blokk hálózatának két belső alhálózatába kell (ott a BELSO1 és a BELSO2 is legyen bekapcsolva)</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#CSAK_INNEN=&#x27;web1-sg&#x27;<span class="c">                 # ha csak egy gépcsoport érheti el - a security group neve</span></span>
+<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#NYILVANOS=&#x27;igen&#x27;<span class="c">                     # ha az internetről, a CloudShellből is el kell érni</span></span>
+<button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">E</button><span class="o5 ki">#BETOLT=&#x27;bolt.sql&#x27;<span class="c">                    # ha egy .sql fájlt be kell tölteni (mysql, mariadb; a NYILVANOS is kell) - fájl</span></span>
+<button type="button" class="kap o6" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">F</button><span class="o6 ki">#PILLANATKEP=&#x27;igen&#x27;<span class="c">                   # ha pillanatkép (mentés) is kell</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="c fej"># [-] A kimenet ne álljon meg lapozni</span>
+<span class="s">export AWS_PAGER=&#x27;&#x27; AWS_REGION=&quot;$REGIO&quot; AWS_DEFAULT_REGION=&quot;$REGIO&quot;</span>
+<span class="s">PORT=3306; [ &quot;$MOTOR&quot; = postgres ] &amp;&amp; PORT=5432</span>
+<span class="s">VSZ=&#x27;Name=isDefault,Values=true&#x27;; OPC=()</span>
+<span class="jel o2">B</span><span class="o2"># [PROJEKT] A saját hálózat két belső alhálózata</span>
+<span class="jel o2">B</span><span class="o2">if [ -n &quot;$PROJEKT&quot; ]; then</span>
+<span class="jel o2">B</span><span class="o2">    VSZ=&quot;Name=tag:Name,Values=$PROJEKT-vpc&quot;</span>
+<span class="jel o2">B</span><span class="o2">    ALH=$(aws ec2 describe-subnets --filters &quot;Name=tag:Name,Values=$PROJEKT-belso1,$PROJEKT-belso2&quot; --query &#x27;Subnets[].SubnetId&#x27; --output text)</span>
+<span class="jel o2">B</span><span class="o2">    aws rds describe-db-subnet-groups --db-subnet-group-name &quot;$PROJEKT-db&quot; &gt;/dev/null 2&gt;&amp;1 ||</span>
+<span class="jel o2">B</span><span class="o2">        aws rds create-db-subnet-group --db-subnet-group-name &quot;$PROJEKT-db&quot; --db-subnet-group-description &quot;$PROJEKT&quot; --subnet-ids $ALH &gt;/dev/null</span>
+<span class="jel o2">B</span><span class="o2">    OPC+=(--db-subnet-group-name &quot;$PROJEKT-db&quot;)</span>
+<span class="jel o2">B</span><span class="o2">fi</span>
+<span class="jel o2">B</span><span class="o2">VPC=$(aws ec2 describe-vpcs --filters &quot;$VSZ&quot; --query &#x27;Vpcs[0].VpcId&#x27; --output text)</span>
+<span class="jel o2">B</span><span class="o2">csoport(){ aws ec2 describe-security-groups --filters &quot;Name=vpc-id,Values=$VPC&quot; &quot;Name=group-name,Values=$1&quot; --query &#x27;SecurityGroups[0].GroupId&#x27; --output text; }</span>
+<span class="c fej"># [-] Tűzfal: csak az adatbázis portja, alapból a hálózaton belülről</span>
+<span class="s">SG=$(csoport &quot;$NEV-sg&quot;)</span>
+<span class="s">[ &quot;$SG&quot; = None ] &amp;&amp; SG=$(aws ec2 create-security-group --group-name &quot;$NEV-sg&quot; --description &quot;$NEV&quot; --vpc-id &quot;$VPC&quot; --query GroupId --output text)</span>
+<span class="s">HONNAN=(--cidr &quot;$(aws ec2 describe-vpcs --vpc-ids &quot;$VPC&quot; --query &#x27;Vpcs[0].CidrBlock&#x27; --output text)&quot;)</span>
+<span class="jel o3">C</span><span class="o3"># [CSAK_INNEN] Csak egy gépcsoportból</span>
+<span class="jel o3">C</span><span class="o3">[ -n &quot;$CSAK_INNEN&quot; ] &amp;&amp; HONNAN=(--source-group &quot;$(csoport &quot;$CSAK_INNEN&quot;)&quot;)</span>
+<span class="jel o3">C</span><span class="o3">aws ec2 authorize-security-group-ingress --group-id &quot;$SG&quot; --protocol tcp --port $PORT &quot;${HONNAN[@]}&quot; &gt;/dev/null 2&gt;&amp;1</span>
+<span class="jel o4">D</span><span class="o4"># [NYILVANOS] Az internetről is</span>
+<span class="jel o4">D</span><span class="o4">NY=--no-publicly-accessible</span>
+<span class="jel o4">D</span><span class="o4">[ -n &quot;$NYILVANOS&quot; ] &amp;&amp; NY=--publicly-accessible &amp;&amp; aws ec2 authorize-security-group-ingress --group-id &quot;$SG&quot; --protocol tcp --port $PORT --cidr 0.0.0.0/0 &gt;/dev/null 2&gt;&amp;1</span>
+<span class="c fej"># [-] Az adatbázis-szerver; ha már van, marad</span>
+<span class="s">if ! aws rds describe-db-instances --db-instance-identifier &quot;$NEV&quot; &gt;/dev/null 2&gt;&amp;1; then</span>
+<span class="jel o1">A</span><span class="s">    aws rds create-db-instance --db-instance-identifier &quot;$NEV&quot; --engine &quot;$MOTOR&quot; --db-instance-class &quot;<span class="tok o1">${MERET:-db.t3.micro}</span>&quot; --allocated-storage 20 --storage-type gp2 \</span>
+<span class="s">        --master-username &quot;$FELHASZNALO&quot; --master-user-password &quot;$JELSZO&quot; --db-name &quot;$ADATBAZIS&quot; --vpc-security-group-ids &quot;$SG&quot; --backup-retention-period 1 --no-multi-az $NY &quot;${OPC[@]}&quot; &gt;/dev/null || exit 1</span>
+<span class="s">fi</span>
+<span class="s">echo &#x27;Várok, míg elkészül (5-10 perc)…&#x27;; aws rds wait db-instance-available --db-instance-identifier &quot;$NEV&quot;</span>
+<span class="s">CIM=$(aws rds describe-db-instances --db-instance-identifier &quot;$NEV&quot; --query &#x27;DBInstances[0].Endpoint.Address&#x27; --output text)</span>
+<span class="jel o5">E</span><span class="o5"># [BETOLT] Az .sql fájl betöltése</span>
+<span class="jel o5">E</span><span class="o5">if [ -n &quot;$BETOLT&quot; ]; then</span>
+<span class="jel o5">E</span><span class="o5">    command -v mysql &gt;/dev/null || sudo dnf -y -q install mariadb1011-client-utils || sudo dnf -y -q install mariadb105</span>
+<span class="jel o5">E</span><span class="o5">    MYSQL_PWD=&quot;$JELSZO&quot; mysql -h &quot;$CIM&quot; -u &quot;$FELHASZNALO&quot; --default-character-set=utf8mb4 &quot;$ADATBAZIS&quot; &lt; &quot;$BETOLT&quot; &amp;&amp; MYSQL_PWD=&quot;$JELSZO&quot; mysql -h &quot;$CIM&quot; -u &quot;$FELHASZNALO&quot; -t &quot;$ADATBAZIS&quot; -e &#x27;SHOW TABLES;&#x27;</span>
+<span class="jel o5">E</span><span class="o5">fi</span>
+<span class="jel o6">F</span><span class="o6"># [PILLANATKEP] Pillanatkép dátummal</span>
+<span class="jel o6">F</span><span class="o6">if [ -n &quot;$PILLANATKEP&quot; ]; then</span>
+<span class="jel o6">F</span><span class="o6">    K=&quot;$NEV-$(date +%Y%m%d-%H%M)&quot;; aws rds create-db-snapshot --db-instance-identifier &quot;$NEV&quot; --db-snapshot-identifier &quot;$K&quot; &gt;/dev/null</span>
+<span class="jel o6">F</span><span class="o6">    aws rds wait db-snapshot-available --db-snapshot-identifier &quot;$K&quot;</span>
+<span class="jel o6">F</span><span class="o6">fi</span>
+<span class="c fej"># [-] Ellenőrzés</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">aws rds describe-db-instances --db-instance-identifier &quot;$NEV&quot; --query &#x27;DBInstances[].{Nev:DBInstanceIdentifier,Motor:Engine,Meret:DBInstanceClass,GB:AllocatedStorage,Allapot:DBInstanceStatus,Nyilvanos:PubliclyAccessible}&#x27; --output table</span>
+<span class="s">echo &quot;Cím: $CIM   port: $PORT   felhasználó: $FELHASZNALO   adatbázis: $ADATBAZIS&quot;</span>
+<span class="s">[ &quot;$MOTOR&quot; = postgres ] &amp;&amp; echo &quot;Belépés: psql -h $CIM -U $FELHASZNALO $ADATBAZIS&quot; || echo &quot;Belépés: mysql -h $CIM -u $FELHASZNALO -p$JELSZO $ADATBAZIS&quot;</span>
+<span class="jel o6">F</span><span class="o6"># [PILLANATKEP] A pillanatképek</span>
+<span class="jel o6">F</span><span class="o6">[ -n &quot;$PILLANATKEP&quot; ] &amp;&amp; aws rds describe-db-snapshots --db-instance-identifier &quot;$NEV&quot; --query &#x27;DBSnapshots[].{Nev:DBSnapshotIdentifier,Fajta:SnapshotType,Allapot:Status}&#x27; --output table</span>
+<span class="s">VEGE
+bash 07_adatbazis.sh 2&gt;&amp;1 | tee 07_adatbazis.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): Allapot: available · a cím és a kész belépő sor.</p>
+<h2 id="b8">8. TERHELÉSELOSZTÓ, AUTOMATIKUS SKÁLÁZÁS<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha a weboldalnak akkor is mennie kell, ha egy gép kiesik, vagy ha megnő a forgalom.</p>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 08_terheles.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 08_terheles.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 08_terheles.sh - AWS: terheléselosztó (ALB) és automatikus skálázás: több webszerver egy cím mögött. Újra is futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">REGIO=&#x27;us-east-1&#x27;</span><span class="c">                     # melyik régióban</span>
+<span class="s">NEV=&#x27;bolt&#x27;</span><span class="c">                            # minden neve ezzel kezdődik: bolt-lb, bolt-asg…</span>
+<span class="s">OLDAL=&#x27;&lt;h1&gt;Webbolt&lt;/h1&gt;&#x27;</span><span class="c">              # a kezdőlap; alá minden gép kiírja a saját nevét</span>
+<span class="s">TIPUS=&#x27;t3.micro&#x27;</span><span class="c">                      # a gépek mérete</span>
+<span class="s">MIN=&#x27;2&#x27;</span><span class="c">                               # ennyi gép mindig fusson (ha egy kiesik, magától pótolja)</span>
+<span class="s">MAX=&#x27;4&#x27;</span><span class="c">                               # legfeljebb ennyi lehet</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#PROJEKT=&#x27;vizsga&#x27;<span class="c">                     # ha a 2. blokk saját hálózatába kell (ott a NYILVANOS2 is legyen bekapcsolva)</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#CEL_CPU=&#x27;50&#x27;<span class="c">                         # ha a gépek száma a terhelést kövesse - cél CPU %</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#SZEREPKOR=&#x27;LabInstanceProfile&#x27;<span class="c">       # ha a gépeknek IAM-szerepkör is kell</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="c fej"># [-] A kimenet ne álljon meg lapozni</span>
+<span class="s">export AWS_PAGER=&#x27;&#x27; AWS_REGION=&quot;$REGIO&quot; AWS_DEFAULT_REGION=&quot;$REGIO&quot;</span>
+<span class="s">VSZ=&#x27;Name=isDefault,Values=true&#x27;; ASZ=&#x27;Name=default-for-az,Values=true&#x27;</span>
+<span class="jel o1">A</span><span class="o1"># [PROJEKT] A saját hálózat két nyilvános alhálózata</span>
+<span class="jel o1">A</span><span class="o1">[ -n &quot;$PROJEKT&quot; ] &amp;&amp; VSZ=&quot;Name=tag:Name,Values=$PROJEKT-vpc&quot; &amp;&amp; ASZ=&quot;Name=tag:Name,Values=$PROJEKT-nyilvanos1,$PROJEKT-nyilvanos2&quot;</span>
+<span class="jel o1">A</span><span class="o1">VPC=$(aws ec2 describe-vpcs --filters &quot;$VSZ&quot; --query &#x27;Vpcs[0].VpcId&#x27; --output text)</span>
+<span class="jel o1">A</span><span class="o1">ALH=($(aws ec2 describe-subnets --filters &quot;Name=vpc-id,Values=$VPC&quot; &quot;$ASZ&quot; --query &#x27;sort_by(Subnets,&amp;AvailabilityZone)[0:2].SubnetId&#x27; --output text))</span>
+<span class="jel o1">A</span><span class="o1">[ ${#ALH[@]} -lt 2 ] &amp;&amp; { echo &#x27;KÉT NYILVÁNOS ALHÁLÓZAT KELL, KÉT ZÓNÁBAN (2. blokk: NYILVANOS2)&#x27;; exit 1; }</span>
+<span class="c fej"># [-] Két tűzfal: a világ csak az elosztót éri el, a gépeket csak az elosztó</span>
+<span class="s">csoport(){</span>
+<span class="s">    local S; S=$(aws ec2 describe-security-groups --filters &quot;Name=vpc-id,Values=$VPC&quot; &quot;Name=group-name,Values=$1&quot; --query &#x27;SecurityGroups[0].GroupId&#x27; --output text)</span>
+<span class="s">    [ &quot;$S&quot; = None ] &amp;&amp; S=$(aws ec2 create-security-group --group-name &quot;$1&quot; --description &quot;$1&quot; --vpc-id &quot;$VPC&quot; --query GroupId --output text)</span>
+<span class="s">    echo &quot;$S&quot;</span>
+<span class="s">}</span>
+<span class="s">SG_LB=$(csoport &quot;$NEV-lb-sg&quot;); SG_GEP=$(csoport &quot;$NEV-gep-sg&quot;)</span>
+<span class="s">aws ec2 authorize-security-group-ingress --group-id &quot;$SG_LB&quot; --protocol tcp --port 80 --cidr 0.0.0.0/0 &gt;/dev/null 2&gt;&amp;1</span>
+<span class="s">aws ec2 authorize-security-group-ingress --group-id &quot;$SG_GEP&quot; --protocol tcp --port 80 --source-group &quot;$SG_LB&quot; &gt;/dev/null 2&gt;&amp;1</span>
+<span class="c fej"># [-] Indítósablon: ilyen gépeket hoz létre, webszerverrel</span>
+<span class="s">AMI=$(aws ssm get-parameters --names /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 --query &#x27;Parameters[0].Value&#x27; --output text 2&gt;/dev/null)</span>
+<span class="s">[ &quot;${AMI:-None}&quot; = None ] &amp;&amp; AMI=$(aws ec2 describe-images --owners amazon --filters &#x27;Name=name,Values=al2023-ami-2023.*-x86_64&#x27; Name=state,Values=available --query &#x27;sort_by(Images,&amp;CreationDate)[-1].ImageId&#x27; --output text)</span>
+<span class="s">UD=$(base64 -w0 &lt;&lt;VEGE2</span>
+<span class="s">#!/bin/bash</span>
+<span class="s">dnf -y install httpd</span>
+<span class="s">echo &#x27;&lt;meta charset=&quot;utf-8&quot;&gt;$OLDAL&lt;p&gt;&#x27;&quot;\$(hostname)&lt;/p&gt;&quot; &gt; /var/www/html/index.html</span>
+<span class="s">systemctl enable --now httpd</span>
+<span class="s">VEGE2</span>
+<span class="s">)</span>
+<span class="s">PROFIL=&#x27;&#x27;</span>
+<span class="jel o3">C</span><span class="o3"># [SZEREPKOR] IAM-szerepkör</span>
+<span class="jel o3">C</span><span class="o3">[ -n &quot;$SZEREPKOR&quot; ] &amp;&amp; PROFIL=&quot;\&quot;IamInstanceProfile\&quot;:{\&quot;Name\&quot;:\&quot;$SZEREPKOR\&quot;},&quot;</span>
+<span class="jel o3">C</span><span class="o3">SABLON=&quot;{$PROFIL\&quot;ImageId\&quot;:\&quot;$AMI\&quot;,\&quot;InstanceType\&quot;:\&quot;$TIPUS\&quot;,\&quot;UserData\&quot;:\&quot;$UD\&quot;,\&quot;NetworkInterfaces\&quot;:[{\&quot;DeviceIndex\&quot;:0,\&quot;AssociatePublicIpAddress\&quot;:true,\&quot;Groups\&quot;:[\&quot;$SG_GEP\&quot;]}],\&quot;TagSpecifications\&quot;:[{\&quot;ResourceType\&quot;:\&quot;instance\&quot;,\&quot;Tags\&quot;:[{\&quot;Key\&quot;:\&quot;Name\&quot;,\&quot;Value\&quot;:\&quot;$NEV-gep\&quot;}]}]}&quot;</span>
+<span class="jel o3">C</span><span class="o3">if aws ec2 describe-launch-templates --launch-template-names &quot;$NEV-sablon&quot; &gt;/dev/null 2&gt;&amp;1; then</span>
+<span class="jel o3">C</span><span class="o3">    aws ec2 create-launch-template-version --launch-template-name &quot;$NEV-sablon&quot; --launch-template-data &quot;$SABLON&quot; &gt;/dev/null</span>
+<span class="jel o3">C</span><span class="o3">else aws ec2 create-launch-template --launch-template-name &quot;$NEV-sablon&quot; --launch-template-data &quot;$SABLON&quot; &gt;/dev/null; fi</span>
+<span class="c fej"># [-] Terheléselosztó, célcsoport (kik a gépek), figyelő (80-as port)</span>
+<span class="s">TG=$(aws elbv2 describe-target-groups --names &quot;$NEV-tg&quot; --query &#x27;TargetGroups[0].TargetGroupArn&#x27; --output text 2&gt;/dev/null)</span>
+<span class="s">[ -z &quot;$TG&quot; ] &amp;&amp; TG=$(aws elbv2 create-target-group --name &quot;$NEV-tg&quot; --protocol HTTP --port 80 --vpc-id &quot;$VPC&quot; --health-check-path / --query &#x27;TargetGroups[0].TargetGroupArn&#x27; --output text)</span>
+<span class="s">LB=$(aws elbv2 describe-load-balancers --names &quot;$NEV-lb&quot; --query &#x27;LoadBalancers[0].LoadBalancerArn&#x27; --output text 2&gt;/dev/null)</span>
+<span class="s">if [ -z &quot;$LB&quot; ]; then</span>
+<span class="s">    LB=$(aws elbv2 create-load-balancer --name &quot;$NEV-lb&quot; --subnets &quot;${ALH[@]}&quot; --security-groups &quot;$SG_LB&quot; --query &#x27;LoadBalancers[0].LoadBalancerArn&#x27; --output text)</span>
+<span class="s">    aws elbv2 create-listener --load-balancer-arn &quot;$LB&quot; --protocol HTTP --port 80 --default-actions &quot;Type=forward,TargetGroupArn=$TG&quot; &gt;/dev/null</span>
+<span class="s">fi</span>
+<span class="c fej"># [-] Automatikus skálázás: mindig legalább MIN, legfeljebb MAX gép</span>
+<span class="s">if [ &quot;$(aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names &quot;$NEV-asg&quot; --query &#x27;length(AutoScalingGroups)&#x27; --output text)&quot; = 0 ]; then</span>
+<span class="s">    aws autoscaling create-auto-scaling-group --auto-scaling-group-name &quot;$NEV-asg&quot; --launch-template &quot;LaunchTemplateName=$NEV-sablon,Version=\$Latest&quot; --min-size &quot;$MIN&quot; --max-size &quot;$MAX&quot; --desired-capacity &quot;$MIN&quot; \</span>
+<span class="s">        --vpc-zone-identifier &quot;${ALH[0]},${ALH[1]}&quot; --target-group-arns &quot;$TG&quot; --health-check-type ELB --health-check-grace-period 180</span>
+<span class="s">else aws autoscaling update-auto-scaling-group --auto-scaling-group-name &quot;$NEV-asg&quot; --min-size &quot;$MIN&quot; --max-size &quot;$MAX&quot;; fi</span>
+<span class="jel o2">B</span><span class="o2"># [CEL_CPU] A terheléshez igazodva</span>
+<span class="jel o2">B</span><span class="o2">[ -n &quot;$CEL_CPU&quot; ] &amp;&amp; aws autoscaling put-scaling-policy --auto-scaling-group-name &quot;$NEV-asg&quot; --policy-name cpu --policy-type TargetTrackingScaling \</span>
+<span class="jel o2">B</span><span class="o2">    --target-tracking-configuration &quot;{\&quot;PredefinedMetricSpecification\&quot;:{\&quot;PredefinedMetricType\&quot;:\&quot;ASGAverageCPUUtilization\&quot;},\&quot;TargetValue\&quot;:$CEL_CPU}&quot; &gt;/dev/null</span>
+<span class="c fej"># [-] Ellenőrzés</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">CIM=$(aws elbv2 describe-load-balancers --load-balancer-arns &quot;$LB&quot; --query &#x27;LoadBalancers[0].DNSName&#x27; --output text)</span>
+<span class="s">echo &#x27;Várok az elosztóra és a gépekre (3-5 perc)…&#x27;; aws elbv2 wait load-balancer-available --load-balancer-arns &quot;$LB&quot;</span>
+<span class="s">for k in $(seq 40); do [ &quot;$(aws elbv2 describe-target-health --target-group-arn &quot;$TG&quot; --query &quot;length(TargetHealthDescriptions[?TargetHealth.State==&#x27;healthy&#x27;])&quot; --output text)&quot; -ge &quot;$MIN&quot; ] &amp;&amp; break; sleep 10; done</span>
+<span class="s">aws elbv2 describe-target-health --target-group-arn &quot;$TG&quot; --query &#x27;TargetHealthDescriptions[].{Gep:Target.Id,Allapot:TargetHealth.State}&#x27; --output table</span>
+<span class="s">aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names &quot;$NEV-asg&quot; --query &#x27;AutoScalingGroups[].{Nev:AutoScalingGroupName,Min:MinSize,Kert:DesiredCapacity,Max:MaxSize}&#x27; --output table</span>
+<span class="s">echo &quot;Böngészőben: http://$CIM&quot;</span>
+<span class="s">for k in 1 2 3 4; do curl -s -m 5 &quot;http://$CIM&quot;; done</span>
+<span class="s">VEGE
+bash 08_terheles.sh 2&gt;&amp;1 | tee 08_terheles.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): legalább MIN gép healthy · a cím többször meghívva más-más gépnevet mutat.</p>
+<h2 id="b9">9. FIGYELÉS, RIASZTÁS (CLOUDWATCH)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha riasztani kell magas terhelésnél vagy kiesésnél, vagy a tétlen gépet le kell állítani.</p>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 09_figyeles.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 09_figyeles.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 09_figyeles.sh - AWS: figyelés, riasztás (CloudWatch, SNS). Újra is futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">REGIO=&#x27;us-east-1&#x27;</span><span class="c">                     # melyik régióban</span>
+<span class="s">GEP=&#x27;web1&#x27;</span><span class="c">                            # melyik gépet figyelje - a neve</span>
+<span class="s">CPU=&#x27;70&#x27;</span><span class="c">                              # riasszon, ha a processzor ennyi % fölött van 10 percig</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#EMAIL=&#x27;valaki@pelda.hu&#x27;<span class="c">              # ha e-mailt is küldjön (a levélben egyszer rá kell kattintani a megerősítésre)</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#KIESES=&#x27;igen&#x27;<span class="c">                        # ha azt is jelezze, ha a gép nem válaszol</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#LEALLIT=&#x27;igen&#x27;<span class="c">                       # ha a tétlen gépet állítsa le: 1 órán át 2 % alatt (pénzt takarít meg)</span></span>
+<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#NAPLO=&#x27;igen&#x27;<span class="c">                         # ha a gép processzorának utolsó 3 órája is kell, 5 percenként</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="c fej"># [-] A kimenet ne álljon meg lapozni</span>
+<span class="s">export AWS_PAGER=&#x27;&#x27; AWS_REGION=&quot;$REGIO&quot; AWS_DEFAULT_REGION=&quot;$REGIO&quot;</span>
+<span class="s">I=$(aws ec2 describe-instances --filters &quot;Name=tag:Name,Values=$GEP&quot; Name=instance-state-name,Values=running,stopped --query &#x27;Reservations[0].Instances[0].InstanceId&#x27; --output text)</span>
+<span class="s">[ &quot;$I&quot; = None ] &amp;&amp; { echo &quot;NINCS ILYEN GÉP: $GEP&quot;; exit 1; }</span>
+<span class="c fej"># [-] Értesítési téma (SNS): ide küldi a riasztást</span>
+<span class="s">TEMA=$(aws sns create-topic --name riasztas --query TopicArn --output text)</span>
+<span class="jel o1">A</span><span class="o1"># [EMAIL] Feliratkozás e-maillel</span>
+<span class="jel o1">A</span><span class="o1">if [ -n &quot;$EMAIL&quot; ] &amp;&amp; [ &quot;$(aws sns list-subscriptions-by-topic --topic-arn &quot;$TEMA&quot; --query &quot;length(Subscriptions[?Endpoint==&#x27;$EMAIL&#x27;])&quot; --output text)&quot; = 0 ]; then</span>
+<span class="jel o1">A</span><span class="o1">    aws sns subscribe --topic-arn &quot;$TEMA&quot; --protocol email --notification-endpoint &quot;$EMAIL&quot; &gt;/dev/null &amp;&amp; echo &quot;Nézd meg a leveleidet: Confirm subscription&quot;</span>
+<span class="jel o1">A</span><span class="o1">fi</span>
+<span class="c fej"># [-] Riasztás: magas processzorterhelés</span>
+<span class="s">aws cloudwatch put-metric-alarm --alarm-name &quot;$GEP-cpu&quot; --namespace AWS/EC2 --metric-name CPUUtilization --dimensions &quot;Name=InstanceId,Value=$I&quot; \</span>
+<span class="s">    --statistic Average --period 300 --evaluation-periods 2 --threshold &quot;$CPU&quot; --comparison-operator GreaterThanThreshold --alarm-actions &quot;$TEMA&quot;</span>
+<span class="jel o2">B</span><span class="o2"># [KIESES] A gép vagy az AWS-hardver nem válaszol</span>
+<span class="jel o2">B</span><span class="o2">[ -n &quot;$KIESES&quot; ] &amp;&amp; aws cloudwatch put-metric-alarm --alarm-name &quot;$GEP-kieses&quot; --namespace AWS/EC2 --metric-name StatusCheckFailed --dimensions &quot;Name=InstanceId,Value=$I&quot; \</span>
+<span class="jel o2">B</span><span class="o2">    --statistic Maximum --period 60 --evaluation-periods 2 --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --alarm-actions &quot;$TEMA&quot;</span>
+<span class="jel o3">C</span><span class="o3"># [LEALLIT] A tétlen gép leállítása</span>
+<span class="jel o3">C</span><span class="o3">[ -n &quot;$LEALLIT&quot; ] &amp;&amp; aws cloudwatch put-metric-alarm --alarm-name &quot;$GEP-tetlen&quot; --namespace AWS/EC2 --metric-name CPUUtilization --dimensions &quot;Name=InstanceId,Value=$I&quot; \</span>
+<span class="jel o3">C</span><span class="o3">    --statistic Average --period 300 --evaluation-periods 12 --threshold 2 --comparison-operator LessThanThreshold --alarm-actions &quot;arn:aws:automate:$REGIO:ec2:stop&quot;</span>
+<span class="c fej"># [-] Ellenőrzés</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">aws cloudwatch describe-alarms --alarm-name-prefix &quot;$GEP-&quot; --query &#x27;MetricAlarms[].{Nev:AlarmName,Mit:MetricName,Mikor:ComparisonOperator,Hatar:Threshold,Allapot:StateValue}&#x27; --output table</span>
+<span class="jel o4">D</span><span class="o4"># [NAPLO] Az elmúlt 3 óra</span>
+<span class="jel o4">D</span><span class="o4">[ -n &quot;$NAPLO&quot; ] &amp;&amp; aws cloudwatch get-metric-statistics --namespace AWS/EC2 --metric-name CPUUtilization --dimensions &quot;Name=InstanceId,Value=$I&quot; --start-time &quot;$(date -u -d &#x27;3 hours ago&#x27; +%Y-%m-%dT%H:%M:%SZ)&quot; --end-time &quot;$(date -u +%Y-%m-%dT%H:%M:%SZ)&quot; --period 300 --statistics Average Maximum --query &#x27;sort_by(Datapoints,&amp;Timestamp)[].{Mikor:Timestamp,Atlag:Average,Max:Maximum}&#x27; --output table</span>
+<span class="s">VEGE
+bash 09_figyeles.sh 2&gt;&amp;1 | tee 09_figyeles.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a riasztások listája · Allapot: OK (vagy INSUFFICIENT_DATA, amíg nincs elég mérés).</p>
+<h2 id="b10">10. SZERVER NÉLKÜLI FÜGGVÉNY (LAMBDA)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha egy rövid kódot kell futtatni gép nélkül: webcímre, időzítve.</p>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 10_fuggveny.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 10_fuggveny.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 10_fuggveny.sh - AWS: szerver nélküli függvény (Lambda): kód, futtatás, webcím, időzítés. Újra is futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">REGIO=&#x27;us-east-1&#x27;</span><span class="c">                     # melyik régióban</span>
+<span class="s">NEV=&#x27;udvozlo&#x27;</span><span class="c">                         # a függvény neve</span>
+<span class="s">SZEREPKOR=&#x27;LabRole&#x27;</span><span class="c">                   # az IAM-szerepkör, amivel fut (Learner Labban: LabRole)</span>
+<span class="s">UZENET=&#x27;Szia&#x27;</span><span class="c">                         # amit a függvény visszaad</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#KOD=&#x27;kod.py&#x27;<span class="c">                         # ha saját Python-kód kell - fájl, benne: def handler(event, context):</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#WEBCIM=&#x27;igen&#x27;<span class="c">                        # ha böngészőből is meghívható legyen</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#IDOZITES=&#x27;rate(5 minutes)&#x27;<span class="c">           # ha magától is fusson - rate(5 minutes) · cron(0 2 * * ? *)</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="c fej"># [-] A kimenet ne álljon meg lapozni</span>
+<span class="s">export AWS_PAGER=&#x27;&#x27; AWS_REGION=&quot;$REGIO&quot; AWS_DEFAULT_REGION=&quot;$REGIO&quot;</span>
+<span class="s">FIOK=$(aws sts get-caller-identity --query Account --output text)</span>
+<span class="c fej"># [-] A kód ZIP-be csomagolva</span>
+<span class="s">M=$(mktemp -d)</span>
+<span class="s">cat &gt; &quot;$M/fuggveny.py&quot; &lt;&lt;VEGE2</span>
+<span class="s">import datetime</span>
+<span class="s">def handler(event, context):</span>
+<span class="s">    print(&quot;Meghívtak:&quot;, event)</span>
+<span class="s">    return {&quot;statusCode&quot;: 200, &quot;headers&quot;: {&quot;Content-Type&quot;: &quot;text/plain; charset=utf-8&quot;}, &quot;body&quot;: &quot;$UZENET, most &quot; + datetime.datetime.now().strftime(&quot;%Y-%m-%d %H:%M:%S&quot;) + &quot; van.&quot;}</span>
+<span class="s">VEGE2</span>
+<span class="jel o1">A</span><span class="o1"># [KOD] Saját kód</span>
+<span class="jel o1">A</span><span class="o1">[ -n &quot;$KOD&quot; ] &amp;&amp; cp &quot;$KOD&quot; &quot;$M/fuggveny.py&quot;</span>
+<span class="jel o1">A</span><span class="o1">python3 -c &quot;import zipfile; zipfile.ZipFile(&#x27;$M/f.zip&#x27;,&#x27;w&#x27;).write(&#x27;$M/fuggveny.py&#x27;,&#x27;fuggveny.py&#x27;)&quot;</span>
+<span class="c fej"># [-] Létrehozás; ha már van, csak a kódját cseréli</span>
+<span class="s">if aws lambda get-function --function-name &quot;$NEV&quot; &gt;/dev/null 2&gt;&amp;1; then</span>
+<span class="s">    aws lambda update-function-code --function-name &quot;$NEV&quot; --zip-file &quot;fileb://$M/f.zip&quot; &gt;/dev/null</span>
+<span class="s">    aws lambda wait function-updated --function-name &quot;$NEV&quot;</span>
+<span class="s">else</span>
+<span class="s">    R=$(aws iam get-role --role-name &quot;$SZEREPKOR&quot; --query Role.Arn --output text 2&gt;/dev/null)</span>
+<span class="s">    [ -z &quot;$R&quot; ] &amp;&amp; { echo &quot;NINCS ILYEN IAM-SZEREPKÖR: $SZEREPKOR&quot;; exit 1; }</span>
+<span class="s">    aws lambda create-function --function-name &quot;$NEV&quot; --runtime python3.13 --handler fuggveny.handler --timeout 10 \</span>
+<span class="s">        --role &quot;$R&quot; --zip-file &quot;fileb://$M/f.zip&quot; &gt;/dev/null || exit 1</span>
+<span class="s">    aws lambda wait function-active --function-name &quot;$NEV&quot;</span>
+<span class="s">fi</span>
+<span class="jel o2">B</span><span class="o2"># [WEBCIM] Webcím bejelentkezés nélkül</span>
+<span class="jel o2">B</span><span class="o2">if [ -n &quot;$WEBCIM&quot; ]; then</span>
+<span class="jel o2">B</span><span class="o2">    aws lambda get-function-url-config --function-name &quot;$NEV&quot; &gt;/dev/null 2&gt;&amp;1 || aws lambda create-function-url-config --function-name &quot;$NEV&quot; --auth-type NONE &gt;/dev/null</span>
+<span class="jel o2">B</span><span class="o2">    aws lambda add-permission --function-name &quot;$NEV&quot; --statement-id url1 --action lambda:InvokeFunctionUrl --principal &#x27;*&#x27; --function-url-auth-type NONE &gt;/dev/null 2&gt;&amp;1</span>
+<span class="jel o2">B</span><span class="o2">    aws lambda add-permission --function-name &quot;$NEV&quot; --statement-id url2 --action lambda:InvokeFunction --principal &#x27;*&#x27; --invoked-via-function-url &gt;/dev/null 2&gt;&amp;1</span>
+<span class="jel o2">B</span><span class="o2">fi</span>
+<span class="jel o3">C</span><span class="o3"># [IDOZITES] Időzítés (EventBridge)</span>
+<span class="jel o3">C</span><span class="o3">if [ -n &quot;$IDOZITES&quot; ]; then</span>
+<span class="jel o3">C</span><span class="o3">    SZ=$(aws events put-rule --name &quot;$NEV-idozites&quot; --schedule-expression &quot;$IDOZITES&quot; --query RuleArn --output text)</span>
+<span class="jel o3">C</span><span class="o3">    aws lambda add-permission --function-name &quot;$NEV&quot; --statement-id idozites --action lambda:InvokeFunction --principal events.amazonaws.com --source-arn &quot;$SZ&quot; &gt;/dev/null 2&gt;&amp;1</span>
+<span class="jel o3">C</span><span class="o3">    aws events put-targets --rule &quot;$NEV-idozites&quot; --targets &quot;Id=1,Arn=arn:aws:lambda:$REGIO:$FIOK:function:$NEV&quot; &gt;/dev/null</span>
+<span class="jel o3">C</span><span class="o3">fi</span>
+<span class="c fej"># [-] Ellenőrzés: meghívás</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">aws lambda invoke --function-name &quot;$NEV&quot; &quot;$M/ki.json&quot; --query StatusCode --output text; python3 -c &quot;import json; print(json.load(open(&#x27;$M/ki.json&#x27;)))&quot; 2&gt;/dev/null || cat &quot;$M/ki.json&quot;</span>
+<span class="s">aws lambda list-functions --query &#x27;Functions[].{Nev:FunctionName,Nyelv:Runtime,Memoria:MemorySize,Modositva:LastModified}&#x27; --output table</span>
+<span class="jel o2">B</span><span class="o2"># [WEBCIM] A webcím</span>
+<span class="jel o2">B</span><span class="o2">[ -n &quot;$WEBCIM&quot; ] &amp;&amp; U=$(aws lambda get-function-url-config --function-name &quot;$NEV&quot; --query FunctionUrl --output text) &amp;&amp; echo &quot;Böngészőben: $U&quot; &amp;&amp; sleep 3 &amp;&amp; curl -s -m 10 &quot;$U&quot; &amp;&amp; echo</span>
+<span class="jel o3">C</span><span class="o3"># [IDOZITES] Az időzítés</span>
+<span class="jel o3">C</span><span class="o3">[ -n &quot;$IDOZITES&quot; ] &amp;&amp; aws events list-rules --name-prefix &quot;$NEV&quot; --query &#x27;Rules[].{Nev:Name,Mikor:ScheduleExpression,Allapot:State}&#x27; --output table</span>
+<span class="jel o3">C</span><span class="o3">rm -rf &quot;$M&quot;</span>
+<span class="s">VEGE
+bash 10_fuggveny.sh 2&gt;&amp;1 | tee 10_fuggveny.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): 200 · a függvény válasza · webcímnél ugyanez a böngészőben.</p>
+<h2 id="b11">11. FELHASZNÁLÓK, JOGOK (IAM)<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha csoportot, felhasználót, jogot vagy szerepkört kell létrehozni. <b>A Learner Labban tiltott</b>, ott a kész LabRole és LabInstanceProfile használható.</p>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 11_jogok.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 11_jogok.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 11_jogok.sh - AWS: jogosultságok (IAM): csoport, felhasználók, jogok, szerepkör. Újra is futtatható. A Learner Lab ezt nem engedi, saját fiókban megy.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">CSOPORT=&#x27;fejlesztok&#x27;</span><span class="c">                  # a csoport neve; a jogot a csoport kapja, nem a felhasználó</span>
+<span class="s">FELHASZNALOK=&#x27;kiss.anna nagy.bela&#x27;</span><span class="c">    # a csoport tagjai, szóközzel</span>
+<span class="s">JOG=&#x27;AmazonS3ReadOnlyAccess&#x27;</span><span class="c">          # kész AWS-jog neve: AmazonEC2ReadOnlyAccess · AmazonEC2FullAccess · AmazonS3FullAccess · ReadOnlyAccess · PowerUserAccess</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#JELSZO=&#x27;Titok2026!&#x27;<span class="c">                  # ha be is lépnek a webes felületre - első belépéskor cserélniük kell</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#KULCS=&#x27;igen&#x27;<span class="c">                         # ha parancssorból is dolgoznak (access key) - egy fájlba kerül</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#SAJAT_JOG=&#x27;s3:GetObject,s3:ListBucket|arn:aws:s3:::szk-*&#x27;<span class="c">   # ha csak pontosan megadott dolgokhoz kell jog - műveletek|mire</span></span>
+<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#SZEREPKOR=&#x27;web-szerepkor&#x27;<span class="c">            # ha egy virtuális gépnek kell jog (kulcs nélkül éri el az AWS-t) - a szerepkör neve</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="c fej"># [-] A kimenet ne álljon meg lapozni (az IAM minden régióban ugyanaz)</span>
+<span class="s">export AWS_PAGER=&#x27;&#x27; AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1</span>
+<span class="s">jogarn(){ aws iam list-policies --scope AWS --query &quot;Policies[?PolicyName==&#x27;$1&#x27;].Arn&quot; --output text | xargs; }</span>
+<span class="s">JA=$(jogarn &quot;$JOG&quot;); [ -z &quot;$JA&quot; ] &amp;&amp; { echo &quot;NINCS ILYEN KÉSZ JOG: $JOG&quot;; exit 1; }</span>
+<span class="c fej"># [-] Csoport és a joga</span>
+<span class="s">aws iam get-group --group-name &quot;$CSOPORT&quot; &gt;/dev/null 2&gt;&amp;1 || aws iam create-group --group-name &quot;$CSOPORT&quot; &gt;/dev/null || exit 1</span>
+<span class="s">aws iam attach-group-policy --group-name &quot;$CSOPORT&quot; --policy-arn &quot;$JA&quot;</span>
+<span class="jel o3">C</span><span class="o3"># [SAJAT_JOG] Saját jog a csoportnak</span>
+<span class="jel o3">C</span><span class="o3">if [ -n &quot;$SAJAT_JOG&quot; ]; then</span>
+<span class="jel o3">C</span><span class="o3">    M=$(sed &#x27;s/,/&quot;,&quot;/g&#x27; &lt;&lt;&lt; &quot;${SAJAT_JOG%%|*}&quot;)</span>
+<span class="jel o3">C</span><span class="o3">    aws iam put-group-policy --group-name &quot;$CSOPORT&quot; --policy-name sajat --policy-document &quot;{\&quot;Version\&quot;:\&quot;2012-10-17\&quot;,\&quot;Statement\&quot;:[{\&quot;Effect\&quot;:\&quot;Allow\&quot;,\&quot;Action\&quot;:[\&quot;$M\&quot;],\&quot;Resource\&quot;:\&quot;${SAJAT_JOG#*|}\&quot;}]}&quot;</span>
+<span class="jel o3">C</span><span class="o3">fi</span>
+<span class="c fej"># [-] Felhasználók a csoportba</span>
+<span class="s">for f in $FELHASZNALOK; do</span>
+<span class="s">    aws iam get-user --user-name &quot;$f&quot; &gt;/dev/null 2&gt;&amp;1 || aws iam create-user --user-name &quot;$f&quot; &gt;/dev/null</span>
+<span class="s">    aws iam add-user-to-group --group-name &quot;$CSOPORT&quot; --user-name &quot;$f&quot;</span>
+<span class="jel o1">A</span><span class="o1">    # [JELSZO] Webes belépés, kötelező jelszócserével</span>
+<span class="jel o1">A</span><span class="o1">    if [ -n &quot;$JELSZO&quot; ]; then</span>
+<span class="jel o1">A</span><span class="o1">        aws iam create-login-profile --user-name &quot;$f&quot; --password &quot;$JELSZO&quot; --password-reset-required &gt;/dev/null 2&gt;&amp;1 || aws iam update-login-profile --user-name &quot;$f&quot; --password &quot;$JELSZO&quot; --password-reset-required</span>
+<span class="jel o1">A</span><span class="o1">        aws iam attach-user-policy --user-name &quot;$f&quot; --policy-arn arn:aws:iam::aws:policy/IAMUserChangePassword</span>
+<span class="jel o1">A</span><span class="o1">    fi</span>
+<span class="jel o2">B</span><span class="o2">    # [KULCS] Parancssori kulcs, ha még nincs</span>
+<span class="jel o2">B</span><span class="o2">    if [ -n &quot;$KULCS&quot; ] &amp;&amp; [ &quot;$(aws iam list-access-keys --user-name &quot;$f&quot; --query &#x27;length(AccessKeyMetadata)&#x27; --output text)&quot; = 0 ]; then</span>
+<span class="jel o2">B</span><span class="o2">        (umask 077; aws iam create-access-key --user-name &quot;$f&quot; --query &#x27;AccessKey.[AccessKeyId,SecretAccessKey]&#x27; --output text &gt; &quot;kulcs_$f.txt&quot;); echo &quot;Kulcs: kulcs_$f.txt&quot;</span>
+<span class="jel o2">B</span><span class="o2">    fi</span>
+<span class="s">done</span>
+<span class="jel o4">D</span><span class="o4"># [SZEREPKOR] Szerepkör virtuális géphez: ugyanaz a jog, a géphez a 4. blokk SZEREPKOR sora teszi hozzá</span>
+<span class="jel o4">D</span><span class="o4">if [ -n &quot;$SZEREPKOR&quot; ]; then</span>
+<span class="jel o4">D</span><span class="o4">    aws iam get-role --role-name &quot;$SZEREPKOR&quot; &gt;/dev/null 2&gt;&amp;1 || aws iam create-role --role-name &quot;$SZEREPKOR&quot; --assume-role-policy-document &#x27;{&quot;Version&quot;:&quot;2012-10-17&quot;,&quot;Statement&quot;:[{&quot;Effect&quot;:&quot;Allow&quot;,&quot;Principal&quot;:{&quot;Service&quot;:&quot;ec2.amazonaws.com&quot;},&quot;Action&quot;:&quot;sts:AssumeRole&quot;}]}&#x27; &gt;/dev/null</span>
+<span class="jel o4">D</span><span class="o4">    aws iam attach-role-policy --role-name &quot;$SZEREPKOR&quot; --policy-arn &quot;$JA&quot;</span>
+<span class="jel o4">D</span><span class="o4">    aws iam get-instance-profile --instance-profile-name &quot;$SZEREPKOR&quot; &gt;/dev/null 2&gt;&amp;1 || { aws iam create-instance-profile --instance-profile-name &quot;$SZEREPKOR&quot; &gt;/dev/null; aws iam add-role-to-instance-profile --instance-profile-name &quot;$SZEREPKOR&quot; --role-name &quot;$SZEREPKOR&quot;; }</span>
+<span class="jel o4">D</span><span class="o4">fi</span>
+<span class="c fej"># [-] Ellenőrzés</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">aws iam get-group --group-name &quot;$CSOPORT&quot; --query &#x27;Users[].{Tag:UserName,Letrehozva:CreateDate}&#x27; --output table</span>
+<span class="s">aws iam list-attached-group-policies --group-name &quot;$CSOPORT&quot; --query &#x27;AttachedPolicies[].PolicyName&#x27; --output table</span>
+<span class="jel o3">C</span><span class="o3"># [SAJAT_JOG] A saját jog szövege</span>
+<span class="jel o3">C</span><span class="o3">[ -n &quot;$SAJAT_JOG&quot; ] &amp;&amp; aws iam get-group-policy --group-name &quot;$CSOPORT&quot; --policy-name sajat --query PolicyDocument --output json</span>
+<span class="jel o4">D</span><span class="o4"># [SZEREPKOR] A szerepkör</span>
+<span class="jel o4">D</span><span class="o4">[ -n &quot;$SZEREPKOR&quot; ] &amp;&amp; aws iam list-attached-role-policies --role-name &quot;$SZEREPKOR&quot; --query &#x27;AttachedPolicies[].PolicyName&#x27; --output table</span>
+<span class="jel o4">D</span><span class="o4">[ -n &quot;$JELSZO&quot; ] &amp;&amp; echo &quot;Belépés: https://$(aws sts get-caller-identity --query Account --output text).signin.aws.amazon.com/console&quot;</span>
+<span class="s">VEGE
+bash 11_jogok.sh 2&gt;&amp;1 | tee 11_jogok.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a csoport tagjai · a csoporthoz rendelt jogok neve.</p>
+<p class="pr"><b>Közösen kipróbálandó:</b> saját AWS-fiókban, mert a Learner Lab nem engedi.</p>
+<h2 id="b12">12. PARANCS, SZKRIPT FUTTATÁSA A FELHŐS GÉPEKEN<a class="fel" href="#kereso">↑ kereső</a></h2><p>Ha a felhőben lévő gép belső adatait kell lekérdezni, vagy szkriptet kell rajta futtatni. A <a href="../bash/osszefoglalo.html">Bash-jegyzet</a> bármelyik szkriptje futtatható vele.</p>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 12_tavoli.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 12_tavoli.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 12_tavoli.sh - AWS: parancs vagy saját szkript futtatása a felhőben lévő gépeken, az eredmény fájlba. Újra is futtatható.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">REGIO=&#x27;us-east-1&#x27;</span><span class="c">                     # melyik régióban</span>
+<span class="s">GEPEK=&#x27;web1&#x27;</span><span class="c">                          # melyik gépeken - nevek szóközzel</span>
+<span class="s">PARANCS=&#x27;hostname; uptime; free -h; df -h /; ip -br a&#x27;</span><span class="c">   # mit futtasson rajtuk (rootként)</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#SZKRIPT=&#x27;23_rendszerinfo.sh&#x27;<span class="c">         # ha egy egész szkript fusson - fájl (a Bash-jegyzet bármelyik blokkja jó)</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#SSM=&#x27;igen&#x27;<span class="c">                           # ha nincs nyitva a 22-es port: SSH helyett Systems Manager (a gépnek LabInstanceProfile kell)</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#TAROLOBA=&#x27;szk-vizsga&#x27;<span class="c">                # ha az eredmény tömörítve S3-ba is kerüljön - a 6. blokk tárolójának neve</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="c fej"># [-] A kimenet ne álljon meg lapozni</span>
+<span class="s">export AWS_PAGER=&#x27;&#x27; AWS_REGION=&quot;$REGIO&quot; AWS_DEFAULT_REGION=&quot;$REGIO&quot;</span>
+<span class="s">KI=&quot;eredmeny_$(date +%Y-%m-%d_%H%M)&quot;; mkdir -p &quot;$KI&quot;</span>
+<span class="s">printf &#x27;#!/bin/bash\n%s\n&#x27; &quot;$PARANCS&quot; &gt; &quot;$KI/futtat.sh&quot;</span>
+<span class="jel o1">A</span><span class="o1"># [SZKRIPT] Egész szkript</span>
+<span class="jel o1">A</span><span class="o1">[ -n &quot;$SZKRIPT&quot; ] &amp;&amp; cp &quot;$SZKRIPT&quot; &quot;$KI/futtat.sh&quot;</span>
+<span class="jel o1">A</span><span class="o1">for g in $GEPEK; do</span>
+<span class="jel o1">A</span><span class="o1">    read -r I IP FH &lt;&lt;&lt; &quot;$(aws ec2 describe-instances --filters &quot;Name=tag:Name,Values=$g&quot; Name=instance-state-name,Values=running --query &quot;Reservations[0].Instances[0].[InstanceId,PublicIpAddress,Tags[?Key==&#x27;Belepes&#x27;]|[0].Value]&quot; --output text)&quot;</span>
+<span class="jel o1">A</span><span class="o1">    [ &quot;${I:-None}&quot; = None ] &amp;&amp; { echo &quot;NEM FUT ILYEN GÉP: $g&quot;; continue; }</span>
+<span class="jel o1">A</span><span class="o1">    echo &quot;=== $g ($I)&quot;</span>
+<span class="jel o2">B</span><span class="o2">    # [SSM] Systems Manager: SSH és kulcs nélkül</span>
+<span class="jel o2">B</span><span class="o2">    if [ -n &quot;$SSM&quot; ]; then</span>
+<span class="jel o2">B</span><span class="o2">        P=$(python3 -c &#x27;import json,sys; print(json.dumps({&quot;commands&quot;: open(sys.argv[1]).read().split(&quot;\n&quot;)}))&#x27; &quot;$KI/futtat.sh&quot;)</span>
+<span class="jel o2">B</span><span class="o2">        C=$(aws ssm send-command --instance-ids &quot;$I&quot; --document-name AWS-RunShellScript --parameters &quot;$P&quot; --query Command.CommandId --output text) || continue</span>
+<span class="jel o2">B</span><span class="o2">        aws ssm wait command-executed --command-id &quot;$C&quot; --instance-id &quot;$I&quot; 2&gt;/dev/null</span>
+<span class="jel o2">B</span><span class="o2">        aws ssm get-command-invocation --command-id &quot;$C&quot; --instance-id &quot;$I&quot; --query &#x27;[StandardOutputContent,StandardErrorContent]&#x27; --output text | tee &quot;$KI/$g.txt&quot;</span>
+<span class="jel o2">B</span><span class="o2">    else</span>
+<span class="jel o2">B</span><span class="o2">        ssh -i ~/vizsga-kulcs.pem -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=10 &quot;${FH/None/ec2-user}@$IP&quot; &#x27;sudo bash -s&#x27; &lt; &quot;$KI/futtat.sh&quot; 2&gt;&amp;1 | tee &quot;$KI/$g.txt&quot;</span>
+<span class="jel o2">B</span><span class="o2">    fi</span>
+<span class="s">done</span>
+<span class="jel o3">C</span><span class="o3"># [TAROLOBA] Tömörítve az S3-tárolóba</span>
+<span class="jel o3">C</span><span class="o3">if [ -n &quot;$TAROLOBA&quot; ]; then</span>
+<span class="jel o3">C</span><span class="o3">    tar -czf &quot;$KI.tar.gz&quot; &quot;$KI&quot; &amp;&amp; aws s3 cp &quot;$KI.tar.gz&quot; &quot;s3://$TAROLOBA-$(aws sts get-caller-identity --query Account --output text)/eredmenyek/&quot; --no-progress</span>
+<span class="jel o3">C</span><span class="o3">fi</span>
+<span class="c fej"># [-] Ellenőrzés</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS ==&#x27;</span>
+<span class="s">ls -lh &quot;$KI&quot;</span>
+<span class="s">VEGE
+bash 12_tavoli.sh 2&gt;&amp;1 | tee 12_tavoli.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): gépenként a parancsok kimenete · a mentett fájlok listája.</p>
+<h2 id="b13">13. LEÁLLÍTÁS, INDÍTÁS, TÖRLÉS<a class="fel" href="#kereso">↑ kereső</a></h2><p><b>A végén mindig futtasd le</b>: kikapcsolt sorokkal csak megmutatja, mi fut még és mi kerül pénzbe. Törölni csak azt törli, amit bekapcsolsz.</p>
+<div class="blk sab S"><div class="lab"><span>CLOUDSHELL – 13_torles.sh</span><button type="button">Másolás</button></div><pre><span class="s">cat &gt; 13_torles.sh &lt;&lt;&#x27;VEGE&#x27;</span>
+<span class="s">#!/bin/bash</span>
+<span class="c"># 13_torles.sh - AWS: leállítás, indítás, törlés. Alapból csak megmutatja, mi fut; csak azt törli, amit bekapcsolsz.</span>
+<span class="valt" contenteditable="plaintext-only" spellcheck="false"><span class="c fej"># ===== VÁLTOZÓK =====</span>
+<span class="s">REGIO=&#x27;us-east-1&#x27;</span><span class="c">                     # melyik régióban</span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">A</button><span class="o1 ki">#LEALLIT=&#x27;web1&#x27;<span class="c">                       # ha gépet kell leállítani (a lemeze megmarad) - nevek szóközzel</span></span>
+<button type="button" class="kap o2" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">B</button><span class="o2 ki">#INDIT=&#x27;web1&#x27;<span class="c">                         # ha leállított gépet kell elindítani - nevek szóközzel</span></span>
+<button type="button" class="kap o3" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">C</button><span class="o3 ki">#GEP_TORLES=&#x27;web1 web2&#x27;<span class="c">               # ha gépet kell véglegesen törölni, a fix címével együtt - nevek szóközzel</span></span>
+<button type="button" class="kap o4" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">D</button><span class="o4 ki">#LEMEZ_TORLES=&#x27;adat&#x27;<span class="c">                  # ha lemezt és a pillanatképeit kell törölni - nevek szóközzel</span></span>
+<button type="button" class="kap o5" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">E</button><span class="o5 ki">#TERHELES_TORLES=&#x27;bolt&#x27;<span class="c">               # ha a 8. blokk elosztóját és gépeit kell törölni - a neve</span></span>
+<button type="button" class="kap o6" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">F</button><span class="o6 ki">#ADATBAZIS_TORLES=&#x27;vizsga-db&#x27;<span class="c">         # ha RDS-adatbázist kell törölni - a neve</span></span>
+<button type="button" class="kap o7" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">G</button><span class="o7 ki">#TAROLO_TORLES=&#x27;szk-vizsga&#x27;<span class="c">           # ha S3-tárolót kell törölni, minden fájljával - a neve (fiókszám nélkül)</span></span>
+<button type="button" class="kap o8" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">H</button><span class="o8 ki">#FUGGVENY_TORLES=&#x27;udvozlo&#x27;<span class="c">            # ha Lambda-függvényt kell törölni - a neve</span></span>
+<button type="button" class="kap o1" contenteditable="false" title="Kikapcsolva - kattints, ha a feladat kéri">I</button><span class="o1 ki">#HALOZAT_TORLES=&#x27;vizsga&#x27;<span class="c">              # ha a 2. blokk hálózatát kell törölni (előbb a benne lévő gépeket!) - a PROJEKT neve</span></span></span>
+<span class="c fej"># ===== PARANCSOK - nem kell átírni =====</span>
+<span class="c fej"># [-] A kimenet ne álljon meg lapozni</span>
+<span class="s">export AWS_PAGER=&#x27;&#x27; AWS_REGION=&quot;$REGIO&quot; AWS_DEFAULT_REGION=&quot;$REGIO&quot;</span>
+<span class="s">gep(){ aws ec2 describe-instances --filters &quot;Name=tag:Name,Values=$1&quot; Name=instance-state-name,Values=pending,running,stopping,stopped --query &#x27;Reservations[].Instances[].InstanceId&#x27; --output text; }</span>
+<span class="jel o1">A</span><span class="o1"># [LEALLIT] Leállítás</span>
+<span class="jel o1">A</span><span class="o1">for n in $LEALLIT; do i=$(gep &quot;$n&quot;); [ -n &quot;$i&quot; ] &amp;&amp; aws ec2 stop-instances --instance-ids $i &gt;/dev/null &amp;&amp; aws ec2 wait instance-stopped --instance-ids $i &amp;&amp; echo &quot;Leállítva: $n&quot;; done</span>
+<span class="jel o2">B</span><span class="o2"># [INDIT] Indítás</span>
+<span class="jel o2">B</span><span class="o2">for n in $INDIT; do i=$(gep &quot;$n&quot;); [ -n &quot;$i&quot; ] &amp;&amp; aws ec2 start-instances --instance-ids $i &gt;/dev/null &amp;&amp; aws ec2 wait instance-running --instance-ids $i &amp;&amp; echo &quot;Elindítva: $n&quot;; done</span>
+<span class="jel o5">E</span><span class="o5"># [TERHELES_TORLES] Skálázás, elosztó, célcsoport, sablon (ebben a sorrendben)</span>
+<span class="jel o5">E</span><span class="o5">if [ -n &quot;$TERHELES_TORLES&quot; ]; then</span>
+<span class="jel o5">E</span><span class="o5">    t=$TERHELES_TORLES</span>
+<span class="jel o5">E</span><span class="o5">    aws autoscaling delete-auto-scaling-group --auto-scaling-group-name &quot;$t-asg&quot; --force-delete</span>
+<span class="jel o5">E</span><span class="o5">    for k in $(seq 60); do [ &quot;$(aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names &quot;$t-asg&quot; --query &#x27;length(AutoScalingGroups)&#x27; --output text)&quot; = 0 ] &amp;&amp; break; sleep 10; done</span>
+<span class="jel o5">E</span><span class="o5">    L=$(aws elbv2 describe-load-balancers --names &quot;$t-lb&quot; --query &#x27;LoadBalancers[0].LoadBalancerArn&#x27; --output text 2&gt;/dev/null)</span>
+<span class="jel o5">E</span><span class="o5">    [ -n &quot;$L&quot; ] &amp;&amp; aws elbv2 delete-load-balancer --load-balancer-arn &quot;$L&quot; &amp;&amp; aws elbv2 wait load-balancers-deleted --load-balancer-arns &quot;$L&quot;</span>
+<span class="jel o5">E</span><span class="o5">    G=$(aws elbv2 describe-target-groups --names &quot;$t-tg&quot; --query &#x27;TargetGroups[0].TargetGroupArn&#x27; --output text 2&gt;/dev/null)</span>
+<span class="jel o5">E</span><span class="o5">    [ -n &quot;$G&quot; ] &amp;&amp; aws elbv2 delete-target-group --target-group-arn &quot;$G&quot; &gt;/dev/null</span>
+<span class="jel o5">E</span><span class="o5">    aws ec2 delete-launch-template --launch-template-name &quot;$t-sablon&quot; &gt;/dev/null; echo &quot;Törölve: $t (elosztó, skálázás)&quot;</span>
+<span class="jel o5">E</span><span class="o5">fi</span>
+<span class="jel o3">C</span><span class="o3"># [GEP_TORLES] Gépek törlése, fix címmel</span>
+<span class="jel o3">C</span><span class="o3">for n in $GEP_TORLES; do</span>
+<span class="jel o3">C</span><span class="o3">    i=$(gep &quot;$n&quot;); [ -n &quot;$i&quot; ] &amp;&amp; aws ec2 terminate-instances --instance-ids $i &gt;/dev/null &amp;&amp; aws ec2 wait instance-terminated --instance-ids $i &amp;&amp; echo &quot;Törölve: $n&quot;</span>
+<span class="jel o3">C</span><span class="o3">    a=$(aws ec2 describe-addresses --filters &quot;Name=tag:Name,Values=$n-ip&quot; --query &#x27;Addresses[0].AllocationId&#x27; --output text)</span>
+<span class="jel o3">C</span><span class="o3">    [ &quot;$a&quot; != None ] &amp;&amp; aws ec2 release-address --allocation-id &quot;$a&quot; &amp;&amp; echo &quot;Fix cím elengedve: $n&quot;</span>
+<span class="jel o3">C</span><span class="o3">done</span>
+<span class="jel o4">D</span><span class="o4"># [LEMEZ_TORLES] Lemezek és pillanatképek</span>
+<span class="jel o4">D</span><span class="o4">for n in $LEMEZ_TORLES; do</span>
+<span class="jel o4">D</span><span class="o4">    for v in $(aws ec2 describe-volumes --filters &quot;Name=tag:Name,Values=$n&quot; --query &#x27;Volumes[].VolumeId&#x27; --output text); do</span>
+<span class="jel o4">D</span><span class="o4">        [ &quot;$(aws ec2 describe-volumes --volume-ids &quot;$v&quot; --query &#x27;Volumes[0].State&#x27; --output text)&quot; = in-use ] &amp;&amp; aws ec2 detach-volume --volume-id &quot;$v&quot; &gt;/dev/null &amp;&amp; aws ec2 wait volume-available --volume-ids &quot;$v&quot;</span>
+<span class="jel o4">D</span><span class="o4">        aws ec2 delete-volume --volume-id &quot;$v&quot; &amp;&amp; echo &quot;Lemez törölve: $n ($v)&quot;</span>
+<span class="jel o4">D</span><span class="o4">    done</span>
+<span class="jel o4">D</span><span class="o4">    for s in $(aws ec2 describe-snapshots --owner-ids self --filters &quot;Name=tag:Lemez,Values=$n&quot; --query &#x27;Snapshots[].SnapshotId&#x27; --output text); do aws ec2 delete-snapshot --snapshot-id &quot;$s&quot; &amp;&amp; echo &quot;Pillanatkép törölve: $s&quot;; done</span>
+<span class="jel o4">D</span><span class="o4">done</span>
+<span class="jel o6">F</span><span class="o6"># [ADATBAZIS_TORLES] Adatbázis, végső mentés nélkül</span>
+<span class="jel o6">F</span><span class="o6">for n in $ADATBAZIS_TORLES; do aws rds delete-db-instance --db-instance-identifier &quot;$n&quot; --skip-final-snapshot --delete-automated-backups &gt;/dev/null &amp;&amp; echo &quot;Törlöm, 5-10 perc: $n&quot; &amp;&amp; aws rds wait db-instance-deleted --db-instance-identifier &quot;$n&quot;; done</span>
+<span class="jel o7">G</span><span class="o7"># [TAROLO_TORLES] Tároló, minden fájllal és régi verzióval</span>
+<span class="jel o7">G</span><span class="o7">for n in $TAROLO_TORLES; do</span>
+<span class="jel o7">G</span><span class="o7">    b=&quot;$n-$(aws sts get-caller-identity --query Account --output text)&quot;; aws s3 rm &quot;s3://$b&quot; --recursive --quiet</span>
+<span class="jel o7">G</span><span class="o7">    for w in Versions DeleteMarkers; do</span>
+<span class="jel o7">G</span><span class="o7">        aws s3api list-object-versions --bucket &quot;$b&quot; --query &quot;$w[].[Key,VersionId]&quot; --output text 2&gt;/dev/null | while IFS=$&#x27;\t&#x27; read -r k v; do [ -n &quot;$v&quot; ] &amp;&amp; [ &quot;$k&quot; != None ] &amp;&amp; aws s3api delete-object --bucket &quot;$b&quot; --key &quot;$k&quot; --version-id &quot;$v&quot; &gt;/dev/null; done</span>
+<span class="jel o7">G</span><span class="o7">    done</span>
+<span class="jel o7">G</span><span class="o7">    aws s3api delete-bucket --bucket &quot;$b&quot; &amp;&amp; echo &quot;Tároló törölve: $b&quot;</span>
+<span class="jel o7">G</span><span class="o7">done</span>
+<span class="jel o8">H</span><span class="o8"># [FUGGVENY_TORLES] Függvény és időzítése</span>
+<span class="jel o8">H</span><span class="o8">for n in $FUGGVENY_TORLES; do</span>
+<span class="jel o8">H</span><span class="o8">    aws events remove-targets --rule &quot;$n-idozites&quot; --ids 1 &gt;/dev/null 2&gt;&amp;1; aws events delete-rule --name &quot;$n-idozites&quot; &gt;/dev/null 2&gt;&amp;1</span>
+<span class="jel o8">H</span><span class="o8">    aws lambda delete-function --function-name &quot;$n&quot; &gt;/dev/null &amp;&amp; echo &quot;Függvény törölve: $n&quot;</span>
+<span class="jel o8">H</span><span class="o8">done</span>
+<span class="jel o1">I</span><span class="o1"># [HALOZAT_TORLES] A saját hálózat minden része, a legbelsőtől kifelé</span>
+<span class="jel o1">I</span><span class="o1">if [ -n &quot;$HALOZAT_TORLES&quot; ]; then</span>
+<span class="jel o1">I</span><span class="o1">    V=$(aws ec2 describe-vpcs --filters &quot;Name=tag:Name,Values=$HALOZAT_TORLES-vpc&quot; --query &#x27;Vpcs[0].VpcId&#x27; --output text); F=&quot;Name=vpc-id,Values=$V&quot;</span>
+<span class="jel o1">I</span><span class="o1">    for x in $(aws ec2 describe-nat-gateways --filter &quot;$F&quot; Name=state,Values=available --query &#x27;NatGateways[].NatGatewayId&#x27; --output text); do aws ec2 delete-nat-gateway --nat-gateway-id &quot;$x&quot; &gt;/dev/null; aws ec2 wait nat-gateway-deleted --nat-gateway-ids &quot;$x&quot;; done</span>
+<span class="jel o1">I</span><span class="o1">    for x in $(aws ec2 describe-addresses --filters &quot;Name=tag:Name,Values=$HALOZAT_TORLES-nat-ip&quot; --query &#x27;Addresses[].AllocationId&#x27; --output text); do aws ec2 release-address --allocation-id &quot;$x&quot;; done</span>
+<span class="jel o1">I</span><span class="o1">    aws rds delete-db-subnet-group --db-subnet-group-name &quot;$HALOZAT_TORLES-db&quot; 2&gt;/dev/null</span>
+<span class="jel o1">I</span><span class="o1">    for k in $(seq 60); do [ &quot;$(aws ec2 describe-network-interfaces --filters &quot;$F&quot; --query &#x27;length(NetworkInterfaces)&#x27; --output text)&quot; = 0 ] &amp;&amp; break; sleep 10; done</span>
+<span class="jel o1">I</span><span class="o1">    for x in $(aws ec2 describe-route-tables --filters &quot;$F&quot; --query &#x27;RouteTables[].Associations[?!Main].RouteTableAssociationId[]&#x27; --output text); do aws ec2 disassociate-route-table --association-id &quot;$x&quot;; done</span>
+<span class="jel o1">I</span><span class="o1">    for x in $(aws ec2 describe-subnets --filters &quot;$F&quot; --query &#x27;Subnets[].SubnetId&#x27; --output text); do aws ec2 delete-subnet --subnet-id &quot;$x&quot;; done</span>
+<span class="jel o1">I</span><span class="o1">    for x in $(aws ec2 describe-route-tables --filters &quot;$F&quot; &quot;Name=tag:Projekt,Values=$HALOZAT_TORLES&quot; --query &#x27;RouteTables[].RouteTableId&#x27; --output text); do aws ec2 delete-route-table --route-table-id &quot;$x&quot;; done</span>
+<span class="jel o1">I</span><span class="o1">    for x in $(aws ec2 describe-internet-gateways --filters &quot;Name=attachment.vpc-id,Values=$V&quot; --query &#x27;InternetGateways[].InternetGatewayId&#x27; --output text); do aws ec2 detach-internet-gateway --internet-gateway-id &quot;$x&quot; --vpc-id &quot;$V&quot;; aws ec2 delete-internet-gateway --internet-gateway-id &quot;$x&quot;; done</span>
+<span class="jel o1">I</span><span class="o1">    for k in 1 2; do for x in $(aws ec2 describe-security-groups --filters &quot;$F&quot; --query &quot;SecurityGroups[?GroupName!=&#x27;default&#x27;].GroupId&quot; --output text); do aws ec2 delete-security-group --group-id &quot;$x&quot; &gt;/dev/null 2&gt;&amp;1; done; done</span>
+<span class="jel o1">I</span><span class="o1">    aws ec2 delete-vpc --vpc-id &quot;$V&quot; &amp;&amp; echo &quot;Hálózat törölve: $HALOZAT_TORLES-vpc&quot;</span>
+<span class="jel o1">I</span><span class="o1">fi</span>
+<span class="c fej"># [-] Ellenőrzés: ami még fut vagy pénzbe kerül</span>
+<span class="s">echo &#x27;== ELLENŐRZÉS: AMI MÉG MEGVAN ==&#x27;</span>
+<span class="s">aws ec2 describe-instances --filters Name=instance-state-name,Values=pending,running,stopping,stopped --query &quot;Reservations[].Instances[].{Nev:Tags[?Key==&#x27;Name&#x27;]|[0].Value,Azonosito:InstanceId,Allapot:State.Name}&quot; --output table</span>
+<span class="s">aws ec2 describe-volumes --query &quot;Volumes[].{Lemez:Tags[?Key==&#x27;Name&#x27;]|[0].Value,Azonosito:VolumeId,GB:Size,Allapot:State}&quot; --output table</span>
+<span class="s">aws ec2 describe-addresses --query &#x27;Addresses[].{FixCim:PublicIp,Gep:InstanceId}&#x27; --output table</span>
+<span class="s">aws ec2 describe-nat-gateways --filter Name=state,Values=available,pending --query &#x27;NatGateways[].{NAT:NatGatewayId,Allapot:State}&#x27; --output table</span>
+<span class="s">aws elbv2 describe-load-balancers --query &#x27;LoadBalancers[].{Eloszto:LoadBalancerName,Allapot:State.Code}&#x27; --output table</span>
+<span class="s">aws rds describe-db-instances --query &#x27;DBInstances[].{Adatbazis:DBInstanceIdentifier,Allapot:DBInstanceStatus}&#x27; --output table</span>
+<span class="s">aws s3 ls</span>
+<span class="s">VEGE
+bash 13_torles.sh 2&gt;&amp;1 | tee 13_torles.log</span></pre></div>
+<p><b>Elvárt a végén</b> (az ELLENŐRZÉS után): a listákban csak az marad, amire még szükséged van.</p>
+<h2 id="hibak">14. GYAKORI HIBÁK<a class="fel" href="#kereso">↑ kereső</a></h2>
+<div style="overflow-x:auto"><table class="t" style="width:100%"><tr><th>Hibaüzenet</th><th>Miért?</th><th>Megoldás</th></tr><tr><td><b>UnauthorizedOperation, AccessDenied</b></td><td>nincs jogod hozzá; a Learner Lab tiltja (például IAM-felhasználó, más régió)</td><td>us-east-1 régió; IAM helyett a kész LabRole, LabInstanceProfile</td></tr><tr><td><b>ExpiredToken, RequestExpired</b></td><td>lejárt a labor vagy a belépés</td><td>Learner Lab: <b>Start Lab</b> újra, majd új CloudShell-ablak</td></tr><tr><td><b>You must specify a region</b></td><td>nincs megadva régió</td><td><code>export AWS_DEFAULT_REGION=us-east-1</code></td></tr><tr><td><b>a kimenet megáll, alul „:” vagy „(END)”</b></td><td>lapozó nyílt meg</td><td><b>q</b>, és előre: <code>export AWS_PAGER=''</code></td></tr><tr><td><b>ssh: Connection timed out</b></td><td>a 22-es port nincs nyitva, vagy a gépnek nincs nyilvános címe</td><td>3. blokk: PORTOK, GEP · 4. blokk: nyilvános alhálózat</td></tr><tr><td><b>ssh: Permission denied (publickey)</b></td><td>rossz felhasználónév vagy kulcs</td><td>Amazon Linux: <b>ec2-user</b>, Ubuntu: <b>ubuntu</b> · <code>-i ~/vizsga-kulcs.pem</code></td></tr><tr><td><b>UNPROTECTED PRIVATE KEY FILE</b></td><td>a kulcsot más is olvashatja</td><td><code>chmod 400 ~/vizsga-kulcs.pem</code></td></tr><tr><td><b>BucketAlreadyExists</b></td><td>ezt a nevet a világon már más használja</td><td>más TAROLO név</td></tr><tr><td><b>DependencyViolation</b></td><td>törlésnél: valami még használja</td><td>előbb a gépek és az elosztó, utána a hálózat (13. blokk)</td></tr><tr><td><b>VcpuLimitExceeded, InstanceLimitExceeded</b></td><td>túl sok gép fut (Learner Lab: egyszerre legfeljebb 9)</td><td>13. blokk: felesleges gépek törlése</td></tr><tr><td><b>InvalidKeyPair.NotFound</b></td><td>a kulcs másik régióban készült, vagy törölték</td><td><code>rm -f ~/vizsga-kulcs.pem</code>, utána a 4. blokk újra létrehozza</td></tr><tr><td><b>502 Bad Gateway, 503 az elosztó címén</b></td><td>a gépek még nem healthy állapotúak</td><td>várj 2-3 percet, vagy futtasd újra a 8. blokkot</td></tr><tr><td><b>MalformedPolicyDocument</b></td><td>hibás JSON: hiányzó idézőjel, vessző, zárójel</td><td>ellenőrzés: <code>echo '…' | python3 -m json.tool</code></td></tr></table></div>
+<h2 id="b15">15. MI MINEK FELEL MEG? AWS – AZURE – SAJÁT GÉP<a class="fel" href="#kereso">↑ kereső</a></h2>
+<div style="overflow-x:auto"><table class="t" style="width:100%"><tr><th>Mi?</th><th>AWS</th><th>Azure</th><th>Nálunk a laborban</th></tr><tr><td><b>virtuális gép</b></td><td>EC2</td><td>Virtual Machine</td><td>Hyper-V-gép</td></tr><tr><td><b>lemez</b></td><td>EBS</td><td>Managed Disk</td><td>.vhdx fájl</td></tr><tr><td><b>pillanatkép</b></td><td>EBS snapshot, AMI</td><td>Snapshot, Image</td><td>ellenőrzőpont</td></tr><tr><td><b>hálózat</b></td><td>VPC, subnet</td><td>Virtual Network (VNet), subnet</td><td>virtuális kapcsoló, alhálózat</td></tr><tr><td><b>tűzfal</b></td><td>Security Group</td><td>Network Security Group (NSG)</td><td>ufw, Windows tűzfal</td></tr><tr><td><b>fix nyilvános cím</b></td><td>Elastic IP</td><td>Public IP (static)</td><td>fix IP a szolgáltatótól</td></tr><tr><td><b>fájltároló</b></td><td>S3</td><td>Blob Storage</td><td>fájlszerver</td></tr><tr><td><b>megosztott mappa</b></td><td>EFS, FSx</td><td>Azure Files</td><td>Samba, SMB-megosztás</td></tr><tr><td><b>adatbázis</b></td><td>RDS</td><td>Azure SQL Database</td><td>SQL Server, MySQL</td></tr><tr><td><b>terheléselosztó</b></td><td>ELB (ALB)</td><td>Load Balancer, Application Gateway</td><td>külön eszköz vagy szerver</td></tr><tr><td><b>automatikus skálázás</b></td><td>Auto Scaling group</td><td>VM Scale Set</td><td>nincs</td></tr><tr><td><b>függvény</b></td><td>Lambda</td><td>Azure Functions</td><td>ütemezett szkript</td></tr><tr><td><b>konténer</b></td><td>ECS, EKS</td><td>Container Instances, AKS</td><td>Docker, Swarm</td></tr><tr><td><b>figyelés</b></td><td>CloudWatch</td><td>Azure Monitor</td><td>eseménynapló, teljesítményfigyelő</td></tr><tr><td><b>jogok</b></td><td>IAM</td><td>Microsoft Entra ID + RBAC</td><td>Active Directory</td></tr><tr><td><b>DNS</b></td><td>Route 53</td><td>Azure DNS</td><td>DNS-szerver</td></tr><tr><td><b>építés sablonból</b></td><td>CloudFormation</td><td>ARM, Bicep</td><td>szkript</td></tr><tr><td><b>összetartozó dolgok</b></td><td>címke (tag)</td><td>erőforráscsoport (resource group)</td><td>mappa</td></tr><tr><td><b>parancssor</b></td><td>aws, CloudShell</td><td>az, Az PowerShell, Cloud Shell</td><td>PowerShell, Bash</td></tr></table></div>
+<h3>Ha a vizsgán Azure lenne: gép, port, webszerver, adatok</h3><p>Azure Portal → Cloud Shell → <b>Bash</b>. Itt minden egy erőforráscsoportba kerül, a végén azt az egyet kell törölni: <code>az group delete --name vizsga --yes</code>.</p>
+<div class="blk S"><div class="lab"><span>AZURE CLOUD SHELL – gép létrehozása és adatai</span><button type="button">Másolás</button></div><pre>az group create --name vizsga --location westeurope --output table<span class="c">                     # erőforráscsoport: minden ebbe kerül</span>
+az vm create --resource-group vizsga --name web1 --image Ubuntu2404 --size Standard_B1s --admin-username azureuser --generate-ssh-keys --public-ip-sku Standard --output table
+az vm open-port --resource-group vizsga --name web1 --port 80 --output none<span class="c">                # tűzfal</span>
+az vm run-command invoke --resource-group vizsga --name web1 --command-id RunShellScript --scripts &#x27;apt-get update &amp;&amp; apt-get -y install apache2 &amp;&amp; hostname &amp;&amp; free -h&#x27; --query &#x27;value[0].message&#x27; --output tsv
+az vm list --resource-group vizsga --show-details --query &#x27;[].{Nev:name, Allapot:powerState, IP:publicIps}&#x27; --output table</pre></div>
+<p class="pr">Közösen kipróbálandó: az Azure-parancsokat még nem láttam lefutni.</p>
+<h2 id="b16">16. ELMÉLET RÖVIDEN<a class="fel" href="#kereso">↑ kereső</a></h2>
+<ul><li><b>Régió</b>: földrajzi hely (us-east-1). <b>Zóna (AZ)</b>: a régión belül egy vagy több külön adatközpont. Két zóna = ha az egyik kiesik, a másik megy.</li><li><b>IaaS</b>: gépet, lemezt, hálózatot kapsz, a rendszert te kezeled (EC2, Azure VM). <b>PaaS</b>: a rendszert a szolgáltató kezeli, te csak az alkalmazást, adatot (RDS, Azure App Service). <b>SaaS</b>: kész program (Microsoft 365, Gmail).</li><li><b>Megosztott felelősség</b>: az AWS felel a felhőért (épület, hardver, hálózat), te azért, amit beleteszel (adat, jogok, frissítés a gépen, tűzfalszabály).</li><li><b>Fizetés</b>: használat után. <b>On-Demand</b>: óradíj, kötöttség nélkül · <b>Savings Plan, Reserved</b>: 1–3 évre előre olcsóbb · <b>Spot</b>: legolcsóbb, de bármikor visszavehetik. A leállított gépért nem fizetsz, a lemezéért és a fix címéért igen.</li><li><b>Függőleges skálázás</b>: nagyobb gép. <b>Vízszintes skálázás</b>: több gép. <b>Magas rendelkezésre állás</b>: több zónában, terheléselosztóval.</li></ul>
+<p>Részletesen a saját jegyzeteidben: <a href="https://claude.ai/artifact/A6H1dt71JE5psLoCBR3LNo">1. modul</a> · <a href="https://claude.ai/artifact/772virBHfM9tc5W9S46yap">2. modul: árazás, számlázás</a> · <a href="https://claude.ai/artifact/TQ1e4uzySNYhGAT5dhMEQa">3. modul: régiók, zónák</a> · <a href="https://claude.ai/artifact/D6kUEBr7t9ETijG2dnTbjc">videók magyarul</a></p>
+<script>
+(function(){
+ function sor(l){var m=l.match(/^(.*?\S)(\s{2,}# .*)$/);function e(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}return m?e(m[1])+'<span class="c">'+e(m[2])+'</span>':e(l)}
+ document.querySelectorAll('.kap').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();
+  var v=b.nextElementSibling,t=v.textContent.replace(/\u00a0/g,' ').split('\n'),be=t[0].charAt(0)!=='#';
+  t=t.map(function(l){return be?'#'+l:l.replace(/^#/,'')});
+  v.innerHTML=t.map(sor).join('\n');b.classList.toggle('be',!be);v.classList.toggle('ki',be);
+  b.title=be?'Kikapcsolva - kattints, ha a feladat kéri':'Bekapcsolva - kattints, ha mégsem kell';
+ })});
+ document.querySelectorAll('.lab button').forEach(function(b){b.addEventListener('click',function(){
+  var p=b.closest('.blk').querySelector('pre').cloneNode(true);
+  p.querySelectorAll('.kap,.jel').forEach(function(x){x.remove()});p.querySelectorAll('br').forEach(function(x){x.replaceWith('\n')});
+  var t=p.textContent.replace(/\u00a0/g,' ');
+  function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}
+  function fb(){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()}
+  try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}
+ })});
+})();
+</script><script>(function(){var i=document.getElementById('ker');if(!i)return;var N=function(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')};
+var r=[].slice.call(document.querySelectorAll('.ker tbody tr')).map(function(t){return[t,N(t.getAttribute('data-k'))]});
+i.addEventListener('input',function(){var w=N(i.value).split(/\s+/).filter(Boolean);r.forEach(function(x){x[0].style.display=w.every(function(q){return x[1].indexOf(q)>=0})?'':'none'})})})();</script></body></html>

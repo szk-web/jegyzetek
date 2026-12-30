@@ -1,6 +1,10 @@
 # jegyzetek
 
-Rendszergazda vizsgafelkészülés – témakörönként (PowerShell, Bash, ...).
+Rendszergazda vizsgafelkészülés – témakörönként.
 
-- `powershell/` – PowerShell gyakorló feladatok és összefoglaló
-- `bash/` – ugyanazok a gyakorló feladatok Ubuntu Serveren (bash szkriptek, kérdés nélkül lefutnak)
+- `powershell/` – PowerShell gyakorló feladatok és témakörös összefoglaló (Windows Server 2025)
+- `bash/` – ugyanazok a gyakorló feladatok Ubuntu Serveren, témakörös összefoglaló (kérdés nélkül lefutó szkriptek)
+- `sql/` – SQL Server: témakörös összefoglaló, gyakorló adatbázisok, MySQL-eltérések
+- `aws/` – AWS parancssorból (Bash, AWS CLI): témakörös összefoglaló, szkriptek
+- `nyelvek.html` – PowerShell és Bash egymás mellett
+- `terv.html` – mi van még hátra a vizsgáig
