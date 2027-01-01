@@ -7,36 +7,49 @@
 <style>
 body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:30px auto;padding:0 16px;color:#1f2937;line-height:1.5}
 h1{font-size:26px;margin-bottom:4px}
+h2{font-size:20px;margin:34px 0 0}h2+.al{margin:4px 0 0}
 .al{color:#6b7280;margin-top:0}
-.temak{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:24px}
+.temak{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:14px}
 .tema{display:block;border:1px solid #e5e7eb;border-radius:10px;padding:16px 18px;text-decoration:none;color:#1f2937}
 a.tema:hover{border-color:#2563eb}
 .tema b{font-size:19px;color:#2563eb}
 .tema span{display:block;color:#6b7280;font-size:14px;margin-top:4px}
-.jel{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#dcfce7;color:#166534;margin-left:6px;vertical-align:middle}
-.hamar{background:#f3f4f6;color:#6b7280}
+.tema .jel{display:inline-block;margin-top:0;font-size:12px;padding:1px 8px;border-radius:10px;background:#dcfce7;color:#166534;margin-left:6px;vertical-align:middle}
+.tema .hamar{background:#f3f4f6;color:#6b7280}
 div.tema b{color:#6b7280}
 </style>
 </head>
 <body>
 <h1>Jegyzetek</h1>
-<p class="al">Rendszergazda vizsgafelkészülés – témakörönként: gyakorló feladatok megoldásai és összefoglalók</p>
+<p class="al">Rendszergazda vizsgafelkészülés</p>
 
+<h2>Tankönyvek: ebből tanuld az elméletet</h2>
+<p class="al">Sorban haladj rajtuk, és mindegyik után jöhet a kvíz. Az utolsó, a rövid, a vizsga előtti átnézésre való.</p>
 <div class="temak">
-<a class="tema" href="powershell/index.html"><b>PowerShell</b><span class="jel">kipróbálva</span><span>Windows Server, Active Directory, DNS, DHCP, megosztások, házirendek – gyakorló feladatok + témakörös összefoglaló</span></a>
-<a class="tema" href="bash/index.html"><b>Bash</b><span class="jel">kipróbálva</span><span>Linux parancssor: Ubuntu Server – a PowerShell-es gyakorló feladatok Linuxon, kérdés nélkül lefutó szkriptekkel</span></a>
-<a class="tema" href="sql/index.html"><b>SQL</b><span class="jel">új</span><span>SQL Server és MySQL (phpMyAdmin), egy kapcsolóval: kereső, kitölthető sablonok, 144 kész példa, gyakorló adatbázisok egy beillesztéssel</span></a>
-<a class="tema" href="aws/index.html"><b>AWS</b><span class="jel">új</span><span>Felhő parancssorból: hálózat, virtuális gép, lemez, S3, adatbázis, terheléselosztó, riasztás – kérdés nélkül lefutó Bash-szkriptek, AWS–Azure megfeleltetés</span></a>
-<a class="tema" href="nyelvek.html"><b>PowerShell és Bash egymás mellett</b><span class="jel">új</span><span>Ugyanaz a feladat két nyelven: változó, elágazás, ciklus, paraméter, szövegfeldolgozás, rendszeradatok, tipikus hibák – az írásbelihez is</span></a>
-<a class="tema" href="azure/osszefoglalo.html"><b>Azure</b><span class="jel">tartalék</span><span>Ha a felhős feladatot mégis az Azure-ban oldanád meg: ugyanaz a felépítés, ugyanazok a blokkok, mint az AWS-nél</span></a>
-<a class="tema" href="megoldas.html"><b>Megoldásom</b><span class="jel">új</span><span>A vizsgán leadandó megoldas.txt: a jegyzetekből egy gombbal gyűlik össze, feladatonként</span></a>
-<a class="tema" href="elmelet.html"><b>Vizsgaelmélet tankönyv</b><span class="jel">új</span><span>Az írásbeli mind az öt témája, ábrákkal: szoftverarchitektúra, shell, SQL, hálózat, virtualizáció és felhő. A kvíz minden kérdésére ott a válasz</span></a>
-<a class="tema" href="tankonyv/architektura.html"><b>Részletes tankönyv: Szoftverarchitektúra</b><span class="jel">új</span><span>Ugyanaz a téma alaposan, egy webáruház történetén végigvezetve: 24 fejezet ábrákkal, valódi beállításokkal és ellenőrző kérdésekkel. A hálózat és a virtualizáció is készül</span></a>
-<a class="tema" href="tankonyv/sql.html"><b>Részletes tankönyv: SQL</b><span class="jel">új</span><span>Az első SELECT-től a mentésig, 29 fejezet. A példák le vannak futtatva, alattuk a valódi eredmény. 20 megoldott feladat, hibaüzenetek, SQL Server – MySQL szótár, letölthető gyakorló adatbázis</span></a>
-<a class="tema" href="kviz.html"><b>Elmélet – kvíz</b><span class="jel">frissült</span><span>Az írásbelihez, fejből: 235 kérdés magyarázattal mind az öt témából, és teljes, 40 kérdéses teszt 90 perccel. Amit elrontasz, azt újra megkérdezi</span></a>
-<a class="tema" href="probavizsga/index.html"><b>Próbavizsgák</b><span class="jel">mind az 5 kész</span><span>Olyan, mint a gyakorlati vizsga: 5 feladat, 180 perces óra, 100 pont. Utána megoldás és pontozó</span></a>
-<a class="tema" href="terv.html"><b>Terv</b><span class="jel">frissül</span><span>Mi van még hátra a vizsgáig: próbák, gyakorló feladatok, mennyi idő</span></a>
-<a class="tema" href="vizsganap.html"><b>Vizsganap</b><span class="jel">új</span><span>Ellenőrző lista: mit vigyél, hogyan készül a leadandó txt, és mire ne kattints közben</span></a>
+<a class="tema" href="tankonyv/architektura.html"><b>1. Szoftverarchitektúra</b><span class="jel">új</span><span>Egy webáruház története az első géptől a nagy rendszerig: rétegek, webszerverek, API, mentés, CI/CD, ITIL, biztonság. 24 fejezet</span></a>
+<a class="tema" href="tankonyv/linux.html"><b>2. Shell: Linux</b><span class="jel">új</span><span>Ubuntu Server és Bash: fájlok, jogok, felhasználók, hálózat, szolgáltatások, szkriptek. 25 fejezet</span></a>
+<a class="tema" href="tankonyv/powershell.html"><b>3. Shell: PowerShell</b><span class="jel">új</span><span>Az első parancstól az önműködő szkriptig: objektumok, változók, ciklusok, függvények, Active Directory, hálózat</span></a>
+<a class="tema" href="tankonyv/sql.html"><b>4. SQL</b><span class="jel">új</span><span>Az első SELECT-től a mentésig. A példák alatt a valódi eredmény áll. 29 fejezet, 20 megoldott feladat, letölthető gyakorló adatbázis</span></a>
+<div class="tema"><b>5. Hálózat</b><span class="jel hamar">készül</span><span>Rétegek, IP-számolás, switch, útválasztás, DNS, DHCP, wifi, tűzfal, hibakeresés</span></div>
+<div class="tema"><b>6. Virtualizáció, konténer, felhő</b><span class="jel hamar">készül</span><span>Hyper-V, VirtualBox, VMware, Docker, AWS és Azure</span></div>
+<a class="tema" href="elmelet.html"><b>Vizsgaelmélet (rövid)</b><span>Mind az öt téma röviden, átnézésre. A kvíz minden kérdésére ott a válasz</span></a>
+</div>
+<h2>Jegyzetek: ezekkel oldod meg a gyakorlati feladatokat</h2>
+<div class="temak">
+<a class="tema" href="powershell/index.html"><b>PowerShell</b><span class="jel">kipróbálva</span><span>Windows Server, Active Directory, DNS, DHCP, megosztások, házirendek: gyakorló feladatok és témakörös összefoglaló</span></a>
+<a class="tema" href="bash/index.html"><b>Bash</b><span class="jel">kipróbálva</span><span>Ubuntu Server: ugyanazok a gyakorló feladatok Linuxon, kérdés nélkül lefutó szkriptekkel</span></a>
+<a class="tema" href="sql/index.html"><b>SQL</b><span class="jel">kipróbálva</span><span>SQL Server és MySQL, egy kapcsolóval: kereső, kitölthető sablonok, kész példák, gyakorló adatbázisok</span></a>
+<a class="tema" href="aws/index.html"><b>AWS</b><span class="jel">kipróbálva</span><span>Felhő parancssorból: hálózat, virtuális gép, lemez, S3, adatbázis, terheléselosztó, riasztás</span></a>
+<a class="tema" href="azure/osszefoglalo.html"><b>Azure</b><span class="jel">tartalék</span><span>Ha a felhős feladatot mégis az Azure-ban oldanád meg</span></a>
+<a class="tema" href="nyelvek.html"><b>PowerShell és Bash egymás mellett</b><span>Ugyanaz a feladat két nyelven: változó, elágazás, ciklus, szövegfeldolgozás, rendszeradatok</span></a>
+</div>
+<h2>Gyakorlás és vizsga</h2>
+<div class="temak">
+<a class="tema" href="terv.html"><b>Terv</b><span class="jel">frissült</span><span>Mit mikor tanulj a vizsgáig</span></a>
+<a class="tema" href="kviz.html"><b>Kvíz</b><span>235 kérdés magyarázattal, és teljes, 40 kérdéses teszt 90 perccel. Amit elrontasz, azt újra megkérdezi</span></a>
+<a class="tema" href="probavizsga/index.html"><b>Próbavizsgák</b><span class="jel">mind az 5 kész</span><span>5 feladat, 180 perces óra, 100 pont. Utána megoldás és pontozó</span></a>
+<a class="tema" href="megoldas.html"><b>Megoldásom</b><span>A leadandó megoldas.txt: a jegyzetekből egy gombbal gyűlik össze, feladatonként</span></a>
+<a class="tema" href="vizsganap.html"><b>Vizsganap</b><span>Ellenőrző lista: mit vigyél, hogyan készül a txt, és mire ne kattints közben</span></a>
 </div>
 </body>
 </html>
