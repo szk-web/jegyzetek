@@ -25,7 +25,7 @@ table.t{border-collapse:collapse;margin:8px 0;font-size:14px}
 table.t td,table.t th{border:1px solid #d7dbe0;padding:4px 10px;text-align:left;vertical-align:top}
 table.t th{background:#f1f3f6}
 code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4px;border-radius:3px}
-</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">Bash tartalomjegyzék</a></div>
+</style><style id="jelek">*{font-variant-ligatures:none!important}</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">Bash tartalomjegyzék</a></div>
 <h1>GYAKFELADAT 9 (LINUX) – KÉT KÁRTYÁS ÚTVÁLASZTÓ (NAT), DHCP FOGLALÁSSAL, JELSZÓHÁZIREND</h1>
 <p>A Windowsos 9. feladat Ubuntu Serveren. Szkriptek: 1_halozat_nat, 2_dns_dhcp, 3_biztonsag (szerver) · 4_kliens_teszt (kliens) · 5_ellenorzes (szerver).</p>
 <p>A végén: <b>gw-dc-01</b> két kártyával (külső: DHCP az internet felé, belső: 172.20.0.1/24), NAT a 172.20.0.0/24 hálónak · DNS: <b>biztonsag.local</b> · DHCP .50–.150, kizárás .100–.110, foglalás .60 a nyomtatónak · jelszó: legalább 10 karakter, összetett, 5 régi nem használható · 3 hiba után 15 perc zárolás · <b>sec_admin</b> csak a belső hálóról léphet be · <b>kliens-sec</b> DHCP-vel, az internet a szerveren át.</p>

@@ -145,6 +145,7 @@ footer{margin-top:60px;color:var(--muted);font-size:14px;border-top:1px solid va
   a{text-decoration:none}
 }
 
+*{font-variant-ligatures:none!important}
 .vissza{font-family:var(--f-display);font-size:14px;display:inline-block;margin-bottom:6px}
 nav.toc .rc{font-weight:800;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--pink);margin:14px 8px 4px}
 .resz{margin:60px 0 0;border-radius:16px;padding:20px 24px;color:#fff;background:linear-gradient(120deg,var(--pink),var(--lila))}
@@ -154,7 +155,7 @@ nav.toc .rc{font-weight:800;font-size:12.5px;letter-spacing:.05em;text-transform
 .ell{border:1.5px solid var(--lila-soft);border-radius:12px;padding:4px 18px 10px;margin:28px 0 8px;background:var(--paper)}.ell h4{margin:12px 0 0;color:var(--ink);font-size:19px}
 mark code{background:none;padding:0 2px}
 .kis{font-size:14.5px;color:var(--muted);margin:2px 0 8px}
-.ell details{border-top:1px solid var(--rule);padding:9px 0}.ell summary{cursor:pointer;font-weight:600;line-height:1.45}.ell summary:focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-radius:4px}
+.ell details{border-top:1px solid var(--rule);padding:9px 0}.ell summary{overflow-wrap:anywhere;cursor:pointer;font-weight:600;line-height:1.45}.ell summary:focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-radius:4px}
 .ell details p{margin:6px 0 2px 18px;color:#1c6b45}
 .bov{font-size:14px;font-weight:500;margin-left:8px;white-space:nowrap}
 .kv{margin:22px 0 0}.kv a,.gomb{display:inline-block;font-family:var(--f-display);font-weight:700;font-size:16px;background:var(--lila);color:#fff;text-decoration:none;border-radius:10px;padding:10px 18px}
@@ -163,7 +164,7 @@ strong.k{font-weight:600}td strong.k{white-space:normal}
 @media(max-width:640px){figure svg{min-width:620px}h2{display:block}h2 .num{display:inline-block;margin:0 0 8px}.tw table{font-size:14.5px}}
 @media print{.magy h4{break-after:avoid;margin-top:12px}.magy section{break-inside:avoid;margin-bottom:8px}.ell{columns:2;column-gap:22px;column-rule:1px solid #eadff6}.ell h4,.ell .kis{column-span:all}.ell h4{margin-bottom:6px!important}.ell details{break-inside:avoid}}
 @media print{.vissza,.kv,.bov,.ell .kis{display:none}.resz{break-before:page;break-after:avoid;margin:0;padding:14px 20px}.resz+section.chapter{break-before:auto;padding-top:14px}html,body,main,.col{background:#fff!important}.ell{break-inside:auto;padding:2px 14px 8px}.ell h4,.ell .kis{break-after:avoid}.tw,.code{break-inside:avoid}h3{break-after:avoid}.print-toc .trc{break-after:avoid;break-inside:avoid}.ell{margin:16px 0 0}.ell details{padding:3px 0;break-inside:avoid}.ell summary{line-height:1.35}.ell details p{line-height:1.4}td,th{padding-top:5px!important;padding-bottom:5px!important}h3{margin-top:20px!important}.box{margin:12px 0!important}figure{margin:12px 0!important}.ell summary{list-style:none}.ell details p{margin:2px 0 0 12px}figure{overflow:visible;padding:10px}figure svg{min-width:0;max-height:88mm}.resz a{display:none}.tw:has(tr:nth-child(16)){break-inside:auto}tr,ol.steps>li{break-inside:avoid}.print-toc{break-after:auto}.print-toc ol{columns:3;column-gap:20px;font-size:8.8pt}.print-toc ol>li{margin:0 0 7px}.print-toc ul{font-size:7.6pt;line-height:1.28;margin:1px 0 0 22px}.bev{break-before:auto!important;padding-top:20px}}
-</style></head>
+</style><style id="jelek">*{font-variant-ligatures:none!important}</style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ny" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker><marker id="nyv" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M10 0L0 5L10 10z" fill="context-stroke"/></marker></defs></svg>
 <button class="menu-btn" id="menuBtn" aria-controls="toc" aria-expanded="false">Tartalom</button>
@@ -529,15 +530,15 @@ New-Website -Name viragbolt -Port 80 -HostHeader viragbolt.example -PhysicalPath
 <figure><svg viewBox="0 0 720 130" role="img" aria-label="A Java-forrást a javac bájtkódra fordítja, ezt bármelyik gépen a JVM futtatja"><g class="d" data-w="140"><rect x="14" y="30" width="140" height="62" rx="10" fill="#e3effb" stroke="#2a78c8" stroke-width="2"/><text x="84.0" y="57.5" text-anchor="middle" font-size="15" font-weight="700" fill="#2a2233">Virag.java</text><text x="84.0" y="79.3" text-anchor="middle" font-size="12.5" fill="#2a2233">forráskód</text></g><line x1="156" y1="61" x2="218" y2="61" stroke="#6c6178" stroke-width="2" marker-end="url(#ny)"/><text x="187" y="50" text-anchor="middle" font-size="13" fill="#2a2233" class="mo">javac</text><g class="d" data-w="140"><rect x="220" y="30" width="140" height="62" rx="10" fill="#fcf2d2" stroke="#d9a61c" stroke-width="2"/><text x="290.0" y="57.5" text-anchor="middle" font-size="15" font-weight="700" fill="#2a2233">Virag.class</text><text x="290.0" y="79.3" text-anchor="middle" font-size="12.5" fill="#2a2233">bájtkód</text></g><line x1="362" y1="61" x2="424" y2="61" stroke="#6c6178" stroke-width="2" marker-end="url(#ny)"/><g class="d" data-w="130"><rect x="426" y="30" width="130" height="62" rx="10" fill="#e0f3e8" stroke="#25935f" stroke-width="2"/><text x="491.0" y="57.5" text-anchor="middle" font-size="15" font-weight="700" fill="#2a2233">JVM</text><text x="491.0" y="79.3" text-anchor="middle" font-size="12.5" fill="#2a2233">futtatja</text></g><line x1="558" y1="50" x2="610" y2="34" stroke="#6c6178" stroke-width="2" marker-end="url(#ny)"/><line x1="558" y1="74" x2="610" y2="92" stroke="#6c6178" stroke-width="2" marker-end="url(#ny)"/><text x="660" y="38" text-anchor="middle" font-size="14" fill="#2a2233">Linux</text><text x="660" y="97" text-anchor="middle" font-size="14" fill="#2a2233">Windows</text></svg><figcaption>Egyszer fordítod le, és bárhol fut, ahol van JVM.</figcaption></figure>
 <div class="magy"><section><h4>JVM (Java Virtual Machine): a képzeletbeli gép</h4><p>A Java-program nem a te processzorodnak szól, hanem egy képzeletbeli gépnek. Ezt a gépet játssza el a JVM. <mark>Ezért fut ugyanaz a program Windowson és Linuxon is</mark>: mindkettőre van JVM.</p></section><section><h4>JRE (Java Runtime Environment): a lejátszó</h4><p>A JVM és a hozzá tartozó könyvtárak együtt. <mark>Futtatni ennyi elég.</mark> Mint a filmnézéshez a lejátszó.</p></section><section><h4>JDK (Java Development Kit): a stúdió</h4><p>A JRE és mellé a fejlesztőeszközök, például a <code>javac</code>, ami a forráskódból futtatható programot készít. <mark>Ezzel írni is lehet, nem csak futtatni.</mark> Mint a filmhez a kamera és a vágóprogram is.</p></section><section><h4>.jar, .war, .ear: három csomag</h4><p>Mindhárom valójában egy ZIP-fájl. A <strong class="k">.jar</strong> egy könyvtár vagy egy önállóan elinduló program. A <strong class="k">.war</strong> egy <mark>webalkalmazás, ezt kapja a Tomcat</mark>. Az <strong class="k">.ear</strong> egy egész vállalati rendszer, benne több .war és .jar.</p></section></div>
 <p>Az <strong class="k">Apache Tomcat</strong> servleteket és JSP-oldalakat futtat, a legtöbb Java-webalkalmazáshoz ez elég. A teljes Jakarta EE-hez, például EJB-hez, nagyobb szerver kell: <strong class="k">WildFly</strong>, <strong class="k">GlassFish</strong>, <strong class="k">WebLogic</strong>, <strong class="k">WebSphere</strong>.</p>
-<div class="code file"><div class="code-title">Tomcat telepítése Ubuntun</div><pre tabindex="0"><code>apt install -y tomcat10<span class="c-com">                    # a Javát is felteszi</span>
+<div class="code file"><div class="code-title">Tomcat telepítése Ubuntun</div><pre tabindex="0"><code>apt install -y tomcat10<span class="c-com">                      # a Javát is felteszi</span>
 systemctl enable --now tomcat10
-curl -I http://localhost:8080<span class="c-com">              # alapból a 8080-as porton figyel</span>
+curl -I http://localhost:8080<span class="c-com">                # alapból a 8080-as porton figyel</span>
 <span class="t-out">HTTP/1.1 200</span>
-cp viragbolt.war /var/lib/tomcat10/webapps/<span class="c-com">   # telepítés: bemásolod, és magától kicsomagolja</span>
-curl http://localhost:8080/viragbolt/<span class="c-com">      # a cím a fájl nevéből lesz</span></code></pre></div>
+cp viragbolt.war /var/lib/tomcat10/webapps/<span class="c-com">  # telepítés: bemásolod, és magától kicsomagolja</span>
+curl http://localhost:8080/viragbolt/<span class="c-com">        # a cím a fájl nevéből lesz</span></code></pre></div>
 <div class="tw"><table><thead><tr><th>Mappa</th><th>Mi van benne?</th></tr></thead><tbody><tr><td><code>/var/lib/tomcat10/webapps</code></td><td><mark>ide kerülnek a .war fájlok</mark></td></tr><tr><td><code>/etc/tomcat10</code></td><td>beállítások: <code>server.xml</code> (portok), <code>tomcat-users.xml</code> (felhasználók)</td></tr><tr><td><code>/var/log/tomcat10</code></td><td>naplók, a legfontosabb a <code>catalina.out</code></td></tr><tr><td><code>/etc/default/tomcat10</code></td><td>itt állítod a memóriát</td></tr></tbody></table></div>
 <p>Ha az alkalmazás <strong class="k">OutOfMemoryError</strong> hibával leáll, elfogyott a memóriája, a <strong class="k">heap</strong>. Több memóriát így kap:</p>
-<div class="code file"><div class="code-title">/etc/default/tomcat10</div><pre tabindex="0"><code>JAVA_OPTS="-Djava.awt.headless=true -Xms512m -Xmx2g"<span class="c-com">     # induláskor 512 MB, legfeljebb 2 GB</span></code></pre></div>
+<div class="code file"><div class="code-title">/etc/default/tomcat10</div><pre tabindex="0"><code>JAVA_OPTS="-Djava.awt.headless=true -Xms512m -Xmx2g"<span class="c-com">  # induláskor 512 MB, legfeljebb 2 GB</span></code></pre></div>
 <ul><li><strong class="k">-Xms</strong>: induló méret (s mint start).</li><li><strong class="k">-Xmx</strong>: <mark>a legnagyobb méret</mark> (x mint maximum).</li><li>Az <code>-Xmx</code> ne legyen nagyobb a gép memóriájánál, mert akkor lemezre kezd írni, és belassul.</li></ul>
 <p>A Java magától takarítja a már nem használt objektumokat. Ez a <strong class="k">szemétgyűjtés</strong> (garbage collection). Ha kevés a memória, folyton takarít, és lassú lesz.</p>
 <h3 id="dotnet">.NET</h3>
@@ -565,7 +566,7 @@ WantedBy=multi-user.target</code></pre></div>
 <p>A PHP-t kétféleképpen lehet a webszerver mellé tenni:</p>
 <div class="magy"><section><h4>mod_php: a webszerveren belül</h4><p>A PHP az Apache része lesz, egy modul. Egyszerű, nincs vele dolog. Cserébe <mark>minden oldal ugyanazzal a felhasználóval fut</mark>, és a PHP akkor is ott ül a memóriában, amikor csak egy képet kérnek.</p></section><section><h4>PHP-FPM: külön program</h4><p>A PHP külön fut, saját folyamatokkal. A webszerver átadja neki a <code>.php</code> fájlokat a <strong class="k">FastCGI</strong> nevű nyelven, és visszakapja a kész oldalt. <mark>Apache-csal és Nginxszel is megy</mark>, gyorsabb, és minden weboldal külön felhasználót kaphat.</p></section></div>
 <div class="code file"><div class="code-title">PHP az Nginx alatt</div><pre tabindex="0"><code>apt install -y nginx php-fpm php-mysql
-ls /run/php/<span class="c-com">                               # itt várja a PHP-FPM a kéréseket (verziószámos neve is van)</span>
+ls /run/php/<span class="c-com">  # itt várja a PHP-FPM a kéréseket (verziószámos neve is van)</span>
 <span class="t-out">php-fpm.sock</span></code></pre></div>
 <div class="code file"><div class="code-title">Ez kerül az Nginx server blokkjába</div><pre tabindex="0"><code>location ~ \.php$ {
     include snippets/fastcgi-php.conf;
@@ -649,10 +650,10 @@ szinek:
 <div class="tw"><table><thead><tr><th></th><th>4. réteg (L4)</th><th>7. réteg (L7)</th></tr></thead><tbody><tr><td>Mit lát?</td><td>IP-címet és portot</td><td>a teljes HTTP-kérést: cím, fejléc, süti</td></tr><tr><td>Mit tud?</td><td>nagyon gyors, bármilyen TCP-forgalomra jó</td><td>útvonal szerint oszthat: <code>/api</code> ide, <code>/kepek</code> oda</td></tr><tr><td>AWS-ben</td><td>Network Load Balancer</td><td>Application Load Balancer</td></tr><tr><td>Azure-ban</td><td>Load Balancer</td><td>Application Gateway</td></tr></tbody></table></div>
 <h3 id="nginx-lb">Terheléselosztó Nginxszel</h3>
 <div class="code file"><div class="code-title">/etc/nginx/sites-available/viragbolt</div><pre tabindex="0"><code>upstream viragbolt {
-    least_conn;<span class="c-com">                            # ha ez a sor nincs itt: round robin</span>
+    least_conn;<span class="c-com">                    # ha ez a sor nincs itt: round robin</span>
     server 10.0.0.11:8080;
     server 10.0.0.12:8080;
-    server 10.0.0.13:8080 backup;<span class="c-com">          # csak akkor kap kérést, ha a többi kiesett</span>
+    server 10.0.0.13:8080 backup;<span class="c-com">  # csak akkor kap kérést, ha a többi kiesett</span>
 }
 server {
     listen 80;
@@ -660,7 +661,7 @@ server {
     location / {
         proxy_pass http://viragbolt;
         proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;<span class="c-com">   # az eredeti kliens címe</span>
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;<span class="c-com">  # az eredeti kliens címe</span>
     }
 }</code></pre></div>
 <div class="box miert"><b class="lbl">Miért kell az X-Forwarded-For?</b><p>Nélküle az alkalmazás naplójában minden kérés a terheléselosztó címéről érkezne, és nem tudnád, ki volt a vevő.</p></div>
@@ -1030,8 +1031,8 @@ jobs:
 <div class="magy"><section><h4>SQL-injekció</h4><p><mark>A beírt szöveg SQL-parancsként fut le.</mark> A támadó a név mezőbe nem nevet ír, hanem egy darab SQL-t, és a gondatlanul megírt program végrehajtja. Védelem: paraméterezett lekérdezés, és olyan adatbázis-felhasználó, akinek csak kevés joga van.</p></section><section><h4>XSS (cross-site scripting)</h4><p>A támadó egy hozzászólásba szkriptet ír. <mark>Ez a többi látogató böngészőjében fut le</mark>, és elküldheti neki a sütijüket. Védelem: a beírt szöveget megjelenítés előtt ártalmatlanítani kell.</p></section><section><h4>CSRF (cross-site request forgery)</h4><p>Be vagy lépve a bankodba, és közben megnyitsz egy másik oldalt. <mark>Az a te belépéseddel, a te nevedben küld el egy kérést a banknak.</mark> Védelem: minden űrlapban legyen egy egyszer használható, titkos azonosító, amit az idegen oldal nem ismer.</p></section><section><h4>Próbálgatás (brute force)</h4><p>Egy program végigpróbálja a jelszavakat, másodpercenként sokat. Védelem: néhány rossz próba után zárolás vagy várakozás, MFA, és szerveren a <code>fail2ban</code>, ami kitiltja a próbálkozó címét.</p></section><section><h4>DDoS, túlterheléses támadás</h4><p>Több ezer feltört gép egyszerre kéri az oldalt, és <mark>az igazi vevők nem férnek be</mark>. Mintha ezren beállnának egy kis boltba úgy, hogy nem vesznek semmit. Védelem: CDN, forgalomszűrés, korlátozás.</p></section><section><h4>Közbeékelődés (man-in-the-middle)</h4><p>Valaki <mark>két beszélgető közé áll</mark>, és olvassa vagy átírja, amit egymásnak küldenek. Nyilvános wifin különösen könnyű. Védelem: HTTPS, VPN.</p></section></div>
 <p>Kettőt érdemes közelebbről is megnézni, mert ezeket kérdezik a legtöbbször.</p>
 <p><strong class="k">SQL-injekció lépésről lépésre.</strong> A keresőoldal úgy rakja össze a parancsot, hogy a beírt nevet két aposztróf közé illeszti. Ha valaki név helyett ezt írja be: <code>x' OR 1=1 --</code>, akkor egészen más parancs lesz belőle:</p>
-<div class="code file"><div class="code-title">Amit a programozó elképzelt, és ami végül lefut</div><pre tabindex="0"><code>SELECT * FROM vevo WHERE nev = 'Anna'<span class="c-com">              # ezt várta</span>
-SELECT * FROM vevo WHERE nev = 'x' OR 1=1 --'<span class="c-com">      # ez lett belőle: az 1=1 mindig igaz, az összes vevő kijön</span></code></pre></div>
+<div class="code file"><div class="code-title">Amit a programozó elképzelt, és ami végül lefut</div><pre tabindex="0"><code>SELECT * FROM vevo WHERE nev = 'Anna'<span class="c-com">  # ezt várta</span>
+SELECT * FROM vevo WHERE nev = 'x' OR 1=1 --'<span class="c-com">  # ez lett belőle: az 1=1 mindig igaz, az összes vevő kijön</span></code></pre></div>
 <p>A <strong class="k">paraméterezett lekérdezés</strong> azért véd, mert a parancs és az adat külön utazik. A szerver tudja, hogy amit beírtál, az csak adat, és sosem futtatja le.</p>
 <p><strong class="k">XSS lépésről lépésre.</strong> Valaki a termék alá nem véleményt ír, hanem egy <code>&lt;script&gt;…&lt;/script&gt;</code> részt. Ha az oldal ezt változtatás nélkül kiteszi, akkor <mark>minden látogató böngészője lefuttatja</mark>, és elküldheti a belépési sütijüket a támadónak. Ezért kell megjelenítés előtt ártalmatlanítani: a <code>&lt;</code> jelből <code>&amp;lt;</code> lesz, így csak szövegként látszik. A <code>HttpOnly</code> jelzésű sütit ráadásul a szkript el sem éri.</p>
 <div class="box hiba"><b class="lbl">Ne keverd össze</b><p>Az <strong class="k">SQL-injekció</strong> a szervert és az adatbázist támadja. Az <strong class="k">XSS</strong> a többi látogató böngészőjét.</p></div>

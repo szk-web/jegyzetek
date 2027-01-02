@@ -16,7 +16,7 @@ pre{margin:0;padding:10px 12px;font:13px/1.45 Consolas,'Cascadia Mono',monospace
 .legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid #d7dbe0;border-radius:6px}
 .legend span{font:600 13px Consolas,monospace}
 @media print{.lab button{display:none} h2{break-after:avoid} .blk{break-inside:auto}}
-</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">PowerShell tartalomjegyzék</a></div>
+</style><style id="jelek">*{font-variant-ligatures:none!important}</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">PowerShell tartalomjegyzék</a></div>
 <h1>GYAKFELADAT 9 – KÉT HÁLÓZATOS NAT ÚTVÁLASZTÁS, DHCP FOGLALÁS, JELSZÓHÁZIREND</h1>
 <p>Négy szkript a <b>C:\SZK-dátum</b> munkamappába: <b>1_halozat_nat.ps1</b>, <b>2_ad_biztonsag.ps1</b>, <b>3_dhcp_foglalas.ps1</b> (szerver), <b>4_kliens_teszt.ps1</b> (kliens).</p>
 <p>A végén: <b>GW-DC-01</b> két kártyával (Kulso_HALO: DHCP az internet felé, Belso_HALO: 172.20.0.1/24), NAT a 172.20.0.0/24 hálózatnak · tartomány biztonsag.local (BIZTONSAG) szigorú jelszó- és zárolási házirenddel · Rendszergazdak OU, sec_admin csak a KLIENS-SEC gépre léphet be · DHCP .50–.150, kizárás .100–.110, foglalás .60 a nyomtatónak · <b>KLIENS-SEC</b> DHCP-vel, a tartományban, porttesztek + internet.</p>

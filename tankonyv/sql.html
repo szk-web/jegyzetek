@@ -145,6 +145,7 @@ footer{margin-top:60px;color:var(--muted);font-size:14px;border-top:1px solid va
   a{text-decoration:none}
 }
 
+*{font-variant-ligatures:none!important}
 .vissza{font-family:var(--f-display);font-size:14px;display:inline-block;margin-bottom:6px}
 nav.toc .rc{font-weight:800;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--pink);margin:14px 8px 4px}
 .resz{margin:60px 0 0;border-radius:16px;padding:20px 24px;color:#fff;background:linear-gradient(120deg,var(--pink),var(--lila))}
@@ -154,7 +155,7 @@ nav.toc .rc{font-weight:800;font-size:12.5px;letter-spacing:.05em;text-transform
 .ell{border:1.5px solid var(--lila-soft);border-radius:12px;padding:4px 18px 10px;margin:28px 0 8px;background:var(--paper)}.ell h4{margin:12px 0 0;color:var(--ink);font-size:19px}
 mark code{background:none;padding:0 2px}
 .kis{font-size:14.5px;color:var(--muted);margin:2px 0 8px}
-.ell details{border-top:1px solid var(--rule);padding:9px 0}.ell summary{cursor:pointer;font-weight:600;line-height:1.45}.ell summary:focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-radius:4px}
+.ell details{border-top:1px solid var(--rule);padding:9px 0}.ell summary{overflow-wrap:anywhere;cursor:pointer;font-weight:600;line-height:1.45}.ell summary:focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-radius:4px}
 .ell details p{margin:6px 0 2px 18px;color:#1c6b45}
 .bov{font-size:14px;font-weight:500;margin-left:8px;white-space:nowrap}
 .kv{margin:22px 0 0}.kv a,.gomb{display:inline-block;font-family:var(--f-display);font-weight:700;font-size:16px;background:var(--lila);color:#fff;text-decoration:none;border-radius:10px;padding:10px 18px}
@@ -171,7 +172,7 @@ strong.k{font-weight:600}td strong.k{white-space:normal}
 .erg{overflow-x:auto}.er table{margin:0;width:auto;font-family:var(--f-mono);font-size:13.5px}.er th,.er td{padding:4px 18px 4px 14px;white-space:nowrap}.er .r{text-align:right}.er td i{color:#a89bb5}
 .code.sq:has(+.er){margin-bottom:10px;border-radius:10px 10px 0 0}.tn2{margin:20px 0 10px}.tn2+.er{margin-top:0;border-top:1px solid var(--rule);border-radius:10px}
 @media print{.tn2+.er{break-inside:avoid}.tn2{break-after:avoid}.fel{padding:8px 12px;break-inside:auto}.fel summary{list-style:none;break-after:avoid}.pld{break-inside:avoid}.er{margin:-10px 0 12px}.er table{font-size:8pt}.er th,.er td{padding:2px 12px 2px 10px!important}.ert{font-size:8.4pt;padding:3px 10px}.sq .kw{font-weight:400}}
-</style></head>
+</style><style id="jelek">*{font-variant-ligatures:none!important}</style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ny" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker><marker id="nyv" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M10 0L0 5L10 10z" fill="context-stroke"/></marker></defs></svg>
 <button class="menu-btn" id="menuBtn" aria-controls="toc" aria-expanded="false">Tartalom</button>
@@ -1334,9 +1335,9 @@ atlag <span class="kw">AS</span> (
 <div class="box hiba"><b class="lbl">Árva felhasználó (orphaned user)</b><p>Átviszel egy adatbázist másik szerverre mentésből. A user vele megy, mert az adatbázisban van, a login viszont a régi szerveren maradt. A user gazda nélkül marad, és nem tud belépni. Megoldás: hozd létre a logint az új szerveren, aztán kösd össze: <code>ALTER USER anna WITH LOGIN = anna;</code>.</p></div>
 <h3 id="injekcio">SQL-injekció: a legismertebb támadás</h3>
 <p>A webáruház keresője így rakja össze a parancsot: a szöveg közepére beteszi, amit a látogató beírt. A rendes látogató annyit ír: <code>rózsa</code>. A támadó ezt:</p>
-<div class="code file"><div class="code-title">Mi lesz belőle?</div><pre tabindex="0"><code>SELECT * FROM termek WHERE nev = 'rózsa';<span class="c-com">                        -- ezt várta a programozó</span>
-SELECT * FROM termek WHERE nev = 'x' OR 1=1;<span class="c-com">                    -- x' OR 1=1  : minden sort visszaad</span>
-SELECT * FROM termek WHERE nev = 'x'; DROP TABLE vevo;<span class="c-com">          -- x'; DROP TABLE vevo;  : töröl</span></code></pre></div>
+<div class="code file"><div class="code-title">Mi lesz belőle?</div><pre tabindex="0"><code>SELECT * FROM termek WHERE nev = 'rózsa';<span class="c-com">               -- ezt várta a programozó</span>
+SELECT * FROM termek WHERE nev = 'x' OR 1=1;<span class="c-com">            -- x' OR 1=1  : minden sort visszaad</span>
+SELECT * FROM termek WHERE nev = 'x'; DROP TABLE vevo;<span class="c-com">  -- x'; DROP TABLE vevo;  : töröl</span></code></pre></div>
 <p>A hiba oka: <mark>az adat és a parancs összekeveredett</mark>. A védelem:</p>
 <ol class="steps"><li><strong class="k">Paraméterezett lekérdezés.</strong> A parancs és az adat külön utazik, így a beírt szövegből sosem lesz parancs. Ez a legfontosabb!</li><li><strong class="k">Legkisebb jogosultság.</strong> A webáruház felhasználója ne tudjon táblát törölni. Ha mégis bejutnak, kisebb a kár.</li><li><strong class="k">Ellenőrzés.</strong> Ahol számot vársz, ott csak számot fogadj el.</li><li><strong class="k">Ne mutass részletes hibaüzenetet</strong> a látogatónak, mert elárulja a táblák nevét.</li></ol>
 <div class="code file sq"><div class="code-title">Paraméterezett lekérdezés · SQL Server</div><pre tabindex="0"><code><span class="kw">EXEC</span> sp_executesql
@@ -1424,7 +1425,7 @@ Start-Service SQLBrowser</code></pre></div>
 <p>Frissen telepített Express más gépről nem érhető el. Ennek három oka lehet, és mindhármat rendbe kell tenni:</p>
 <ol class="steps"><li><strong class="k">TCP/IP bekapcsolása:</strong> SQL Server Configuration Manager → Network Configuration → Protocols → TCP/IP → Enable. Ugyanitt az IPAll résznél állíts be fix portot: 1433.</li><li><strong class="k">Szolgáltatás újraindítása</strong>, mert csak utána lép életbe.</li><li><strong class="k">Tűzfal:</strong> engedd be a portot.</li><li><strong class="k">Próba</strong> a másik gépről.</li></ol>
 <div class="code file"><div class="code-title">Tűzfal és próba</div><pre tabindex="0"><code>New-NetFirewallRule -DisplayName "SQL Server" -Direction Inbound -Protocol TCP -LocalPort 1433 -Action Allow
-Test-NetConnection SZERVER -Port 1433<span class="c-com">                    # a kliensről: TcpTestSucceeded : True</span></code></pre></div>
+Test-NetConnection SZERVER -Port 1433<span class="c-com">  # a kliensről: TcpTestSucceeded : True</span></code></pre></div>
 <h3 id="rendszer-db">Rendszeradatbázisok</h3>
 <p>Telepítés után már van négy adatbázis a szerveren, pedig te még egyet sem hoztál létre. Ezeket a szerver magának tartja:</p>
 <div class="magy"><section><h4>master: a szerver agya</h4><p>Ebben van, milyen adatbázisok léteznek, ki léphet be, és hogyan van beállítva a szerver. <mark>Ha ez elveszik, a szerver el sem indul.</mark> Mentsd!</p></section><section><h4>msdb: a naptár</h4><p>Az Agent feladatai, az ütemezések, és hogy mikor mit mentettél. Ezt is mentsd, különben az összes időzített feladatot újra kell írnod.</p></section><section><h4>model: a minta</h4><p><mark>Minden új adatbázis ennek a másolataként születik.</mark> Ha itt átállítasz valamit, a később létrehozottak már így jönnek létre. Csak akkor kell menteni, ha módosítottad.</p></section><section><h4>tempdb: a firkalap</h4><p>Ide dolgozik a szerver, amikor nagy rendezést végez, vagy ideiglenes táblát (<code>#tabla</code>) használsz. <mark>Minden indításkor üresen, újra létrejön</mark>, ezért menteni nem is lehet. Fontosat soha ne tegyél bele.</p></section></div>

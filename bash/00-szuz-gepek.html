@@ -25,7 +25,7 @@ table.t{border-collapse:collapse;margin:8px 0;font-size:14px}
 table.t td,table.t th{border:1px solid #d7dbe0;padding:4px 10px;text-align:left;vertical-align:top}
 table.t th{background:#f1f3f6}
 code{font:13px Consolas,'Cascadia Mono',monospace;background:#f3f4f6;padding:0 4px;border-radius:3px}
-</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">Bash tartalomjegyzék</a></div>
+</style><style id="jelek">*{font-variant-ligatures:none!important}</style></head><body><div style="max-width:1100px;margin:10px auto 0;padding:0 16px;font:14px Segoe UI,Arial,sans-serif"><a href="../index.html" style="color:#2563eb;text-decoration:none">← Főoldal</a> · <a href="index.html" style="color:#2563eb;text-decoration:none">Bash tartalomjegyzék</a></div>
 <h1>00 – SZŰZ LINUX GÉPEK A GYAKORLÓ FELADATOKHOZ (EGYSZER KELL ELKÉSZÍTENI)</h1>
 <p>Két <b>Ubuntu Server 26.04</b> (egy szerver és egy kliens), frissen telepítve, minden beállítás nélkül – <b>SSH-szerver nélkül is</b>: azt minden feladat elején az <b>1_alap</b> szkript telepíti (gyakorlásként, kérdés nélkül). Mindkettőről <b>szuz</b> nevű ellenőrzőpont készül: minden gyakorló feladat előtt egy paranccsal visszaállítod őket (pár másodperc).</p>
 <p>Ugyanaz a <b>Vizsga</b> Internal switch, mint a PowerShell-es gépeknél (ha már megvan, nem kell újra). A gazdagép kártyája feladatonként a feladat átjárócímét kapja, és <b>NAT</b>-tal kiengedi a gépeket az internetre. Linuxon ez szinte mindig kell: a szolgáltatásokat (samba, bind9, isc-dhcp-server, apache2 ...) az internetről telepítjük (apt).</p>
