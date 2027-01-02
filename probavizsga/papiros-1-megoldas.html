@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>1. papíros gyakorlás – megoldás</title><style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:30px auto;padding:0 16px;color:#1f2937;line-height:1.5}
+h1{font-size:26px;margin-bottom:4px}.al{color:#6b7280;margin-top:0}
+h2{font-size:18px;margin-top:28px;border-bottom:2px solid #e5e7eb;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+td,th{border:1px solid #e5e7eb;padding:7px 10px;text-align:left;vertical-align:top}th{background:#f3f4f6}
+a{color:#2563eb;text-decoration:none}
+.jel{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#dcfce7;color:#166534;white-space:nowrap}
+.most{background:#dbeafe;color:#1e40af}.var{background:#f3f4f6;color:#4b5563}.ha{background:#fef9c3;color:#854d0e}
+.z{border-left:4px solid #16a34a;background:#f0fdf4;padding:7px 12px;border-radius:4px}
+.kt{overflow-x:auto}.pr{border-left:4px solid #d97706;background:#fff7e6;padding:7px 12px;border-radius:4px}li{margin:3px 0}
+code{font:600 13.5px Consolas,monospace;color:#8a3300;background:#f6f7f9;padding:1px 5px;border-radius:4px}
+.ora{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:#111827;color:#fff;padding:9px 14px;border-radius:8px;margin:14px 0}
+.ora b{font:700 22px Consolas,monospace}.ora button{font:600 14px Segoe UI,Arial,sans-serif;border:0;border-radius:6px;padding:6px 14px;background:#facc15;color:#111827;cursor:pointer}.ora button.m{background:#374151;color:#fff}.ora.le b{color:#fca5a5}
+.pt{width:44px;text-align:center;white-space:nowrap}.sz{width:26px;text-align:center;color:#6b7280}
+.blk{margin:10px 0 14px;border:1px solid #d7dbe0;border-left:6px solid #1747c7;border-radius:6px;overflow:hidden}.lab{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 12.5px Segoe UI,sans-serif;padding:5px 10px;background:#f6f7f9}
+.lab button{font:12px Segoe UI,sans-serif;border:1px solid #c9ced6;background:#fff;border-radius:4px;padding:2px 9px;cursor:pointer}.blk pre{margin:0;padding:10px 12px;font:13px/1.5 Consolas,monospace;overflow:auto;max-height:460px;white-space:pre}
+details{margin:8px 0}summary{cursor:pointer;color:#2563eb;font-weight:600}select{font:14px Segoe UI,sans-serif;padding:2px}.ered td,.ered th{font-size:13.5px;padding:3px 9px}.ered{width:auto}
+h2 .p{float:right;font-size:14px;font-weight:600;color:#6b7280}:focus-visible{outline:3px solid #60a5fa;outline-offset:1px}@media print{.ora,.lab button{display:none}}</style><style id="jelek">*{font-variant-ligatures:none!important}</style></head><body>
+<p><a href="../index.html">← Főoldal</a> · <a href="index.html">Próbavizsgák</a> · <a href="papiros-1.html">a feladatlap</a></p><h1>1. papíros gyakorlás – megoldás és pontozó</h1><p class="al">Levendula Könyvelőiroda</p>
+<div class="ora" data-p="pg1-pont"><b>0 / 40</b><span></span><button type="button" class="m">Törlés</button></div>
+<p>Nyisd meg mellé a saját megoldas.txt fájlodat. Minden sornál nézd meg, <b>benne van-e, ami kell hozzá</b>, és válaszd ki a pontot. A kért értékeknek is stimmelniük kell. Más parancs is jó, ha ugyanazt csinálja.</p>
+<h2>1. feladat – Közös fájlok a linuxos szerveren<span class="p" data-fo="1">0 / 20 pont</span></h2>
+<div class="kt"><table><tr><th></th><th>Mit kért?</th><th>Mi kell hozzá a txt-ben?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>Az üres <b>10 GB</b>-os lemez teljes helyéből egyetlen partíció legyen, <b>Adat</b> címkével. Újraindítás után is az <b>/adat</b> mappába csatolódjon.</td><td>sfdisk, fdisk vagy parted · mkfs.ext4 -L Adat · /etc/fstab és mount</td><td><select data-i="1.1" data-f="1" aria-label="1. feladat, 1. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">2.</span></td><td>Csoportok és tagjaik:<br>· <b>konyveles</b>: zsofia (Papp Zsófia), mate (Fodor Máté)<br>· <b>berszam</b>: dora (Lukács Dóra)<br>Mindenkinek legyen teljes neve. A jelszavuk: <b>Levendula2027!</b></td><td>groupadd · useradd -c &quot;Papp Zsófia&quot; · chpasswd · a csoporttagság (-G, usermod vagy gpasswd)</td><td><select data-i="1.2" data-f="1" aria-label="1. feladat, 2. pont"><option value="">–</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">3.</span></td><td>Máté gyakornok: a fiókja <b>2027. június 30-án</b> szűnjön meg.</td><td>chage -E 2027-06-30 mate (vagy usermod -e)</td><td><select data-i="1.3" data-f="1" aria-label="1. feladat, 3. pont"><option value="">–</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">4.</span></td><td>A jelszó legalább <b>10</b> karakter legyen. <b>4</b> rossz próbálkozás után <b>15</b> percre záródjon a fiók.</td><td>minlen = 10 · pam_faillock: deny = 4, unlock_time = 900</td><td><select data-i="1.4" data-f="1" aria-label="1. feladat, 4. pont"><option value="">–</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">5.</span></td><td>Megosztott mappák:<br>· <b>/adat/konyveles</b>: a konyveles írhatja, a berszam csak olvassa<br>· <b>/adat/berszam</b>: csak a berszam éri el, és a megosztás legyen rejtett<br>· <b>/adat/kozos</b>: mindenki írhatja</td><td>mkdir · chown, chmod, setfacl · Samba-megosztás mindháromra, a rejtett: Berszam$ vagy browseable = no · smbpasswd</td><td><select data-i="1.5" data-f="1" aria-label="1. feladat, 5. pont"><option value="">–</option><option>4</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">6.</span></td><td>A kozos mappában mindenki csak a <b>saját</b> fájlját törölhesse.</td><td>sticky bit: chmod +t (vagy 1770)</td><td><select data-i="1.6" data-f="1" aria-label="1. feladat, 6. pont"><option value="">–</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">7.</span></td><td>Az /adat mappa minden <b>hétköznap 18:30</b>-kor kerüljön tömörítve a <b>/mentes</b> mappába, <b>iroda</b> néven és a mai dátummal.</td><td>tar -czf iroda_$(date +%F).tar.gz · cron: 30 18 * * 1-5</td><td><select data-i="1.7" data-f="1" aria-label="1. feladat, 7. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">8.</span></td><td>A <b>/root/kozos</b> szimbolikus link a közös mappára mutasson.</td><td>ln -s /adat/kozos /root/kozos</td><td><select data-i="1.8" data-f="1" aria-label="1. feladat, 8. pont"><option value="">–</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">9.</span></td><td>Tűzfal: <b>SSH</b> bárhonnan, a <b>megosztás</b> csak a belső hálózatról. Minden más bejövő kapcsolat tilos.</td><td>ufw allow 22/tcp · ufw allow from 192.168.50.0/24 … 445 · ufw &#8209;&#8209;force enable</td><td><select data-i="1.9" data-f="1" aria-label="1. feladat, 9. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">10.</span></td><td>A végén a szkript írja ki a lemezek méretét és szabad helyét.</td><td>df -h</td><td><select data-i="1.10" data-f="1" aria-label="1. feladat, 10. pont"><option value="">–</option><option>1</option><option>0</option></select></td></tr></table></div>
+<p class="pr">A lemez a legelső, mert a mappák már rajta vannak. A tűzfal a végére kerül, amikor minden szolgáltatás kész.</p><p><b>A jegyzetből ezek a blokkok kellenek:</b></p>
+<div class="kt"><table><tr><th>Blokk</th><th>Kék értékek</th><th>Bekapcsolt betűk</th></tr><tr><td><a href="../bash/osszefoglalo.html#b4" style="white-space:nowrap"><b>4. blokk</b></a></td><td><b>LEMEZ</b> = 10<br><b>PARTICIOK</b> = max:Adat:/adat</td><td>–</td></tr><tr><td><a href="../bash/osszefoglalo.html#b2" style="white-space:nowrap"><b>2. blokk</b></a></td><td><b>CSOPORTOK</b> = konyveles: zsofia mate<br>berszam: dora<br><b>JELSZO</b> = Levendula2027!</td><td><b>D TELJES_NEVEK</b> = zsofia:Papp Zsófia<br>mate:Fodor Máté<br>dora:Lukács Dóra · <b>K FIOK_VEGE</b> = 2027-06-30 mate</td></tr><tr><td><a href="../bash/osszefoglalo.html#b3" style="white-space:nowrap"><b>3. blokk</b></a></td><td><b>MINHOSSZ</b> = 10</td><td><b>E ZAROLAS</b> = 4 15</td></tr><tr><td><a href="../bash/osszefoglalo.html#b7" style="white-space:nowrap"><b>7. blokk</b></a></td><td><b>MAPPAK</b> = /adat/konyveles | konyveles:rwx berszam:rx | Konyveles<br>/adat/berszam | berszam:rwx | Berszam$<br>/adat/kozos | mindenki:rwx | Kozos<br><b>JELSZO</b> = Levendula2027!</td><td><b>E CSAK_SAJAT_TORLES</b> = /adat/kozos</td></tr><tr><td><a href="../bash/osszefoglalo.html#b16b" style="white-space:nowrap"><b>16/B. blokk</b></a></td><td><b>MIT</b> = /adat<br><b>HOVA</b> = /mentes</td><td><b>A NEV</b> = iroda · <b>G IDOZITES</b> = 30 18 * * 1-5</td></tr><tr><td><a href="../bash/osszefoglalo.html#b16c" style="white-space:nowrap"><b>16/C. blokk</b></a></td><td>–</td><td><b>B SYMLINK</b> = /adat/kozos -&gt; /root/kozos</td></tr><tr><td><a href="../bash/osszefoglalo.html#b15" style="white-space:nowrap"><b>15. blokk</b></a></td><td><b>ENGEDELY</b> = 22/tcp<br>445/tcp | 192.168.50.0/24</td><td>–</td></tr><tr><td><a href="../bash/osszefoglalo.html#b23" style="white-space:nowrap"><b>23. blokk</b></a></td><td><b>CIM</b> = Az iroda szervere</td><td><b>D LEMEZ</b> = 80</td></tr></table></div>
+<details><summary>A kész szkript: 04_lemez.sh</summary><div class="blk"><div class="lab"><span>04_lemez.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 04_lemez.sh - SZERVER: új lemez, partíciók, fájlrendszer, tartós csatolás. Újra is futtatható: a kész lemezt nem formázza.
+# Futtatás: sudo bash 04_lemez.sh
+# ===== VÁLTOZÓK =====
+LEMEZ=&#x27;10&#x27;                            # melyik lemez: a mérete GB-ban · vagy a neve: &#x27;/dev/sdb&#x27; (az lsblk mutatja)
+# soronként egy partíció - méret GB:címke:hová csatolja   (&#x27;max&#x27; = a teljes maradék hely)
+PARTICIOK=&#x27;max:Adat:/adat&#x27;
+# ===== PARANCSOK =====
+# Telepítés, kvótázható fájlrendszer
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
+APT=&#x27;apt-get -y -q -o DPkg::Lock::Timeout=600&#x27;
+$APT update
+$APT install quota xfsprogs parted
+KVOTA_FS=&#x27;-O quota,project -E quotatype=usrquota:grpquota:prjquota&#x27;      # minden kötet kvótázható (7. blokk)
+KVOTA_OP=&#x27;usrquota,grpquota,prjquota&#x27;
+modprobe quota_v2 2&gt;/dev/null || $APT install linux-modules-extra-$(uname -r)
+# A lemez megkeresése (csak üres lemezt fogad el)
+ures_lemezek() {   # &#x27;méret GB&#x27; -&gt; az összes ilyen méretű, üres lemez · &#x27;/dev/sdb&#x27; -&gt; önmaga
+    case &quot;$1&quot; in /dev/*) echo $1; return;; esac
+    lsblk -dbnp -o NAME,SIZE,TYPE | awk -v m=$(($1 * 1024 * 1024 * 1024)) &#x27;$2 == m &amp;&amp; $3 == &quot;disk&quot; {print $1}&#x27; | while read -r d; do
+        [ &quot;$(lsblk -n &quot;$d&quot; | wc -l)&quot; = 1 ] &amp;&amp; [ -z &quot;$(blkid &quot;$d&quot;)&quot; ] &amp;&amp; echo &quot;$d&quot;
+    done | xargs
+}
+ELSO=$(echo &quot;$PARTICIOK&quot; | head -1 | cut -d: -f2)
+if blkid -L &quot;$ELSO&quot; &gt;/dev/null; then echo &quot;A(z) $ELSO címkéjű partíció már megvan - nem formázok újra&quot;
+else
+    L=$(ures_lemezek &quot;$LEMEZ&quot; | cut -d&#x27; &#x27; -f1)
+    [ -z &quot;$L&quot; ] &amp;&amp; { echo &quot;HIBA: nincs $LEMEZ GB-os üres lemez:&quot;; lsblk; exit 1; }
+    echo &quot;A lemez: $L&quot;
+    # Partíciós tábla (sfdisk: nem kérdez, mint az fdisk)
+    TABLA=&#x27;label: gpt&#x27;
+    n=1; KESZ=&#x27;&#x27;
+    sor() {   # sor &lt;szám&gt; &lt;méret&gt; &lt;típus&gt;
+        if [ &quot;$2&quot; = max ] || [ -z &quot;$2&quot; ]; then echo &quot;$L$1 : type=$3&quot;; else echo &quot;$L$1 : size=${2}GiB, type=$3&quot;; fi
+    }
+    while IFS=: read -r GB CIMKE HOVA; do
+        TABLA+=$&#x27;\n&#x27;$(sor $n &quot;$GB&quot; linux); KESZ+=&quot;$L$n:$CIMKE:$HOVA&quot;$&#x27;\n&#x27;; n=$((n + 1))
+    done &lt;&lt;&lt; &quot;$PARTICIOK&quot;
+    echo &quot;$TABLA&quot; | sfdisk -q --wipe always &quot;$L&quot; || exit 1
+    partprobe &quot;$L&quot; 2&gt;/dev/null; udevadm settle
+    while IFS=: read -r P CIMKE HOVA; do
+        [ -z &quot;$P&quot; ] &amp;&amp; continue
+         mkfs.ext4 -F -q -L &quot;$CIMKE&quot; $KVOTA_FS &quot;$P&quot;; T=ext4;
+        mkdir -p &quot;$HOVA&quot;
+        echo &quot;UUID=$(blkid -s UUID -o value &quot;$P&quot;) $HOVA $T defaults,nofail,$KVOTA_OP 0 2&quot; &gt;&gt; /etc/fstab
+    done &lt;&lt;&lt; &quot;$KESZ&quot;
+fi
+systemctl daemon-reload
+mount -a
+# Ellenőrzés
+echo &#x27;== ELLENŐRZÉS ==&#x27;
+lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,MOUNTPOINTS | grep -v loop
+grep nofail /etc/fstab</pre></div></details>
+<details><summary>A kész szkript: 02_felhasznalok.sh</summary><div class="blk"><div class="lab"><span>02_felhasznalok.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 02_felhasznalok.sh - SZERVER: csoportok, felhasználók, jelszavak. Újra is futtatható.
+# Futtatás: sudo bash 02_felhasznalok.sh
+# ===== VÁLTOZÓK =====
+# soronként egy csoport:  csoport: a tagjai szóközzel (egy ember több csoportban is lehet; tag nélkül is jó)
+CSOPORTOK=&#x27;konyveles: zsofia mate
+berszam: dora&#x27;
+JELSZO=&#x27;Levendula2027!&#x27;               # mindenki jelszava
+# &quot;KINEK&quot; alább: felhasználók vagy csoportok szóközzel, vagy: mindenki
+TELJES_NEVEK=&#x27;zsofia:Papp Zsófia
+mate:Fodor Máté
+dora:Lukács Dóra&#x27;                     # ha teljes név is kell - soronként felhasználó:teljes név
+FIOK_VEGE=&#x27;2027-06-30 mate&#x27;           # a fiók egy napon megszűnik - dátum, utána KINEK
+# ===== PARANCSOK =====
+# Segédek: kik = felhasználó, csoport vagy &#x27;mindenki&#x27; -&gt; nevek · nev = kisbetű, ékezet nélkül, szóköz helyett pont
+kik() {
+    local k; for k in $1; do
+        if [ &quot;$k&quot; = mindenki ]; then awk -F: -v en=&quot;$SUDO_USER&quot; &#x27;$3 &gt; 1000 &amp;&amp; $3 &lt; 60000 &amp;&amp; $1 != en {print $1}&#x27; /etc/passwd
+        elif id &quot;$k&quot; &gt;/dev/null 2&gt;&amp;1; then echo &quot;$k&quot;
+        else getent group &quot;$k&quot; | cut -d: -f4 | tr &#x27;,&#x27; &#x27;\n&#x27;; fi
+    done | grep . | sort -u
+}
+nev() { echo &quot;$1&quot; | LC_ALL=C.UTF-8 sed &#x27;s/^ *//; s/[ \r]*$//; s/ \+/./g; y/ÁÉÍÓÖŐÚÜŰáéíóöőúüű/AEIOOOUUUaeiooouuu/&#x27; | tr &#x27;A-Z&#x27; &#x27;a-z&#x27;; }
+letrehoz() {  # letrehoz felhasználó csoport
+    groupadd -f &quot;$2&quot;
+    if ! id &quot;$1&quot; &gt;/dev/null 2&gt;&amp;1; then
+        useradd -m -s /bin/bash &quot;$1&quot;
+        echo &quot;$1:$JELSZO&quot; | chpasswd
+        chmod 700 &quot;$(getent passwd &quot;$1&quot; | cut -d: -f6)&quot;
+    fi
+    usermod -aG &quot;$2&quot; &quot;$1&quot;
+}
+# Csoportok és tagjaik
+while IFS=: read -r CS TAGOK; do
+    [ -z &quot;$CS&quot; ] &amp;&amp; continue
+    CS=$(nev &quot;$CS&quot;); groupadd -f &quot;$CS&quot;
+    for f in $TAGOK; do letrehoz &quot;$(nev &quot;$f&quot;)&quot; &quot;$CS&quot;; done
+done &lt;&lt;&lt; &quot;$CSOPORTOK&quot;
+# Teljes név
+while IFS=: read -r f T; do [ -n &quot;$f&quot; ] &amp;&amp; usermod -c &quot;$T&quot; &quot;$f&quot; 2&gt;/dev/null; done &lt;&lt;&lt; &quot;$TELJES_NEVEK&quot;
+# A fiók lejár egy napon
+for f in $(kik &quot;${FIOK_VEGE#* }&quot;); do chage -E &quot;${FIOK_VEGE%% *}&quot; &quot;$f&quot;; done
+# Ellenőrzés
+echo &#x27;== ELLENŐRZÉS ==&#x27;
+awk -F: &#x27;$3 &gt; 1000 &amp;&amp; $3 &lt; 60000 &amp;&amp; $4 != &quot;&quot; {print &quot;csoport: &quot; $1 &quot; · tagok: &quot; $4}&#x27; /etc/group
+for f in $(kik mindenki); do
+    echo &quot;$f · $(getent passwd &quot;$f&quot; | cut -d: -f5-7) · jelszó lejár: $(LC_ALL=C chage -l &quot;$f&quot; | sed -n &#x27;s/^Password expires.*: //p&#x27;)&quot;
+done</pre></div></details>
+<details><summary>A kész szkript: 03_szabalyok.sh</summary><div class="blk"><div class="lab"><span>03_szabalyok.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 03_szabalyok.sh - SZERVER: jelszóházirend, zárolás, belépési idő, tiltások (a Windows csoportházirend megfelelője). Újra is futtatható.
+# Futtatás: sudo bash 03_szabalyok.sh
+# ===== VÁLTOZÓK =====
+MINHOSSZ=&#x27;10&#x27;                         # a jelszó legalább ennyi karakter (mindenkinek)
+ZAROLAS=&#x27;4 15&#x27;                        # rossz jelszavak után zárolni kell - hány hiba, hány percre
+# ===== PARANCSOK =====
+# Telepítés, a gyári beállítások mentése (vissza: cp /root/pam-mentes/common-* /etc/pam.d/)
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
+APT=&#x27;apt-get -y -q -o DPkg::Lock::Timeout=600&#x27;
+$APT update
+$APT install libpam-pwquality acl nftables bc
+mkdir -p /root/pam-mentes
+cp --update=none /etc/pam.d/{sshd,login} /etc/pam.d/common-* /etc/security/{time,faillock}.conf /root/pam-mentes/
+# Minden futás a gyári állapotból indul: ami most ki van kapcsolva, az a korábbi futásból sem marad bent
+cp /root/pam-mentes/{sshd,login,common-*} /etc/pam.d/
+cp /root/pam-mentes/{time,faillock}.conf /etc/security/
+rm -f /etc/nftables.d/tiltas.conf
+nft list table inet tiltas &gt;/dev/null 2&gt;&amp;1 &amp;&amp; nft delete table inet tiltas
+[ -f /root/tiltott.lst ] &amp;&amp; while read -r p; do setfacl -b &quot;$p&quot;; done &lt; /root/tiltott.lst
+: &gt; /root/tiltott.lst
+kik() {   # felhasználó, csoport vagy &#x27;mindenki&#x27; -&gt; nevek
+    local k; for k in $1; do
+        if [ &quot;$k&quot; = mindenki ]; then awk -F: -v en=&quot;$SUDO_USER&quot; &#x27;$3 &gt; 1000 &amp;&amp; $3 &lt; 60000 &amp;&amp; $1 != en {print $1}&#x27; /etc/passwd
+        elif id &quot;$k&quot; &gt;/dev/null 2&gt;&amp;1; then echo &quot;$k&quot;
+        else getent group &quot;$k&quot; | cut -d: -f4 | tr &#x27;,&#x27; &#x27;\n&#x27;; fi
+    done | grep . | sort -u
+}
+UGRAS() { :;   }
+# Jelszószabályok: /etc/pam.d/common-password
+{
+    echo &quot;password [success=1 default=ignore] pam_unix.so minlen=$MINHOSSZ try_first_pass yescrypt&quot;
+    echo &#x27;password requisite pam_deny.so&#x27;
+    echo &#x27;password required pam_permit.so&#x27;
+} &gt; /etc/pam.d/common-password
+# Zárolás rossz jelszavak után: pam_faillock (feloldás: faillock --user NÉV --reset)
+MP=$((${ZAROLAS#* } * 60))
+printf &#x27;deny = %s\nunlock_time = %s\nfail_interval = %s\n&#x27; &quot;${ZAROLAS% *}&quot; $MP $MP &gt; /etc/security/faillock.conf
+{
+    UGRAS auth
+    echo &#x27;auth requisite pam_faillock.so preauth&#x27;
+    echo &quot;auth [success=$(echo 2) default=ignore] pam_unix.so nullok try_first_pass&quot;
+    UGRAS auth
+    echo &#x27;auth [default=die] pam_faillock.so authfail&#x27;
+    echo &#x27;auth requisite pam_deny.so&#x27;
+    echo &#x27;auth required pam_permit.so&#x27;
+    echo &#x27;auth optional pam_cap.so&#x27;
+} &gt; /etc/pam.d/common-auth
+grep -q pam_faillock /etc/pam.d/common-account || echo &#x27;account required pam_faillock.so&#x27; &gt;&gt; /etc/pam.d/common-account
+# Ellenőrzés
+echo &#x27;== ELLENŐRZÉS ==&#x27;
+echo &#x27;-- jelszó:&#x27;;  cat /etc/pam.d/common-password
+echo &#x27;-- zárolás:&#x27;; grep -v &#x27;^#&#x27; /etc/security/faillock.conf | grep .
+echo &#x27;-- belépési idő:&#x27;; grep -v &#x27;^#&#x27; /etc/security/time.conf | grep .
+echo &#x27;-- tiltott parancsok:&#x27;; for p in $(echo &quot;&quot; | cut -d: -f2); do getfacl -p &quot;$(readlink -f &quot;$(command -v &quot;$p&quot;)&quot;)&quot; 2&gt;/dev/null | grep -E &#x27;^# file|^group:.+:---&#x27;; done
+echo &#x27;-- tiltott böngészés:&#x27;; nft list table inet tiltas 2&gt;/dev/null | grep dport</pre></div></details>
+<details><summary>A kész szkript: 07_mappak.sh</summary><div class="blk"><div class="lab"><span>07_mappak.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 07_mappak.sh - SZERVER: mappák, jogok (öröklődéssel), Samba-megosztás, kvóta. Újra is futtatható.
+# Futtatás: sudo bash 07_mappak.sh
+# ===== VÁLTOZÓK =====
+# soronként egy mappa:  mappa | KI:jog KI:jog | megosztás neve
+#   KI = felhasználó, csoport vagy mindenki · jog: rwx = írhatja, rx = csak olvassa · akit nem írsz oda, az nem fér hozzá
+#   megosztás neve: - = nincs megosztva · ha $ a vége (Penzugy$), akkor rejtett
+MAPPAK=&#x27;/adat/konyveles | konyveles:rwx berszam:rx | Konyveles
+/adat/berszam | berszam:rwx | Berszam$
+/adat/kozos | mindenki:rwx | Kozos&#x27;
+JELSZO=&#x27;Levendula2027!&#x27;               # ezzel a jelszóval érik el a megosztást (minden felhasználó megkapja)
+CSAK_SAJAT_TORLES=&#x27;/adat/kozos&#x27;       # mindenki csak a SAJÁT fájlját törölheti - mappa
+# ===== PARANCSOK =====
+# Telepítés
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
+APT=&#x27;apt-get -y -q -o DPkg::Lock::Timeout=600&#x27;
+$APT update
+$APT install acl quota samba smbclient
+kik() {   # felhasználó, csoport vagy &#x27;mindenki&#x27; -&gt; nevek
+    local k; for k in $1; do
+        if [ &quot;$k&quot; = mindenki ]; then awk -F: -v en=&quot;$SUDO_USER&quot; &#x27;$3 &gt; 1000 &amp;&amp; $3 &lt; 60000 &amp;&amp; $1 != en {print $1}&#x27; /etc/passwd
+        elif id &quot;$k&quot; &gt;/dev/null 2&gt;&amp;1; then echo &quot;$k&quot;
+        else getent group &quot;$k&quot; | cut -d: -f4 | tr &#x27;,&#x27; &#x27;\n&#x27;; fi
+    done | grep . | sort -u
+}
+CONF=/etc/samba/smb.conf
+# Mappák, jogok (ACL + öröklődés az új fájlokra) és megosztások
+while IFS=&#x27;|&#x27; read -r MAPPA JOGOK MEGOSZT; do
+    MAPPA=$(echo &quot;$MAPPA&quot; | xargs); MEGOSZT=$(echo &quot;$MEGOSZT&quot; | xargs)
+    [ -z &quot;$MAPPA&quot; ] &amp;&amp; continue
+    mkdir -p &quot;$MAPPA&quot;
+    MASOK=&#x27;---&#x27;; ACL=&#x27;&#x27;; OLVAS=&#x27;&#x27;; IR=&#x27;&#x27;
+    for j in $JOGOK; do
+        KI=${j%:*}; J=${j##*:}
+        if [ &quot;$KI&quot; = mindenki ]; then MASOK=$J
+        elif id &quot;$KI&quot; &gt;/dev/null 2&gt;&amp;1; then ACL+=&quot;,u:$KI:$J&quot;; OLVAS+=&quot; $KI&quot;; [ &quot;$J&quot; = rwx ] &amp;&amp; IR+=&quot; $KI&quot;
+        elif getent group &quot;$KI&quot; &gt;/dev/null; then ACL+=&quot;,g:$KI:$J&quot;; OLVAS+=&quot; @$KI&quot;; [ &quot;$J&quot; = rwx ] &amp;&amp; IR+=&quot; @$KI&quot;
+        else echo &quot;HIBA: nincs ilyen felhasználó vagy csoport: $KI&quot;; fi
+    done
+    chown root:root &quot;$MAPPA&quot;; chmod 770 &quot;$MAPPA&quot;
+    setfacl -b &quot;$MAPPA&quot;
+    setfacl    -m &quot;u::rwx,g::---,o::$MASOK$ACL&quot; &quot;$MAPPA&quot;
+    setfacl -d -m &quot;u::rwx,g::---,o::$MASOK$ACL&quot; &quot;$MAPPA&quot;
+    [ -z &quot;$MEGOSZT&quot; ] || [ &quot;$MEGOSZT&quot; = - ] &amp;&amp; continue
+    N=$(printf &#x27;%s&#x27; &quot;$MEGOSZT&quot; | sed &#x27;s/[$.]/\\&amp;/g&#x27;)
+    sed -i &quot;/^\[$N\]/,/^\$/d&quot; $CONF
+    {
+        echo &quot;[$MEGOSZT]&quot;
+        echo &quot;   path = $MAPPA&quot;
+        [ &quot;$MASOK&quot; = rwx ] &amp;&amp; echo &#x27;   read only = no&#x27; || echo &#x27;   read only = yes&#x27;
+        [ &quot;$MASOK&quot; = &#x27;---&#x27; ] &amp;&amp; echo &quot;   valid users =$OLVAS&quot;
+        [ -n &quot;$IR&quot; ] &amp;&amp; echo &quot;   write list =$IR&quot;
+        [[ $MEGOSZT == *&#x27;$&#x27; ]] &amp;&amp; echo &#x27;   browseable = no&#x27;
+        printf &#x27;   inherit acls = yes\n   create mask = 0777\n   directory mask = 0777\n&#x27;
+        echo
+    } &gt;&gt; $CONF
+done &lt;&lt;&lt; &quot;$MAPPAK&quot;
+# Mindenki csak a sajátját törölheti (sticky bit)
+for m in $CSAK_SAJAT_TORLES; do chmod +t &quot;$m&quot;; done
+# Samba-jelszavak (külön jelszótár, nem a gép jelszava)
+for f in $(kik mindenki); do printf &#x27;%s\n%s\n&#x27; &quot;$JELSZO&quot; &quot;$JELSZO&quot; | smbpasswd -s -a &quot;$f&quot;; done
+systemctl restart smbd
+# Ellenőrzés
+echo &#x27;== ELLENŐRZÉS ==&#x27;
+echo &quot;$MAPPAK&quot; | cut -d&#x27;|&#x27; -f1 | while read -r m; do echo &quot;$m · $(getfacl -cp &quot;$m&quot; | grep -v default | grep . | xargs)&quot;; done
+testparm -s 2&gt;/dev/null | sed -n &#x27;/^\[print\$\]/,$p&#x27; | sed &#x27;1,/^$/d&#x27;
+true</pre></div></details>
+<details><summary>A kész szkript: 16b_tomorites.sh</summary><div class="blk"><div class="lab"><span>16b_tomorites.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 16b_tomorites.sh - SZERVER VAGY KLIENS: tömörítés (tar.gz vagy zip) dátummal, kicsomagolás, időzítés. Újra is futtatható.
+# Futtatás: sudo bash 16b_tomorites.sh
+# ===== VÁLTOZÓK =====
+MIT=&#x27;/adat&#x27;                           # mit tömörítsen - mappa vagy fájl (több is szóközzel)
+HOVA=&#x27;/mentes&#x27;                        # ebbe a mappába kerül, a neve: ceg_2027-03-13.tar.gz
+NEV=&#x27;iroda&#x27;                           # a feladat megadja a nevét - név (a dátum magától mögé kerül)
+IDOZITES=&#x27;30 18 * * 1-5&#x27;              # magától is fusson - perc óra nap hónap hétnap (itt: minden nap 18:00)
+# ===== PARANCSOK =====
+# Kérdés nélkül; LC_ALL: az ékezetes fájlnevek a zipben is jók legyenek
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a LC_ALL=C.UTF-8
+# A fájl neve: a mappa neve (vagy a megadott név) és a mai dátum
+set -- $MIT; ZNEV=$(basename &quot;$1&quot;)
+ZNEV=$NEV
+VEG=&#x27;tar.gz&#x27;;
+F=&quot;$HOVA/${ZNEV}_$(date +%F).$VEG&quot;
+# Tömörítés; az azonos nevűt felülírja
+mkdir -p &quot;$HOVA&quot;
+R=(); for m in $MIT; do R+=(-C &quot;$(dirname &quot;$m&quot;)&quot; &quot;$(basename &quot;$m&quot;)&quot;); done
+tar -czpf &quot;$F&quot; &quot;${R[@]}&quot;
+# Időzítés: /etc/cron.d (nem kell hozzá a crontab -e); ennek a szkriptnek a másolatát futtatja
+apt-get -y -q -o DPkg::Lock::Timeout=600 install cron
+install -m 755 &quot;$0&quot; /usr/local/sbin/tomorites.sh 2&gt;/dev/null
+echo &quot;$IDOZITES root /usr/local/sbin/tomorites.sh &gt; /var/log/tomorites.log 2&gt;&amp;1&quot; &gt; /etc/cron.d/tomorites
+systemctl enable -q --now cron
+# Ellenőrzés: a fájlok, és a tartalom kicsomagolás nélkül
+echo &#x27;== ELLENŐRZÉS ==&#x27;
+ls -lh &quot;$HOVA&quot;
+tar -tzf &quot;$F&quot; | head -15
+cat /etc/cron.d/tomorites</pre></div></details>
+<details><summary>A kész szkript: 16c_linkek.sh</summary><div class="blk"><div class="lab"><span>16c_linkek.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 16c_linkek.sh - SZERVER VAGY KLIENS: hard link, szimbolikus link. Újra is futtatható.
+# Futtatás: sudo bash 16c_linkek.sh
+# ===== VÁLTOZÓK =====
+# soronként egy link:  meglévő fájl vagy mappa -&gt; a link helye és neve
+SYMLINK=&#x27;/adat/kozos -&gt; /root/kozos&#x27;  # szimbolikus link kell - fájlra, mappára, másik kötetre is
+# ===== PARANCSOK =====
+# Szimbolikus link: csak mutató az eredetire
+while IFS= read -r s; do
+    r=${s%% -&gt; *}; u=${s##* -&gt; }
+    mkdir -p &quot;$(dirname &quot;$u&quot;)&quot;
+    ln -sfn &quot;$r&quot; &quot;$u&quot;
+done &lt;&lt;&lt; &quot;$SYMLINK&quot;
+# Ellenőrzés: a hard linknél az első szám (inode) ugyanaz, a jogok után a nevek száma; a szimbolikusnál -&gt; a cél
+echo &#x27;== ELLENŐRZÉS ==&#x27;
+while IFS= read -r s; do ls -l &quot;${s##* -&gt; }&quot;; done &lt;&lt;&lt; &quot;$SYMLINK&quot;</pre></div></details>
+<details><summary>A kész szkript: 15_tuzfal.sh</summary><div class="blk"><div class="lab"><span>15_tuzfal.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 15_tuzfal.sh - SZERVER: tűzfal (ufw). UTOLJÁRA futtasd, amikor már minden szolgáltatás kész. Újra is futtatható: mindig elölről építi fel.
+# Futtatás: sudo bash 15_tuzfal.sh
+# ===== VÁLTOZÓK =====
+# soronként egy engedély:  port/protokoll | honnan     (&#x27;honnan&#x27; nélkül: bárhonnan) - minden más bejövő tiltva
+# portok: 22/tcp SSH · 53 DNS · 67/udp DHCP · 80/tcp web · 443/tcp https · 445/tcp megosztás · 123/udp idő · 21/tcp + 50000:50100/tcp FTP
+ENGEDELY=&#x27;22/tcp
+445/tcp | 192.168.50.0/24&#x27;
+# ===== PARANCSOK =====
+# Telepítés, tiszta lap; --force: nem kérdez
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
+APT=&#x27;apt-get -y -q -o DPkg::Lock::Timeout=600&#x27;
+$APT update
+$APT install ufw
+ufw --force reset &gt;/dev/null
+[ -f /root/ufw-before.rules ] || cp /etc/ufw/before.rules /root/ufw-before.rules
+cp /root/ufw-before.rules /etc/ufw/before.rules
+ufw default deny incoming
+ufw default allow outgoing
+# Engedélyek
+while IFS=&#x27;|&#x27; read -r P H; do
+    P=$(echo $P); H=$(echo $H); [ -z &quot;$P&quot; ] &amp;&amp; continue
+    PORT=${P%/*}; [[ $P == */* ]] &amp;&amp; PR=&quot;proto ${P#*/}&quot; || PR=&#x27;&#x27;
+    ufw allow from ${H:-any} to any port $PORT $PR
+done &lt;&lt;&lt; &quot;$ENGEDELY&quot;
+# Az SSH-portot sosem zárjuk ki (különben megszakadna a kapcsolat), a NAT forgalmát átengedjük
+for p in $(sshd -T | awk &#x27;/^port / {print $2}&#x27;); do
+    echo &quot;$ENGEDELY&quot; | grep -q &quot;^ *$p\b&quot; || { echo &quot;Az SSH ($p) hiányzott a listából - engedélyezem&quot;; ufw allow $p/tcp; }
+done
+KULSO=$(ip route show default | awk &#x27;{print $5; exit}&#x27;)
+if [ -f /etc/nftables.d/nat.conf ]; then
+    for k in $(ip -o link show | awk -F&#x27;: &#x27; &#x27;{sub(/@.*/,&quot;&quot;,$2); print $2}&#x27; | grep &#x27;^e&#x27; | grep -vx &quot;$KULSO&quot;); do ufw route allow in on $k out on $KULSO; done
+    grep -q dnat /etc/nftables.d/nat.conf &amp;&amp; ufw route allow in on $KULSO to any port &quot;$(grep -oP &#x27;dnat to [^:]+:\K\d+&#x27; /etc/nftables.d/nat.conf)&quot; proto tcp
+fi
+R=&#x27;-A ufw-before-input -p icmp --icmp-type echo-request -j&#x27;
+ufw --force enable
+[ -f /etc/nftables.conf ] &amp;&amp; grep -q nftables.d /etc/nftables.conf &amp;&amp; nft -f /etc/nftables.conf
+# Ellenőrzés
+echo &#x27;== ELLENŐRZÉS ==&#x27;
+ufw status verbose | grep -v &#x27;(v6)&#x27;
+grep echo-request /etc/ufw/before.rules | head -1</pre></div></details>
+<details><summary>A kész szkript: 23_rendszerinfo.sh</summary><div class="blk"><div class="lab"><span>23_rendszerinfo.sh</span><button type="button">Másolás</button></div><pre>#!/bin/bash
+# 23_rendszerinfo.sh - A gép fő adatai a képernyőre, és ha kell, fájlba. Semmit nem állít át, bármikor futtatható.
+# Futtatás: sudo bash 23_rendszerinfo.sh
+# ===== VÁLTOZÓK =====
+CIM=&#x27;Az iroda szervere&#x27;               # a riport címe
+# csak azt kapcsold be, ami a feladatban van
+LEMEZ=&#x27;80&#x27;                            # a lemezek mérete, szabad helye kell - ennyi % fölött FIGYELEM
+# ===== PARANCSOK =====
+# Kiírás: sor = név és érték, lista = több sor; közben gyűjti a CSV és a HTML tartalmát
+A=$(mktemp); O=$(mktemp)
+fej()   { printf &#x27;\n== %s ==\n&#x27; &quot;$1&quot;; echo &quot;&lt;h2&gt;$1&lt;/h2&gt;&quot; &gt;&gt; &quot;$O&quot;; }
+sor()   { printf &#x27;%s:%*s%s\n&#x27; &quot;$1&quot; $((24 - ${#1})) &#x27;&#x27; &quot;$2&quot;; echo &quot;$1;$2&quot; &gt;&gt; &quot;$A&quot;; echo &quot;&lt;p&gt;&lt;b&gt;$1:&lt;/b&gt; $2&lt;/p&gt;&quot; &gt;&gt; &quot;$O&quot;; }
+lista() { printf &#x27;%s:\n%s\n&#x27; &quot;$1&quot; &quot;${2:-(nincs)}&quot;; echo &quot;&lt;p&gt;&lt;b&gt;$1:&lt;/b&gt;&lt;/p&gt;&lt;pre&gt;$(echo &quot;${2:-(nincs)}&quot; | sed &#x27;s/&amp;/\&amp;amp;/g; s/&lt;/\&amp;lt;/g&#x27;)&lt;/pre&gt;&quot; &gt;&gt; &quot;$O&quot;; }
+riport() {
+    echo &quot;$CIM - $(hostname) - $(date &#x27;+%F %T&#x27;)&quot;
+    # Fájlrendszerek és lemezek
+    fej &#x27;LEMEZ&#x27;
+    lista &#x27;Fájlrendszerek&#x27; &quot;$(df -h -x tmpfs -x devtmpfs -x efivarfs)&quot;
+    while read -r P M; do [ &quot;$P&quot; -gt &quot;$LEMEZ&quot; ] &amp;&amp; sor &#x27;FIGYELEM&#x27; &quot;$M $P% foglalt&quot;; done &lt;&lt;&lt; &quot;$(df -x tmpfs -x devtmpfs -x efivarfs --output=pcent,target | tail -n +2 | tr -d %)&quot;
+    lista &#x27;Lemezek, partíciók&#x27; &quot;$(lsblk -e 7,11 -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS)&quot;
+}
+riport | tee &quot;/dev/null&quot;
+rm -f &quot;$A&quot; &quot;$O&quot;
+# Ellenőrzés: a kért fájlok
+printf &#x27;\n== ELLENŐRZÉS ==\n&#x27;
+true</pre></div></details>
+<h2>2. feladat – Könyvelési szerver Windowson<span class="p" data-fo="2">0 / 20 pont</span></h2>
+<div class="kt"><table><tr><th></th><th>Mit kért?</th><th>Mi kell hozzá a txt-ben?</th><th>Pont</th></tr><tr><td><span class="sz">1.</span></td><td>A <b>20 GB</b>-os lemezen két NTFS-partíció legyen: <b>F:</b> 12 GB, a címkéje Adat · <b>G:</b> a maradék hely, a címkéje Mentes.</td><td>Initialize-Disk · New-Partition -Size 12GB -DriveLetter F, majd -UseMaximumSize · Format-Volume</td><td><select data-i="2.1" data-f="2" aria-label="2. feladat, 1. pont"><option value="">–</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">2.</span></td><td>A <b>Levendula</b> OU alatt két osztály OU-ja, a dolgozóival és egy-egy csoporttal:<br>· <b>Konyveles</b> (G_Konyveles): papp.zsofia (Papp Zsófia), fodor.mate (Fodor Máté)<br>· <b>Berszam</b> (G_Berszam): lukacs.dora (Lukács Dóra)<br>A jelszavuk: <b>Levendula2027!</b></td><td>New-ADOrganizationalUnit · New-ADGroup · New-ADUser -Path … -AccountPassword … -Enabled $true · Add-ADGroupMember</td><td><select data-i="2.2" data-f="2" aria-label="2. feladat, 2. pont"><option value="">–</option><option>4</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">3.</span></td><td>Első belépéskor mindenkinek új jelszót kell megadnia.</td><td>ChangePasswordAtLogon $true</td><td><select data-i="2.3" data-f="2" aria-label="2. feladat, 3. pont"><option value="">–</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">4.</span></td><td>Megosztott mappák:<br>· <b>F:\Iroda\Konyveles</b>: a G_Konyveles írhatja, a G_Berszam csak olvassa<br>· <b>F:\Iroda\Berszam</b>: csak a G_Berszam éri el, és a megosztás legyen rejtett</td><td>New-Item · icacls vagy Set-Acl (Modify, ReadAndExecute), öröklődés ki · New-SmbShare, a rejtett neve: Berszam$</td><td><select data-i="2.4" data-f="2" aria-label="2. feladat, 4. pont"><option value="">–</option><option>4</option><option>3</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">5.</span></td><td>A Konyveles mappa legfeljebb <b>500 MB</b> lehet.</td><td>FSRM: New-FsrmQuota -Path … -Size 500MB</td><td><select data-i="2.5" data-f="2" aria-label="2. feladat, 5. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">6.</span></td><td>A Konyveles mappába ne lehessen <b>mp3</b>, <b>mp4</b> és <b>exe</b> fájlt tenni.</td><td>New-FsrmFileGroup, New-FsrmFileScreen -Active</td><td><select data-i="2.6" data-f="2" aria-label="2. feladat, 6. pont"><option value="">–</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">7.</span></td><td>Az F:\Iroda mappa minden nap <b>19:00</b>-kor kerüljön tömörítve, dátummal a <b>G:\Mentes</b> mappába. A <b>14</b> napnál régebbi zipek törlődjenek.</td><td>Compress-Archive · Register-ScheduledTask 19:00 · Remove-Item, AddDays(-14)</td><td><select data-i="2.7" data-f="2" aria-label="2. feladat, 7. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">8.</span></td><td>A <b>G:\Mentes\legutobbi.zip</b> link mindig a legfrissebb zipre mutasson.</td><td>New-Item -ItemType SymbolicLink (vagy HardLink)</td><td><select data-i="2.8" data-f="2" aria-label="2. feladat, 8. pont"><option value="">–</option><option>1</option><option>0</option></select></td></tr><tr><td><span class="sz">9.</span></td><td>Legyen bekapcsolva a <b>távoli asztal</b>, de csak a belső hálózatról lehessen elérni.</td><td>fDenyTSConnections = 0 · tűzfalszabály: 3389, -RemoteAddress 192.168.50.0/24</td><td><select data-i="2.9" data-f="2" aria-label="2. feladat, 9. pont"><option value="">–</option><option>2</option><option>1</option><option>0</option></select></td></tr></table></div>
+<p class="pr">A partíciós sorban a maradék hely neve <b>max</b>. A kvótánál és a fájlszűrésnél más a kezdet: az elsőhöz a mappa útvonala kell, a másodikhoz a megosztás neve.</p><p><b>A jegyzetből ezek a blokkok kellenek:</b></p>
+<div class="kt"><table><tr><th>Blokk</th><th>Kék értékek</th><th>Bekapcsolt betűk</th></tr><tr><td><a href="../powershell/osszefoglalo-uj.html#b4" style="white-space:nowrap"><b>4. blokk</b></a></td><td><b>LEMEZ</b> = 20<br><b>PARTICIOK</b> = 12:Adat:F<br>max:Mentes:G</td><td>–</td></tr><tr><td><a href="../powershell/osszefoglalo-uj.html#b2" style="white-space:nowrap"><b>2. blokk</b></a></td><td><b>FO_OU</b> = Levendula<br><b>CSOPORTOK</b> = Konyveles: papp.zsofia fodor.mate<br>Berszam: lukacs.dora<br><b>JELSZO</b> = Levendula2027!</td><td><b>C TELJES_NEVEK</b> = papp.zsofia:Papp Zsófia<br>fodor.mate:Fodor Máté<br>lukacs.dora:Lukács Dóra · <b>L ELSO_CSERE</b> = mindenki</td></tr><tr><td><a href="../powershell/osszefoglalo-uj.html#b7" style="white-space:nowrap"><b>7. blokk</b></a></td><td><b>MAPPAK</b> = F:\Iroda\Konyveles | G_Konyveles:M G_Berszam:RX | Konyveles<br>F:\Iroda\Berszam | G_Berszam:M | Berszam$</td><td><b>E KVOTA_MAPPA</b> = F:\Iroda\Konyveles:500 · <b>D TILTOTT_FAJLOK</b> = Konyveles:mp3 mp4 exe</td></tr><tr><td><a href="../powershell/osszefoglalo-uj.html#b16b" style="white-space:nowrap"><b>16/B. blokk</b></a></td><td><b>MIT</b> = F:\Iroda<br><b>HOVA</b> = G:\Mentes</td><td><b>D LINK</b> = legutobbi.zip · <b>E MEGTART_NAP</b> = 14 · <b>G IDOZITES</b> = 19:00</td></tr><tr><td><a href="../powershell/osszefoglalo-uj.html#b14" style="white-space:nowrap"><b>14. blokk</b></a></td><td>–</td><td><b>A RDP</b> · <b>D CSAK_INNEN</b> = 192.168.50.0/24</td></tr></table></div>
+<details><summary>A kész szkript: 04_lemez.ps1</summary><div class="blk"><div class="lab"><span>04_lemez.ps1</span><button type="button">Másolás</button></div><pre># 04_lemez.ps1 - SZERVER: új lemez, partíciók, NTFS, meghajtóbetű. Újra is futtatható: a kész partícióhoz nem nyúl.
+# Futtatás: rendszergazdai PowerShell: Set-ExecutionPolicy Bypass -Scope Process -Force; .\04_lemez.ps1
+# ===== VÁLTOZÓK =====
+$LEMEZ=20                             # melyik lemez: a mérete GB-ban (Get-Disk mutatja)
+# soronként egy partíció - méret GB:címke:meghajtóbetű   (&#x27;max&#x27; = a teljes maradék hely)
+$PARTICIOK=&#x27;12:Adat:F
+max:Mentes:G&#x27;
+# ===== PARANCSOK =====
+# A lemez megkeresése (az üreset választja), bekapcsolása
+function sorok($s) { $s -split &#x27;\r?\n&#x27; | ForEach-Object { $_.Trim() } | Where-Object { $_ } }
+$D = Get-Disk | Where-Object Size -eq ($LEMEZ * 1GB) | Sort-Object { $_.PartitionStyle -ne &#x27;RAW&#x27; }, Number | Select-Object -First 1
+if (-not $D) { &quot;HIBA: nincs $LEMEZ GB-os lemez. Ami van:&quot;; Get-Disk | Format-Table Number, @{n=&#x27;GB&#x27;; e={$_.Size / 1GB}}, PartitionStyle, OperationalStatus -AutoSize; exit }
+if ($D.IsOffline) { Set-Disk -Number $D.Number -IsOffline $false }
+if ($D.IsReadOnly) { Set-Disk -Number $D.Number -IsReadOnly $false }
+$TABLA = &#x27;GPT&#x27;
+if ($D.PartitionStyle -eq &#x27;RAW&#x27;) { Initialize-Disk -Number $D.Number -PartitionStyle $TABLA }
+# Partíciók
+function particio($Sor) {
+    $m, $c, $b = $Sor -split &#x27;:&#x27;
+    if (Get-Volume -DriveLetter $b -ErrorAction SilentlyContinue) { &quot;${b}: mar letezik, nem nyulok hozza&quot;; return }
+    $x = @{ Size = [int](&quot;0$m&quot; -replace &#x27;max&#x27;) * 1GB }
+    if ($m -eq &#x27;max&#x27;) { $x = @{ UseMaximumSize = $true } }
+    New-Partition -DiskNumber $D.Number -DriveLetter $b @x | Format-Volume -FileSystem NTFS -NewFileSystemLabel $c -Confirm:$false | Out-Null
+}
+foreach ($s in sorok $PARTICIOK) { particio $s }
+# Ellenőrzés
+&#x27;== ELLENORZES ==&#x27;
+Get-Partition -DiskNumber $D.Number | Format-Table PartitionNumber, DriveLetter, @{n=&#x27;GB&#x27;; e={[math]::Round($_.Size / 1GB, 2)}}, Type -AutoSize
+Get-Volume | Where-Object DriveLetter | Sort-Object DriveLetter | Format-Table DriveLetter, FileSystemLabel, FileSystem, @{n=&#x27;GB&#x27;; e={[math]::Round($_.Size / 1GB, 2)}} -AutoSize</pre></div></details>
+<details><summary>A kész szkript: 02_felhasznalok.ps1</summary><div class="blk"><div class="lab"><span>02_felhasznalok.ps1</span><button type="button">Másolás</button></div><pre># 02_felhasznalok.ps1 - SZERVER: OU-k, csoportok, felhasználók a tartományban. Újra is futtatható.
+# Futtatás: rendszergazdai PowerShell: Set-ExecutionPolicy Bypass -Scope Process -Force; .\02_felhasznalok.ps1
+# ===== VÁLTOZÓK =====
+$FO_OU=&#x27;Levendula&#x27;                    # a fő OU · ha a feladatban nincs ilyen: &#x27;&#x27;
+# soronként egy OU:  OU: a tagjai szóközzel     (a csoportja magától elkészül: G_ + az OU neve; tag nélkül is jó)
+#   ha a csoport neve más:  OU/csoport: tagok
+$CSOPORTOK=&#x27;Konyveles: papp.zsofia fodor.mate
+Berszam: lukacs.dora&#x27;
+$JELSZO=&#x27;Levendula2027!&#x27;              # mindenki jelszava
+# &quot;KINEK&quot; alább: felhasználók vagy csoportok szóközzel, vagy: mindenki
+$TELJES_NEVEK=&#x27;papp.zsofia:Papp Zsófia
+fodor.mate:Fodor Máté
+lukacs.dora:Lukács Dóra&#x27;                 # ha teljes név is kell - soronként bejelentkezési név:teljes név
+$ELSO_CSERE=&#x27;mindenki&#x27;                # első belépéskor jelszót kell cserélni - KINEK
+# ===== PARANCSOK =====
+# A tartomány adatai és a segédek
+$DN = (Get-ADDomain).DistinguishedName; $TART = (Get-ADDomain).DNSRoot
+$GYOKER = &quot;OU=$FO_OU,$DN&quot;
+$JEL = ConvertTo-SecureString $JELSZO -AsPlainText -Force
+function sorok($s) { $s -split &#x27;\r?\n&#x27; | ForEach-Object { $_.Trim() } | Where-Object { $_ } }
+function szavak($s) { &quot;$s&quot; -split &#x27;\s+&#x27; | Where-Object { $_ } }
+function ou($Nev, $Hova) {
+    if (-not (Get-ADOrganizationalUnit -Filter &quot;Name -eq &#x27;$Nev&#x27;&quot; -SearchBase $Hova -SearchScope OneLevel)) { New-ADOrganizationalUnit -Name $Nev -Path $Hova }
+}
+function csoport($Nev, $Hova) {
+    if (-not (Get-ADGroup -Filter &quot;Name -eq &#x27;$Nev&#x27;&quot;)) { New-ADGroup -Name $Nev -GroupScope Global -GroupCategory Security -Path $Hova }
+}
+function kik($K) {                                 # felhasználó, csoport vagy mindenki -&gt; bejelentkezési nevek
+    foreach ($n in szavak $K) {
+        if ($n -eq &#x27;mindenki&#x27;) { Get-ADUser -Filter * -SearchBase $GYOKER | ForEach-Object SamAccountName | Where-Object { $_ -notin &#x27;Administrator&#x27;, &#x27;Guest&#x27;, &#x27;krbtgt&#x27; } }
+        elseif (Get-ADGroup -Filter &quot;Name -eq &#x27;$n&#x27;&quot;) { Get-ADGroupMember -Identity $n -Recursive | ForEach-Object SamAccountName }
+        else { $n }
+    }
+}
+$NEVEK = @{}                                       # bejelentkezési név -&gt; teljes név
+function felhasznalo($Login, $Ou, $Csoport) {
+    if (-not (Get-ADUser -Filter &quot;SamAccountName -eq &#x27;$Login&#x27;&quot;)) {
+        $T = if ($NEVEK[$Login]) { $NEVEK[$Login] } else { $Login }
+        $x = @{}; if ($T -match &#x27; &#x27;) { $x.Surname, $x.GivenName = $T -split &#x27; &#x27;, 2 }
+        New-ADUser -Name $T -DisplayName $T -SamAccountName $Login -UserPrincipalName &quot;$Login@$TART&quot; -Path $Ou -AccountPassword $JEL -Enabled $true @x
+    }
+    Add-ADGroupMember -Identity $Csoport -Members $Login
+}
+# Teljes nevek
+foreach ($s in sorok $TELJES_NEVEK) { $l, $t = $s -split &#x27;:&#x27;, 2; $NEVEK[$l.Trim()] = $t.Trim() }
+# OU-k, csoportok, tagok
+ou $FO_OU $DN
+foreach ($s in sorok $CSOPORTOK) {
+    $o, $t = $s -split &#x27;:&#x27;, 2; $o, $cs = $o.Trim() -split &#x27;/&#x27;
+    if (-not $cs) { $cs = &quot;G_$o&quot; }
+    ou $o $GYOKER; csoport $cs &quot;OU=$o,$GYOKER&quot;
+    foreach ($l in szavak $t) { felhasznalo $l &quot;OU=$o,$GYOKER&quot; $cs }
+}
+# Első belépéskor kötelező jelszócsere
+foreach ($l in kik $ELSO_CSERE) { Set-ADUser -Identity $l -ChangePasswordAtLogon $true }
+# Ellenőrzés
+&#x27;== ELLENORZES ==&#x27;
+Get-ADUser -Filter * -SearchBase $GYOKER -Properties MemberOf, PasswordNeverExpires, LogonWorkstations |
+    Format-Table SamAccountName, Name, Enabled, PasswordNeverExpires, @{n=&#x27;OU&#x27;; e={($_.DistinguishedName -split &#x27;,&#x27;)[1]}}, @{n=&#x27;Csoportok&#x27;; e={($_.MemberOf | ForEach-Object { ($_ -split &#x27;,&#x27;)[0] -replace &#x27;CN=&#x27; }) -join &#x27; &#x27;}}, LogonWorkstations -AutoSize</pre></div></details>
+<details><summary>A kész szkript: 07_mappak.ps1</summary><div class="blk"><div class="lab"><span>07_mappak.ps1</span><button type="button">Másolás</button></div><pre># 07_mappak.ps1 - SZERVER: mappák, NTFS-jogok, megosztás, kvóta, fájlszűrés, meghajtók. Újra is futtatható.
+# Futtatás: rendszergazdai PowerShell: Set-ExecutionPolicy Bypass -Scope Process -Force; .\07_mappak.ps1
+# ===== VÁLTOZÓK =====
+# soronként egy mappa:  mappa | KI:jog KI:jog | megosztás neve
+#   KI = csoport, felhasználó vagy mindenki · jog: M = írhatja, RX = csak olvassa, F = teljes · akit nem írsz oda, az nem fér hozzá
+#   megosztás neve: - = nincs megosztva · ha $ a vége (Penzugy$), akkor rejtett
+$MAPPAK=&#x27;F:\Iroda\Konyveles | G_Konyveles:M G_Berszam:RX | Konyveles
+F:\Iroda\Berszam | G_Berszam:M | Berszam$&#x27;
+$MEGOSZTASI_JOG=&#x27;Everyone:Full&#x27;       # KI:Full, KI:Change vagy KI:Read (a tényleges jogot az NTFS adja)
+$TILTOTT_FAJLOK=&#x27;Konyveles:mp3 mp4 exe&#x27; # bizonyos fájltípusok tiltva vannak - megosztás neve:kiterjesztések
+$KVOTA_MAPPA=&#x27;F:\Iroda\Konyveles:500&#x27; # EGY MAPPA mérete korlátozott - mappa:MB
+# ===== PARANCSOK =====
+# Segédek
+function sorok($s) { $s -split &#x27;\r?\n&#x27; | ForEach-Object { $_.Trim() } | Where-Object { $_ } }
+function szavak($s) { &quot;$s&quot; -split &#x27;\s+&#x27; | Where-Object { $_ } }
+$TARTOMANYI = (Get-CimInstance Win32_ComputerSystem).PartOfDomain
+$MINDENKI = if ($TARTOMANYI) { &#x27;Domain Users&#x27; } else { &#x27;Users&#x27; }
+$ALAP = &#x27;Administrators:(OI)(CI)F&#x27;, &#x27;SYSTEM:(OI)(CI)F&#x27;        # ők mindig teljes joggal
+function kik($K) {                                 # felhasználó, csoport vagy mindenki -&gt; bejelentkezési nevek
+    foreach ($n in szavak $K) {
+        if (-not $TARTOMANYI) { $n }
+        elseif ($n -eq &#x27;mindenki&#x27;) { Get-ADUser -Filter * | ForEach-Object SamAccountName | Where-Object { $_ -notin &#x27;Administrator&#x27;, &#x27;Guest&#x27;, &#x27;krbtgt&#x27; } }
+        elseif (Get-ADGroup -Filter &quot;Name -eq &#x27;$n&#x27;&quot;) { Get-ADGroupMember -Identity $n -Recursive | ForEach-Object SamAccountName }
+        else { $n }
+    }
+}
+function megoszt($Nev, $Ut, $Jog) {                # megosztás (ha már van ilyen nevű, lecseréli)
+    if (Get-SmbShare -Name $Nev -ErrorAction SilentlyContinue) { Remove-SmbShare -Name $Nev -Force }
+    $k, $j = $Jog -split &#x27;:&#x27;; $x = @{ &quot;${j}Access&quot; = $k }
+    New-SmbShare -Name $Nev -Path $Ut @x | Out-Null
+}
+function fsrm { if (-not (Get-WindowsFeature FS-Resource-Manager).Installed) { Install-WindowsFeature -Name FS-Resource-Manager -IncludeManagementTools | Out-Null } }
+function szet($s) { $i = $s.LastIndexOf(&#x27;:&#x27;); $s.Substring(0, $i).Trim(); $s.Substring($i + 1).Trim() }     # &#x27;C:\Mappa:500&#x27; -&gt; mappa, szám
+if (-not $TARTOMANYI) { Set-NetConnectionProfile -NetworkCategory Private; Enable-NetFirewallRule -DisplayGroup &#x27;File and Printer Sharing&#x27; }
+# Mappák, jogok (öröklődés ki, a fájlok és almappák öröklik), megosztás
+foreach ($s in sorok $MAPPAK) {
+    $ut, $jogok, $nev = $s -split &#x27;\|&#x27; | ForEach-Object { $_.Trim() }
+    New-Item -ItemType Directory -Path $ut -Force | Out-Null
+    $PAR = @(foreach ($j in szavak $jogok) { $k, $jog = $j -split &#x27;:&#x27;; if ($k -eq &#x27;mindenki&#x27;) { $k = $MINDENKI }; , @($k, $jog) })
+    icacls $ut /inheritance:r /grant:r $ALAP @($PAR | ForEach-Object { &quot;$($_[0]):(OI)(CI)$($_[1])&quot; }) | Out-Null
+    if ($nev -and $nev -ne &#x27;-&#x27;) { megoszt $nev $ut $MEGOSZTASI_JOG }
+}
+# Fájlszűrés (FSRM)
+foreach ($s in sorok $TILTOTT_FAJLOK) {
+    fsrm; $n, $t = $s -split &#x27;:&#x27;, 2; $ut = (Get-SmbShare -Name $n.Trim()).Path; $cs = &quot;Tiltott - $n&quot;
+    if (Get-FsrmFileScreen -Path $ut -ErrorAction SilentlyContinue) { Remove-FsrmFileScreen -Path $ut -Confirm:$false }
+    if (Get-FsrmFileGroup -Name $cs -ErrorAction SilentlyContinue) { Remove-FsrmFileGroup -Name $cs -Confirm:$false }
+    New-FsrmFileGroup -Name $cs -IncludePattern @(-split $t | ForEach-Object { &quot;*.$_&quot; }) | Out-Null
+    New-FsrmFileScreen -Path $ut -IncludeGroup $cs -Active | Out-Null
+}
+# Kemény kvóta egy mappára (FSRM)
+foreach ($s in sorok $KVOTA_MAPPA) {
+    fsrm; $ut, $mb = szet $s
+    if (Get-FsrmQuota -Path $ut -ErrorAction SilentlyContinue) { Remove-FsrmQuota -Path $ut -Confirm:$false }
+    New-FsrmQuota -Path $ut -Size ([int]$mb * 1MB) | Out-Null
+}
+# Ellenőrzés
+&#x27;== ELLENORZES ==&#x27;
+foreach ($s in sorok $MAPPAK) { icacls ($s -split &#x27;\|&#x27;)[0].Trim() }
+Get-SmbShare | Where-Object Path -notlike &#x27;C:\Windows*&#x27; | Where-Object Path | Format-Table Name, Path, FolderEnumerationMode -AutoSize
+if ((Get-WindowsFeature FS-Resource-Manager).Installed) {
+    Get-FsrmQuota | Format-Table Path, @{n=&#x27;MB&#x27;; e={$_.Size / 1MB}}, SoftLimit -AutoSize
+    Get-FsrmAutoQuota | Format-Table Path, Template -AutoSize
+    Get-FsrmFileScreen | Format-Table Path, IncludeGroup, Active -AutoSize
+}
+if ($TARTOMANYI) { Get-ADUser -Filter * -Properties HomeDrive, HomeDirectory, ScriptPath | Where-Object { $_.HomeDrive -or $_.ScriptPath } | Format-Table SamAccountName, HomeDrive, HomeDirectory, ScriptPath -AutoSize }</pre></div></details>
+<details><summary>A kész szkript: 16b_tomorites.ps1</summary><div class="blk"><div class="lab"><span>16b_tomorites.ps1</span><button type="button">Másolás</button></div><pre># 16b_tomorites.ps1 - SZERVER vagy KLIENS: tömörítés (zip) dátummal, kicsomagolás, időzítés. Újra is futtatható.
+# Futtatás: rendszergazdai PowerShell: Set-ExecutionPolicy Bypass -Scope Process -Force; .\16b_tomorites.ps1
+# ===== VÁLTOZÓK =====
+$MIT=&#x27;F:\Iroda&#x27;                       # mit tömörítsen - mappa vagy fájl (több is vesszővel)
+$HOVA=&#x27;G:\Mentes&#x27;                     # ebbe a mappába kerül a zip, a neve: Ceg_2027-03-13.zip
+$LINK=&#x27;legutobbi.zip&#x27;                 # egy link mindig a legfrissebb zipre mutasson - a link neve
+$MEGTART_NAP=14                       # ha a régi zipeket törölni kell - ennyi napnál régebbieket
+$IDOZITES=&#x27;19:00&#x27;                     # minden nap magától is fusson - óra:perc
+# ===== PARANCSOK =====
+# Mit tömörítünk
+$MIBOL = $MIT -split &#x27;\s*,\s*&#x27;
+$ZNEV = (Split-Path $MIBOL[0] -Leaf) -replace &#x27;\.\w+$&#x27;
+$F = &quot;$HOVA\${ZNEV}_$(Get-Date -Format &#x27;yyyy-MM-dd&#x27;).zip&quot;
+# Tömörítés; az azonos nevűt felülírja
+New-Item -ItemType Directory -Path $HOVA -Force | Out-Null
+Compress-Archive -Path $MIBOL -DestinationPath $F -Force
+# A link mindig a legfrissebb zipre mutat
+Remove-Item &quot;$HOVA\$LINK&quot; -Force -ErrorAction SilentlyContinue; New-Item -ItemType SymbolicLink -Path &quot;$HOVA\$LINK&quot; -Target $F | Out-Null
+# A régi zipek törlése
+Get-ChildItem $HOVA -Filter *.zip | Where-Object LastWriteTime -lt (Get-Date).AddDays(-$MEGTART_NAP) | Remove-Item -Force
+# Minden nap magától is: az ütemező ennek a szkriptnek a másolatát futtatja, a SYSTEM nevében
+if ($PSCommandPath -notlike &#x27;C:\Szkriptek\*&#x27;) {
+    $SZKRIPT = &#x27;C:\Szkriptek\tomorites.ps1&#x27;
+    New-Item -ItemType Directory -Path C:\Szkriptek -Force | Out-Null
+    Copy-Item $PSCommandPath $SZKRIPT -Force
+    $FUTTAT = New-ScheduledTaskAction -Execute &#x27;PowerShell.exe&#x27; -Argument &quot;-NoProfile -ExecutionPolicy Bypass -File $SZKRIPT&quot;
+    $KI = New-ScheduledTaskPrincipal -UserId &#x27;SYSTEM&#x27; -LogonType ServiceAccount -RunLevel Highest
+    Register-ScheduledTask -TaskName &#x27;Tomorites&#x27; -Action $FUTTAT -Trigger (New-ScheduledTaskTrigger -Daily -At $IDOZITES) -Principal $KI -Force | Out-Null
+}
+# Ellenőrzés: a zipek, és a tartalom kicsomagolás nélkül
+&#x27;== ELLENORZES ==&#x27;
+Get-ChildItem $HOVA -Filter *.zip | Format-Table Name, Length, LastWriteTime -AutoSize
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$Z = [IO.Compression.ZipFile]::OpenRead($F); $Z.Entries | Select-Object -First 15 FullName, Length | Format-Table -AutoSize; &quot;A zipben: $($Z.Entries.Count) elem&quot;; $Z.Dispose()
+Get-ScheduledTaskInfo -TaskName &#x27;Tomorites&#x27; | Format-List TaskName, NextRunTime</pre></div></details>
+<details><summary>A kész szkript: 14_tavoli_eleres.ps1</summary><div class="blk"><div class="lab"><span>14_tavoli_eleres.ps1</span><button type="button">Másolás</button></div><pre># 14_tavoli_eleres.ps1 - SZERVER (vagy KLIENS): távoli asztal (RDP), PowerShell-távelérés (WinRM), SSH. Újra is futtatható.
+# Futtatás: rendszergazdai PowerShell: Set-ExecutionPolicy Bypass -Scope Process -Force; .\14_tavoli_eleres.ps1
+# ===== VÁLTOZÓK =====
+$RDP=&#x27;igen&#x27;                           # távoli asztal kell
+$CSAK_INNEN=&#x27;192.168.50.0/24&#x27;         # a távoli elérés csak erről a hálóról engedélyezett
+# ===== PARANCSOK =====
+function szavak($s) { &quot;$s&quot; -split &#x27;\s+&#x27; | Where-Object { $_ } }
+# Távoli asztal: bekapcsolás, tűzfal, jogosultak
+Set-ItemProperty -Path &#x27;HKLM:\System\CurrentControlSet\Control\Terminal Server&#x27; -Name fDenyTSConnections -Value 0
+Enable-NetFirewallRule -DisplayGroup &#x27;Remote Desktop&#x27;
+# Csak a megadott hálóról
+Set-NetFirewallRule -DisplayGroup &#x27;Remote Desktop&#x27; -RemoteAddress $CSAK_INNEN
+# Ellenőrzés: ezeken a portokon figyel (3389 = RDP · 5985 = WinRM · 22 = SSH)
+&#x27;== ELLENORZES ==&#x27;
+Get-NetTCPConnection -State Listen -LocalPort 3389, 5985, 22 -ErrorAction SilentlyContinue | Sort-Object LocalPort -Unique | Format-Table LocalPort, State -AutoSize
+Get-Service TermService, WinRM, sshd -ErrorAction SilentlyContinue | Format-Table Name, Status, StartType -AutoSize</pre></div></details>
+<script>(function(){document.querySelectorAll('.lab button').forEach(function(b){b.onclick=function(){var t=b.closest('.blk').querySelector('pre').textContent;function ok(){b.textContent='Kimásolva';setTimeout(function(){b.textContent='Másolás'},1500)}function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}});
+function be(k){try{return localStorage.getItem(k)}catch(e){return null}}function ki(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+var o=document.querySelector('.ora[data-k]');if(o){var K=o.dataset.k,sz=o.querySelector('b'),g=o.querySelector('button'),u=o.querySelector('.m'),h=o.querySelector('span'),t0=+be(K)||0,idz=0;
+ function mut(){var m=t0?Math.max(0,3600-Math.floor((Date.now()-t0)/1000)):3600;sz.textContent=Math.floor(m/60)+':'+('0'+m%60).slice(-2);g.hidden=!!t0;u.hidden=!t0;o.classList.toggle('le',t0&&m<600);h.textContent=!t0?'60 perc':m?'Ebből az utolsó 10 perc az átnézésé':'Lejárt az idő: mentsd a megoldas.txt fájlt';}
+ g.onclick=function(){t0=Date.now();ki(K,t0);mut()};u.onclick=function(){if(u.dataset.b){t0=0;ki(K,null);u.textContent='Újrakezdés';delete u.dataset.b}else{u.dataset.b=1;u.textContent='Biztosan nullázod?';setTimeout(function(){u.textContent='Újrakezdés';delete u.dataset.b},4000)}mut()};mut();setInterval(mut,1000)}
+var p=document.querySelector('.ora[data-p]');if(p){var KP=p.dataset.p,S=[].slice.call(document.querySelectorAll('select[data-i]')),r=JSON.parse(be(KP)||'{}');S.forEach(function(s){if(r[s.dataset.i]!==undefined)s.value=r[s.dataset.i];s.onchange=function(){r[s.dataset.i]=s.value;ki(KP,JSON.stringify(r));ossz()}});
+ function ossz(){var f={},n=0,v=0;S.forEach(function(s){var x=+s.value||0;if(s.value!=='')v++;n+=x;f[s.dataset.f]=(f[s.dataset.f]||0)+x});document.querySelectorAll('[data-fo]').forEach(function(x){x.textContent=(f[x.dataset.fo]||0)+' / 20 pont'});
+ p.querySelector('b').textContent=n+' / 40';p.querySelector('span').textContent=!v?'Pontozd le magad: minden sorban válaszd ki, mennyi jár':n<21?'51 %-hoz 21 pont kell':'megvan az 51 % ('+Math.round(n/40*100)+' %)'}ossz();p.querySelector('button').onclick=function(){r={};ki(KP,null);S.forEach(function(s){s.value=''});ossz()}}})()</script>
+</body></html>
